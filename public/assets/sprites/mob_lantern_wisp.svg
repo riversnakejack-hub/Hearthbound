@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 250" width="220" height="250">
+  <defs>
+    <radialGradient id="wispCore" cx="50%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#e8fff5"/>
+      <stop offset="48%" stop-color="#7be0c3"/>
+      <stop offset="100%" stop-color="#2c7a72"/>
+    </radialGradient>
+    <linearGradient id="leafHood" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#69ad5c"/>
+      <stop offset="100%" stop-color="#2f5e39"/>
+    </linearGradient>
+    <radialGradient id="lanternFire" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#fff9c4"/>
+      <stop offset="55%" stop-color="#ffba42"/>
+      <stop offset="100%" stop-color="#d96b1f"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Floating Wispy Spirit Tail & Body -->
+  <g stroke="#2a1b12" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 110 42 C 154 42 174 84 166 132 C 160 168 134 190 124 224 C 110 206 98 202 84 218 C 86 184 56 164 54 128 C 50 82 70 42 110 42 Z" fill="url(#wispCore)"/>
+
+    <!-- Leafy Cozy Hood -->
+    <path d="M 52 104 C 54 52 86 24 114 24 C 148 24 170 58 168 104 C 146 88 128 84 110 84 C 90 84 70 90 52 104 Z" fill="url(#leafHood)"/>
+    <path d="M 114 24 C 128 12 146 14 152 24 C 138 30 126 30 114 24 Z" fill="#82c46c" stroke-width="3.5"/>
+
+    <!-- Expressive Glowing Eyes -->
+    <ellipse cx="92" cy="108" rx="9" ry="11" fill="#231610" stroke="none"/>
+    <ellipse cx="92" cy="107" rx="5.5" ry="7" fill="#ffd966" stroke="none"/>
+    <circle cx="90" cy="104" r="2.2" fill="#ffffff" stroke="none"/>
+
+    <ellipse cx="128" cy="108" rx="9" ry="11" fill="#231610" stroke="none"/>
+    <ellipse cx="128" cy="107" rx="5.5" ry="7" fill="#ffd966" stroke="none"/>
+    <circle cx="126" cy="104" r="2.2" fill="#ffffff" stroke="none"/>
+
+    <!-- Cozy Smile -->
+    <path d="M 103 122 Q 110 128 117 122" fill="none" stroke="#231610" stroke-width="3.5"/>
+
+    <!-- Cradled Miniature Brass Campfire Lantern -->
+    <g transform="translate(110 162)">
+      <path d="M -18 -18 L 18 -18 L 14 20 L -14 20 Z" fill="url(#lanternFire)" stroke="#2a1b12" stroke-width="4"/>
+      <rect x="-22" y="-24" width="44" height="8" rx="3" fill="#c78d36"/>
+      <rect x="-18" y="18" width="36" height="7" rx="3" fill="#a87228"/>
+      <path d="M 0 -24 C -10 -36 10 -36 0 -24" fill="none" stroke="#c78d36" stroke-width="4"/>
+      <line x1="0" y1="-16" x2="0" y2="18" stroke="#5e3e17" stroke-width="2.5"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,31 @@
+# Hearthbound — Project Map & Engineering Invariants
+
+Cozy 2D Solo-MMO Action-RPG built with **TypeScript + Vite 6 + React 19 + PixiJS v8 + Tone.js/Web Audio + Vitest**.
+Read [`HANDOFF.md`](./HANDOFF.md) for the complete milestone status, feature inventory, and Act 2 handoff blueprint.
+
+## 1. Architecture Boundaries (Strict)
+- **`src/sim/`** — Pure headless TypeScript RPG simulation (`types.ts`, `rng.ts`, `stats.ts`, `loot.ts`, `talents.ts`, `combat.ts`, `boss.ts`, `bounties.ts`, `collision.ts`, `difficulty.ts`, `dungeons.ts`, `inventory.ts`, `quest.ts`, `save.ts`, `world.ts`). **ZERO `pixi.js`, `react`, or DOM imports** (except `save.ts` which guards `typeof window === 'undefined'`). Every rule uses deterministic PRNG (`src/sim/rng.ts`) and must have Vitest coverage.
+- **`src/data/`** — Pure declarative data definitions (`acts.ts`, `art-manifest.ts`, `classes.ts`, `items.ts`, `morphs.ts`, `spells.ts`, `talents.ts`). No side effects.
+- **`src/render/`** — PixiJS v8 2D world/dungeon canvas (`HearthboundCanvas.tsx`, `areaRuntime.ts`, `worldBuilder.ts`, `dungeonBuilder.ts`, `weather.ts`). Keep new biome/boss builders in focused sibling modules rather than bloating `HearthboundCanvas.tsx`.
+- **`src/audio/`** — Procedural Web Audio SFX & ambient mixing (`sfx.ts`: outdoor/subterranean ambience, rarity chimes, Marcus loud Enrage Rattle, flask/portal/gamble cues).
+- **`src/ui/`** — React + CSS HUD overlay (`UnitFrames.tsx`, `ActionBar.tsx`, `Minimap.tsx`, `ItemTooltip.tsx`, `CharacterPanel.tsx`, `StashPanel.tsx`, `TalentPanel.tsx`, `CampfireHubPanel.tsx`, `RowanDialog.tsx`, `ActsPanel.tsx`, `TitleScreen.tsx`).
+
+## 2. Game Design & Technical Invariants
+- **3 Playable Classes (5-Spell Kits + Rank I–III + Spell Morphs + 9-Node Talent Trees):** `hearth_warden`, `ember_pyromancer`, `ironbark_knight`.
+- **Universal 5-Slot Gear + Smart Class Loot:** No armor-type locks (`weapon`, `helm`, `chest`, `boots`, `trinket` equip on every class). Drops weight stats to the active class; gear cards show Pawn-style class-weighted `% DPS Upgrade` scores (`src/sim/stats.ts`).
+- **Ultra-Rare Epics & Chase Passives:** Keep Epics scarce (~0.5% normal, ~6% mini-boss, ~18% act boss; `Heroic` tier grants 2× Epic odds) with named Boss Chase Epics carrying build-changing passives.
+- **Persistent Expedition Clearing:** Slain mobs stay dead during a run (no respawn timer) until the player clicks **↻ New Run** or changes World Tier. Exclude `mob.isDummy` (`Campfire Training Dummy`) from run totals, clear checks, aggro, and World Tier scaling.
+- **Cozy Safety Net:** Falling softly returns the hero to Campfire Sanctuary, refills the `Q` Hearth Flask (`3/3`), and preserves all XP, gear, stash, and Hearth Dust.
+- **Save Compatibility (`hearthbound.save.v2`):** Never break existing `localStorage` saves—always add backward-compatible defaults and finite-number sanitization in `src/sim/save.ts`.
+- **Tooltip & Inspector UX:** Action Bar spell tooltips use `popover="hint"` + `interestfor` (with conditional polyfills in `src/main.tsx`). Backpack/Stash item inspection uses the detached fixed `.hb-inspector-flyout` so drawer scrolling never jumps or clips.
+
+## 3. Art & Asset Pipeline
+- **Style Lock:** Cozy Storybook Painterly 2.5D (warm dark-sepia ink outlines, soft gouache shading, golden lantern & biome palettes). Handcrafted storybook SVGs in `public/assets/` also load natively in PixiJS v8.
+- **Chroma-Key Cleanup:** Place raw `#FF00FF`-background sprites in `assets-raw/sprites/` and run `npm run art:process` (`.venv\Scripts\python.exe tools/art-pipeline/process_sprites.py`) to output clean PNGs to `public/assets/sprites/`. Never install Python packages globally—use project `.venv`.
+
+## 4. Verification Gate
+Before finishing any feature or milestone, run inside `C:\Users\marco\OneDrive\Desktop\Hearthbound`:
+1. `npm run typecheck`
+2. `npm test`
+3. `npm run build`
+4. Verify live on `http://localhost:5173/` (`0` console errors, save intact, visual check).

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 250" width="270" height="250">
+  <defs>
+    <linearGradient id="boarFur" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8a5233"/>
+      <stop offset="55%" stop-color="#5e3420"/>
+      <stop offset="100%" stop-color="#3b1f13"/>
+    </linearGradient>
+    <linearGradient id="mossRidge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#69b54e"/>
+      <stop offset="100%" stop-color="#2f6632"/>
+    </linearGradient>
+    <linearGradient id="goldTusk" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff4c4"/>
+      <stop offset="100%" stop-color="#d69c38"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#24150d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Sturdy Hooves -->
+    <rect x="66" y="188" width="26" height="36" rx="10" fill="#4a2818"/>
+    <rect x="114" y="194" width="28" height="36" rx="10" fill="#4a2818"/>
+    <rect x="174" y="186" width="26" height="36" rx="10" fill="#4a2818"/>
+    <!-- Massive Armored Body -->
+    <ellipse cx="144" cy="146" rx="94" ry="66" fill="url(#boarFur)"/>
+    <!-- Thick Mossy Thorn-Crown Mane along Back -->
+    <path d="M 62 114 C 76 58 148 44 210 74 C 236 88 242 124 226 146 C 198 118 142 112 86 126 Z" fill="url(#mossRidge)"/>
+    <!-- Sharp Briar Thorns & Autumn Leaves -->
+    <polygon points="104,64 114,34 126,60" fill="#8f6336"/>
+    <polygon points="146,56 160,26 172,58" fill="#8f6336"/>
+    <polygon points="188,70 212,48 214,82" fill="#8f6336"/>
+    <circle cx="134" cy="76" r="6" fill="#ff9e3d" stroke-width="2.5"/>
+    <circle cx="182" cy="88" r="6" fill="#ffd15c" stroke-width="2.5"/>
+    <!-- Big Fierce Head -->
+    <ellipse cx="96" cy="138" rx="64" ry="52" fill="url(#boarFur)"/>
+    <!-- Pointed Ears -->
+    <polygon points="56,98 34,64 78,84" fill="#6e3e26"/>
+    <polygon points="124,92 146,58 148,98" fill="#6e3e26"/>
+    <!-- Snout -->
+    <ellipse cx="64" cy="154" rx="28" ry="20" fill="#c98972"/>
+    <ellipse cx="56" cy="152" rx="4.5" ry="6" fill="#2e1810" stroke="none"/>
+    <ellipse cx="72" cy="152" rx="4.5" ry="6" fill="#2e1810" stroke="none"/>
+    <!-- Huge Curved Golden Tusks -->
+    <path d="M 46 166 C 20 156 18 122 36 106 C 38 128 42 144 58 156 Z" fill="url(#goldTusk)"/>
+    <path d="M 88 168 C 106 164 116 144 112 122 C 104 140 94 150 80 156 Z" fill="url(#goldTusk)"/>
+    <!-- Glowing Golden Mini-Boss Eyes -->
+    <ellipse cx="70" cy="124" rx="9" ry="9.5" fill="#ffd54f" stroke-width="3.2"/>
+    <circle cx="69" cy="124" r="4" fill="#21120a" stroke="none"/>
+    <ellipse cx="104" cy="124" rx="9" ry="9.5" fill="#ffd54f" stroke-width="3.2"/>
+    <circle cx="103" cy="124" r="4" fill="#21120a" stroke="none"/>
+    <path d="M 56 112 L 82 118 M 118 112 L 92 118" fill="none" stroke="#24150d" stroke-width="5"/>
+  </g>
+</svg>

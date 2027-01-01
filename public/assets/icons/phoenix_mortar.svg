@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="60%" r="65%"><stop offset="0%" stop-color="#522018"/><stop offset="100%" stop-color="#170b0f"/></radialGradient>
+    <radialGradient id="meteor" cx="40%" cy="40%" r="60%"><stop offset="0%" stop-color="#fffce0"/><stop offset="48%" stop-color="#ffb638"/><stop offset="100%" stop-color="#d9381e"/></radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <!-- Ground ember patch -->
+  <ellipse cx="64" cy="100" rx="46" ry="14" fill="#ff7326" opacity="0.45"/>
+  <ellipse cx="64" cy="100" rx="30" ry="8" fill="#ffd966" opacity="0.75"/>
+  <!-- Sweeping Phoenix Tail -->
+  <path d="M 24 22 C 42 20 62 32 76 58 C 52 52 34 40 24 22 Z" fill="#ff8933" stroke="#2c110b" stroke-width="3"/>
+  <path d="M 52 14 C 72 24 84 44 82 68 C 66 56 56 36 52 14 Z" fill="#ffd257" stroke="#2c110b" stroke-width="3"/>
+  <!-- Blazing Mortar Core -->
+  <circle cx="72" cy="70" r="24" fill="url(#meteor)" stroke="#2c110b" stroke-width="4"/>
+  <circle cx="66" cy="64" r="9" fill="#fffdf2" opacity="0.9"/>
+</svg>

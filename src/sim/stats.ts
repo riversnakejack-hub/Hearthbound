@@ -1,0 +1,278 @@
+import { CLASSES } from '../data/classes';
+import { TALENT_MAP } from '../data/talents';
+import type {
+  CampUpgradeRanks,
+  ChasePassiveId,
+  ClassId,
+  CodexState,
+  EquipmentMap,
+  GearItem,
+  HeroComputedStats,
+  StatKey,
+  TalentAllocations,
+  TalentId,
+  TeaId,
+} from './types';
+import { createDefaultCampUpgrades, createDefaultCodex } from './bounties';
+import { BASE_CRIT_CHANCE } from './combat';
+import { WORLD_TIERS } from './difficulty';
+import { CAMPFIRE_TEAS } from './world';
+import type { WorldTier } from './types';
+
+export const HP_PER_VITALITY = 5;
+export const HP_PER_LEVEL = 14;
+export const POWER_PER_LEVEL = 2;
+export const MAX_LANTERN_GLOW_STACKS = 6; // up to +30% Magic Find & XP
+
+export function computeHeroStats(
+  level: number,
+  classId: ClassId,
+  equipped: EquipmentMap,
+  talents: TalentAllocations,
+  lanternGlowStacks: number,
+  activeTea: TeaId = 'pine_classic',
+  campUpgrades: CampUpgradeRanks = createDefaultCampUpgrades(),
+  codex: CodexState = createDefaultCodex(),
+  worldTier: WorldTier = 'cozy',
+): HeroComputedStats {
+  const cls = CLASSES[classId];
+  const tea = CAMPFIRE_TEAS[activeTea] ?? CAMPFIRE_TEAS.pine_classic;
+  const tierCfg = WORLD_TIERS[worldTier] ?? WORLD_TIERS.cozy;
+  const anvilRank = campUpgrades.reforged_anvil ?? 0;
+  const kettleRank = campUpgrades.wider_kettle ?? 0;
+  const bootsRank = campUpgrades.swift_trailboots ?? 0;
+  const owlRank = campUpgrades.lantern_owl ?? 0;
+  const codexMf = (codex.discoveredEpics?.length ?? 0) * 0.05;
+
+  let power = cls.basePower + (level - 1) * POWER_PER_LEVEL + tea.powerBonus + anvilRank * 4;
+  let vitality = 4 + (level - 1) * 2;
+  let critChance = BASE_CRIT_CHANCE + (classId === 'ember_pyromancer' ? 0.05 : 0);
+  let haste = tea.hasteBonus;
+  let moveSpeedBonus = bootsRank * 0.06;
+  let magicFind =
+    Math.min(MAX_LANTERN_GLOW_STACKS, Math.max(0, lanternGlowStacks)) * 0.05 +
+    tea.magicFindBonus +
+    kettleRank * 0.08 +
+    codexMf +
+    tierCfg.magicFindBonus;
+  const xpBonusPct =
+    Math.min(MAX_LANTERN_GLOW_STACKS, Math.max(0, lanternGlowStacks)) * 0.05 +
+    tea.xpBonusPct +
+    kettleRank * 0.08 +
+    tierCfg.xpBonusPct;
+  let emberBonusPct = 0;
+  let briarRadiusBonus = 0;
+  let mortarPatchBonusPct = 0;
+  let mendBonusPct = 0;
+  let damageTakenMult = classId === 'ironbark_knight' ? 0.9 : 1.0;
+  const passives = new Set<ChasePassiveId>();
+
+  const applyBlock = (stats?: Partial<Record<StatKey, number>>, mult = 1) => {
+    if (!stats) return;
+    if (stats.power) power += stats.power * mult;
+    if (stats.vitality) vitality += stats.vitality * mult;
+    if (stats.critChance) critChance += stats.critChance * mult;
+    if (stats.haste) haste += stats.haste * mult;
+    if (stats.moveSpeed) moveSpeedBonus += stats.moveSpeed * mult;
+    if (stats.magicFind) magicFind += stats.magicFind * mult;
+  };
+
+  for (const item of Object.values(equipped)) {
+    if (!item) continue;
+    applyBlock(item.stats, 1);
+    if (item.passiveId) passives.add(item.passiveId);
+  }
+
+  for (const [id, rank] of Object.entries(talents) as Array<[TalentId, number | undefined]>) {
+    if (!rank || rank <= 0) continue;
+    const def = TALENT_MAP[id];
+    if (!def || def.classId !== classId) continue;
+    applyBlock(def.perRankStats, rank);
+    if (id === 'ember_hearthfire_fury') emberBonusPct += 0.22 * rank;
+    if (id === 'pyro_wildfire_crown') emberBonusPct += 0.24 * rank;
+    if (id === 'knight_oak_champion') emberBonusPct += 0.25 * rank;
+    if (id === 'briar_overgrowth') briarRadiusBonus += 30 * rank;
+    if (id === 'pyro_wide_mortar' || id === 'knight_whirl_reach') briarRadiusBonus += 28 * rank;
+    if (id === 'pyro_scorched_earth') mortarPatchBonusPct += 0.45 * rank;
+    if (id === 'lantern_hearth_grace' || id === 'knight_unyielding_bulwark') mendBonusPct += 0.35 * rank;
+    if (id === 'pyro_soothing_ember') mendBonusPct += 0.38 * rank;
+    if (id === 'knight_unyielding_bulwark') damageTakenMult *= 0.82;
+  }
+
+  const maxHp = Math.round(cls.baseHp + (level - 1) * HP_PER_LEVEL + vitality * HP_PER_VITALITY + anvilRank * 18);
+
+  return {
+    maxHp,
+    power: Math.round(power),
+    vitality: Math.round(vitality),
+    critChance: Math.min(0.75, critChance),
+    haste: Math.min(0.5, haste),
+    moveSpeedBonus: Math.min(0.5, moveSpeedBonus),
+    magicFind,
+    xpBonusPct,
+    emberBonusPct,
+    briarRadiusBonus,
+    mortarPatchBonusPct,
+    mendBonusPct,
+    damageTakenMult,
+    owlRank,
+    hopCooldownMult: Math.max(0.65, 1 - bootsRank * 0.1),
+    passives,
+  };
+}
+
+export interface StatDeltaEntry {
+  key: StatKey;
+  label: string;
+  delta: number;
+  formatted: string;
+}
+
+const STAT_META: Record<StatKey, { label: string; isPct: boolean }> = {
+  power: { label: 'Power', isPct: false },
+  vitality: { label: 'Vitality', isPct: false },
+  critChance: { label: 'Crit', isPct: true },
+  haste: { label: 'Haste', isPct: true },
+  moveSpeed: { label: 'Move Speed', isPct: true },
+  magicFind: { label: 'Magic Find', isPct: true },
+};
+
+export function formatStatValue(key: StatKey, value: number, includeSign = false): string {
+  const meta = STAT_META[key];
+  const sign = includeSign && value > 0 ? '+' : '';
+  if (meta.isPct) {
+    return `${sign}${Math.round(value * 100)}%`;
+  }
+  return `${sign}${Math.round(value)}`;
+}
+
+export function getStatLabel(key: StatKey): string {
+  return STAT_META[key].label;
+}
+
+/** Computes green/red WoW-style stat deltas when comparing candidate vs currently equipped item. */
+export function compareItemStats(
+  candidate: GearItem,
+  currentlyEquipped: GearItem | null,
+): StatDeltaEntry[] {
+  const keys: StatKey[] = ['power', 'vitality', 'critChance', 'haste', 'moveSpeed', 'magicFind'];
+  const deltas: StatDeltaEntry[] = [];
+
+  for (const key of keys) {
+    const nextVal = candidate.stats[key] ?? 0;
+    const prevVal = currentlyEquipped?.stats[key] ?? 0;
+    const diff = nextVal - prevVal;
+    if (Math.abs(diff) < 0.0001) continue;
+    deltas.push({
+      key,
+      label: STAT_META[key].label,
+      delta: diff,
+      formatted: `${formatStatValue(key, diff, true)} ${STAT_META[key].label}`,
+    });
+  }
+
+  return deltas;
+}
+
+/**
+ * Class-specific DPS stat weights (points per 1 flat Power/Vit, or per 1.00 = 100% rating stat).
+ * Tuned directly to combat.ts scaling (Power +0.65/pt, Crit x1.65, Haste 1/(1+h)) + class uptime.
+ */
+export const CLASS_DPS_WEIGHTS: Record<ClassId, Record<StatKey, number>> = {
+  hearth_warden: {
+    power: 1.0,
+    critChance: 135,
+    haste: 115,
+    vitality: 0.2,
+    moveSpeed: 12,
+    magicFind: 0,
+  },
+  ember_pyromancer: {
+    power: 1.0,
+    critChance: 155,
+    haste: 145,
+    vitality: 0.06,
+    moveSpeed: 8,
+    magicFind: 0,
+  },
+  ironbark_knight: {
+    power: 1.0,
+    critChance: 115,
+    haste: 110,
+    vitality: 0.42,
+    moveSpeed: 24,
+    magicFind: 0,
+  },
+};
+
+export const CLASS_STAT_PRIORITY_LABEL: Record<ClassId, string> = {
+  hearth_warden: 'Power > Crit > Haste > Vit',
+  ember_pyromancer: 'Power > Crit > Haste',
+  ironbark_knight: 'Power > Vit > Crit > Haste',
+};
+
+const CHASE_PASSIVE_DPS_BONUS: Record<ChasePassiveId, number> = {
+  bramble_echo: 6.5,
+  rattle_shockwave: 7.5,
+  venom_fang: 6.5,
+  eclipse_decoy: 6.0,
+  lantern_siphon: 2.5,
+  boarhide_ward: 2.5,
+};
+
+export function computeItemDpsScore(item: GearItem, classId: ClassId): number {
+  const weights = CLASS_DPS_WEIGHTS[classId];
+  let score = 0;
+  for (const [k, val] of Object.entries(item.stats) as Array<[StatKey, number]>) {
+    if (!val) continue;
+    score += val * (weights[k] ?? 0);
+  }
+  if (item.passiveId) {
+    score += CHASE_PASSIVE_DPS_BONUS[item.passiveId] ?? 0;
+  }
+  return Number(score.toFixed(1));
+}
+
+export interface ItemUpgradeEvaluation {
+  candidateScore: number;
+  equippedScore: number;
+  percentDelta: number;
+  verdict: 'upgrade' | 'downgrade' | 'sidegrade';
+  isEmptySlot: boolean;
+  priorityLabel: string;
+}
+
+export function evaluateItemUpgrade(
+  candidate: GearItem,
+  currentlyEquipped: GearItem | null,
+  classId: ClassId,
+): ItemUpgradeEvaluation {
+  const candidateScore = computeItemDpsScore(candidate, classId);
+  const priorityLabel = CLASS_STAT_PRIORITY_LABEL[classId];
+
+  if (!currentlyEquipped) {
+    return {
+      candidateScore,
+      equippedScore: 0,
+      percentDelta: 100,
+      verdict: 'upgrade',
+      isEmptySlot: true,
+      priorityLabel,
+    };
+  }
+
+  const equippedScore = computeItemDpsScore(currentlyEquipped, classId);
+  const denom = Math.max(4, equippedScore);
+  const rawPct = Math.round(((candidateScore - equippedScore) / denom) * 100);
+  const percentDelta = Math.max(-99, Math.min(999, rawPct));
+  const verdict = percentDelta > 0 ? 'upgrade' : percentDelta < 0 ? 'downgrade' : 'sidegrade';
+
+  return {
+    candidateScore,
+    equippedScore,
+    percentDelta,
+    verdict,
+    isEmptySlot: false,
+    priorityLabel,
+  };
+}

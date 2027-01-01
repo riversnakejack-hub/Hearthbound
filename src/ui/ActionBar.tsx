@@ -1,0 +1,153 @@
+import { RARITY_META } from '../data/items';
+import { SPELL_MORPHS_BY_CLASS } from '../data/morphs';
+import { getSpellsForClass } from '../data/spells';
+import { applyHasteToCooldown, getSpellRankSpec } from '../sim/combat';
+import { evaluateItemUpgrade } from '../sim/stats';
+import type { HeroHudSnapshot, SpellId, SpellMorphSlot } from '../sim/types';
+
+interface ActionBarProps {
+  hud: HeroHudSnapshot;
+  onCast: (spellId: SpellId) => void;
+  onTabTarget: () => void;
+  onUseFlask: () => void;
+  onInteract: () => void;
+}
+
+const ROMAN = { 1: 'I', 2: 'II', 3: 'III' } as const;
+
+export function ActionBar({ hud, onCast, onTabTarget, onUseFlask, onInteract }: ActionBarProps) {
+  const rank = hud.unlockedSpellRank;
+  const haste = hud.stats.hastePct / 100;
+  const spells = getSpellsForClass(hud.classId);
+
+  return (
+    <footer className="hb-bottom-hud">
+      {hud.recentLootBanner && (() => {
+        const lootItem = hud.recentLootBanner.item;
+        const equipped = hud.equipped[lootItem.slot];
+        const up = equipped?.id !== lootItem.id ? evaluateItemUpgrade(lootItem, equipped, hud.classId) : null;
+        return (
+          <div
+            className={`hb-loot-toast rarity-${lootItem.rarity}`}
+            style={{ borderColor: RARITY_META[lootItem.rarity].color }}
+          >
+            <img src={lootItem.icon} alt="" />
+            <div>
+              <strong style={{ color: RARITY_META[lootItem.rarity].color }}>
+                {lootItem.rarity === 'epic' ? '★ EPIC DROP: ' : ''}
+                {lootItem.name}
+                {up && up.verdict === 'upgrade' && (
+                  <span className="hb-toast-up-tag">
+                    {up.isEmptySlot ? '▲ NEW' : `▲ +${up.percentDelta}%`}
+                  </span>
+                )}
+              </strong>
+              <span>iLvl {lootItem.itemLevel} · Press C to inspect</span>
+            </div>
+          </div>
+        );
+      })()}
+
+      {hud.interactPrompt && (
+        <button type="button" className="hb-interact-pill" onClick={onInteract}>
+          <kbd>{hud.interactPrompt.keyLabel}</kbd>
+          <strong>{hud.interactPrompt.title}</strong>
+          <span>{hud.interactPrompt.subtitle}</span>
+        </button>
+      )}
+
+      {hud.statusMessage && <div className="hb-status-toast">{hud.statusMessage}</div>}
+
+      <div className="hb-action-bar" role="toolbar" aria-label="5-Spell Action Bar">
+        <button
+          type="button"
+          className={`hb-flask-btn ${hud.flaskCharges === 0 ? 'is-empty' : ''}`}
+          onClick={onUseFlask}
+          title={`Hearth Flask (Q): Instantly heals 35% Max HP & cleanses 1 Venom stack. Refills every 3 kills (${hud.flaskKillsTowardNext}/3) or at Campfire.`}
+        >
+          <span className="hb-hotkey">Q</span>
+          <span className="hb-flask-emoji">🧪</span>
+          <span className="hb-flask-charges">
+            {hud.flaskCharges}/{hud.flaskMaxCharges}
+          </span>
+        </button>
+        {spells.map((spell) => {
+          const spec = getSpellRankSpec(spell, rank);
+          const morphSlot: SpellMorphSlot | null =
+            spell.hotkey === '2' ? 'slot2' : spell.hotkey === '3' ? 'slot3' : spell.hotkey === '5' ? 'slot5' : null;
+          const activeChoice = morphSlot && hud.level >= 3 ? hud.spellMorphs[morphSlot] : undefined;
+          const morphGroup = morphSlot
+            ? SPELL_MORPHS_BY_CLASS[hud.classId].find((g) => g.slot === morphSlot)
+            : undefined;
+          const activeMorph = activeChoice ? morphGroup?.options.find((o) => o.choice === activeChoice) : undefined;
+          const cdMult = morphSlot === 'slot5' && activeChoice === 'a' ? 0.78 : 1;
+          const effectiveCd = applyHasteToCooldown(spec.cooldownSec * cdMult, haste);
+          const cd = Math.max(hud.cooldowns[spell.id] ?? 0, hud.gcdRemaining);
+          const maxCd = Math.max(effectiveCd, hud.gcdTotal);
+          const cdPct = cd > 0 ? Math.min(100, (cd / maxCd) * 100) : 0;
+          const tipId = `spell-tip-${spell.id}`;
+
+          return (
+            <div key={spell.id} className="hb-slot-wrap">
+              <button
+                type="button"
+                className={`hb-spell-slot school-${spell.school}`}
+                onClick={() => onCast(spell.id)}
+                aria-label={`${spell.name} Rank ${ROMAN[rank]}`}
+                aria-describedby={tipId}
+                {...({ interestfor: tipId } as Record<string, string>)}
+              >
+                <img src={spell.icon} alt="" className="hb-spell-icon" draggable={false} />
+                <span className="hb-hotkey">{spell.hotkey}</span>
+                <span className="hb-rank-pip">{ROMAN[rank]}</span>
+                {cd > 0.04 && (
+                  <span className="hb-cd-overlay" style={{ height: `${cdPct}%` }}>
+                    {cd >= 1 ? cd.toFixed(1) : ''}
+                  </span>
+                )}
+              </button>
+
+              <div
+                id={tipId}
+                role="tooltip"
+                className="hb-tooltip"
+                {...({ popover: 'hint' } as Record<string, string>)}
+              >
+                <div className="hb-tip-head">
+                  <strong>{spell.name}</strong>
+                  <span className="hb-tip-rank">Rank {ROMAN[rank]}</span>
+                </div>
+                <div className="hb-tip-meta">
+                  <span>
+                    {spell.range > 0 ? `${spell.range}px range` : spell.radius > 0 ? `${spell.radius}px AoE` : 'Self'}
+                  </span>
+                  <span>{effectiveCd.toFixed(1)}s cooldown</span>
+                </div>
+                <p className="hb-tip-desc">{spell.summary}</p>
+                <p className="hb-tip-num">
+                  {spell.targetMode === 'self' ? 'Restores' : 'Deals'} {spec.minValue}–{spec.maxValue} (+Power){' '}
+                  {spell.school} {spell.targetMode === 'self' ? 'health' : 'damage'}.
+                </p>
+                {activeMorph && (
+                  <p className="hb-tip-morph">
+                    ✦ Morph: {activeMorph.name} — {activeMorph.description}
+                  </p>
+                )}
+                {rank < 3 && (
+                  <p className="hb-tip-next">
+                    Next Rank unlocks at Level {rank === 1 ? 3 : 6}.
+                  </p>
+                )}
+              </div>
+            </div>
+          );
+        })}
+
+        <button type="button" className="hb-utility-btn" onClick={onTabTarget}>
+          <span className="hb-hotkey">Tab</span>
+          <span>Target</span>
+        </button>
+      </div>
+    </footer>
+  );
+}

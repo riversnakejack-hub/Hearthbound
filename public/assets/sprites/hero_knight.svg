@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 265" width="240" height="265">
+  <defs>
+    <linearGradient id="oakPlate" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8c6844"/>
+      <stop offset="55%" stop-color="#5e442c"/>
+      <stop offset="100%" stop-color="#3b2819"/>
+    </linearGradient>
+    <linearGradient id="steelTrim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#d8e0d5"/>
+      <stop offset="60%" stop-color="#8c998b"/>
+      <stop offset="100%" stop-color="#4f5950"/>
+    </linearGradient>
+    <linearGradient id="shieldWood" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7c5432"/>
+      <stop offset="100%" stop-color="#452b17"/>
+    </linearGradient>
+  </defs>
+
+  <g stroke="#241710" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Cozy Heavy Ironbark Warhammer (Right Side) -->
+    <line x1="186" y1="226" x2="196" y2="72" stroke="#5a3922" stroke-width="11"/>
+    <rect x="166" y="42" width="60" height="34" rx="8" fill="url(#steelTrim)"/>
+    <rect x="180" y="46" width="32" height="26" rx="4" fill="#d9a13b" stroke-width="3"/>
+    <circle cx="196" cy="59" r="5" fill="#fff2ad" stroke-width="2"/>
+
+    <!-- Armored Boots -->
+    <ellipse cx="92" cy="236" rx="20" ry="12" fill="url(#steelTrim)"/>
+    <ellipse cx="140" cy="236" rx="20" ry="12" fill="url(#steelTrim)"/>
+
+    <!-- Sturdy Ironbark Breastplate & Moss Cape -->
+    <path d="M 62 222 C 60 162 76 128 118 126 C 160 128 174 162 170 222 C 144 234 90 234 62 222 Z" fill="url(#oakPlate)"/>
+    <path d="M 78 134 L 158 134 L 152 214 L 84 214 Z" fill="url(#steelTrim)" opacity="0.9"/>
+    <polygon points="118,148 134,168 118,192 102,168" fill="#5aa864" stroke="#241710" stroke-width="3"/>
+    <!-- Mossy Pauldrons -->
+    <ellipse cx="74" cy="144" rx="24" ry="18" fill="url(#steelTrim)"/>
+    <ellipse cx="162" cy="144" rx="24" ry="18" fill="url(#steelTrim)"/>
+    <path d="M 56 138 Q 74 122 92 138" fill="#529e58" stroke-width="3"/>
+    <path d="M 144 138 Q 162 122 180 138" fill="#529e58" stroke-width="3"/>
+
+    <!-- Cozy Great-Helm with Leaf Plume -->
+    <path d="M 80 112 C 78 66 96 48 118 48 C 140 48 158 66 156 112 C 144 128 92 128 80 112 Z" fill="url(#steelTrim)"/>
+    <!-- Leaf Crest -->
+    <path d="M 118 48 C 106 24 134 16 146 32 C 134 40 126 44 118 48 Z" fill="#5eb864"/>
+    <!-- Visor & Warm Glowing Eyes -->
+    <rect x="88" y="84" width="60" height="16" rx="6" fill="#231914"/>
+    <circle cx="105" cy="92" r="4.5" fill="#ffe078" stroke="none"/>
+    <circle cx="131" cy="92" r="4.5" fill="#ffe078" stroke="none"/>
+    <line x1="118" y1="100" x2="118" y2="120" stroke="#444d45" stroke-width="3.5"/>
+
+    <!-- Big Oak & Brass Tower Shield (Left Front) -->
+    <path d="M 32 132 L 94 132 L 90 198 C 88 214 63 226 63 226 C 63 226 38 214 36 198 Z" fill="url(#shieldWood)" stroke="#d9a13b" stroke-width="5.5"/>
+    <path d="M 32 132 L 94 132 L 90 198 C 88 214 63 226 63 226 C 63 226 38 214 36 198 Z" fill="none" stroke="#241710" stroke-width="4.2"/>
+    <circle cx="63" cy="174" r="14" fill="#d9a13b" stroke="#241710" stroke-width="3.2"/>
+    <circle cx="63" cy="174" r="6" fill="#78e897" stroke="none"/>
+  </g>
+</svg>

@@ -1,0 +1,110 @@
+import type { MobEntity, SpellDefinition, SpellRank, SpellRankSpec, SpellRollResult, Vec2 } from './types';
+import type { Rng } from './rng';
+
+export const GLOBAL_COOLDOWN_SEC = 0.85;
+export const BASE_CRIT_CHANCE = 0.16;
+export const CRIT_MULTIPLIER = 1.65;
+export const TAB_TARGET_MAX_RANGE = 440;
+
+export function distance(a: Vec2, b: Vec2): number {
+  const dx = a.x - b.x;
+  const dy = a.y - b.y;
+  return Math.hypot(dx, dy);
+}
+
+export function getSpellRankSpec(spell: SpellDefinition, rank: SpellRank): SpellRankSpec {
+  return spell.ranks[rank];
+}
+
+export function getUnlockedSpellRank(level: number): SpellRank {
+  if (level >= 6) return 3;
+  if (level >= 3) return 2;
+  return 1;
+}
+
+export function applyHasteToCooldown(baseSec: number, haste: number): number {
+  const clamped = Math.max(0, Math.min(0.5, haste));
+  return Number(Math.max(0.35, baseSec / (1 + clamped)).toFixed(2));
+}
+
+export function rollSpellEffect(
+  spell: SpellDefinition,
+  rank: SpellRank,
+  spellPower: number,
+  rng: Rng,
+  critChance: number = BASE_CRIT_CHANCE,
+  bonusMultiplier: number = 1,
+): SpellRollResult {
+  const spec = getSpellRankSpec(spell, rank);
+  const spread = spec.maxValue - spec.minValue;
+  const baseRoll = (spec.minValue + rng() * spread + spellPower * 0.65) * bonusMultiplier;
+  const isCrit = rng() < critChance;
+  const finalAmount = Math.max(1, Math.round(isCrit ? baseRoll * CRIT_MULTIPLIER : baseRoll));
+  return {
+    amount: finalAmount,
+    isCrit,
+    isHeal: spell.targetMode === 'self',
+  };
+}
+
+export function isWithinSpellRange(
+  caster: Vec2,
+  target: Vec2,
+  spell: SpellDefinition,
+): boolean {
+  if (spell.targetMode === 'self' || spell.targetMode === 'aoe_self') return true;
+  return distance(caster, target) <= spell.range;
+}
+
+/**
+ * Classic MMO Tab-target cycling:
+ * Picks living mobs within maxRange ordered nearest-first, advancing past currentTargetId.
+ */
+export function selectNextTabTarget(
+  caster: Vec2,
+  mobs: readonly MobEntity[],
+  currentTargetId: string | null,
+  maxRange: number = TAB_TARGET_MAX_RANGE,
+): string | null {
+  const candidates = mobs
+    .filter((m) => m.alive && distance(caster, m) <= maxRange)
+    .sort((a, b) => {
+      const diff = distance(caster, a) - distance(caster, b);
+      return Math.abs(diff) > 0.001 ? diff : a.id.localeCompare(b.id);
+    });
+
+  if (candidates.length === 0) return null;
+  if (!currentTargetId) return candidates[0].id;
+
+  const currentIdx = candidates.findIndex((m) => m.id === currentTargetId);
+  if (currentIdx === -1) return candidates[0].id;
+
+  return candidates[(currentIdx + 1) % candidates.length].id;
+}
+
+export function xpForLevel(level: number): number {
+  return Math.round(60 * Math.pow(1.38, Math.max(0, level - 1)));
+}
+
+export function awardExperience(
+  level: number,
+  xp: number,
+  gainedXp: number,
+): { level: number; xp: number; xpToNext: number; leveledUp: boolean } {
+  let nextLevel = level;
+  let nextXp = xp + gainedXp;
+  let leveledUp = false;
+
+  while (nextXp >= xpForLevel(nextLevel)) {
+    nextXp -= xpForLevel(nextLevel);
+    nextLevel += 1;
+    leveledUp = true;
+  }
+
+  return {
+    level: nextLevel,
+    xp: nextXp,
+    xpToNext: xpForLevel(nextLevel),
+    leveledUp,
+  };
+}

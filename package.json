@@ -1,0 +1,32 @@
+{
+  "name": "hearthbound",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "preview": "vite preview",
+    "art:process": ".venv\\Scripts\\python.exe tools/art-pipeline/process_sprites.py"
+  },
+  "dependencies": {
+    "@oddbird/css-anchor-positioning": "latest",
+    "@oddbird/popover-polyfill": "latest",
+    "interestfor": "latest",
+    "pixi.js": "^8.10.2",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tone": "^15.1.22"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.12",
+    "@types/react-dom": "^19.1.6",
+    "@vitejs/plugin-react": "^4.5.2",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.2.4"
+  }
+}

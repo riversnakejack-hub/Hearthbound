@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 270" width="260" height="270">
+  <defs>
+    <linearGradient id="scaleBody" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6c9a49"/>
+      <stop offset="52%" stop-color="#487135"/>
+      <stop offset="100%" stop-color="#2c4a22"/>
+    </linearGradient>
+    <linearGradient id="belly" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f3dca1"/>
+      <stop offset="100%" stop-color="#c99c58"/>
+    </linearGradient>
+    <linearGradient id="rattleGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0a6"/>
+      <stop offset="55%" stop-color="#e5a93c"/>
+      <stop offset="100%" stop-color="#9e621c"/>
+    </linearGradient>
+    <linearGradient id="crownGold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffe787"/>
+      <stop offset="65%" stop-color="#d4922a"/>
+      <stop offset="100%" stop-color="#875214"/>
+    </linearGradient>
+    <radialGradient id="eyeGlow" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#fff6a8"/>
+      <stop offset="55%" stop-color="#ffaa2b"/>
+      <stop offset="100%" stop-color="#b84a14"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Raised Segmented Golden Rattle Tail (Right Side) -->
+  <g stroke="#2a1b12" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 188 188 C 228 175 236 128 214 92" fill="none" stroke="#2a1b12" stroke-width="24"/>
+    <path d="M 188 188 C 228 175 236 128 214 92" fill="none" stroke="url(#scaleBody)" stroke-width="15"/>
+    <!-- Rattle segments -->
+    <ellipse cx="212" cy="84" rx="15" ry="11" transform="rotate(-14 212 84)" fill="url(#rattleGold)"/>
+    <ellipse cx="206" cy="67" rx="13" ry="10" transform="rotate(-18 206 67)" fill="url(#rattleGold)"/>
+    <ellipse cx="199" cy="52" rx="11" ry="8.5" transform="rotate(-22 199 52)" fill="url(#rattleGold)"/>
+    <ellipse cx="191" cy="39" rx="8.5" ry="7" transform="rotate(-24 191 39)" fill="url(#rattleGold)"/>
+    <circle cx="185" cy="28" r="5" fill="#fff2b2"/>
+  </g>
+
+  <!-- Bottom Heavy Coils -->
+  <g stroke="#2a1b12" stroke-width="5" stroke-linejoin="round">
+    <ellipse cx="122" cy="220" rx="84" ry="34" fill="url(#scaleBody)"/>
+    <path d="M 48 220 Q 122 246 196 220" fill="none" stroke="url(#belly)" stroke-width="12" stroke-linecap="round"/>
+    <!-- Mid Coil -->
+    <ellipse cx="118" cy="186" rx="70" ry="30" fill="url(#scaleBody)"/>
+    <path d="M 56 188 Q 118 212 180 188" fill="none" stroke="url(#belly)" stroke-width="10" stroke-linecap="round"/>
+    <!-- Diamondback scale accents -->
+    <polygon points="80,175 92,167 104,175 92,183" fill="#c77d36" stroke="#2a1b12" stroke-width="2.5"/>
+    <polygon points="116,172 130,164 144,172 130,180" fill="#c77d36" stroke="#2a1b12" stroke-width="2.5"/>
+    <polygon points="150,178 162,171 174,178 162,186" fill="#c77d36" stroke="#2a1b12" stroke-width="2.5"/>
+    <polygon points="74,214 88,205 102,214 88,223" fill="#c77d36" stroke="#2a1b12" stroke-width="2.5"/>
+    <polygon points="136,214 150,205 164,214 150,223" fill="#c77d36" stroke="#2a1b12" stroke-width="2.5"/>
+  </g>
+
+  <!-- Upright Hooded Neck & Chest -->
+  <g stroke="#2a1b12" stroke-width="5" stroke-linejoin="round">
+    <path d="M 88 182 C 74 144 82 104 114 96 C 148 92 162 128 152 178 Z" fill="url(#scaleBody)"/>
+    <path d="M 102 174 C 95 144 102 114 118 112 C 134 114 138 144 132 174 Z" fill="url(#belly)" stroke-width="3"/>
+    <!-- Belly ridges -->
+    <path d="M 102 132 Q 117 137 132 132 M 101 146 Q 117 151 133 146 M 102 160 Q 117 165 132 160" fill="none" stroke="#8a5f2a" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Expressive Pompous Rattlesnake Head -->
+  <g stroke="#2a1b12" stroke-width="5" stroke-linejoin="round">
+    <path d="M 74 88 C 72 56 104 42 138 48 C 166 53 176 74 166 96 C 154 114 126 118 96 114 C 80 112 74 102 74 88 Z" fill="url(#scaleBody)"/>
+    <!-- Snout brow ridge -->
+    <path d="M 80 74 Q 112 58 150 72" fill="none" stroke="#8dc261" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- Crooked Tarnished Brass Boss Crown -->
+    <path d="M 94 52 L 88 24 L 106 38 L 118 18 L 130 38 L 148 25 L 142 52 Z" fill="url(#crownGold)" stroke="#2a1b12" stroke-width="4.2"/>
+    <circle cx="118" cy="39" r="4.5" fill="#7df5a8" stroke="#2a1b12" stroke-width="2"/>
+
+    <!-- Fierce Golden Eyes -->
+    <ellipse cx="98" cy="79" rx="11" ry="12" fill="url(#eyeGlow)" stroke-width="3.5"/>
+    <ellipse cx="99" cy="80" rx="3.2" ry="8.5" fill="#21120a" stroke="none"/>
+    <circle cx="95" cy="75" r="2.6" fill="#ffffff" stroke="none"/>
+
+    <ellipse cx="136" cy="79" rx="11" ry="12" fill="url(#eyeGlow)" stroke-width="3.5"/>
+    <ellipse cx="135" cy="80" rx="3.2" ry="8.5" fill="#21120a" stroke="none"/>
+    <circle cx="131" cy="75" r="2.6" fill="#ffffff" stroke="none"/>
+
+    <!-- Angry Eyebrows -->
+    <path d="M 84 67 L 110 74 M 150 67 L 124 74" fill="none" stroke="#2a1b12" stroke-width="5" stroke-linecap="round"/>
+
+    <!-- Menacing Grin & White Venom Fangs -->
+    <path d="M 88 99 Q 117 110 146 98" fill="none" stroke="#2a1b12" stroke-width="4" stroke-linecap="round"/>
+    <polygon points="98,101 104,117 110,103" fill="#fffdf5" stroke="#2a1b12" stroke-width="2.8"/>
+    <polygon points="124,103 130,117 136,101" fill="#fffdf5" stroke="#2a1b12" stroke-width="2.8"/>
+    <!-- Venom droplets -->
+    <circle cx="104" cy="121" r="3" fill="#76f065" stroke="#2a1b12" stroke-width="1.6"/>
+    <circle cx="130" cy="121" r="3" fill="#76f065" stroke="#2a1b12" stroke-width="1.6"/>
+    <!-- Forked tongue -->
+    <path d="M 117 107 L 117 125 L 111 132 M 117 125 L 123 132" fill="none" stroke="#e04f5f" stroke-width="3.2" stroke-linecap="round"/>
+  </g>
+</svg>

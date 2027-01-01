@@ -1,0 +1,198 @@
+import { CLASSES } from '../data/classes';
+import {
+  ACT1_CHASE_EPICS,
+  ITEM_PREFIXES,
+  SLOT_BASE_NOUNS,
+  SLOT_ICONS,
+} from '../data/items';
+import type { Rng } from './rng';
+import type {
+  ClassId,
+  GearItem,
+  GearSlot,
+  ItemRarity,
+  MobTier,
+  StatBlock,
+  StatKey,
+} from './types';
+
+const ALL_SLOTS: readonly GearSlot[] = ['weapon', 'helm', 'chest', 'boots', 'trinket'];
+const ALL_STATS: readonly StatKey[] = ['power', 'vitality', 'critChance', 'haste', 'moveSpeed', 'magicFind'];
+
+export const RARITY_DROP_CHANCES: Record<MobTier, { dropChance: number; epic: number; rare: number; uncommon: number }> = {
+  // Ultra-rare epics on regular mobs (~0.5%), meaningful bump on mini-bosses (~6%), big chase on act bosses (~18%)
+  normal: { dropChance: 0.42, epic: 0.005, rare: 0.075, uncommon: 0.34 },
+  miniboss: { dropChance: 1.0, epic: 0.06, rare: 0.34, uncommon: 0.45 },
+  actboss: { dropChance: 1.0, epic: 0.18, rare: 0.52, uncommon: 0.3 },
+};
+
+const RARITY_STAT_COUNT: Record<ItemRarity, number> = {
+  common: 1,
+  uncommon: 2,
+  rare: 3,
+  epic: 3,
+};
+
+const RARITY_MULTIPLIER: Record<ItemRarity, number> = {
+  common: 1.0,
+  uncommon: 1.28,
+  rare: 1.62,
+  epic: 2.05,
+};
+
+function pickOne<T>(list: readonly T[], rng: Rng): T {
+  return list[Math.floor(rng() * list.length) % list.length];
+}
+
+export function rollItemRarity(tier: MobTier, magicFind: number, rng: Rng, epicChanceMult = 1): ItemRarity {
+  const table = RARITY_DROP_CHANCES[tier];
+  // Magic Find scales Epic and Rare chances gently (diminishing-friendly)
+  const mfFactor = 1 + Math.max(0, magicFind) * 0.85;
+  const epicChance = Math.min(0.45, table.epic * mfFactor * Math.max(1, epicChanceMult));
+  const rareChance = Math.min(0.65, table.rare * (1 + Math.max(0, magicFind) * 0.5));
+  const uncommonChance = table.uncommon;
+
+  const roll = rng();
+  if (roll < epicChance) return 'epic';
+  if (roll < epicChance + rareChance) return 'rare';
+  if (roll < epicChance + rareChance + uncommonChance) return 'uncommon';
+  return 'common';
+}
+
+function rollStatValue(key: StatKey, itemLevel: number, rarity: ItemRarity, slot: GearSlot, rng: Rng): number {
+  const mult = RARITY_MULTIPLIER[rarity];
+  const variance = 0.88 + rng() * 0.24;
+  const slotPowerBias = slot === 'weapon' && key === 'power' ? 1.35 : 1.0;
+
+  switch (key) {
+    case 'power':
+      return Math.max(2, Math.round((3 + itemLevel * 1.45) * mult * slotPowerBias * variance));
+    case 'vitality':
+      return Math.max(2, Math.round((2 + itemLevel * 1.15) * mult * variance));
+    case 'critChance':
+      return Number(Math.min(0.14, (0.02 + itemLevel * 0.004) * mult * variance).toFixed(3));
+    case 'haste':
+      return Number(Math.min(0.14, (0.02 + itemLevel * 0.004) * mult * variance).toFixed(3));
+    case 'moveSpeed':
+      return Number(Math.min(0.15, (0.025 + itemLevel * 0.003) * mult * variance).toFixed(3));
+    case 'magicFind':
+      return Number(Math.min(0.2, (0.03 + itemLevel * 0.006) * mult * variance).toFixed(3));
+  }
+}
+
+export function generateSmartLootItem(params: {
+  itemLevel: number;
+  classId: ClassId;
+  tier: MobTier;
+  magicFind: number;
+  rng: Rng;
+  idSeed: string;
+  forcedRarity?: ItemRarity;
+  sourceLabel?: string;
+  epicChanceMult?: number;
+}): GearItem {
+  const { itemLevel, classId, tier, magicFind, rng, idSeed, forcedRarity, sourceLabel, epicChanceMult = 1 } = params;
+  const rarity = forcedRarity ?? rollItemRarity(tier, magicFind, rng, epicChanceMult);
+
+  // If Epic rolled on a Mini-Boss/Act Boss (or lucky 50% chance on world epic), roll a Named Chase Epic!
+  if (rarity === 'epic' && (tier !== 'normal' || rng() < 0.5)) {
+    const marcusPool = ACT1_CHASE_EPICS.filter((e) => e.key.startsWith('marcus_'));
+    const chasePool = tier === 'actboss' && marcusPool.length > 0 ? marcusPool : ACT1_CHASE_EPICS;
+    const chase = pickOne(chasePool, rng);
+    const levelScale = Math.max(1, itemLevel / chase.minLevel);
+    const scaledStats: StatBlock = {};
+    for (const [k, v] of Object.entries(chase.stats) as Array<[StatKey, number]>) {
+      scaledStats[k] = k === 'power' || k === 'vitality' ? Math.round(v * (0.85 + levelScale * 0.15)) : v;
+    }
+    return {
+      id: `item-${idSeed}`,
+      name: chase.name,
+      slot: chase.slot,
+      rarity: 'epic',
+      itemLevel: Math.max(itemLevel, chase.minLevel),
+      icon: SLOT_ICONS[chase.slot],
+      stats: scaledStats,
+      passiveId: chase.passiveId,
+      passiveText: chase.passiveText,
+      sourceLabel: sourceLabel ?? chase.sourceLabel,
+    };
+  }
+
+  const slot = pickOne(ALL_SLOTS, rng);
+  const cls = CLASSES[classId];
+  const statCount = RARITY_STAT_COUNT[rarity];
+  const chosenStats: StatKey[] = [];
+
+  for (let i = 0; i < statCount; i++) {
+    // Smart Loot 2.0: 80% chance to pull from active class preferred pools, 20% wildcard
+    const useSmart = rng() < 0.8;
+    const pool = useSmart
+      ? i === 0
+        ? cls.smartPrimaryStats
+        : [...cls.smartPrimaryStats, ...cls.smartSecondaryStats]
+      : ALL_STATS;
+
+    const available = pool.filter((k) => !chosenStats.includes(k));
+    const finalPool = available.length > 0 ? available : ALL_STATS.filter((k) => !chosenStats.includes(k));
+    if (finalPool.length === 0) break;
+    chosenStats.push(pickOne(finalPool, rng));
+  }
+
+  const stats: StatBlock = {};
+  for (const key of chosenStats) {
+    stats[key] = rollStatValue(key, itemLevel, rarity, slot, rng);
+  }
+
+  const prefix = pickOne(ITEM_PREFIXES[rarity], rng);
+  const noun = pickOne(SLOT_BASE_NOUNS[slot], rng);
+
+  return {
+    id: `item-${idSeed}`,
+    name: `${prefix} ${noun}`,
+    slot,
+    rarity,
+    itemLevel,
+    icon: SLOT_ICONS[slot],
+    stats,
+    sourceLabel: sourceLabel ?? 'Act 1 · Misty Pinewood',
+  };
+}
+
+export function shouldMobDropLoot(tier: MobTier, magicFind: number, rng: Rng): boolean {
+  const base = RARITY_DROP_CHANCES[tier].dropChance;
+  if (base >= 1) return true;
+  const boosted = Math.min(0.75, base + Math.max(0, magicFind) * 0.25);
+  return rng() < boosted;
+}
+
+export function getSalvageDustValue(item: GearItem): number {
+  const baseByRarity: Record<ItemRarity, number> = {
+    common: 3,
+    uncommon: 8,
+    rare: 20,
+    epic: 60,
+  };
+  return baseByRarity[item.rarity] + Math.floor(item.itemLevel * 0.6);
+}
+
+export const ENCHANT_DUST_COST = 15;
+
+/** Campfire Hearth Enchant: imbues an equipped item with +Power/+Crit/+Vitality warmth. */
+export function applyCampfireEnchant(item: GearItem, rng: Rng): GearItem {
+  const options: Array<{ key: StatKey; bonus: number; label: string }> = [
+    { key: 'power', bonus: 4, label: 'Hearth Enchant: +4 Power' },
+    { key: 'vitality', bonus: 5, label: 'Hearth Enchant: +5 Vitality' },
+    { key: 'critChance', bonus: 0.04, label: 'Hearth Enchant: +4% Crit' },
+    { key: 'haste', bonus: 0.04, label: 'Hearth Enchant: +4% Haste' },
+  ];
+  const pick = pickOne(options, rng);
+  const nextStats: StatBlock = { ...item.stats };
+  nextStats[pick.key] = Number(((nextStats[pick.key] ?? 0) + pick.bonus).toFixed(3));
+
+  return {
+    ...item,
+    stats: nextStats,
+    enchanted: true,
+    enchantLabel: pick.label,
+  };
+}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.venv/
+*.local
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+
+# Downloaded external tool binaries (keep scripts & README tracked)
+tools/ldtk/*.exe
+tools/ldtk/*.zip
+tools/audacity/
+assets-raw/

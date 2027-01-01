@@ -1,0 +1,441 @@
+import type { ItemRarity, SpellId, TeaId } from '../sim/types';
+
+// Warm D-major pentatonic scale frequencies
+const PENTATONIC = [293.66, 329.63, 369.99, 440.0, 493.88, 587.33, 659.25, 739.99, 880.0];
+
+class CozyAudioEngine {
+  private ctx: AudioContext | null = null;
+  private muted = false;
+  private activeRattleStop: (() => void) | null = null;
+  private ambientReady = false;
+  private windGain: GainNode | null = null;
+  private windFilter: BiquadFilterNode | null = null;
+  private fireGain: GainNode | null = null;
+
+  private ensureContext(): AudioContext | null {
+    if (this.muted || typeof window === 'undefined') return null;
+    if (!this.ctx) {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return null;
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === 'suspended') {
+      void this.ctx.resume();
+    }
+    return this.ctx;
+  }
+
+  public setMuted(muted: boolean): void {
+    this.muted = muted;
+    if (muted) {
+      this.stopMarcusRattle();
+      if (this.windGain && this.ctx) this.windGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.08);
+      if (this.fireGain && this.ctx) this.fireGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.08);
+    }
+  }
+
+  /** Lazily initializes subtle procedural campfire crackle + soft forest wind/rain ambient beds. */
+  public updateAmbient(distToCampfire: number, activeTea: TeaId, inDungeon = false): void {
+    if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+    if (!this.ambientReady) {
+      this.ambientReady = true;
+      const ctx = this.ctx;
+      const sr = ctx.sampleRate;
+
+      // 4-second looping pink-ish noise buffer for wind/rain
+      const len = sr * 4;
+      const windBuf = ctx.createBuffer(1, len, sr);
+      const wData = windBuf.getChannelData(0);
+      let b0 = 0;
+      let b1 = 0;
+      let b2 = 0;
+      for (let i = 0; i < len; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.997 * b0 + white * 0.029;
+        b1 = 0.985 * b1 + white * 0.032;
+        b2 = 0.95 * b2 + white * 0.048;
+        wData[i] = (b0 + b1 + b2) * 0.4;
+      }
+
+      const windSrc = ctx.createBufferSource();
+      windSrc.buffer = windBuf;
+      windSrc.loop = true;
+
+      const windFilter = ctx.createBiquadFilter();
+      windFilter.type = 'lowpass';
+      windFilter.frequency.value = 520;
+
+      const windGain = ctx.createGain();
+      windGain.gain.value = 0.0001;
+
+      windSrc.connect(windFilter);
+      windFilter.connect(windGain);
+      windGain.connect(ctx.destination);
+      windSrc.start();
+
+      // 3-second looping soft campfire crackle buffer
+      const fireLen = sr * 3;
+      const fireBuf = ctx.createBuffer(1, fireLen, sr);
+      const fData = fireBuf.getChannelData(0);
+      let rumble = 0;
+      for (let i = 0; i < fireLen; i++) {
+        const w = Math.random() * 2 - 1;
+        rumble = rumble * 0.97 + w * 0.03;
+        const crackle = Math.random() < 0.0014 ? (Math.random() * 2 - 1) * 0.85 : 0;
+        fData[i] = rumble * 0.8 + crackle;
+      }
+
+      const fireSrc = ctx.createBufferSource();
+      fireSrc.buffer = fireBuf;
+      fireSrc.loop = true;
+
+      const fireFilter = ctx.createBiquadFilter();
+      fireFilter.type = 'bandpass';
+      fireFilter.frequency.value = 950;
+      fireFilter.Q.value = 0.7;
+
+      const fireGain = ctx.createGain();
+      fireGain.gain.value = 0.0001;
+
+      fireSrc.connect(fireFilter);
+      fireFilter.connect(fireGain);
+      fireGain.connect(ctx.destination);
+      fireSrc.start();
+
+      this.windGain = windGain;
+      this.windFilter = windFilter;
+      this.fireGain = fireGain;
+    }
+
+    if (!this.windGain || !this.windFilter || !this.fireGain) return;
+    const now = this.ctx.currentTime;
+    const isRain = !inDungeon && activeTea === 'misty_mint';
+    const targetWindGain = inDungeon ? 0.024 : isRain ? 0.052 : 0.018;
+    const targetWindFreq = inDungeon ? 240 : isRain ? 1450 : 480;
+    const campFactor = inDungeon ? 0 : Math.max(0, 1 - distToCampfire / 520);
+    const targetFireGain = inDungeon ? 0.001 : 0.002 + campFactor * 0.055;
+
+    this.windGain.gain.setTargetAtTime(targetWindGain, now, 0.35);
+    this.windFilter.frequency.setTargetAtTime(targetWindFreq, now, 0.35);
+    this.fireGain.gain.setTargetAtTime(targetFireGain, now, 0.25);
+  }
+
+  public playLanternIgnite(): void {
+    this.playTone(587.33, 0.14, 'sine', 0.055, 880);
+  }
+
+  public playWaystoneLight(): void {
+    this.playChimeArpeggio([0, 2, 4, 6, 8], 0.075, 0.08);
+  }
+
+  public playGateUnseal(): void {
+    this.playTone(110, 0.5, 'triangle', 0.12, 74);
+    this.playChimeArpeggio([0, 3, 5, 7, 8], 0.09, 0.085);
+  }
+
+  public playFlaskSip(): void {
+    this.playTone(340, 0.12, 'sine', 0.075, 580);
+    this.playChimeArpeggio([2, 5, 7], 0.05, 0.065);
+  }
+
+  public playPortalEnter(): void {
+    this.playTone(220, 0.28, 'sine', 0.085, 520);
+    this.playChimeArpeggio([0, 4, 7], 0.065, 0.07);
+  }
+
+  public playGambleRoll(): void {
+    this.playChimeArpeggio([1, 3, 5, 7], 0.05, 0.075);
+  }
+
+  public stopMarcusRattle(): void {
+    if (this.activeRattleStop) {
+      this.activeRattleStop();
+      this.activeRattleStop = null;
+    }
+  }
+
+  /**
+   * OBNOXIOUSLY LOUD ENRAGE RATTLE for Marcus De Rattlesnake!
+   * Multi-layered dry percussive rattle clicks (26Hz -> 46Hz accelerating) + metallic buzz + compressor.
+   */
+  public playMarcusEnrageRattle(durationSec = 3.0): void {
+    this.stopMarcusRattle();
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const sampleRate = ctx.sampleRate;
+    const totalSamples = Math.floor(sampleRate * durationSec);
+    const buffer = ctx.createBuffer(1, totalSamples, sampleRate);
+    const data = buffer.getChannelData(0);
+
+    // Synthesize crisp accelerating dry keratin rattle pulses (26Hz -> 46Hz)
+    let phase = 0;
+    for (let i = 0; i < totalSamples; i++) {
+      const t = i / sampleRate;
+      const progress = t / durationSec;
+      const clickHz = 26 + progress * 22;
+      phase += (clickHz / sampleRate) * Math.PI * 2;
+
+      // Sharp percussive envelope per rattle shake + harsh click transient
+      const pulse = Math.pow(Math.max(0, Math.sin(phase)), 3.2);
+      const secondaryClack = Math.pow(Math.max(0, Math.sin(phase * 2.0 + 0.7)), 5.0) * 0.65;
+      const white = Math.random() * 2 - 1;
+      const ramp = 0.72 + progress * 0.55;
+      data[i] = white * (pulse + secondaryClack) * ramp;
+    }
+
+    const noiseSrc = ctx.createBufferSource();
+    noiseSrc.buffer = buffer;
+
+    // Resonant dry rattle EQ: bright hollow rattle shell + biting presence
+    const bandpass = ctx.createBiquadFilter();
+    bandpass.type = 'bandpass';
+    bandpass.frequency.setValueAtTime(3400, now);
+    bandpass.frequency.linearRampToValueAtTime(4800, now + durationSec);
+    bandpass.Q.setValueAtTime(1.4, now);
+
+    const highBoost = ctx.createBiquadFilter();
+    highBoost.type = 'highshelf';
+    highBoost.frequency.setValueAtTime(4500, now);
+    highBoost.gain.setValueAtTime(10, now);
+
+    // Harsh angry buzz undertone that escalates like an enrage warning
+    const buzzOsc = ctx.createOscillator();
+    buzzOsc.type = 'sawtooth';
+    buzzOsc.frequency.setValueAtTime(112, now);
+    buzzOsc.frequency.exponentialRampToValueAtTime(195, now + durationSec);
+
+    const buzzGain = ctx.createGain();
+    buzzGain.gain.setValueAtTime(0.08, now);
+    buzzGain.gain.linearRampToValueAtTime(0.2, now + durationSec * 0.92);
+    buzzGain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+    // Obnoxiously loud master gain (intentionally 6x louder than chill chimes!)
+    const masterGain = ctx.createGain();
+    masterGain.gain.setValueAtTime(0.42, now);
+    masterGain.gain.linearRampToValueAtTime(0.72, now + durationSec * 0.93);
+    masterGain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+    const compressor = ctx.createDynamicsCompressor();
+    compressor.threshold.setValueAtTime(-10, now);
+    compressor.ratio.setValueAtTime(6, now);
+
+    noiseSrc.connect(bandpass);
+    bandpass.connect(highBoost);
+    highBoost.connect(masterGain);
+
+    buzzOsc.connect(buzzGain);
+    buzzGain.connect(compressor);
+    masterGain.connect(compressor);
+    compressor.connect(ctx.destination);
+
+    noiseSrc.start(now);
+    buzzOsc.start(now);
+    noiseSrc.stop(now + durationSec + 0.04);
+    buzzOsc.stop(now + durationSec + 0.04);
+
+    this.activeRattleStop = () => {
+      try {
+        noiseSrc.stop();
+        buzzOsc.stop();
+        masterGain.disconnect();
+        buzzGain.disconnect();
+      } catch {
+        // Already ended
+      }
+    };
+  }
+
+  public playRattleSlamImpact(): void {
+    this.playTone(130, 0.34, 'sawtooth', 0.24, 42);
+    this.playTone(88, 0.4, 'triangle', 0.22, 34);
+  }
+
+  public playPoisonHiss(): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const len = Math.floor(ctx.sampleRate * 0.18);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.setValueAtTime(2800, now);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.08, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+    src.connect(hp);
+    hp.connect(g);
+    g.connect(ctx.destination);
+    src.start(now);
+  }
+
+  public playTeaBrew(): void {
+    this.playChimeArpeggio([0, 2, 5, 7], 0.07, 0.07);
+  }
+
+  public playChestOpen(): void {
+    this.playChimeArpeggio([1, 3, 5, 6, 8], 0.055, 0.075);
+  }
+
+  public playHerbPick(): void {
+    this.playTone(440, 0.11, 'sine', 0.06, 659.25);
+  }
+
+  public playHearthstone(): void {
+    this.playChimeArpeggio([0, 4, 6, 8], 0.08, 0.075);
+  }
+
+  public playTargetSelect(): void {
+    this.playTone(493.88, 0.08, 'triangle', 0.055, 587.33);
+  }
+
+  public playHop(): void {
+    this.playTone(220, 0.1, 'sine', 0.06, 350);
+  }
+
+  public playEquip(): void {
+    this.playChimeArpeggio([1, 4], 0.045, 0.06);
+  }
+
+  public playSalvage(): void {
+    this.playChimeArpeggio([5, 3, 1], 0.04, 0.05);
+  }
+
+  public playEnchant(): void {
+    this.playChimeArpeggio([0, 3, 5, 8], 0.06, 0.07);
+  }
+
+  public playTelegraphWarn(): void {
+    this.playTone(185, 0.24, 'sine', 0.055, 145);
+  }
+
+  public playHeroHurt(): void {
+    this.playTone(150, 0.14, 'triangle', 0.07, 92);
+  }
+
+  public playLootDrop(rarity: ItemRarity): void {
+    switch (rarity) {
+      case 'common':
+        this.playTone(369.99, 0.09, 'triangle', 0.045, 440);
+        break;
+      case 'uncommon':
+        this.playChimeArpeggio([2, 4], 0.055, 0.06);
+        break;
+      case 'rare':
+        this.playChimeArpeggio([2, 4, 6], 0.065, 0.075);
+        break;
+      case 'epic':
+        this.playChimeArpeggio([0, 2, 4, 6, 8], 0.075, 0.095);
+        break;
+    }
+  }
+
+  public playLootPickup(): void {
+    this.playTone(587.33, 0.09, 'triangle', 0.06, 739.99);
+  }
+
+  public playSpell(spellId: SpellId, isCrit: boolean): void {
+    switch (spellId) {
+      case 'ember_strike':
+      case 'oak_cleave':
+        this.playTone(isCrit ? 440 : 329.63, 0.12, 'sawtooth', 0.05, 196);
+        if (isCrit) this.playTone(659.25, 0.16, 'triangle', 0.06, 880);
+        break;
+      case 'shield_bash':
+        this.playTone(180, 0.16, 'square', 0.075, 92);
+        this.playTone(392, 0.12, 'triangle', 0.055, 293);
+        break;
+      case 'cinder_dart':
+        this.playTone(isCrit ? 620 : 510, 0.09, 'triangle', 0.055, 740);
+        break;
+      case 'hearthbolt':
+        this.playTone(369.99, 0.16, 'triangle', 0.068, isCrit ? 739.99 : 587.33);
+        break;
+      case 'briar_nova':
+      case 'kindle_ring':
+      case 'thorn_whirlwind':
+        this.playTone(293.66, 0.22, 'sine', 0.075, 440);
+        this.playTone(440, 0.22, 'triangle', 0.05, 587.33);
+        break;
+      case 'starlight_lance':
+        this.playTone(587.33, 0.22, 'triangle', 0.08, 1174.66);
+        this.playTone(440, 0.25, 'sine', 0.06, 880);
+        break;
+      case 'phoenix_mortar':
+      case 'bastion_slam':
+        this.playTone(240, 0.26, 'sawtooth', 0.065, 520);
+        this.playChimeArpeggio([2, 5, 7], 0.06, 0.065);
+        break;
+      case 'warmth_mend':
+      case 'soothe_flame':
+      case 'hearth_rally':
+        this.playChimeArpeggio([0, 2, 4, 5], 0.07, 0.06);
+        break;
+    }
+  }
+
+  public playDefeatChime(): void {
+    this.playChimeArpeggio([2, 4, 6], 0.055, 0.06);
+  }
+
+  public playLevelUp(): void {
+    this.playChimeArpeggio([0, 2, 3, 5, 7, 8], 0.08, 0.08);
+  }
+
+  private playChimeArpeggio(indices: number[], stepSec: number, gainPeak: number): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    indices.forEach((idx, i) => {
+      const freq = PENTATONIC[idx % PENTATONIC.length];
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + i * stepSec);
+      gain.gain.setValueAtTime(0.0001, now + i * stepSec);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, now + i * stepSec + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * stepSec + 0.36);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + i * stepSec);
+      osc.stop(now + i * stepSec + 0.4);
+    });
+  }
+
+  private playTone(
+    startFreq: number,
+    durationSec: number,
+    type: OscillatorType,
+    volume: number,
+    endFreq?: number,
+  ): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(startFreq, now);
+    if (endFreq !== undefined) {
+      osc.frequency.exponentialRampToValueAtTime(endFreq, now + durationSec);
+    }
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + durationSec + 0.03);
+  }
+}
+
+export const cozyAudio = new CozyAudioEngine();
