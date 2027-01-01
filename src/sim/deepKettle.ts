@@ -6,7 +6,7 @@ import { CAMPFIRE_POS } from './world';
 import { DRY_PIER_POS } from './act2World';
 
 export const KETTLE_HATCH_ACT1_POS: Vec2 = { x: CAMPFIRE_POS.x - 170, y: CAMPFIRE_POS.y + 205 };
-export const KETTLE_HATCH_ACT2_POS: Vec2 = { x: DRY_PIER_POS.x - 155, y: DRY_PIER_POS.y + 125 };
+export const KETTLE_HATCH_ACT2_POS: Vec2 = { x: DRY_PIER_POS.x - 195, y: DRY_PIER_POS.y + 215 };
 export const KETTLE_EXIT_POS: Vec2 = { x: 140, y: 490 };
 export const KETTLE_DESCEND_POS: Vec2 = { x: 1335, y: 490 };
 
@@ -280,6 +280,19 @@ export function buildKettleFloorEncounter(params: {
   }
 
   return { floor, isBossFloor: bossFloor, mutator, mobs, chests };
+}
+
+export function getUnlockedKettleCheckpoints(bestFloor: number): number[] {
+  const checkpoints = [1];
+  const maxMilestone = Math.floor(Math.max(0, bestFloor) / 5) * 5;
+  for (let f = 5; f <= maxMilestone; f += 5) {
+    checkpoints.push(f);
+  }
+  return checkpoints;
+}
+
+export function canStartAtKettleFloor(floor: number, bestFloor: number): boolean {
+  return getUnlockedKettleCheckpoints(bestFloor).includes(floor);
 }
 
 export function sanitizeDeepKettle(raw: unknown): { bestFloor: number; totalFloorsCleared: number } {

@@ -16,7 +16,10 @@ interface Count {
   need: number;
 }
 
-type Countable = Pick<PersistentRpgState, 'level' | 'codex' | 'camp' | 'campUpgrades' | 'storyQuests' | 'totalKills' | 'runsCleared'>;
+type Countable = Pick<
+  PersistentRpgState,
+  'level' | 'codex' | 'camp' | 'campUpgrades' | 'storyQuests' | 'totalKills' | 'runsCleared' | 'deepKettle' | 'nightfallKills'
+>;
 
 /** Deeds that can be read off the save. The others are won in the moment: see getFightDeeds. */
 const COUNTS: Partial<Record<DeedId, (s: Countable) => Count>> = {
@@ -38,6 +41,9 @@ const COUNTS: Partial<Record<DeedId, (s: Countable) => Count>> = {
   broom: (s) => ({ have: s.totalKills, need: 1000 }),
   once_more: (s) => ({ have: s.runsCleared, need: 5 }),
   old_hand: (s) => ({ have: s.level, need: 20 }),
+  night_walker: (s) => ({ have: s.nightfallKills ?? 0, need: 50 }),
+  kettle_delver: (s) => ({ have: s.deepKettle?.bestFloor ?? 0, need: 5 }),
+  abyssal_brewer: (s) => ({ have: s.deepKettle?.bestFloor ?? 0, need: 10 }),
 };
 
 /** How far along a deed is, or null for one that is won in a single fight. */
@@ -47,12 +53,18 @@ export function getDeedCount(state: Countable, id: DeedId): Count | null {
 }
 
 /** Deeds this win earns by how it was won. `unhurt`: nothing at all hurt the hero since this foe took notice. */
-export function getFightDeeds(mob: Pick<MobEntity, 'kind' | 'tier' | 'wildRank'>, tier: WorldTier, unhurt: boolean): DeedId[] {
+export function getFightDeeds(
+  mob: Pick<MobEntity, 'kind' | 'tier' | 'wildRank'>,
+  tier: WorldTier,
+  unhurt: boolean,
+  nightfallActive = false,
+): DeedId[] {
   const won: DeedId[] = [];
   if (unhurt && mob.tier === 'miniboss' && !mob.wildRank) won.push('nimble');
   const name = mob.kind === 'marcus_rattlesnake' ? 'marcus' : mob.kind === 'bellkeeper_sentinel' ? 'bellkeeper' : null;
   if (name && unhurt && tier !== 'cozy') won.push(`untouched_${name}`);
   if (name && tier === 'heroic') won.push(`heroic_${name}`);
+  if (name && nightfallActive) won.push('night_boss_slayer');
   return won;
 }
 

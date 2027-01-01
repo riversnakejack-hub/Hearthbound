@@ -136,6 +136,7 @@ import {
 import {
   getNewHeroMercy,
   getOffBalanceMult,
+  computeWardMitigationMult,
   OFF_BALANCE_SEC,
   PLAIN_HIT_GAP_SEC,
   computeBossDamage,
@@ -229,6 +230,7 @@ import {
 } from '../sim/loot';
 import {
   buildKettleFloorEncounter,
+  canStartAtKettleFloor,
   DEEP_KETTLE_SPEC,
   getKettleFloorScaling,
   isKettleBossFloor,
@@ -239,6 +241,15 @@ import {
   KETTLE_MUTATORS,
   type KettleMutator,
 } from '../sim/deepKettle';
+import {
+  canToggleNightfall,
+  getNightfallMobDamageMult,
+  getNightfallStatsDelta,
+  isHeroInLanternLight,
+  isNightfallSupportedArea,
+  NIGHTFALL_MODIFIERS,
+  type NightLightSource,
+} from '../sim/nightfall';
 import { createHintState } from '../sim/hints';
 import { addKey, CHESTS, rollKeyDrop } from '../sim/chests';
 import { getItemLook, isCollectible, PAIR_POWER, SET_MAP } from '../sim/relics';
@@ -390,6 +401,7 @@ import { OffscreenCuller } from './offscreen';
 import { VfxManager } from './vfxManager';
 import { findFreeRow, getReadSec, guessLabelWidth } from './labelSpots';
 import { CozyWeatherOverlay } from './weather';
+import { NightfallOverlay } from './nightfallOverlay';
 import { buildAct1World, type WorldDynamicVisuals } from './worldBuilder';
 import { buildKettleStairs, type KettleInteriorControls } from './kettleVisuals';
 
@@ -434,6 +446,8 @@ export interface GameBridge {
   resetSave: () => void;
   saveGameNow: () => { ok: boolean; slotName: string };
   saveGameAs: (name: string) => { ok: boolean; slotName: string };
+  toggleNightfall: () => void;
+  enterDeepKettle: (startFloor?: number) => void;
   exportSaveJson: () => string;
   importSaveJson: (rawText: string) => { ok: boolean; message: string };
   setHints: (on: boolean) => void;
@@ -457,6 +471,7 @@ interface HearthboundCanvasProps {
   /** Esc, outside of cutscenes. */
   onEscape: () => void;
   onToggleDrawer: (drawer: 'character' | 'talents' | 'acts' | 'camp' | 'rowan' | 'stash' | 'orin' | 'travel' | 'quests' | ResidentId | null) => void;
+  onOpenKettleModal?: () => void;
 }
 
 const BAG_MAX = BAG_MAX_SLOTS;
@@ -554,10 +569,11 @@ interface DelayedPulse {
 const LAST_LIGHT_BELOW = 0.3;
 const LAST_LIGHT_COOLDOWN_SEC = 60;
 
-export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onEscape, onToggleDrawer }: HearthboundCanvasProps) {
+export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onEscape, onToggleDrawer, onOpenKettleModal }: HearthboundCanvasProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const hudCallbackRef = useRef(onHudUpdate);
   const toggleDrawerRef = useRef(onToggleDrawer);
+  const openKettleModalRef = useRef(onOpenKettleModal);
   const pausedRef = useRef(paused);
   const onTitleRef = useRef(onTitle);
   const escapeRef = useRef(onEscape);
@@ -566,6 +582,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
   onTitleRef.current = onTitle;
   escapeRef.current = onEscape;
   toggleDrawerRef.current = onToggleDrawer;
+  openKettleModalRef.current = onOpenKettleModal;
 
   useEffect(() => {
     const host = hostRef.current;
@@ -735,7 +752,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
       );
 
       const weather = new CozyWeatherOverlay(pixiApp.screen.width, pixiApp.screen.height);
-      pixiApp.stage.addChild(world, grottoVignette, weather.container);
+      const nightfallOverlay = new NightfallOverlay(pixiApp.screen.width, pixiApp.screen.height);
+      pixiApp.stage.addChild(world, nightfallOverlay.container, grottoVignette, weather.container);
 
       // Persistent RPG state
       let rpg: PersistentRpgState = loadRpgState();
@@ -868,6 +886,34 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
 
       const camera = { x: heroState.x, y: heroState.y };
 
+      const getActiveNightLights = (): NightLightSource[] => {
+        const out: NightLightSource[] = [{ x: heroState.x, y: heroState.y - 24, radius: 165 }];
+        if (currentArea === 'overworld') {
+          out.push({ x: CAMPFIRE_POS.x, y: CAMPFIRE_POS.y, radius: 335 });
+          out.push({ x: KETTLE_HATCH_ACT1_POS.x, y: KETTLE_HATCH_ACT1_POS.y, radius: 115 });
+          if (waystoneLit) out.push({ x: WAYSTONE_POS.x, y: WAYSTONE_POS.y, radius: 155 });
+          for (const lan of roadLanterns) {
+            if (lan.lit) out.push({ x: lan.x, y: lan.y, radius: NIGHTFALL_MODIFIERS.lanternLightRadius });
+          }
+          for (const w of LASTING_WAYSTONES) {
+            if (w.act === 1 && rpg.foundWaystones.includes(w.id)) out.push({ x: w.pos.x, y: w.pos.y, radius: 155 });
+          }
+        } else if (currentArea === 'act2_overworld') {
+          out.push({ x: DRY_PIER_POS.x, y: DRY_PIER_POS.y, radius: 350 });
+          out.push({ x: KETTLE_HATCH_ACT2_POS.x, y: KETTLE_HATCH_ACT2_POS.y, radius: 115 });
+          if (act2WaystoneLit) out.push({ x: ACT2_WAYSTONE_POS.x, y: ACT2_WAYSTONE_POS.y, radius: 155 });
+          for (const lan of act2RoadLanterns) {
+            if (lan.lit) out.push({ x: lan.x, y: lan.y, radius: NIGHTFALL_MODIFIERS.lanternLightRadius });
+          }
+          for (const w of LASTING_WAYSTONES) {
+            if (w.act === 2 && rpg.foundWaystones.includes(w.id)) out.push({ x: w.pos.x, y: w.pos.y, radius: 155 });
+          }
+        }
+        return out;
+      };
+
+      const isNightfallHere = () => Boolean(rpg.nightfallMode) && isNightfallSupportedArea(currentArea);
+
       const getStats = () => {
         const base = applyMeal(
           applyBlessing(
@@ -886,15 +932,21 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           ),
           rpg.camp.meal,
         );
+        let haste = base.haste;
+        let magicFind = base.magicFind;
         if (currentArea === 'deep_kettle' && kettleFloor > 0) {
           const kScale = getKettleFloorScaling(kettleFloor);
-          return {
-            ...base,
-            haste: Math.min(0.65, base.haste + kettleMutator.bonusHaste),
-            magicFind: base.magicFind + kScale.magicFindBonus,
-          };
+          haste = Math.min(0.65, haste + kettleMutator.bonusHaste);
+          magicFind += kScale.magicFindBonus;
         }
-        return base;
+        if (isNightfallHere()) {
+          const worldLights = getActiveNightLights().slice(1);
+          const inLight = isHeroInLanternLight(heroState, worldLights);
+          const nf = getNightfallStatsDelta(true, inLight);
+          haste = Math.min(0.65, haste + nf.hasteBonus);
+          magicFind += nf.magicFindBonus;
+        }
+        return haste === base.haste && magicFind === base.magicFind ? base : { ...base, haste, magicFind };
       };
 
       const getTierCfg = () => WORLD_TIERS[rpg.worldTier];
@@ -1366,10 +1418,16 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         pushHud();
       }
 
-      function enterDeepKettle() {
+      function enterDeepKettle(startFloor?: number) {
+        const best = rpg.deepKettle?.bestFloor ?? 0;
+        if (startFloor === undefined && best >= 5 && openKettleModalRef.current) {
+          openKettleModalRef.current();
+          return;
+        }
+        const chosen = startFloor !== undefined && canStartAtKettleFloor(startFloor, best) ? startFloor : 1;
         kettleReturnAct = activeAct;
         kettleSeed = createRunSeed();
-        startKettleFloor(1);
+        startKettleFloor(chosen);
       }
 
       function exitDeepKettle() {
@@ -1589,17 +1647,27 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         receiveItem(item, x, y);
       }
 
-      function damageHero(rawAmount: number, sourceName: string, opts?: { isPoison?: boolean; bypassWard?: boolean }) {
+      function damageHero(
+        rawAmount: number,
+        sourceName: string,
+        opts?: { isPoison?: boolean; bypassWard?: boolean; isBossGroundAttack?: boolean; prevOffBalanceHits?: number },
+      ) {
         if (finale || devTuning.godMode) return;
         lastHurtAt = elapsed;
         const stats = getStats();
         const boarMult = !opts?.bypassWard && stats.passives.has('boarhide_ward') ? 0.85 : 1.0;
         const classMit = !opts?.bypassWard ? stats.damageTakenMult : 1.0;
-        const rallyMult = !opts?.bypassWard && heroState.ironbarkWardTimer > 0 ? 0.7 : 1.0;
+        const rallyMult = computeWardMitigationMult(
+          !opts?.bypassWard && heroState.ironbarkWardTimer > 0,
+          Boolean(opts?.isBossGroundAttack),
+          opts?.prevOffBalanceHits ?? 0,
+          rpg.worldTier,
+        );
         const titanMult =
           !opts?.bypassWard && ultimateState?.spellId === 'worldtree_titan' ? 0.4 : 1.0;
+        const nightMult = !opts?.isPoison ? getNightfallMobDamageMult(isNightfallHere()) : 1.0;
         const mercy = getNewHeroMercy(rpg.level, rpg.worldTier);
-        const amount = Math.max(2, Math.round(rawAmount * boarMult * classMit * rallyMult * titanMult * mercy));
+        const amount = Math.max(2, Math.round(rawAmount * boarMult * classMit * rallyMult * titanMult * nightMult * mercy));
         heroState.hp = Math.max(0, heroState.hp - amount);
         heroState.hurtFlash = 0.2;
         if (!opts?.isPoison) {
@@ -1693,10 +1761,11 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           damageHero(amount, sourceName);
           return;
         }
-        const mult = getOffBalanceMult(offBalanceHits, rpg.worldTier);
+        const prevHits = offBalanceHits;
+        const mult = getOffBalanceMult(prevHits, rpg.worldTier);
         offBalanceHits += 1;
         offBalanceTimer = OFF_BALANCE_SEC;
-        damageHero(amount * mult, sourceName);
+        damageHero(amount * mult, sourceName, { isBossGroundAttack: true, prevOffBalanceHits: prevHits });
         if (mult > 1 && !heroFell) spawnFloatingText(heroState.x, heroState.y - 128, 'Off balance! Keep dodging', '#ffb37a', false);
       }
 
@@ -3360,8 +3429,14 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           cozyAudio.playDefeatChime();
 
           rpg.totalKills += 1;
+          const nightKill = isNightfallHere();
+          if (nightKill) {
+            rpg.nightfallKills = (rpg.nightfallKills ?? 0) + 1;
+            const bonusDust = mob.isElite ? 4 : 1;
+            rpg.hearthDust += bonusDust;
+          }
           rpg.codex = recordCodexKill(rpg.codex, mob.kind);
-          noteDeeds(getFightDeeds(mob, rpg.worldTier, lastHurtAt < (fightSince.get(mob.id) ?? elapsed)));
+          noteDeeds(getFightDeeds(mob, rpg.worldTier, lastHurtAt < (fightSince.get(mob.id) ?? elapsed), Boolean(rpg.nightfallMode)));
           const filled = getPageJustFilled(rpg.codex, mob.kind);
           if (filled) {
             const inChapter = getChapterProgress(rpg.codex, filled.chapter);
@@ -3572,7 +3647,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
                 bossKind: mob.kind,
                 actNumber: inAct2 ? 2 : 1,
                 magicFind: stats.magicFind,
-                epicChanceMult: tierCfg.epicChanceMult,
+                epicChanceMult: tierCfg.epicChanceMult * (isNightfallHere() ? NIGHTFALL_MODIFIERS.epicChanceMult : 1),
                 pityBonus: mob.isElite && d === 0 ? getBossPityBonus(rpg.bossEpicPity ?? 0) : 0,
                 rng,
                 idSeed: `${Date.now()}-${lootSeq++}`,
@@ -5115,6 +5190,28 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           pushHud();
           return { ok: true, slotName: res.slot.name };
         },
+        toggleNightfall: () => {
+          if (!canToggleNightfall(currentArea, heroState)) {
+            cozyAudio.playTelegraphWarn();
+            setStatus('🌙 Visit Campfire Sanctuary or The Dry Pier to shift between Day & Nightfall!');
+            pushHud();
+            return;
+          }
+          rpg.nightfallMode = !rpg.nightfallMode;
+          nightfallOverlay.setActive(isNightfallHere());
+          cozyAudio.playWaystoneLight();
+          spawnRing(heroState.x, heroState.y - 16, 120, rpg.nightfallMode ? 0x6b7cff : 0xffe082, 0.55);
+          setStatus(
+            rpg.nightfallMode
+              ? '🌙 Nightfall descends! Foes hit harder (+15% dmg), lit road lanterns grant +10% Haste, & loot odds soar (+25% MF, 1.25× Epics)!'
+              : '☀️ Dawn breaks over the wood — returning to calm daytime exploration.',
+          );
+          persist();
+          pushHud();
+        },
+        enterDeepKettle: (startFloor) => {
+          enterDeepKettle(startFloor ?? 1);
+        },
         exportSaveJson: () => {
           captureStateSnapshot();
           return exportSaveBackupJson(rpg);
@@ -5412,7 +5509,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         if (e.button === 2) rightMouseHeld = false;
       };
 
-      const onResize = () => weather.resize(pixiApp.screen.width, pixiApp.screen.height);
+      const onResize = () => {
+        weather.resize(pixiApp.screen.width, pixiApp.screen.height);
+        nightfallOverlay.resize(pixiApp.screen.width, pixiApp.screen.height);
+      };
 
       window.addEventListener('keydown', onKeyDown);
       window.addEventListener('keyup', onKeyUp);
@@ -5728,6 +5828,12 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
             mutatorIcon: kettleMutator.icon,
             mutatorText: kettleMutator.text,
             foesLeft: currentArea === 'deep_kettle' ? activeArea.mobs.filter((m) => m.alive && !m.isDummy).length : 0,
+          },
+          nightfall: {
+            active: Boolean(rpg.nightfallMode),
+            inLanternLight: isNightfallHere() && isHeroInLanternLight(heroState, getActiveNightLights().slice(1)),
+            canToggleHere: canToggleNightfall(currentArea, heroState),
+            nightfallKills: rpg.nightfallKills ?? 0,
           },
           finale: finale
             ? {
@@ -7672,6 +7778,15 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         spellLooks.step(dt);
 
         if (isOverworldArea(currentArea)) weather.update(dt, elapsed);
+        const nfOn = isNightfallHere();
+        nightfallOverlay.setActive(nfOn);
+        if (nfOn) {
+          const lights = getActiveNightLights();
+          nightfallOverlay.update(world.x, world.y, lights, elapsed, pixiApp.screen.width, pixiApp.screen.height);
+          if (heroState.hp > 0 && heroState.hp < stats.maxHp && isHeroInLanternLight(heroState, lights.slice(1))) {
+            heroState.hp = Math.min(stats.maxHp, heroState.hp + stats.maxHp * NIGHTFALL_MODIFIERS.lanternLitRegenPctPerSec * dt);
+          }
+        }
         entityLayer.sortableChildren = true;
 
         hudSyncAccum += dt;

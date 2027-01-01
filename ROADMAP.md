@@ -39,7 +39,7 @@ Still open:
 - [x] **Veyra was the softest boss.** She aims ahead now; standing still against her on Adventurer costs half the
       Knight's health and nearly all of the Warden's.
 - [x] **Act 1 bosses** are retuned like Act 2's, Old Grumblepaw included.
-- [ ] **A Knight** can still scrape past some bosses standing still, using flasks and Shield Bash.
+- [x] **A Knight** can still scrape past some bosses standing still, using flasks and Shield Bash. (done 2027-01-01: `computeWardMitigationMult` cracks Ward on repeated Off-Balance boss ground hits on Adventurer/Heroic)
 - [x] **Regular Act 2 foes** were far too soft (packs died in 1 to 2 seconds). Retuned with `ACT2_TOUGHNESS`.
 - [ ] Play it by hand: the fights were tuned with a bot that dodges 88% of warned attacks.
 
@@ -121,7 +121,7 @@ More ideas, to take in this order once everything above is done ("anything else 
 - [x] **E. A bestiary.** (done 2027-01-01, ahead of D because it deepens what is there) Each foe fills in a page with a drawing, a joke and a tip, and a
       full chapter gives a small reward. Losing to a foe gives its tip away at once.
 - [x] **F. Deeds and titles.** (done 2027-01-01) "Never touched by Marcus", "Badger's Friend", worn under the hero's name.
-- [ ] **G. Night falls.** After dark, a tougher version of each act: other foes awake, lanterns matter, better odds.
+- [x] **G. Night falls.** (done 2027-01-01) After dark, a tougher version of each act (`src/sim/nightfall.ts`, `src/render/nightfallOverlay.ts`): toggleable at Campfire Sanctuary or The Dry Pier, deep twilight veil with golden lantern light pools & fireflies, +10% Haste & regen inside lit lamp pools, +15% foe damage, +25% MF & 1.25× Epic odds, plus Nightfall Deeds & Midnight Lantern Mantle look.
 - [ ] **H. A quest for each class.** Three short stories about who the hero was before the campfire, each ending in a
       look for their weapon.
 - [ ] **I. Falling stars.** Now and then a star lands somewhere on the map. Whoever reaches it first, hero or elite, keeps it.

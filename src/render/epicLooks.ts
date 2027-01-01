@@ -246,6 +246,14 @@ export class EpicLooks {
         .fill({ color })
         .stroke({ color: accent, width: 2.2, join: 'round' });
       g.moveTo(cx + 12, cy - 12).quadraticCurveTo(cx + 25, cy - 26, cx + 28, cy - 14).stroke({ color: 0xf7f2e6, width: 3.5, cap: 'round' });
+      return;
+    }
+    if (id === 'tmog_soot_crown') {
+      const g = this.front;
+      g.poly([cx - 17, cy + 5, cx - 16, cy - 9, cx - 7, cy - 2, cx, cy - 13, cx + 7, cy - 2, cx + 16, cy - 9, cx + 17, cy + 5])
+        .fill({ color })
+        .stroke({ color: accent, width: 2.2, join: 'round' });
+      g.circle(cx, cy - 13, 3.6 + Math.sin(time * 5) * 0.8).fill({ color: accent, alpha: 0.95 });
     }
   }
 
@@ -256,7 +264,13 @@ export class EpicLooks {
     const sway = Math.sin(time * 3.2) * 5;
 
     // Flowing Robes, Heavy Armor & Cloaks (back cape + ornate shoulders + chest emblem!)
-    if (id === 'tmog_cinder_robes' || id === 'tmog_bulwark_plate' || id === 'tmog_starlight_cloak') {
+    if (
+      id === 'tmog_cinder_robes' ||
+      id === 'tmog_bulwark_plate' ||
+      id === 'tmog_starlight_cloak' ||
+      id === 'tmog_midnight_mantle' ||
+      id === 'tmog_boilerplate_mantle'
+    ) {
       const topY = body.cloakTopY;
       // Billowing cape/robe silhouette behind the hero
       this.behind

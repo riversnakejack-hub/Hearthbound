@@ -19,11 +19,11 @@ export const ACT2_WIDTH = 4600;
 export const ACT2_HEIGHT = FRONTIER_HEIGHT;
 
 export const DRY_PIER_POS: Vec2 = { x: 460, y: 1500 };
-export const ACT2_SKIFF_POS: Vec2 = { x: 295, y: 1500 };
-export const ORIN_NPC_POS: Vec2 = { x: 375, y: 1410 };
-export const ACT2_ROWAN_POS: Vec2 = { x: 540, y: 1410 };
-export const ACT2_STASH_POS: Vec2 = { x: 565, y: 1570 };
-export const ACT2_DUMMY_POS: Vec2 = { x: 660, y: 1625 };
+export const ACT2_SKIFF_POS: Vec2 = { x: 205, y: 1500 };
+export const ORIN_NPC_POS: Vec2 = { x: 350, y: 1355 };
+export const ACT2_ROWAN_POS: Vec2 = { x: 565, y: 1355 };
+export const ACT2_STASH_POS: Vec2 = { x: 645, y: 1585 };
+export const ACT2_DUMMY_POS: Vec2 = { x: 740, y: 1695 };
 export const ACT2_WAYSTONE_POS: Vec2 = { x: 1340, y: 840 };
 export const BELL_SHRINE_POS: Vec2 = { x: 2180, y: 740 };
 export const BELFRY_GATE_X = 3680;
@@ -42,7 +42,7 @@ export interface Act2ZoneClearing {
 }
 
 export const ACT2_CLEARINGS: readonly Act2ZoneClearing[] = [
-  { id: 'dry_pier', name: 'The Dry Pier', levelLabel: 'Act 2 Safe Hub', x: 460, y: 1500, radius: 310, groundTint: 0x2a3b42 },
+  { id: 'dry_pier', name: 'The Dry Pier', levelLabel: 'Act 2 Safe Hub', x: 460, y: 1500, radius: 390, groundTint: 0x2a3b42 },
   { id: 'drowned_causeway', name: 'Drowned Causeway', levelLabel: 'Zone 2A · Lv 11–13', x: 1350, y: 880, radius: 470, groundTint: 0x213d44 },
   { id: 'moss_cloister', name: 'Moss-Choked Cloister', levelLabel: 'Zone 2B · Lv 13–15', x: 2240, y: 760, radius: 480, groundTint: 0x23423c },
   { id: 'amber_mire', name: 'The Amber Mire', levelLabel: 'Zone 2C · Lv 15–17', x: 1850, y: 2180, radius: 520, groundTint: 0x274033 },

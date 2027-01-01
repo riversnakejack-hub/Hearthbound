@@ -16,8 +16,8 @@ describe('deeds and titles', () => {
   it('can be won, every one of them', () => {
     const inFights = [
       ...getFightDeeds({ kind: 'grumble_bear', tier: 'miniboss' }, 'cozy', true),
-      ...getFightDeeds(marcus, 'heroic', true),
-      ...getFightDeeds({ kind: 'bellkeeper_sentinel', tier: 'actboss' }, 'heroic', true),
+      ...getFightDeeds(marcus, 'heroic', true, true),
+      ...getFightDeeds({ kind: 'bellkeeper_sentinel', tier: 'actboss' }, 'heroic', true, true),
     ];
     for (const deed of DEEDS) expect(inFights.includes(deed.id) || getDeedCount(createDefaultSaveState(), deed.id) !== null, deed.id).toBe(true);
   });

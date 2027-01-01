@@ -18,7 +18,11 @@ export type DeedId =
   | 'camp_friend'
   | 'broom'
   | 'once_more'
-  | 'old_hand';
+  | 'old_hand'
+  | 'night_walker'
+  | 'night_boss_slayer'
+  | 'kettle_delver'
+  | 'abyssal_brewer';
 
 export interface Deed {
   id: DeedId;
@@ -50,4 +54,8 @@ export const DEEDS: readonly Deed[] = [
   { id: 'broom', title: 'Broom of the Pinewood', task: 'Beat 1000 foes' },
   { id: 'once_more', title: 'Once More Around', task: 'Clear an act completely 5 times' },
   { id: 'old_hand', title: 'Old Hand', task: 'Reach level 20' },
+  { id: 'night_walker', title: 'Lantern in the Dark', task: 'Defeat 50 foes during Nightfall' },
+  { id: 'night_boss_slayer', title: 'Moonlit Victor', task: 'Defeat Marcus or the Bellkeeper during Nightfall' },
+  { id: 'kettle_delver', title: 'Kettle Delver', task: 'Clear Floor 5 of The Deep Kettle' },
+  { id: 'abyssal_brewer', title: 'Abyssal Brewer', task: 'Clear Floor 10 of The Deep Kettle' },
 ];

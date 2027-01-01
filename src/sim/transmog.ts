@@ -11,7 +11,7 @@ const VALID_SLOTS: readonly GearSlot[] = ['weapon', 'helm', 'chest', 'boots', 't
 export function getUnlockedTransmogs(
   state: Pick<
     PersistentRpgState,
-    'level' | 'act1Completed' | 'act2Completed' | 'codex' | 'equipped' | 'bag' | 'stash'
+    'level' | 'act1Completed' | 'act2Completed' | 'codex' | 'equipped' | 'bag' | 'stash' | 'deepKettle' | 'nightfallKills'
   >,
 ): LookId[] {
   const unlocked = new Set<LookId>();
@@ -58,6 +58,15 @@ export function getUnlockedTransmogs(
   }
   if (state.act2Completed || (state.codex.killsByKind.bellkeeper_sentinel ?? 0) > 0) {
     unlocked.add('tmog_choir_halo');
+  }
+  if ((state.nightfallKills ?? 0) >= 50) {
+    unlocked.add('tmog_midnight_mantle');
+  }
+  if ((state.deepKettle?.bestFloor ?? 0) >= 5) {
+    unlocked.add('tmog_soot_crown');
+  }
+  if ((state.deepKettle?.bestFloor ?? 0) >= 10) {
+    unlocked.add('tmog_boilerplate_mantle');
   }
 
   return ALL_LOOK_IDS.filter((id) => unlocked.has(id));

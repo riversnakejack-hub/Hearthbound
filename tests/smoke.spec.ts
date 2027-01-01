@@ -160,3 +160,38 @@ test('Act 2: Sunken Lantern Ruins travel, Tinker-Smith Orin forging & rune socke
 
   expect(errors).toEqual([]);
 });
+
+test('Multi-slot named Level 1 character creation, Nightfall toggle, and Pause Save Now work with zero errors', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text());
+  });
+  page.on('pageerror', (err) => errors.push(err.message));
+
+  await page.goto('/');
+  await expect(page.locator('canvas')).toBeVisible({ timeout: 10_000 });
+
+  await page.getByRole('textbox', { name: /New Save Name/i }).fill('Knight E2E');
+  await page.getByRole('group', { name: /Starting World Tier/i }).getByRole('button', { name: /Adventurer/i }).click();
+  await page.getByRole('button', { name: /Ironbark Knight/i }).click();
+
+  await expect(page.getByText('Knight E2E')).toBeVisible();
+  await expect(page.getByRole('toolbar', { name: /Spell Action Bar/i })).toBeVisible();
+
+  // Toggle Nightfall mode from Campfire Sanctuary
+  const nightBtn = page.getByRole('button', { name: /☀️ Day/i });
+  await nightBtn.click();
+  await expect(page.getByRole('button', { name: /🌙 Night/i })).toBeVisible();
+  await expect(page.getByText(/Lantern-Lit/i)).toBeVisible();
+
+  // Open Pause Menu and manually Save Now
+  await page.keyboard.press('Escape');
+  const pauseMenu = page.getByRole('dialog', { name: /Game Paused/i });
+  await expect(pauseMenu).toBeVisible();
+  await pauseMenu.getByRole('button', { name: /Save Now/i }).click();
+  await expect(pauseMenu.getByText(/Saved “Knight E2E”/i)).toBeVisible();
+
+  expect(errors).toEqual([]);
+});

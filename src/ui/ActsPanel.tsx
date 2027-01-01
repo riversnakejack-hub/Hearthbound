@@ -8,10 +8,11 @@ interface ActsPanelProps {
   onClose: () => void;
   onSwitchClass: (classId: ClassId) => void;
   onTravelAct: (act: ActId) => void;
+  onToggleNightfall: () => void;
   onResetSave: () => void;
 }
 
-export function ActsPanel({ hud, onClose, onSwitchClass, onTravelAct, onResetSave }: ActsPanelProps) {
+export function ActsPanel({ hud, onClose, onSwitchClass, onTravelAct, onToggleNightfall, onResetSave }: ActsPanelProps) {
   return (
     <aside className="hb-drawer hb-drawer-right" aria-label="Acts & World Codex">
       <div className="hb-drawer-head">
@@ -25,6 +26,20 @@ export function ActsPanel({ hud, onClose, onSwitchClass, onTravelAct, onResetSav
       </div>
 
       <HelpTip topic="map" />
+
+      <div className={`hb-nightfall-card ${hud.nightfall.active ? 'is-night' : ''}`}>
+        <div>
+          <strong>{hud.nightfall.active ? '🌙 Nightfall Active' : '☀️ Daytime Expedition'}</strong>
+          <p>
+            {hud.nightfall.active
+              ? 'Road lanterns carve warm +10% Haste safe pools through the dark · +25% MF · 1.25× Epics · +15% foe dmg.'
+              : 'Shift to twilight at Campfire Sanctuary or The Dry Pier for glowing lantern pools and richer loot.'}
+          </p>
+        </div>
+        <button type="button" className="hb-mini-btn is-play" onClick={onToggleNightfall}>
+          {hud.nightfall.active ? '☀️ Return to Day' : '🌙 Begin Nightfall'}
+        </button>
+      </div>
 
       <div className="hb-acts-list">
         {ACTS.map((act) => {

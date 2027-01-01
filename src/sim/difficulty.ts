@@ -126,6 +126,24 @@ export function getOffBalanceMult(recentHits: number, tier: WorldTier): number {
   return 1 + Math.min(OFF_BALANCE_MAX_STACKS, recentHits) * WORLD_TIERS[tier].offBalanceStep;
 }
 
+/**
+ * Ironbark Ward (-30% dmg) always guards against regular melee & Cozy hits,
+ * but eating repeated warned boss ground attacks on Adventurer/Heroic cracks the ward
+ * so Knight still has to dodge heavy telegraphs instead of face-tanking them.
+ */
+export function computeWardMitigationMult(
+  wardActive: boolean,
+  isBossGroundAttack: boolean,
+  offBalanceHits: number,
+  tier: WorldTier,
+): number {
+  if (!wardActive) return 1;
+  if (!isBossGroundAttack || tier === 'cozy' || offBalanceHits <= 0) return 0.7;
+  // 1st consecutive boss ground hit while already Off-Balance: half ward (-15%); 2nd+: ward cracked (0%)
+  if (offBalanceHits === 1) return tier === 'heroic' ? 0.9 : 0.85;
+  return 1;
+}
+
 const HEROIC_AFFIXES: ReadonlyArray<{ id: 'swift' | 'venomous' | 'ember_ringed'; label: string }> = [
   { id: 'swift', label: 'Swift' },
   { id: 'venomous', label: 'Venomous' },

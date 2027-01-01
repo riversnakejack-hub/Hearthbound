@@ -10,6 +10,7 @@ import {
   stepSpellQueue,
 } from './combatFeel';
 import { createDefaultSaveState } from './save';
+import { computeWardMitigationMult } from './difficulty';
 
 describe('combatFeel — spell queue, hit-stop, and save backup codec', () => {
   it('queues a spell within the input buffer and expires cleanly after the window', () => {
@@ -55,5 +56,16 @@ describe('combatFeel — spell queue, hit-stop, and save backup codec', () => {
 
     expect(parseSaveBackupJson('{broken json').ok).toBe(false);
     expect(parseSaveBackupJson(JSON.stringify({ version: 99 })).ok).toBe(false);
+  });
+
+  it('keeps Ironbark Ward sturdy on Cozy/regular hits while cracking on consecutive boss ground hits on Adventurer/Heroic', () => {
+    expect(computeWardMitigationMult(false, true, 0, 'heroic')).toBe(1);
+    expect(computeWardMitigationMult(true, false, 3, 'heroic')).toBe(0.7);
+    expect(computeWardMitigationMult(true, true, 3, 'cozy')).toBe(0.7);
+    expect(computeWardMitigationMult(true, true, 0, 'adventurer')).toBe(0.7);
+    expect(computeWardMitigationMult(true, true, 1, 'adventurer')).toBe(0.85);
+    expect(computeWardMitigationMult(true, true, 2, 'adventurer')).toBe(1);
+    expect(computeWardMitigationMult(true, true, 1, 'heroic')).toBe(0.9);
+    expect(computeWardMitigationMult(true, true, 2, 'heroic')).toBe(1);
   });
 });

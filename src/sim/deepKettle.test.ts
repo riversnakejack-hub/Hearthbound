@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { EPIC_LOOKS } from '../data/epicLooks';
 import {
   buildKettleFloorEncounter,
+  canStartAtKettleFloor,
   getKettleFloorScaling,
+  getUnlockedKettleCheckpoints,
   isKettleBossFloor,
   KETTLE_MUTATORS,
   sanitizeDeepKettle,
@@ -36,6 +38,14 @@ describe('The Deep Kettle (Endless Dungeon) + Boss Pity + 3 New Boss Epics', () 
     expect(f5.mobs[0].isElite).toBe(true);
     expect(f5.mobs[0].heroicAffix).toBeDefined();
     expect(f5.chests.length).toBeGreaterThanOrEqual(1);
+
+    // Checkpoint floor starts unlock every 5 floors cleared
+    expect(getUnlockedKettleCheckpoints(0)).toEqual([1]);
+    expect(getUnlockedKettleCheckpoints(4)).toEqual([1]);
+    expect(getUnlockedKettleCheckpoints(5)).toEqual([1, 5]);
+    expect(getUnlockedKettleCheckpoints(12)).toEqual([1, 5, 10]);
+    expect(canStartAtKettleFloor(5, 5)).toBe(true);
+    expect(canStartAtKettleFloor(10, 5)).toBe(false);
   });
 
   it('persists deepKettle bestFloor & bossEpicPity cleanly through Zod save migration', () => {

@@ -31,6 +31,7 @@ import { createStoryQuestState } from './sim/storyQuests';
 import {
   createNewCharacterSlot,
   deleteSaveSlot,
+  getActiveSaveSlot,
   loadSaveVault,
   loadSlotIntoActive,
   renameSaveSlot,
@@ -45,6 +46,7 @@ import { ActsPanel } from './ui/ActsPanel';
 import { CampfireHubPanel } from './ui/CampfireHubPanel';
 import { CharacterPanel } from './ui/CharacterPanel';
 import { FinaleOverlay } from './ui/FinaleOverlay';
+import { KettleModal } from './ui/KettleModal';
 import { OrinForgePanel } from './ui/OrinForgePanel';
 import { HintCard } from './ui/HintCard';
 import { PauseMenu } from './ui/PauseMenu';
@@ -184,6 +186,12 @@ const INITIAL_HUD: HeroHudSnapshot = {
     mutatorText: '',
     foesLeft: 0,
   },
+  nightfall: {
+    active: false,
+    inLanternLight: false,
+    canToggleHere: true,
+    nightfallKills: 0,
+  },
   finale: null,
   statusMessage: 'Loading Act 1: Misty Pinewood...',
 };
@@ -196,6 +204,7 @@ export function App() {
   const [drawer, setDrawer] = useState<ActiveDrawer>(null);
   const [showTitle, setShowTitle] = useState(true);
   const [pauseOpen, setPauseOpen] = useState(false);
+  const [kettleModalOpen, setKettleModalOpen] = useState(false);
   const canPause = !showTitle && !hud.finale?.locked;
   const paused = pauseOpen && canPause;
   const bridgeRef = useRef<GameBridge | null>(null);
@@ -309,6 +318,15 @@ export function App() {
     return res ?? { ok: false, slotName: '' };
   }, [refreshVault]);
 
+  const handleToggleNightfall = useCallback(() => {
+    bridgeRef.current?.toggleNightfall();
+  }, []);
+
+  const handleStartKettleFloor = useCallback((floor: number) => {
+    setKettleModalOpen(false);
+    bridgeRef.current?.enterDeepKettle(floor);
+  }, []);
+
   const handleSaveAs = useCallback(
     (name: string) => {
       const res = bridgeRef.current?.saveGameAs(name);
@@ -345,7 +363,8 @@ export function App() {
   }, [refreshVault]);
   const handleResume = useCallback(() => setPauseOpen(false), []);
   const handleEscape = () => {
-    if (paused) handleResume();
+    if (kettleModalOpen) setKettleModalOpen(false);
+    else if (paused) handleResume();
     else if (drawer) setDrawer(null);
     else if (canPause) handlePause();
   };
@@ -377,16 +396,31 @@ export function App() {
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, [canPause, handlePause]);
 
+  useEffect(() => {
+    const onQuickSaveKey = (e: KeyboardEvent) => {
+      if (e.key !== 'F5' || showTitle || paused) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
+      e.preventDefault();
+      handleManualSave();
+    };
+    window.addEventListener('keydown', onQuickSaveKey);
+    return () => window.removeEventListener('keydown', onQuickSaveKey);
+  }, [showTitle, paused, handleManualSave]);
+
+  const activeSaveName = getActiveSaveSlot(vault)?.name ?? null;
+
   return (
     <main className="hb-shell">
       <HearthboundCanvas
         key={sessionKey}
         onHudUpdate={setHud}
         bridgeRef={bridgeRef}
-        paused={paused}
+        paused={paused || kettleModalOpen}
         onTitle={showTitle}
         onEscape={handleEscape}
         onToggleDrawer={handleToggleDrawer}
+        onOpenKettleModal={() => setKettleModalOpen(true)}
       />
 
       <FinaleOverlay hud={hud} onContinue={handleContinueFinale} onSkip={handleSkipFinale} onChoose={handleChooseEnding} />
@@ -395,9 +429,12 @@ export function App() {
         <>
           <UnitFrames
             hud={hud}
+            activeSaveName={activeSaveName}
             muted={sound.muted}
             activeDrawer={drawer}
             onPause={handlePause}
+            onQuickSave={handleManualSave}
+            onToggleNightfall={handleToggleNightfall}
             onToggleDrawer={handleToggleDrawer}
             onBrewTea={handleBrewTea}
             onSwitchClass={handleSwitchClass}
@@ -500,7 +537,17 @@ export function App() {
               onClose={() => setDrawer(null)}
               onSwitchClass={handleSwitchClass}
               onTravelAct={handleTravelAct}
+              onToggleNightfall={handleToggleNightfall}
               onResetSave={handleResetSave}
+            />
+          )}
+
+          {kettleModalOpen && (
+            <KettleModal
+              bestFloor={hud.deepKettle.bestFloor}
+              totalFloorsCleared={hud.deepKettle.totalFloorsCleared}
+              onStartFloor={handleStartKettleFloor}
+              onClose={() => setKettleModalOpen(false)}
             />
           )}
 

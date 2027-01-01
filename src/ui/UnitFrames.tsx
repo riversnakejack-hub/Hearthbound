@@ -14,9 +14,12 @@ export type ActiveDrawer = 'character' | 'talents' | 'acts' | 'camp' | 'rowan' |
 
 interface UnitFramesProps {
   hud: HeroHudSnapshot;
+  activeSaveName: string | null;
   muted: boolean;
   activeDrawer: ActiveDrawer;
   onPause: () => void;
+  onQuickSave: () => void;
+  onToggleNightfall: () => void;
   onToggleDrawer: (drawer: Exclude<ActiveDrawer, null>) => void;
   onBrewTea: (teaId: TeaId) => void;
   onSwitchClass: (classId: ClassId) => void;
@@ -31,9 +34,12 @@ const TEA_ORDER: readonly TeaId[] = ['pine_classic', 'misty_mint', 'spiced_cider
 
 export function UnitFrames({
   hud,
+  activeSaveName,
   muted,
   activeDrawer,
   onPause,
+  onQuickSave,
+  onToggleNightfall,
   onToggleDrawer,
   onBrewTea,
   onSwitchClass,
@@ -59,6 +65,7 @@ export function UnitFrames({
               <span className="hb-level-badge">{hud.level}</span>
               <span className="hb-unit-name">
                 {hud.name}
+                {activeSaveName && <em className="hb-save-tag">{activeSaveName}</em>}
                 {hud.deeds.title && <i className="hb-hero-title">{DEED_MAP[hud.deeds.title].title}</i>}
               </span>
               <div className="hb-class-toggle" role="group" aria-label="Switch Class">
@@ -160,7 +167,27 @@ export function UnitFrames({
                 {WORLD_TIERS[t].badge}
               </button>
             ))}
+            <button
+              type="button"
+              className={`hb-tier-pill-btn hb-night-btn ${hud.nightfall.active ? 'is-active' : ''}`}
+              onClick={onToggleNightfall}
+              title={
+                hud.nightfall.active
+                  ? 'Nightfall Active (+15% foe dmg, +25% MF, 1.25× Epics; lit road lanterns grant +10% Haste). Click at Camp to return to Day.'
+                  : 'Shift to Nightfall at Campfire Sanctuary or The Dry Pier (+25% MF, 1.25× Epics, glowing road lanterns).'
+              }
+            >
+              {hud.nightfall.active ? '🌙 Night' : '☀️ Day'}
+            </button>
           </div>
+
+          {hud.nightfall.active && hud.nightfall.inLanternLight && (
+            <div className="hb-debuff-pill is-lantern-lit" role="status">
+              <span>🏮 Lantern-Lit</span>
+              <strong>+10% Haste</strong>
+              <span className="hb-debuff-tip">Warm glow heals &amp; steadies you</span>
+            </div>
+          )}
 
           {hud.dpsMeter && (
             <div className="hb-frame hb-dps-meter" aria-label="Live DPS Meter">
@@ -342,6 +369,15 @@ export function UnitFrames({
               onClick={() => onToggleDrawer('acts')}
             >
               Acts <kbd>M</kbd>
+            </button>
+            <button
+              type="button"
+              className="hb-mute-btn"
+              onClick={onQuickSave}
+              aria-label="Quick Save"
+              title="Quick Save Now (F5)"
+            >
+              💾
             </button>
             <button
               type="button"

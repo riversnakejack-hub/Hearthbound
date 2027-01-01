@@ -38,6 +38,8 @@ export function createDefaultSaveState(): PersistentRpgState {
     transmog: {},
     deepKettle: { bestFloor: 0, totalFloorsCleared: 0 },
     bossEpicPity: 0,
+    nightfallMode: false,
+    nightfallKills: 0,
     camp: createCampState(),
     treasureMaps: {},
     talents: {},

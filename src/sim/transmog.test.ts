@@ -15,6 +15,8 @@ describe('Wardrobe & Transmog system', () => {
       level: 20,
       act1Completed: true,
       act2Completed: true,
+      nightfallKills: 50,
+      deepKettle: { bestFloor: 10, totalFloorsCleared: 10 },
       codex: { ...lv1.codex, discoveredEpics: [ACT1_CHASE_EPICS[0].name] },
     };
     const unlocked = getUnlockedTransmogs(lv20);

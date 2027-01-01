@@ -150,6 +150,33 @@ export const EXTRA_TRANSMOGS: Record<ExtraTransmogId, EpicLook> = {
     tag: 'Star Trail',
     footprint: 'star',
   },
+  tmog_midnight_mantle: {
+    slot: 'chest',
+    name: 'Midnight Lantern Mantle',
+    color: 0x1d2347,
+    accent: 0xffd56b,
+    text: 'Deep twilight cloak stitched with warm lantern constellations.',
+    unlockHint: 'Defeat 50 foes during Nightfall (Lantern in the Dark)',
+    tag: 'Nightfall Trophy',
+  },
+  tmog_soot_crown: {
+    slot: 'helm',
+    name: 'Soot-Forged Kettle Crown',
+    color: 0x3b2c26,
+    accent: 0xff9a3d,
+    text: 'An ember-rimmed iron kettle coronet forged in the Deep Kettle.',
+    unlockHint: 'Clear Floor 5 of The Deep Kettle',
+    tag: 'Deep Kettle F5',
+  },
+  tmog_boilerplate_mantle: {
+    slot: 'chest',
+    name: 'Abyssal Boilerplate Mantle',
+    color: 0x4f3926,
+    accent: 0x6ff5dd,
+    text: 'Riveted brass steam-pauldrons venting luminous teal Kettle vapor.',
+    unlockHint: 'Clear Floor 10 of The Deep Kettle',
+    tag: 'Deep Kettle F10',
+  },
 };
 
 export const ALL_LOOKS: Record<LookId, EpicLook> = {

@@ -48,7 +48,10 @@ export type ExtraTransmogId =
   | 'tmog_bulwark_plate'
   | 'tmog_starlight_cloak'
   | 'tmog_phoenix_stride'
-  | 'tmog_astral_walk';
+  | 'tmog_astral_walk'
+  | 'tmog_midnight_mantle'
+  | 'tmog_soot_crown'
+  | 'tmog_boilerplate_mantle';
 
 export type LookId = ChasePassiveId | ExtraTransmogId;
 export type TransmogMap = Partial<Record<GearSlot, LookId | 'none'>>;
@@ -804,6 +807,10 @@ export interface PersistentRpgState {
   };
   /** Soft bad-luck protection: boss kills without an Epic add +4% Epic chance (resets on Epic drop). */
   bossEpicPity?: number;
+  /** Roadmap Item G: Nightfall twilight/night expedition mode. */
+  nightfallMode?: boolean;
+  /** Total foes slain while Nightfall mode is active (tracks Nightfall deeds). */
+  nightfallKills?: number;
   /** First-time hints: switched on or not, and which were already shown. */
   hints: HintState;
   /** Fish, tonight's meal, the hunt board and Pemberton's stall. */
@@ -1048,6 +1055,12 @@ export interface HeroHudSnapshot {
     mutatorIcon: string;
     mutatorText: string;
     foesLeft: number;
+  };
+  nightfall: {
+    active: boolean;
+    inLanternLight: boolean;
+    canToggleHere: boolean;
+    nightfallKills: number;
   };
   statusMessage: string | null;
 }
