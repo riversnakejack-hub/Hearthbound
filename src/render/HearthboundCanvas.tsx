@@ -5257,6 +5257,66 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           persist();
           pushHud();
         },
+        grantKeepsakesAndKeys: () => {
+          rpg.keepsakes += 5;
+          rpg.chestKeys = addKey(addKey(addKey(rpg.chestKeys, 'brass'), 'brass'), 'brass');
+          rpg.chestKeys = addKey(addKey(addKey(rpg.chestKeys, 'royal'), 'royal'), 'royal');
+          setStatus('🛠️ Dev: +5 🎗️ Keepsakes, +3 🔑 Brass Keys, +3 👑 Royal Keys');
+          persist();
+          pushHud();
+        },
+        spawnChaseEpic: () => {
+          const dropped = rollGear({
+            itemLevel: Math.max(1, rpg.level),
+            classId: rpg.classId,
+            tier: 'actboss',
+            actNumber: activeAct,
+            magicFind: getStats().magicFind,
+            rng,
+            idSeed: `dev-epic-${Date.now()}-${lootSeq++}`,
+            sourceLabel: 'Dev Console Epic Drop',
+            forcedRarity: 'epic',
+          });
+          spawnGroundLoot(dropped, heroState.x + 28, heroState.y + 24);
+          setStatus(`🛠️ Dev: Dropped ${dropped.name}`);
+          pushHud();
+        },
+        resetCooldowns: () => {
+          for (const k of Object.keys(heroState.cooldowns) as SpellId[]) heroState.cooldowns[k] = 0;
+          heroState.gcdRemaining = 0;
+          heroState.hopCooldown = 0;
+          heroState.hp = getStats().maxHp;
+          setStatus('🛠️ Dev: All spell & Ultimate cooldowns reset + HP restored.');
+          pushHud();
+        },
+        toggleNightfallAnywhere: () => {
+          rpg.nightfallMode = !rpg.nightfallMode;
+          nightfallOverlay.setActive(isNightfallHere());
+          setStatus(rpg.nightfallMode ? '🛠️ Dev: 🌙 Nightfall ON' : '🛠️ Dev: ☀️ Day ON');
+          persist();
+          pushHud();
+        },
+        lightAllLanterns: () => {
+          const list = activeAct === 2 ? act2RoadLanterns : roadLanterns;
+          for (const lan of list) lan.lit = true;
+          if (activeAct === 1) waystoneLit = true;
+          else act2WaystoneLit = true;
+          for (const w of LASTING_WAYSTONES) {
+            if (w.act === activeAct && !rpg.foundWaystones.includes(w.id)) rpg.foundWaystones.push(w.id);
+          }
+          setStatus(`🛠️ Dev: Lit all Act ${activeAct} road lanterns & waystones!`);
+          persist();
+          pushHud();
+        },
+        unlockKettleCheckpoints: () => {
+          rpg.deepKettle = {
+            bestFloor: Math.max(rpg.deepKettle?.bestFloor ?? 0, 10),
+            totalFloorsCleared: Math.max(rpg.deepKettle?.totalFloorsCleared ?? 0, 10),
+          };
+          setStatus('🛠️ Dev: Unlocked Deep Kettle F5 & F10 checkpoints (click Kettle Hatch to test!).');
+          persist();
+          pushHud();
+        },
         levelUp: () => {
           grantXp(xpForLevel(rpg.level));
           persist();

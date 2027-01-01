@@ -9,6 +9,12 @@ export interface DevConsoleActions {
   grantDust: (amount: number) => void;
   grantBrass: (amount: number) => void;
   grantRune: () => void;
+  grantKeepsakesAndKeys: () => void;
+  spawnChaseEpic: () => void;
+  resetCooldowns: () => void;
+  toggleNightfallAnywhere: () => void;
+  lightAllLanterns: () => void;
+  unlockKettleCheckpoints: () => void;
   levelUp: () => void;
   refillFlask: () => void;
   teleportArea: (area: string) => void;
@@ -56,6 +62,12 @@ export function createDevConsoleController(actions: DevConsoleActions): {
     quick.addButton({ title: '+100 Hearth Dust' }).on('click', () => actions.grantDust(100));
     quick.addButton({ title: '+15 Sunken Brass' }).on('click', () => actions.grantBrass(15));
     quick.addButton({ title: '+1 Random Rune' }).on('click', () => actions.grantRune());
+    quick.addButton({ title: '+5 Keepsakes & +3 Keys' }).on('click', () => actions.grantKeepsakesAndKeys());
+    quick.addButton({ title: '✨ Drop Random Chase Epic' }).on('click', () => actions.spawnChaseEpic());
+    quick.addButton({ title: '⚡ Reset All Cooldowns (incl. Ult)' }).on('click', () => actions.resetCooldowns());
+    quick.addButton({ title: '🌙 Toggle Nightfall Anywhere' }).on('click', () => actions.toggleNightfallAnywhere());
+    quick.addButton({ title: '🏮 Light All Lanterns & Waystones' }).on('click', () => actions.lightAllLanterns());
+    quick.addButton({ title: '🪜 Unlock Kettle F5/F10 Checkpoints' }).on('click', () => actions.unlockKettleCheckpoints());
     quick.addButton({ title: 'Level Up (+1)' }).on('click', () => actions.levelUp());
     quick.addButton({ title: 'Refill Flask (3/3)' }).on('click', () => actions.refillFlask());
     quick.addButton({ title: 'Reset DPS Meter' }).on('click', () => actions.resetDps());
