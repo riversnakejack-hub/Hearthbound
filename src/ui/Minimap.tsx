@@ -80,11 +80,19 @@ export function Minimap({
   const belfryGateX = (BELFRY_GATE_X / ACT2_WIDTH) * MAP_W;
   const belfryGateY = (BELFRY_GATE_Y / ACT2_HEIGHT) * MAP_H;
 
+  const zoneMatch = /^(.*?)\s*\(([^)]+)\)$/.exec(subZoneName);
+  const zoneTitle = zoneMatch ? zoneMatch[1] : subZoneName;
+  const zoneTag = zoneMatch ? zoneMatch[2] : null;
+  const shortTag = zoneTag === 'Safe Hub' ? 'Safe' : zoneTag;
+
   return (
     <div className="hb-minimap-wrap">
       <div className="hb-minimap-box" aria-label={`Act ${actNumber} Minimap`}>
         <div className="hb-minimap-head">
-          <span className="hb-minimap-zone">{subZoneName}</span>
+          <span className="hb-minimap-zone" title={subZoneName}>
+            {zoneTitle}
+            {shortTag && <em className="hb-minimap-tag">{shortTag}</em>}
+          </span>
           <div className="hb-minimap-btns">
             {canTravel && (
               <button

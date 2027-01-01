@@ -308,10 +308,6 @@ export function App() {
     (slot: SpellMorphSlot, choice: SpellMorphChoice) => bridgeRef.current?.selectMorph(slot, choice),
     [],
   );
-  const handleResetSave = useCallback(() => {
-    bridgeRef.current?.resetSave();
-    setDrawer(null);
-  }, []);
   const handleExportSave = useCallback(() => bridgeRef.current?.exportSaveJson() ?? null, []);
   const handleImportSave = useCallback(
     (rawText: string) => bridgeRef.current?.importSaveJson(rawText) ?? { ok: false, message: 'Game is still loading.' },
@@ -388,9 +384,22 @@ export function App() {
     setVault(renameSaveSlot(slotId, newName));
   }, []);
 
-  const handleDeleteSlot = useCallback((slotId: string) => {
-    setVault(deleteSaveSlot(slotId));
-  }, []);
+  const handleDeleteSlot = useCallback(
+    (slotId: string) => {
+      const deletedWasActive = slotId === vault.activeSlotId;
+      const nextVault = deleteSaveSlot(slotId);
+      setVault(nextVault);
+      if (deletedWasActive) {
+        setSessionKey((k) => k + 1);
+      }
+      if (nextVault.slots.length === 0) {
+        setPauseOpen(false);
+        setDrawer(null);
+        setShowTitle(true);
+      }
+    },
+    [vault.activeSlotId],
+  );
 
   const handleUpdateSaveSettings = useCallback((patch: Partial<SaveSettings>) => {
     setVault(updateSaveSettings(patch));
@@ -599,7 +608,6 @@ export function App() {
                 onSwitchClass={handleSwitchClass}
                 onTravelAct={handleTravelAct}
                 onToggleNightfall={handleToggleNightfall}
-                onResetSave={handleResetSave}
               />
             )}
 

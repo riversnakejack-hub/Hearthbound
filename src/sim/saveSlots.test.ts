@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createDefaultSaveState, saveRpgState } from './save';
+import { createDefaultSaveState, loadRpgState, saveRpgState } from './save';
 import {
   autosaveActCompletion,
   createNewCharacterSlot,
@@ -125,5 +125,32 @@ describe('Multi-Slot Named Save Manager & Autosave', () => {
     expect(res.vault.slots.some((s) => s.name === 'Warden Journey · Act 1 Complete' && s.isActMilestone)).toBe(true);
     expect(formatSavedAgo(1000, 1000)).toBe('Just now');
     expect(formatSavedAgo(1000, 126_000)).toBe('2m ago');
+  });
+
+  it('promotes the next slot when deleting the active slot and clears legacy v2 when deleting the last slot', () => {
+    const first = createNewCharacterSlot({
+      name: 'First Hero',
+      classId: 'hearth_warden',
+      worldTier: 'cozy',
+    });
+    const second = createNewCharacterSlot({
+      name: 'Second Hero',
+      classId: 'ember_pyromancer',
+      worldTier: 'adventurer',
+    });
+    expect(second.vault.activeSlotId).toBe(second.slot.id);
+
+    // Deleting the active second slot promotes First Hero and mirrors it to v2
+    const afterDeleteActive = deleteSaveSlot(second.slot.id);
+    expect(afterDeleteActive.slots).toHaveLength(1);
+    expect(afterDeleteActive.activeSlotId).toBe(first.slot.id);
+    expect(loadRpgState().classId).toBe('hearth_warden');
+
+    // Deleting the last remaining slot leaves an empty vault and clears v2 cleanly
+    const afterDeleteLast = deleteSaveSlot(first.slot.id);
+    expect(afterDeleteLast.slots).toHaveLength(0);
+    expect(afterDeleteLast.activeSlotId).toBeNull();
+    expect(loadSaveVault().slots).toHaveLength(0);
+    expect(loadRpgState().level).toBe(1);
   });
 });

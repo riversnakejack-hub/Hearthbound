@@ -295,7 +295,7 @@ import {
   stepSpellQueue,
   type QueuedSpell,
 } from '../sim/combatFeel';
-import { clearRpgState, createDefaultSaveState, loadRpgState, saveRpgState } from '../sim/save';
+import { loadRpgState } from '../sim/save';
 import { autosaveActCompletion, saveAsNamedSlot, saveToActiveSlot } from '../sim/saveSlots';
 import { computeHeroStats, MAX_LANTERN_GLOW_STACKS } from '../sim/stats';
 import { allocateTalentPoint, getUnspentTalentPoints, levelGrantsTalentPoint } from '../sim/talents';
@@ -499,7 +499,6 @@ export interface GameBridge {
   allocateTalent: (talentId: TalentId) => void;
   resetTalents: () => void;
   selectMorph: (slot: SpellMorphSlot, choice: SpellMorphChoice) => void;
-  resetSave: () => void;
   saveGameNow: () => { ok: boolean; slotName: string };
   saveGameAs: (name: string) => { ok: boolean; slotName: string };
   toggleNightfall: () => void;
@@ -5583,21 +5582,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         importSaveJson: (rawText) => {
           const parsed = parseSaveBackupJson(rawText);
           if (!parsed.ok) return { ok: false, message: parsed.error };
-          saveToActiveSlot(parsed.state, { force: true });
-          saveRpgState(parsed.state);
+          const importName = `Imported · ${CLASSES[parsed.state.classId].name}`;
+          const { slot } = saveAsNamedSlot(parsed.state, importName, { makeActive: true });
           window.location.reload();
-          return { ok: true, message: 'Save restored! Reloading...' };
-        },
-        resetSave: () => {
-          clearRpgState();
-          rpg = createDefaultSaveState();
-          weather.setTea(rpg.activeTea);
-          heroRig.setClass(rpg.classId);
-          heroState.lanternGlowStacks = 0;
-          heroState.lastGambledItem = null;
-          waystoneLit = false;
-          act2WaystoneLit = false;
-          resetRun('Fresh Hearthbound save started!', [1, 2]);
+          return { ok: true, message: `Restored into new slot “${slot.name}”! Reloading...` };
         },
         continueFinale: () => finale && setFinale(continueFinale(finale)),
         skipFinale: () => finale && setFinale(skipFinaleToCard(finale)),

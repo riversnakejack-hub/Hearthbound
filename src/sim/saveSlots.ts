@@ -1,5 +1,5 @@
 import { CLASSES } from '../data/classes';
-import { createDefaultSaveState, loadRpgState, saveRpgState } from './save';
+import { clearRpgState, createDefaultSaveState, loadRpgState, saveRpgState } from './save';
 import { parseRpgSaveWithZod } from './saveSchema';
 import type { ActId, ClassId, PersistentRpgState, WorldTier } from './types';
 
@@ -324,6 +324,7 @@ export function deleteSaveSlot(slotId: string): SaveVault {
   saveSaveVault(nextVault);
   const nextActive = nextSlots.find((s) => s.id === nextActiveId);
   if (nextActive) saveRpgState(nextActive.data);
+  else clearRpgState();
   return nextVault;
 }
 

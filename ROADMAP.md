@@ -128,6 +128,7 @@ More ideas, to take in this order once everything above is done ("anything else 
 - [ ] **K. Dyes at Orin's forge.** Recolour what you wear, with colours found in chests.
 - [x] **L. Boss rush.** (done 2027-01-01) Act 1 (5 bosses) and Grand (10 bosses) Boss Rush Gauntlets (`src/sim/bossRush.ts`, `src/ui/BossRushModal.tsx`) with 1 Hearth Flask (+1 every 3 kills), live split timer, Personal Best Times per Class & World Tier, and `Gauntlet Champion` deed.
 - [ ] **M. A hidden joke level** reached through a strange portal.
+- [ ] **N. Player Housing & Garden.** A cozy personal cottage area off camp where the player can place furniture and decorate freely, paired with a garden plot to grow herbs and crops cooked into temporary buffs (combat perks, XP gain boosts). Hooks cleanly into existing systems: expand `src/sim/campLife.ts` and `src/data/camp.ts` (Hattie Crumb's hearth cooking & run-meal buff slot) for garden-grown recipes, and persist placed furniture coordinates and plot growth state as optional fields in `src/sim/save.ts` / `src/sim/saveSchema.ts` (automatically carried per character slot via `saveSlots.ts`).
 
 ## 5. Later
 - [ ] Act 3: Amber Tidecoast, once Acts 1 and 2 feel right.

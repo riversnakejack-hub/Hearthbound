@@ -57,6 +57,7 @@ export function PauseMenu({
 }: PauseMenuProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [tab, setTab] = useState<'saves' | 'audio' | 'controls'>('saves');
   const [backupNote, setBackupNote] = useState<string | null>(null);
   const [saveAsDraft, setSaveAsDraft] = useState('');
   const [renamingActive, setRenamingActive] = useState(false);
@@ -105,193 +106,233 @@ export function PauseMenu({
 
   return (
     <dialog ref={ref} className="hb-pause" aria-label="Game Paused" onClose={onResume} onContextMenu={(e) => e.preventDefault()}>
-      <h2>Paused</h2>
-      <p className="hb-drawer-sub">The wood will wait for you.</p>
+      <div className="hb-pause-head">
+        <h2>Paused</h2>
+        <p className="hb-drawer-sub">The wood will wait for you.</p>
+      </div>
       <div className="hb-pause-top-actions">
         <button type="button" className="hb-continue-btn" onClick={onResume} autoFocus>
           Resume <kbd>Esc</kbd>
         </button>
         <button type="button" className="hb-mini-btn hb-title-return-btn" onClick={onReturnToTitle}>
-          🏠 Title Screen / New Character
+          🏠 Title / New Character
         </button>
       </div>
 
-      <section aria-label="Save and Load">
-        <h3>💾 Save &amp; Load</h3>
-        <div className="hb-active-save-bar">
-          {renamingActive && activeSlot ? (
-            <form
-              className="hb-save-rename-form"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (renameDraft.trim()) onRenameSlot(activeSlot.id, renameDraft);
-                setRenamingActive(false);
-              }}
-            >
-              <input
-                type="text"
-                value={renameDraft}
-                maxLength={36}
-                autoFocus
-                onChange={(e) => setRenameDraft(e.target.value)}
-              />
-              <button type="submit" className="hb-mini-btn">
-                OK
-              </button>
-            </form>
-          ) : (
-            <div className="hb-active-save-info">
-              <strong>{activeSlot ? activeSlot.name : 'Unsaved Expedition'}</strong>
-              <span>
-                {activeSlot
-                  ? `Saved ${formatSavedAgo(activeSlot.savedAtMs)} · Lv ${activeSlot.level} ${CLASSES[activeSlot.classId].name}`
-                  : 'Click Save Now to name & store this character'}
-              </span>
-            </div>
-          )}
-          <div className="hb-active-save-btns">
-            <button type="button" className="hb-mini-btn is-play" onClick={handleSaveNow}>
-              💾 Save Now
-            </button>
-            {activeSlot && !renamingActive && (
-              <button
-                type="button"
-                className="hb-mini-btn"
-                onClick={() => {
-                  setRenameDraft(activeSlot.name);
-                  setRenamingActive(true);
+      <div className="hb-tab-strip hb-tab-three" role="tablist" aria-label="Pause Menu Sections">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'saves'}
+          className={`hb-tab-btn ${tab === 'saves' ? 'is-active' : ''}`}
+          onClick={() => setTab('saves')}
+        >
+          💾 Saves ({vault.slots.length})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'audio'}
+          className={`hb-tab-btn ${tab === 'audio' ? 'is-active' : ''}`}
+          onClick={() => setTab('audio')}
+        >
+          🔊 Audio &amp; Hints
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'controls'}
+          className={`hb-tab-btn ${tab === 'controls' ? 'is-active' : ''}`}
+          onClick={() => setTab('controls')}
+        >
+          ⌨️ Controls
+        </button>
+      </div>
+
+      {tab === 'saves' && (
+        <section aria-label="Save and Load">
+          <div className="hb-active-save-bar">
+            {renamingActive && activeSlot ? (
+              <form
+                className="hb-save-rename-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (renameDraft.trim()) onRenameSlot(activeSlot.id, renameDraft);
+                  setRenamingActive(false);
                 }}
               >
-                ✎ Rename
-              </button>
+                <input
+                  type="text"
+                  value={renameDraft}
+                  maxLength={36}
+                  autoFocus
+                  onChange={(e) => setRenameDraft(e.target.value)}
+                />
+                <button type="submit" className="hb-mini-btn">
+                  OK
+                </button>
+              </form>
+            ) : (
+              <div className="hb-active-save-info">
+                <strong>{activeSlot ? activeSlot.name : 'Unsaved Expedition'}</strong>
+                <span>
+                  {activeSlot
+                    ? `Saved ${formatSavedAgo(activeSlot.savedAtMs)} · Lv ${activeSlot.level} ${CLASSES[activeSlot.classId].name}`
+                    : 'Click Save Now to name & store this character'}
+                </span>
+              </div>
             )}
+            <div className="hb-active-save-btns">
+              <button type="button" className="hb-mini-btn is-play" onClick={handleSaveNow}>
+                💾 Save Now
+              </button>
+              {activeSlot && !renamingActive && (
+                <button
+                  type="button"
+                  className="hb-mini-btn"
+                  onClick={() => {
+                    setRenameDraft(activeSlot.name);
+                    setRenamingActive(true);
+                  }}
+                >
+                  ✎ Rename
+                </button>
+              )}
+            </div>
           </div>
-        </div>
 
-        <form
-          className="hb-save-as-row"
-          onSubmit={(e) => {
-            e.preventDefault();
-            handleSaveAs();
-          }}
-        >
-          <input
-            type="text"
-            className="hb-save-input"
-            placeholder="Save as new named slot (e.g. Before Marcus)..."
-            maxLength={36}
-            value={saveAsDraft}
-            onChange={(e) => setSaveAsDraft(e.target.value)}
-            aria-label="Save As Slot Name"
-          />
-          <button type="submit" className="hb-mini-btn">
-            📑 Save As
-          </button>
-        </form>
-
-        <div className="hb-autosave-toggles">
-          <label className="hb-check-row">
+          <form
+            className="hb-save-as-row"
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSaveAs();
+            }}
+          >
             <input
-              type="checkbox"
-              checked={vault.settings.autosaveEnabled}
-              onChange={(e) => onUpdateSaveSettings({ autosaveEnabled: e.target.checked })}
+              type="text"
+              className="hb-save-input"
+              placeholder="Save as new named slot (e.g. Before Marcus)..."
+              maxLength={36}
+              value={saveAsDraft}
+              onChange={(e) => setSaveAsDraft(e.target.value)}
+              aria-label="Save As Slot Name"
             />
-            <span>Autosave while playing (uncheck for manual checkpoints)</span>
-          </label>
-          <label className="hb-check-row">
-            <input
-              type="checkbox"
-              checked={vault.settings.autosaveOnActClear}
-              onChange={(e) => onUpdateSaveSettings({ autosaveOnActClear: e.target.checked })}
-            />
-            <span>Autosave named milestone snapshot on Act Clear</span>
-          </label>
-        </div>
+            <button type="submit" className="hb-mini-btn">
+              📑 Save As
+            </button>
+          </form>
 
-        {vault.slots.length > 0 && (
-          <div className="hb-pause-slots">
-            {vault.slots.map((slot) => (
-              <div key={slot.id} className={`hb-pause-slot-row ${slot.id === vault.activeSlotId ? 'is-active' : ''}`}>
-                <div className="hb-pause-slot-text">
-                  <strong>{slot.name}</strong>
-                  <span>
-                    Lv {slot.level} {CLASSES[slot.classId].name} · {WORLD_TIERS[slot.worldTier].badge} ·{' '}
-                    {formatSavedAgo(slot.savedAtMs)}
-                  </span>
-                </div>
-                <div className="hb-save-actions">
-                  <button type="button" className="hb-mini-btn is-play" onClick={() => onLoadSlot(slot.id)}>
-                    Load
-                  </button>
-                  {confirmDeleteId === slot.id ? (
-                    <button
-                      type="button"
-                      className="hb-mini-btn is-danger"
-                      onClick={() => {
-                        onDeleteSlot(slot.id);
-                        setConfirmDeleteId(null);
-                      }}
-                    >
-                      Sure?
+          <div className="hb-autosave-toggles">
+            <label className="hb-check-row">
+              <input
+                type="checkbox"
+                checked={vault.settings.autosaveEnabled}
+                onChange={(e) => onUpdateSaveSettings({ autosaveEnabled: e.target.checked })}
+              />
+              <span>Autosave while playing (uncheck for manual checkpoints)</span>
+            </label>
+            <label className="hb-check-row">
+              <input
+                type="checkbox"
+                checked={vault.settings.autosaveOnActClear}
+                onChange={(e) => onUpdateSaveSettings({ autosaveOnActClear: e.target.checked })}
+              />
+              <span>Autosave named milestone snapshot on Act Clear</span>
+            </label>
+          </div>
+
+          {vault.slots.length > 0 && (
+            <div className="hb-pause-slots">
+              {vault.slots.map((slot) => (
+                <div key={slot.id} className={`hb-pause-slot-row ${slot.id === vault.activeSlotId ? 'is-active' : ''}`}>
+                  <div className="hb-pause-slot-text">
+                    <strong>{slot.name}</strong>
+                    <span>
+                      Lv {slot.level} {CLASSES[slot.classId].name} ·{' '}
+                      <em className="hb-nowrap">{WORLD_TIERS[slot.worldTier].badge}</em> · {formatSavedAgo(slot.savedAtMs)}
+                    </span>
+                  </div>
+                  <div className="hb-save-actions">
+                    <button type="button" className="hb-mini-btn is-play" onClick={() => onLoadSlot(slot.id)}>
+                      Load
                     </button>
-                  ) : (
-                    <button
-                      type="button"
-                      className="hb-mini-btn"
-                      title="Delete save slot"
-                      onClick={() => setConfirmDeleteId(slot.id)}
-                    >
-                      🗑
-                    </button>
-                  )}
+                    {confirmDeleteId === slot.id ? (
+                      <button
+                        type="button"
+                        className="hb-mini-btn is-danger"
+                        onClick={() => {
+                          onDeleteSlot(slot.id);
+                          setConfirmDeleteId(null);
+                        }}
+                      >
+                        Sure?
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="hb-mini-btn"
+                        title="Delete save slot"
+                        onClick={() => setConfirmDeleteId(slot.id)}
+                      >
+                        🗑
+                      </button>
+                    )}
+                  </div>
                 </div>
+              ))}
+            </div>
+          )}
+
+          <div className="hb-backup-row">
+            <button type="button" className="hb-mini-btn" onClick={handleDownloadBackup}>
+              ⬇ Download Save (.json)
+            </button>
+            <button type="button" className="hb-mini-btn" onClick={() => fileRef.current?.click()}>
+              ⬆ Restore Backup (New Slot)
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="application/json,.json"
+              hidden
+              onChange={(e) => {
+                void handleRestoreFile(e.target.files?.[0]);
+                e.target.value = '';
+              }}
+            />
+          </div>
+          {backupNote && <p className="hb-backup-note">{backupNote}</p>}
+        </section>
+      )}
+
+      {tab === 'audio' && (
+        <>
+          <section aria-label="Sound">
+            <h3>Sound</h3>
+            <SoundControls {...sound} />
+          </section>
+          <section aria-label="Hints">
+            <h3>Hints</h3>
+            <HintSwitch on={hintsOn} seen={hintsSeen} onChange={onSetHints} onRestart={onRestartHints} />
+          </section>
+        </>
+      )}
+
+      {tab === 'controls' && (
+        <section aria-label="Controls">
+          <h3>Controls</h3>
+          <dl>
+            {CONTROLS.map(([keys, action]) => (
+              <div key={keys}>
+                <dt>
+                  <kbd>{keys}</kbd>
+                </dt>
+                <dd>{action}</dd>
               </div>
             ))}
-          </div>
-        )}
-
-        <div className="hb-backup-row">
-          <button type="button" className="hb-mini-btn" onClick={handleDownloadBackup}>
-            ⬇ Download Save (.json)
-          </button>
-          <button type="button" className="hb-mini-btn" onClick={() => fileRef.current?.click()}>
-            ⬆ Restore Backup
-          </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="application/json,.json"
-            hidden
-            onChange={(e) => {
-              void handleRestoreFile(e.target.files?.[0]);
-              e.target.value = '';
-            }}
-          />
-        </div>
-        {backupNote && <p className="hb-backup-note">{backupNote}</p>}
-      </section>
-
-      <section aria-label="Sound">
-        <h3>Sound</h3>
-        <SoundControls {...sound} />
-      </section>
-      <section aria-label="Hints">
-        <h3>Hints</h3>
-        <HintSwitch on={hintsOn} seen={hintsSeen} onChange={onSetHints} onRestart={onRestartHints} />
-      </section>
-      <section aria-label="Controls">
-        <h3>Controls</h3>
-        <dl>
-          {CONTROLS.map(([keys, action]) => (
-            <div key={keys}>
-              <dt>
-                <kbd>{keys}</kbd>
-              </dt>
-              <dd>{action}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+          </dl>
+        </section>
+      )}
     </dialog>
   );
 }

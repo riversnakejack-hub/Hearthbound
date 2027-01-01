@@ -58,6 +58,7 @@ export function TitleScreen({
   onToggleSound,
   onSetHints,
 }: TitleScreenProps) {
+  const [view, setView] = useState<'saves' | 'new'>(() => (vault.slots.length > 0 ? 'saves' : 'new'));
   const [newName, setNewName] = useState('');
   const [startTier, setStartTier] = useState<WorldTier>('cozy');
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -66,6 +67,7 @@ export function TitleScreen({
 
   const activeSlot = getActiveSaveSlot(vault);
   const hasProgress = Boolean(activeSlot) || hud.level > 1 || hud.bagCount > 0 || hud.hearthDust > 15;
+  const activeView = vault.slots.length === 0 ? 'new' : view;
 
   const commitRename = (slotId: string) => {
     if (editDraft.trim()) onRenameSlot(slotId, editDraft);
@@ -86,17 +88,40 @@ export function TitleScreen({
 
         {hasProgress && (
           <button type="button" className="hb-continue-btn" onClick={onContinue}>
-            Continue {activeSlot ? `“${activeSlot.name}”` : 'Expedition'} — Lv {activeSlot?.level ?? hud.level}{' '}
-            {activeSlot ? CLASSES[activeSlot.classId].name : hud.name} ·{' '}
-            {WORLD_TIERS[activeSlot?.worldTier ?? hud.worldTier].badge} (✨ {activeSlot?.hearthDust ?? hud.hearthDust} Dust)
+            Continue {activeSlot ? `“${activeSlot.name}”` : 'Expedition'} —{' '}
+            <span className="hb-nowrap">
+              Lv {activeSlot?.level ?? hud.level} {activeSlot ? CLASSES[activeSlot.classId].name : hud.name}
+            </span>{' '}
+            · <span className="hb-nowrap">{WORLD_TIERS[activeSlot?.worldTier ?? hud.worldTier].badge}</span>{' '}
+            <span className="hb-nowrap">(✨ {activeSlot?.hearthDust ?? hud.hearthDust} Dust)</span>
           </button>
         )}
 
         {vault.slots.length > 0 && (
+          <div className="hb-tab-strip hb-tab-two hb-title-tabs" role="tablist" aria-label="Title Screen Views">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeView === 'saves'}
+              className={`hb-tab-btn ${activeView === 'saves' ? 'is-active' : ''}`}
+              onClick={() => setView('saves')}
+            >
+              📂 Saved Expeditions ({vault.slots.length})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeView === 'new'}
+              className={`hb-tab-btn ${activeView === 'new' ? 'is-active' : ''}`}
+              onClick={() => setView('new')}
+            >
+              ✨ New Lv 1 Character
+            </button>
+          </div>
+        )}
+
+        {activeView === 'saves' && vault.slots.length > 0 && (
           <section className="hb-saves-section" aria-label="Saved Characters">
-            <div className="hb-title-section-label">
-              Saved Expeditions ({vault.slots.length}) · Pick Any Character or Checkpoint
-            </div>
             <div className="hb-saves-list">
               {vault.slots.map((slot) => {
                 const isEditing = editingId === slot.id;
@@ -199,53 +224,57 @@ export function TitleScreen({
           </section>
         )}
 
-        <div className="hb-title-section-label">Start a Brand-New Level 1 Character (Separate Save Slot)</div>
-        <div className="hb-new-char-bar">
-          <input
-            type="text"
-            className="hb-save-input"
-            placeholder="Name your save (e.g. Adventurer Knight)..."
-            maxLength={36}
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            aria-label="New Save Name"
-          />
-          <div className="hb-tier-picker" role="group" aria-label="Starting World Tier">
-            {(['cozy', 'adventurer', 'heroic'] as const).map((tier) => (
-              <button
-                key={tier}
-                type="button"
-                className={`hb-tier-pill-btn ${startTier === tier ? 'is-active' : ''}`}
-                onClick={() => setStartTier(tier)}
-                title={WORLD_TIERS[tier].description}
-              >
-                {WORLD_TIERS[tier].badge}
-              </button>
-            ))}
-          </div>
-        </div>
+        {activeView === 'new' && (
+          <>
+            <div className="hb-title-section-label">Start a Brand-New Level 1 Character (Separate Save Slot)</div>
+            <div className="hb-new-char-bar">
+              <input
+                type="text"
+                className="hb-save-input"
+                placeholder="Name your save (e.g. Adventurer Knight)..."
+                maxLength={36}
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                aria-label="New Save Name"
+              />
+              <div className="hb-tier-picker" role="group" aria-label="Starting World Tier">
+                {(['cozy', 'adventurer', 'heroic'] as const).map((tier) => (
+                  <button
+                    key={tier}
+                    type="button"
+                    className={`hb-tier-pill-btn ${startTier === tier ? 'is-active' : ''}`}
+                    onClick={() => setStartTier(tier)}
+                    title={WORLD_TIERS[tier].description}
+                  >
+                    {WORLD_TIERS[tier].badge}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-        <div className="hb-title-classes">
-          {CLASS_CARDS.map((card) => {
-            const cls = CLASSES[card.id];
-            return (
-              <button
-                key={card.id}
-                type="button"
-                className="hb-title-class-card"
-                onClick={() => onStartNewCharacter({ name: newName, classId: card.id, worldTier: startTier })}
-              >
-                <div className="hb-title-sprite-wrap">
-                  <img src={card.sprite} alt={cls.name} />
-                </div>
-                <span className="hb-title-badge">{card.badge} · Starts Lv 1</span>
-                <strong>{cls.name}</strong>
-                <p>{cls.blurb}</p>
-                <span className="hb-title-kit">{card.role}</span>
-              </button>
-            );
-          })}
-        </div>
+            <div className="hb-title-classes">
+              {CLASS_CARDS.map((card) => {
+                const cls = CLASSES[card.id];
+                return (
+                  <button
+                    key={card.id}
+                    type="button"
+                    className="hb-title-class-card"
+                    onClick={() => onStartNewCharacter({ name: newName, classId: card.id, worldTier: startTier })}
+                  >
+                    <div className="hb-title-sprite-wrap">
+                      <img src={card.sprite} alt={cls.name} />
+                    </div>
+                    <span className="hb-title-badge">{card.badge} · Starts Lv 1</span>
+                    <strong>{cls.name}</strong>
+                    <p>{cls.blurb}</p>
+                    <span className="hb-title-kit">{card.role}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
 
         <HintSwitch on={hud.hintsOn} onChange={onSetHints} />
 

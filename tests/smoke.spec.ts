@@ -186,12 +186,40 @@ test('Multi-slot named Level 1 character creation, Nightfall toggle, and Pause S
   await expect(page.getByRole('button', { name: /🌙 Night/i })).toBeVisible();
   await expect(page.getByText(/Lantern-Lit/i)).toBeVisible();
 
-  // Open Pause Menu and manually Save Now
+  // Open Pause Menu and test Save Now, Save As, and Autosave toggle persistence across reload
   await page.keyboard.press('Escape');
   const pauseMenu = page.getByRole('dialog', { name: /Game Paused/i });
   await expect(pauseMenu).toBeVisible();
   await pauseMenu.getByRole('button', { name: /Save Now/i }).click();
   await expect(pauseMenu.getByText(/Saved “Knight E2E”/i)).toBeVisible();
+
+  await pauseMenu.getByRole('textbox', { name: /Save As Slot Name/i }).fill('Knight Checkpoint');
+  await pauseMenu.getByRole('button', { name: /Save As/i }).click();
+  await expect(pauseMenu.getByText(/Created named save “Knight Checkpoint”/i)).toBeVisible();
+
+  const autosaveBox = pauseMenu.getByRole('checkbox', { name: /Autosave while playing/i });
+  await autosaveBox.uncheck();
+  await expect(autosaveBox).not.toBeChecked();
+
+  // Reload the page and verify both named slots + autosave toggle persist cleanly
+  await page.reload();
+  await expect(page.locator('canvas')).toBeVisible({ timeout: 10_000 });
+  const savesSection = page.getByRole('region', { name: /Saved Characters/i });
+  await expect(savesSection).toBeVisible();
+  await expect(savesSection.getByText('Knight Checkpoint')).toBeVisible();
+  await expect(savesSection.getByText('Knight E2E')).toBeVisible();
+
+  // Play Knight E2E, confirm Autosave remained OFF after reload, then switch to Knight Checkpoint
+  const knightRow = savesSection.locator('.hb-save-card', { hasText: 'Knight E2E' });
+  await knightRow.getByRole('button', { name: /Play/i }).click();
+  await expect(page.getByText('Knight E2E')).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(pauseMenu).toBeVisible();
+  await expect(pauseMenu.getByRole('checkbox', { name: /Autosave while playing/i })).not.toBeChecked();
+  const checkpointRow = pauseMenu.locator('.hb-pause-slot-row', { hasText: 'Knight Checkpoint' });
+  await checkpointRow.getByRole('button', { name: /^Load$/i }).click();
+  await expect(page.getByText('Knight Checkpoint')).toBeVisible();
 
   expect(errors).toEqual([]);
 });

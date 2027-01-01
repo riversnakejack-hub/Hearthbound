@@ -9,10 +9,9 @@ interface ActsPanelProps {
   onSwitchClass: (classId: ClassId) => void;
   onTravelAct: (act: ActId) => void;
   onToggleNightfall: () => void;
-  onResetSave: () => void;
 }
 
-export function ActsPanel({ hud, onClose, onSwitchClass, onTravelAct, onToggleNightfall, onResetSave }: ActsPanelProps) {
+export function ActsPanel({ hud, onClose, onSwitchClass, onTravelAct, onToggleNightfall }: ActsPanelProps) {
   return (
     <aside className="hb-drawer hb-drawer-right" aria-label="Acts & World Codex">
       <div className="hb-drawer-head">
@@ -107,9 +106,9 @@ export function ActsPanel({ hud, onClose, onSwitchClass, onTravelAct, onToggleNi
             </button>
           ))}
         </div>
-        <button type="button" className="hb-mini-btn hb-danger-btn" onClick={onResetSave}>
-          Reset Local Save
-        </button>
+        <p className="hb-drawer-sub hb-acts-save-hint">
+          Manage, rename, or delete named save slots anytime via <kbd>Esc</kbd> → Saves.
+        </p>
       </div>
     </aside>
   );
