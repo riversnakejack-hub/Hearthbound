@@ -8,6 +8,7 @@ import { xpForLevel } from './combat';
 import { sanitizeRunSnapshot } from './runSnapshot';
 import { sanitizeStoryQuests } from './storyQuests';
 import { sanitizeClassQuests } from './classQuests';
+import { sanitizeBossRushBests } from './bossRush';
 import { refundTalentsIfOutdated } from './talents';
 import { sanitizeTreasureMaps } from './treasure';
 import { sanitizeTransmog } from './transmog';
@@ -64,6 +65,8 @@ const RawSaveSchema = z
     bossEpicPity: z.unknown().optional(),
     nightfallMode: z.unknown().optional(),
     nightfallKills: z.unknown().optional(),
+    starsCaught: z.unknown().optional(),
+    bossRushBests: z.unknown().optional(),
     keepsakes: z.unknown().optional(),
     camp: z.unknown().optional(),
     treasureMaps: z.unknown().optional(),
@@ -208,6 +211,8 @@ export function parseRpgSaveWithZod(rawJson: unknown, defaults: PersistentRpgSta
     bossEpicPity: cleanNonNegInt(parsed.bossEpicPity, 0, 0),
     nightfallMode: parsed.nightfallMode === true,
     nightfallKills: cleanNonNegInt(parsed.nightfallKills, 0, 0),
+    starsCaught: cleanNonNegInt(parsed.starsCaught, 0, 0),
+    bossRushBests: sanitizeBossRushBests(parsed.bossRushBests),
     camp: sanitizeCamp(parsed.camp),
     chestKeys: sanitizeKeys(parsed.chestKeys, getWelcomeKeys(progress, storyQuests.done.length)),
     treasureMaps: sanitizeTreasureMaps(parsed.treasureMaps),

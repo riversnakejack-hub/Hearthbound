@@ -123,10 +123,10 @@ More ideas, to take in this order once everything above is done ("anything else 
 - [x] **F. Deeds and titles.** (done 2027-01-01) "Never touched by Marcus", "Badger's Friend", worn under the hero's name.
 - [x] **G. Night falls.** (done 2027-01-01) After dark, a tougher version of each act (`src/sim/nightfall.ts`, `src/render/nightfallOverlay.ts`): toggleable at Campfire Sanctuary or The Dry Pier, deep twilight veil with golden lantern light pools & fireflies, +10% Haste & regen inside lit lamp pools, +15% foe damage, +25% MF & 1.25× Epic odds, plus Nightfall Deeds & Midnight Lantern Mantle look.
 - [x] **H. A quest for each class.** (done 2027-01-01) Three 3-chapter origin stories (`src/data/classQuests.ts`, `src/sim/classQuests.ts`) about who each hero was before the campfire, accessible in Quest Log (`J`) at Lv 5+, each ending in a signature weapon look (`Oathblade of the First Watch`, `Dean’s Singed Sun-Kettle Staff`, `Living Heartwood Greatmaul`) plus the `Keeper of Three Oaths` deed.
-- [ ] **I. Falling stars.** Now and then a star lands somewhere on the map. Whoever reaches it first, hero or elite, keeps it.
+- [x] **I. Falling stars.** (done 2027-01-01) Now and then a shooting star streaks across Act 1 or Act 2 (`src/sim/fallingStars.ts`, `src/render/fallingStarsVisuals.ts`), pinging the minimap as a nearby elite races you to the crater: win for Starlight Surge (+15% Power, +12% Haste) + Dust & Rare+ cache + `Faster Than Starlight` deed, or lose and fight a ★ Star-Crowned powerhouse!
 - [ ] **J. A snail to ride.** Slow to win over, quick on the road. Foes knock you off it.
 - [ ] **K. Dyes at Orin's forge.** Recolour what you wear, with colours found in chests.
-- [ ] **L. Boss rush.** Every boss in a row with one flask, and a best time.
+- [x] **L. Boss rush.** (done 2027-01-01) Act 1 (5 bosses) and Grand (10 bosses) Boss Rush Gauntlets (`src/sim/bossRush.ts`, `src/ui/BossRushModal.tsx`) with 1 Hearth Flask (+1 every 3 kills), live split timer, Personal Best Times per Class & World Tier, and `Gauntlet Champion` deed.
 - [ ] **M. A hidden joke level** reached through a strange portal.
 
 ## 5. Later

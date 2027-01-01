@@ -23,7 +23,9 @@ export type DeedId =
   | 'night_boss_slayer'
   | 'kettle_delver'
   | 'abyssal_brewer'
-  | 'class_historian';
+  | 'class_historian'
+  | 'star_catcher'
+  | 'gauntlet_champion';
 
 export interface Deed {
   id: DeedId;
@@ -60,4 +62,6 @@ export const DEEDS: readonly Deed[] = [
   { id: 'kettle_delver', title: 'Kettle Delver', task: 'Clear Floor 5 of The Deep Kettle' },
   { id: 'abyssal_brewer', title: 'Abyssal Brewer', task: 'Clear Floor 10 of The Deep Kettle' },
   { id: 'class_historian', title: 'Keeper of Three Oaths', task: 'Finish all three Class Origin Quests' },
+  { id: 'star_catcher', title: 'Faster Than Starlight', task: 'Reach 3 Falling Stars before a rival elite claims them' },
+  { id: 'gauntlet_champion', title: 'Gauntlet Champion', task: 'Finish any Boss Rush Gauntlet' },
 ];

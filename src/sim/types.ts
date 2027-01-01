@@ -114,7 +114,8 @@ export type AreaId =
   | 'rootway_deep'
   | 'engine_deeps'
   | 'sunken_stacks'
-  | 'deep_kettle';
+  | 'deep_kettle'
+  | 'boss_rush';
 
 export interface PortalDef {
   id: string;
@@ -155,6 +156,7 @@ export interface GearItem {
   masterworkBonus?: StatBlock;
   masterworkLabel?: string;
   runeId?: RuneId;
+  reforgeCount?: number;
   passiveId?: ChasePassiveId;
   passiveText?: string;
   sourceLabel?: string;
@@ -824,6 +826,10 @@ export interface PersistentRpgState {
   nightfallMode?: boolean;
   /** Total foes slain while Nightfall mode is active (tracks Nightfall deeds). */
   nightfallKills?: number;
+  /** Falling Stars reached before roaming elites (tracks Star Catcher deed). */
+  starsCaught?: number;
+  /** Best Boss Rush completion times keyed by mode:classId:worldTier (seconds). */
+  bossRushBests?: Record<string, number>;
   /** First-time hints: switched on or not, and which were already shown. */
   hints: HintState;
   /** Fish, tonight's meal, the hunt board and Pemberton's stall. */
@@ -1090,6 +1096,29 @@ export interface HeroHudSnapshot {
     activeSec: number;
     streakCount: number;
   };
+  fallingStar: {
+    active: boolean;
+    remainingSec: number;
+    rivalName: string | null;
+    starlightBuffSec: number;
+  };
+  bossRush: {
+    active: boolean;
+    mode: 'act1' | 'grand' | null;
+    stageIndex: number;
+    totalStages: number;
+    bossName: string;
+    elapsedSec: number;
+    bests: Record<string, number>;
+  };
+  pendingReforge: {
+    slot: GearSlot;
+    itemId: string;
+    statKey: StatKey;
+    oldValue: number;
+    newKey: StatKey;
+    newValue: number;
+  } | null;
   statusMessage: string | null;
 }
 

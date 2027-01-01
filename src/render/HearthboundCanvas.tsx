@@ -327,6 +327,7 @@ import type {
   SpellId,
   SpellMorphChoice,
   SpellMorphSlot,
+  StatKey,
   TalentId,
   TeaId,
   Vec2,
@@ -429,6 +430,29 @@ import {
 import { drawClassProcAura } from './procVisuals';
 import { CombatJuiceLayer, computeHitRecoilScale } from './combatJuice';
 import { drawLootRarityBeam } from './lootBeams';
+import { FallingStarVisual } from './fallingStarsVisuals';
+import {
+  applyReforgeChoice,
+  canReforgeItem,
+  getReforgeCost,
+  rollReforgeCandidate,
+} from '../sim/reforge';
+import {
+  createFallingStarEvent,
+  FALLING_STAR_CONFIG,
+  stepFallingStar,
+  type FallingStarEvent,
+} from '../sim/fallingStars';
+import {
+  BOSS_RUSH_ROSTER,
+  BOSS_RUSH_SPEC,
+  BOSS_RUSH_START_FLASK_CHARGES,
+  buildBossRushMob,
+  formatRushTime,
+  recordBossRushTime,
+  shouldRefillRushFlask,
+  type BossRushMode,
+} from '../sim/bossRush';
 import { buildAct1World, type WorldDynamicVisuals } from './worldBuilder';
 import { buildKettleStairs, type KettleInteriorControls } from './kettleVisuals';
 
@@ -465,6 +489,9 @@ export interface GameBridge {
   enchantSlot: (slot: GearSlot) => void;
   forgeSlot: (slot: GearSlot) => void;
   socketRune: (slot: GearSlot, runeId: RuneId) => void;
+  rollReforgeSlot: (slot: GearSlot, statKey: StatKey) => void;
+  resolveReforge: (keepNew: boolean) => void;
+  startBossRush: (mode: BossRushMode) => void;
   cookMeal: (mealId: MealId) => void;
   takeHunt: (mobId: string) => void;
   buyFromStall: (pick: number | 'key') => void;
@@ -501,6 +528,7 @@ interface HearthboundCanvasProps {
   onEscape: () => void;
   onToggleDrawer: (drawer: 'character' | 'talents' | 'acts' | 'camp' | 'rowan' | 'stash' | 'orin' | 'travel' | 'quests' | ResidentId | null) => void;
   onOpenKettleModal?: () => void;
+  onOpenBossRushModal?: () => void;
 }
 
 const BAG_MAX = BAG_MAX_SLOTS;
@@ -598,11 +626,12 @@ interface DelayedPulse {
 const LAST_LIGHT_BELOW = 0.3;
 const LAST_LIGHT_COOLDOWN_SEC = 60;
 
-export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onEscape, onToggleDrawer, onOpenKettleModal }: HearthboundCanvasProps) {
+export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onEscape, onToggleDrawer, onOpenKettleModal, onOpenBossRushModal }: HearthboundCanvasProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const hudCallbackRef = useRef(onHudUpdate);
   const toggleDrawerRef = useRef(onToggleDrawer);
   const openKettleModalRef = useRef(onOpenKettleModal);
+  const openBossRushModalRef = useRef(onOpenBossRushModal);
   const pausedRef = useRef(paused);
   const onTitleRef = useRef(onTitle);
   const escapeRef = useRef(onEscape);
@@ -612,6 +641,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
   escapeRef.current = onEscape;
   toggleDrawerRef.current = onToggleDrawer;
   openKettleModalRef.current = onOpenKettleModal;
+  openBossRushModalRef.current = onOpenBossRushModal;
 
   useEffect(() => {
     const host = hostRef.current;
@@ -844,6 +874,12 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
       let momentum = createMomentumState();
       let perfectHopCd = 0;
       const combatJuice = new CombatJuiceLayer();
+      let pendingReforge: HeroHudSnapshot['pendingReforge'] = null;
+      let fallingStar: FallingStarEvent | null = null;
+      let fallingStarCooldown = 90;
+      let starlightBuffSec = 0;
+      const fallingStarVis = new FallingStarVisual();
+      let bossRushState: { mode: BossRushMode; stageIndex: number; elapsedSec: number; returnAct: ActId; finished: boolean } | null = null;
       let kettleFloor = 0;
       let kettleSeed = createRunSeed();
       let kettleMutator: KettleMutator = KETTLE_MUTATORS[0];
@@ -979,7 +1015,14 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           haste = Math.min(0.65, haste + nf.hasteBonus);
           magicFind += nf.magicFindBonus;
         }
-        return haste === base.haste && magicFind === base.magicFind ? base : { ...base, haste, magicFind };
+        let power = base.power;
+        if (starlightBuffSec > 0) {
+          power = Math.round(power * (1 + FALLING_STAR_CONFIG.starlightPowerBonusPct));
+          haste = Math.min(0.65, haste + FALLING_STAR_CONFIG.starlightHasteBonus);
+        }
+        return power === base.power && haste === base.haste && magicFind === base.magicFind
+          ? base
+          : { ...base, power, haste, magicFind };
       };
 
       const getTierCfg = () => WORLD_TIERS[rpg.worldTier];
@@ -1318,7 +1361,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         tidalBursted.clear();
 
         // Preserve persistent hero graphics while wiping scene layers cleanly
-        const keepSet = new Set<Container>([heroContainer, heroShadow, targetRing, ultimateAuraG, procAuraG, moveMarker, owlContainer]);
+        const keepSet = new Set<Container>([heroContainer, heroShadow, targetRing, ultimateAuraG, procAuraG, moveMarker, owlContainer, fallingStarVis.container]);
         clearLayerExcept(groundLayer, keepSet);
         clearLayerExcept(hazardLayer, keepSet);
         clearLayerExcept(telegraphLayer, keepSet);
@@ -1331,13 +1374,20 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         // Re-attach persistent hero visuals
         shadowLayer.addChild(targetRing, ultimateAuraG, heroShadow);
         entityLayer.addChild(heroContainer);
-        vfxLayer.addChild(moveMarker, owlContainer, procAuraG);
+        vfxLayer.addChild(moveMarker, owlContainer, procAuraG, fallingStarVis.container);
 
         quests.clearScene();
         restoreBosses(activeArea);
         heroState.slowTimer = 0;
         currentArea = targetArea;
-        activeAct = targetArea === 'deep_kettle' ? kettleReturnAct : isAct2Area(targetArea) ? 2 : 1;
+        activeAct =
+          targetArea === 'deep_kettle'
+            ? kettleReturnAct
+            : targetArea === 'boss_rush'
+              ? (bossRushState?.returnAct ?? activeAct)
+              : isAct2Area(targetArea)
+                ? 2
+                : 1;
         rpg.activeAct = activeAct;
         activeArea = areas[targetArea];
         worldVisuals = null;
@@ -1388,6 +1438,23 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           );
           if (targetArea === 'deep_kettle') {
             kettleControls = buildKettleStairs(entityLayer, Math.max(1, kettleFloor), exitDeepKettle, descendKettle);
+          } else if (targetArea === 'boss_rush') {
+            buildKettleStairs(
+              entityLayer,
+              1,
+              () => {
+                const backAct = bossRushState?.returnAct ?? activeAct;
+                bossRushState = null;
+                const target: AreaId = backAct === 2 ? 'act2_overworld' : 'overworld';
+                const campPos = backAct === 2 ? DRY_PIER_POS : CAMPFIRE_POS;
+                enterArea(target, campPos.x + 84, campPos.y + 18);
+                setStatus('🏆 Left the Boss Rush arena.');
+              },
+              () => {
+                setStatus('☠ Defeat the current boss to summon the next challenger!');
+                pushHud();
+              },
+            );
           }
           weather.container.visible = false;
         }
@@ -1481,6 +1548,63 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           return;
         }
         startKettleFloor(kettleFloor + 1);
+      }
+
+      function spawnBossRushStage(stageIdx: number) {
+        if (!bossRushState) return;
+        const roster = BOSS_RUSH_ROSTER[bossRushState.mode];
+        const stage = roster[stageIdx];
+        if (!stage) return;
+        const bossMob = buildBossRushMob(stage, rpg.level, rpg.worldTier, rng);
+        areas.boss_rush.mobs = [bossMob];
+        attachMobVisual(bossMob);
+        spawnRing(bossMob.x, bossMob.y - 20, 140, 0xffe27a, 0.65);
+        cozyAudio.playDistantBell();
+        heroState.areaBanner = {
+          title: `🏆 Boss Rush · ${stageIdx + 1} / ${roster.length}`,
+          subtitle: `☠ ${stage.name} (${stage.affix})`,
+          timestamp: gameMs(),
+          slam: true,
+        };
+        setStatus(`🏆 Boss Rush Stage ${stageIdx + 1}/${roster.length}: ☠ ${stage.name} enters the arena!`);
+      }
+
+      function startBossRush(mode: BossRushMode) {
+        const roster = BOSS_RUSH_ROSTER[mode];
+        bossRushState = { mode, stageIndex: 0, elapsedSec: 0, returnAct: activeAct, finished: false };
+        heroState.flaskCharges = BOSS_RUSH_START_FLASK_CHARGES;
+        heroState.flaskKillsTowardNext = 0;
+        heroState.hp = getStats().maxHp;
+        areas.boss_rush.mobs = [];
+        areas.boss_rush.groundLootEntities = [];
+        enterArea('boss_rush', BOSS_RUSH_SPEC.spawnPos.x, BOSS_RUSH_SPEC.spawnPos.y, { silent: true });
+        spawnBossRushStage(0);
+        setStatus(`🏆 ${mode === 'grand' ? 'Grand' : 'Act 1'} Boss Rush started! ${roster.length} bosses · 1 Hearth Flask (+1 every 3 kills)!`);
+        pushHud();
+      }
+
+      function triggerFallingStarNow(manual = false) {
+        if (!isOverworldArea(currentArea)) {
+          if (manual) {
+            setStatus('🌠 Falling Stars only land outdoors in Act 1 or Act 2!');
+            pushHud();
+          }
+          return;
+        }
+        const ev = createFallingStarEvent(activeAct, heroState, activeArea.mobs, rng);
+        if (!ev) return;
+        fallingStar = ev;
+        cozyAudio.playPortalEnter();
+        spawnRing(ev.x, ev.y, 120, 0xffe48a, 0.7);
+        heroState.areaBanner = {
+          title: '🌠 A Falling Star Streaked Across the Sky!',
+          subtitle: ev.rivalMobId
+            ? 'Race the rival elite to the pulsing star on your Minimap!'
+            : 'Sprint to the pulsing star on your Minimap to claim Starlight Cache!',
+          timestamp: gameMs(),
+        };
+        setStatus('🌠 Falling Star landed! Follow the pulsing ★ marker on your Minimap before a rival elite claims it!');
+        pushHud();
       }
 
       /** The foe who still keeps this portal shut, if any. */
@@ -3244,6 +3368,14 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           if (!skipProc && isCrit && stats.passives.has('rattle_shockwave')) {
             spawnRing(mob.x, mob.y - 20, 125, 0xffe066, 0.32);
           }
+          if (!skipProc && spellId) {
+            const pRes = advanceClassProc(classProc, { kind: 'spell_hit', spellId, isCrit });
+            classProc = pRes.next;
+            if (pRes.justIgnited) {
+              cozyAudio.playProcIgnite();
+              spawnFloatingText(heroState.x, heroState.y - 124, CLASS_PROC_META[rpg.classId].readyBanner, '#ffe48a', true);
+            }
+          }
           return;
         }
 
@@ -3741,6 +3873,59 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           }
           if (mob.isElite) {
             rpg.bossEpicPity = bossDroppedEpic ? 0 : (rpg.bossEpicPity ?? 0) + 1;
+          }
+
+          // Boss Rush Gauntlet Progression
+          if (currentArea === 'boss_rush' && bossRushState && !bossRushState.finished) {
+            const left = areas.boss_rush.mobs.filter((m) => m.alive && !m.isDummy).length;
+            if (left === 0) {
+              const roster = BOSS_RUSH_ROSTER[bossRushState.mode];
+              const defeatedCount = bossRushState.stageIndex + 1;
+              if (shouldRefillRushFlask(defeatedCount)) {
+                heroState.flaskCharges = Math.min(FLASK_MAX_CHARGES, heroState.flaskCharges + 1);
+                spawnFloatingText(heroState.x, heroState.y - 122, '+1 🧪 Rush Flask Refill!', '#7ef5e3', true);
+              }
+              if (defeatedCount < roster.length) {
+                bossRushState.stageIndex = defeatedCount;
+                spawnBossRushStage(defeatedCount);
+              } else {
+                bossRushState.finished = true;
+                const rec = recordBossRushTime(
+                  rpg.bossRushBests,
+                  bossRushState.mode,
+                  rpg.classId,
+                  rpg.worldTier,
+                  bossRushState.elapsedSec,
+                );
+                rpg.bossRushBests = rec.next;
+                const dustWin = bossRushState.mode === 'grand' ? 95 : 45;
+                const brassWin = bossRushState.mode === 'grand' ? 20 : 8;
+                rpg.hearthDust += dustWin;
+                rpg.sunkenBrass += brassWin;
+                rpg.keepsakes += 1;
+                const rewardItem = rollGear({
+                  itemLevel: Math.max(rpg.level, bossRushState.mode === 'grand' ? 18 : 9),
+                  classId: rpg.classId,
+                  tier: 'actboss',
+                  actNumber: bossRushState.mode === 'grand' ? 2 : 1,
+                  magicFind: stats.magicFind + 0.35,
+                  epicChanceMult: tierCfg.epicChanceMult * 1.5,
+                  rng,
+                  idSeed: `boss-rush-${Date.now()}-${lootSeq++}`,
+                  sourceLabel: `🏆 Boss Rush Victory (${formatRushTime(bossRushState.elapsedSec)})`,
+                });
+                spawnGroundLoot(rewardItem, heroState.x + 48, heroState.y);
+                cozyAudio.playLevelUp();
+                spawnRing(heroState.x, heroState.y - 18, 170, 0xffe48a, 0.85);
+                heroState.areaBanner = {
+                  title: `🏆 BOSS RUSH COMPLETE! ${formatRushTime(bossRushState.elapsedSec)}`,
+                  subtitle: `${rec.isNewRecord ? '★ NEW PERSONAL RECORD! · ' : ''}+${dustWin} Dust · +${brassWin} Brass · +1 🎗️ Keepsake`,
+                  timestamp: gameMs(),
+                  slam: true,
+                };
+                setStatus(`🏆 Boss Rush conquered in ${formatRushTime(bossRushState.elapsedSec)}! Grab your loot & head west (or press H) to return to camp!`);
+              }
+            }
           }
 
           // Deep Kettle Floor Clear Check
@@ -5134,6 +5319,44 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           persist();
           pushHud();
         },
+        rollReforgeSlot: (slot, statKey) => {
+          const item = rpg.equipped[slot];
+          if (!item || !canReforgeItem(item)) return;
+          const cost = getReforgeCost(item, item.reforgeCount ?? 0);
+          if (rpg.hearthDust < cost.dust || rpg.sunkenBrass < cost.brass) {
+            setStatus(`Need ✨ ${cost.dust} Dust & ⚙️ ${cost.brass} Brass to reforge ${item.name}.`);
+            pushHud();
+            return;
+          }
+          rpg.hearthDust -= cost.dust;
+          rpg.sunkenBrass -= cost.brass;
+          const cand = rollReforgeCandidate(item, statKey, rng);
+          pendingReforge = { slot, itemId: item.id, ...cand };
+          cozyAudio.playGambleRoll();
+          setStatus(`🎲 Rolled a new stat for ${item.name} — choose Keep Old or Take New!`);
+          persist();
+          pushHud();
+        },
+        resolveReforge: (keepNew) => {
+          if (!pendingReforge) return;
+          const item = rpg.equipped[pendingReforge.slot];
+          if (!item || item.id !== pendingReforge.itemId) {
+            pendingReforge = null;
+            pushHud();
+            return;
+          }
+          const updated = applyReforgeChoice(item, pendingReforge, keepNew);
+          rpg.equipped = {
+            ...rpg.equipped,
+            [pendingReforge.slot]: { ...updated, reforgeCount: (item.reforgeCount ?? 0) + 1 },
+          };
+          pendingReforge = null;
+          cozyAudio.playEnchant();
+          setStatus(keepNew ? `✦ Reforged ${item.name} with new stat!` : `Kept original stat on ${item.name}.`);
+          persist();
+          pushHud();
+        },
+        startBossRush,
         cookMeal: (mealId) => {
           const next = cookMeal(mealId, rpg.camp);
           if (next === rpg.camp || !getResidents(rpg.codex).includes('cook')) return;
@@ -5437,6 +5660,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           persist();
           pushHud();
         },
+        triggerFallingStar: () => triggerFallingStarNow(true),
+        openBossRush: () => openBossRushModalRef.current?.(),
         lightAllLanterns: () => {
           const list = activeAct === 2 ? act2RoadLanterns : roadLanterns;
           for (const lan of list) lan.lit = true;
@@ -5873,6 +6098,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           ...quests.getBlips(),
           ...treasureHunt.getBlips(),
           ...campLife.getBlips(),
+          ...(fallingStar && isOverworldArea(currentArea)
+            ? [{ x: fallingStar.x, y: fallingStar.y, kind: 'event' as const }]
+            : []),
           { x: heroState.x, y: heroState.y, kind: 'hero' },
         ];
 
@@ -6069,6 +6297,25 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
             activeSec: momentum.activeSec,
             streakCount: momentum.streakCount,
           },
+          fallingStar: {
+            active: Boolean(fallingStar && isOverworldArea(currentArea)),
+            remainingSec: fallingStar ? Math.max(0, fallingStar.durationSec - fallingStar.elapsedSec) : 0,
+            rivalName:
+              fallingStar?.rivalMobId
+                ? (activeArea.mobs.find((m) => m.id === fallingStar!.rivalMobId && m.alive)?.name ?? null)
+                : null,
+            starlightBuffSec,
+          },
+          bossRush: {
+            active: currentArea === 'boss_rush' && bossRushState !== null,
+            mode: bossRushState?.mode ?? null,
+            stageIndex: bossRushState?.stageIndex ?? 0,
+            totalStages: bossRushState ? BOSS_RUSH_ROSTER[bossRushState.mode].length : 0,
+            bossName: bossRushState ? (BOSS_RUSH_ROSTER[bossRushState.mode][bossRushState.stageIndex]?.name ?? '') : '',
+            elapsedSec: bossRushState?.elapsedSec ?? 0,
+            bests: { ...(rpg.bossRushBests ?? {}) },
+          },
+          pendingReforge,
           finale: finale
             ? {
                 act: finale.act,
@@ -6084,9 +6331,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         });
       }
 
-      // Mount initial Overworld scene (respecting saved activeAct; never cold-resume an empty Deep Kettle)
+      // Mount initial Overworld scene (respecting saved activeAct; never cold-resume empty Kettle / Boss Rush)
       const resumeArea = savedRun?.areaId;
-      if (resumeArea && resumeArea !== 'deep_kettle' && !isOverworldArea(resumeArea) && isAct2Area(resumeArea) === (activeAct === 2)) {
+      if (resumeArea && resumeArea !== 'deep_kettle' && resumeArea !== 'boss_rush' && !isOverworldArea(resumeArea) && isAct2Area(resumeArea) === (activeAct === 2)) {
         const spec = ALL_INTERIOR_SPECS[resumeArea as keyof typeof ALL_INTERIOR_SPECS];
         enterArea(resumeArea, spec.spawnPos.x, spec.spawnPos.y, { silent: true });
       } else if (activeAct === 2) {
@@ -6525,7 +6772,78 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         if (classProc.classId !== rpg.classId) classProc = createClassProcState(rpg.classId);
         classProc = stepClassProc(classProc, dt);
         momentum = stepMomentum(momentum, dt);
+        starlightBuffSec = Math.max(0, starlightBuffSec - dt);
+        if (currentArea === 'boss_rush' && bossRushState && !bossRushState.finished && !isSceneLocked()) {
+          bossRushState.elapsedSec += dt;
+        }
         combatJuice.step(dt);
+
+        // Roadmap Item I: Falling Stars dynamic overworld race
+        if (isOverworldArea(currentArea) && !isSceneLocked() && !onTitleRef.current) {
+          if (!fallingStar) {
+            fallingStarCooldown -= dt;
+            if (fallingStarCooldown <= 0) {
+              fallingStarCooldown = FALLING_STAR_CONFIG.intervalSec;
+              const inBossFight = activeArea.mobs.some((m) => m.alive && m.isElite && m.aggroTimer > 0);
+              if (!inBossFight) triggerFallingStarNow(false);
+            }
+          } else {
+            const rival = fallingStar.rivalMobId
+              ? activeArea.mobs.find((m) => m.id === fallingStar!.rivalMobId && m.alive)
+              : undefined;
+            if (rival && rival.aggroTimer <= 0) {
+              const dx = fallingStar.x - rival.x;
+              const dy = fallingStar.y - rival.y;
+              const dist = Math.hypot(dx, dy) || 1;
+              if (dist > 14) {
+                const stepDist = FALLING_STAR_CONFIG.eliteSpeed * dt;
+                rival.x += (dx / dist) * stepDist;
+                rival.y += (dy / dist) * stepDist;
+              }
+            }
+            const res = stepFallingStar(fallingStar, heroState, rival, dt);
+            if (res.outcome === 'hero_won') {
+              rpg.starsCaught = (rpg.starsCaught ?? 0) + 1;
+              rpg.hearthDust += 18;
+              if (activeAct === 2) rpg.sunkenBrass += 4;
+              starlightBuffSec = FALLING_STAR_CONFIG.starlightBuffSec;
+              const starLoot = rollGear({
+                itemLevel: Math.max(rpg.level, activeAct === 2 ? 13 : 4),
+                classId: rpg.classId,
+                tier: 'miniboss',
+                actNumber: activeAct,
+                magicFind: getStats().magicFind + 0.3,
+                epicChanceMult: getTierCfg().epicChanceMult * 1.4,
+                rng,
+                idSeed: `star-${Date.now()}-${lootSeq++}`,
+                sourceLabel: '🌠 Falling Star Cache',
+              });
+              spawnGroundLoot(starLoot, fallingStar.x, fallingStar.y);
+              cozyAudio.playLevelUp();
+              spawnRing(fallingStar.x, fallingStar.y, 145, 0xffe48a, 0.72);
+              spawnFloatingText(heroState.x, heroState.y - 125, '🌠 STARFALL CLAIMED! +18 Dust · Starlight Surge!', '#ffe48a', true);
+              setStatus('🌠 You reached the Falling Star first! +18 Dust, Starlight Surge (+15% Power, +12% Haste), & Rare+ Cache!');
+              fallingStar = null;
+              persist();
+            } else if (res.outcome === 'elite_won' && rival) {
+              rival.maxHp = Math.round(rival.maxHp * FALLING_STAR_CONFIG.starCrownedHpMult);
+              rival.hp = rival.maxHp;
+              rival.isElite = true;
+              rival.scale = Number((rival.scale * 1.15).toFixed(2));
+              rival.affix = '★ Star-Crowned · Powered by Starlight!';
+              cozyAudio.playTelegraphWarn();
+              spawnRing(rival.x, rival.y - 20, 140, 0xd57bff, 0.75);
+              spawnFloatingText(rival.x, rival.y - 120, '★ STAR-CROWNED!', '#ffe48a', true);
+              setStatus(`🌠 ${rival.name} reached the Falling Star first and became ★ Star-Crowned! Defeat them to claim the starlight!`);
+              fallingStar = null;
+            } else if (res.outcome === 'expired') {
+              fallingStar = null;
+            } else {
+              fallingStar = res.next;
+            }
+          }
+        }
+        fallingStarVis.sync(isOverworldArea(currentArea) ? fallingStar : null, elapsed);
         if (ultimateState) {
           ultimateState.remainingSec = Math.max(0, ultimateState.remainingSec - dt);
           ultimateState.pulseAccum -= dt;

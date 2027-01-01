@@ -13,6 +13,8 @@ export interface DevConsoleActions {
   spawnChaseEpic: () => void;
   resetCooldowns: () => void;
   toggleNightfallAnywhere: () => void;
+  triggerFallingStar: () => void;
+  openBossRush: () => void;
   lightAllLanterns: () => void;
   unlockKettleCheckpoints: () => void;
   levelUp: () => void;
@@ -66,6 +68,8 @@ export function createDevConsoleController(actions: DevConsoleActions): {
     quick.addButton({ title: '✨ Drop Random Chase Epic' }).on('click', () => actions.spawnChaseEpic());
     quick.addButton({ title: '⚡ Reset All Cooldowns (incl. Ult)' }).on('click', () => actions.resetCooldowns());
     quick.addButton({ title: '🌙 Toggle Nightfall Anywhere' }).on('click', () => actions.toggleNightfallAnywhere());
+    quick.addButton({ title: '🌠 Trigger Falling Star Race' }).on('click', () => actions.triggerFallingStar());
+    quick.addButton({ title: '🏆 Open Boss Rush Gauntlet' }).on('click', () => actions.openBossRush());
     quick.addButton({ title: '🏮 Light All Lanterns & Waystones' }).on('click', () => actions.lightAllLanterns());
     quick.addButton({ title: '🪜 Unlock Kettle F5/F10 Checkpoints' }).on('click', () => actions.unlockKettleCheckpoints());
     quick.addButton({ title: 'Level Up (+1)' }).on('click', () => actions.levelUp());

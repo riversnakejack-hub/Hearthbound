@@ -8,7 +8,8 @@ import {
   isSocketableSlot,
   MAX_FORGE_RANK,
 } from '../sim/forging';
-import type { GearSlot, HeroHudSnapshot, RuneId } from '../sim/types';
+import { canReforgeItem, getReforgeCost } from '../sim/reforge';
+import type { GearSlot, HeroHudSnapshot, RuneId, StatKey } from '../sim/types';
 import { HelpTip } from './HelpTip';
 import { RUNE_PAIRS } from '../data/relics';
 import { getItemLook, getRunePairs } from '../sim/relics';
@@ -20,11 +21,35 @@ interface OrinForgePanelProps extends StoryQuestActions {
   onClose: () => void;
   onForgeSlot: (slot: GearSlot) => void;
   onSocketRune: (slot: GearSlot, runeId: RuneId) => void;
+  onRollReforge: (slot: GearSlot, statKey: StatKey) => void;
+  onResolveReforge: (keepNew: boolean) => void;
+}
+
+const STAT_LABELS: Record<StatKey, string> = {
+  power: 'Power',
+  vitality: 'Vitality',
+  critChance: 'Crit Chance',
+  haste: 'Haste',
+  moveSpeed: 'Move Speed',
+  magicFind: 'Magic Find',
+};
+
+function fmtStat(key: StatKey, val: number): string {
+  if (key === 'power' || key === 'vitality') return `+${Math.round(val)} ${STAT_LABELS[key]}`;
+  return `+${Math.round(val * 100)}% ${STAT_LABELS[key]}`;
 }
 
 const SLOTS: readonly GearSlot[] = ['weapon', 'helm', 'chest', 'boots', 'trinket'];
 
-export function OrinForgePanel({ hud, onClose, onForgeSlot, onSocketRune, ...questActions }: OrinForgePanelProps) {
+export function OrinForgePanel({
+  hud,
+  onClose,
+  onForgeSlot,
+  onSocketRune,
+  onRollReforge,
+  onResolveReforge,
+  ...questActions
+}: OrinForgePanelProps) {
   const [selectedSlot, setSelectedSlot] = useState<GearSlot>('weapon');
   const selectedItem = hud.equipped[selectedSlot];
   const rank = selectedItem?.forgeRank ?? 0;
@@ -102,6 +127,60 @@ export function OrinForgePanel({ hud, onClose, onForgeSlot, onSocketRune, ...que
               </button>
             </div>
           </section>
+
+          {canReforgeItem(selectedItem) && (() => {
+            const reforgeCost = getReforgeCost(selectedItem, selectedItem.reforgeCount ?? 0);
+            const canAfford = hud.hearthDust >= reforgeCost.dust && hud.sunkenBrass >= reforgeCost.brass;
+            const pending =
+              hud.pendingReforge &&
+              hud.pendingReforge.slot === selectedSlot &&
+              hud.pendingReforge.itemId === selectedItem.id
+                ? hud.pendingReforge
+                : null;
+            const statKeys = (Object.keys(selectedItem.stats) as StatKey[]).filter(
+              (k) => typeof selectedItem.stats[k] === 'number' && (selectedItem.stats[k] ?? 0) > 0,
+            );
+            return (
+              <section className="hb-rowan-section" aria-label="Mystic Stat Reforge">
+                <h3>🎲 Mystic Stat Reforge</h3>
+                <p className="hb-rowan-hint">
+                  Pick any stat on a Rare or Epic to re-roll (✨ {reforgeCost.dust} Dust + ⚙️ {reforgeCost.brass} Brass). Choose Keep Old or Take New—never bricks your gear!
+                </p>
+                {pending ? (
+                  <div className="hb-reforge-compare">
+                    <div className="hb-reforge-choice">
+                      <span>Old Stat</span>
+                      <strong>{fmtStat(pending.statKey, pending.oldValue)}</strong>
+                      <button type="button" className="hb-mini-btn" onClick={() => onResolveReforge(false)}>
+                        Keep Old
+                      </button>
+                    </div>
+                    <div className="hb-reforge-choice is-new">
+                      <span>New Roll</span>
+                      <strong>{fmtStat(pending.newKey, pending.newValue)}</strong>
+                      <button type="button" className="hb-mini-btn is-play" onClick={() => onResolveReforge(true)}>
+                        ✦ Take New
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="hb-reforge-stat-list">
+                    {statKeys.map((k) => (
+                      <button
+                        key={k}
+                        type="button"
+                        className="hb-mini-btn"
+                        disabled={!canAfford}
+                        onClick={() => onRollReforge(selectedSlot, k)}
+                      >
+                        🎲 Reforge {fmtStat(k, selectedItem.stats[k] ?? 0)}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </section>
+            );
+          })()}
 
           <section className="hb-rowan-section">
             <h3>

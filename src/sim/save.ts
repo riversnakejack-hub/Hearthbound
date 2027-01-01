@@ -41,6 +41,8 @@ export function createDefaultSaveState(): PersistentRpgState {
     bossEpicPity: 0,
     nightfallMode: false,
     nightfallKills: 0,
+    starsCaught: 0,
+    bossRushBests: {},
     camp: createCampState(),
     treasureMaps: {},
     talents: {},

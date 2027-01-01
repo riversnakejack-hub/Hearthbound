@@ -300,6 +300,7 @@ const DRESSINGS: Partial<Record<AreaId, Dressing>> = {
   engine_deeps: { surface: 'plates' },
   sunken_stacks: { surface: 'flagstone' },
   deep_kettle: { surface: 'flagstone', wall: 0x2e2420, hang: chain, clutter: [grate, gear, candles, urn] },
+  boss_rush: { surface: 'flagstone', wall: 0x41352b, hang: banner(0x6e2b2a, 0xe0ad4b), clutter: [candles, urn, pebbles(0x66634f), candles] },
 };
 
 /** A stump, a boulder, a boiler or a broken column, whatever would stand in such a room. Fills the same space as its obstacle. */

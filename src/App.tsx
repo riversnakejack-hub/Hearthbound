@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { loadAudioSettings, saveAudioSettings, type AudioSettings } from './audio/audioSettings';
 import { cozyAudio } from './audio/sfx';
 import { createStarterWeapon } from './data/items';
@@ -21,10 +21,12 @@ import type {
   SpellId,
   SpellMorphChoice,
   SpellMorphSlot,
+  StatKey,
   TalentId,
   TeaId,
   WorldTier,
 } from './sim/types';
+import type { BossRushMode } from './sim/bossRush';
 import { GATE_REQUIRED_KILLS } from './sim/quest';
 import { createCampState } from './sim/campLife';
 import { createStoryQuestState } from './sim/storyQuests';
@@ -42,23 +44,26 @@ import {
 import { WORLD_HEIGHT, WORLD_WIDTH } from './sim/world';
 import { HearthboundCanvas, type GameBridge } from './render/HearthboundCanvas';
 import { ActionBar } from './ui/ActionBar';
-import { ActsPanel } from './ui/ActsPanel';
-import { CampfireHubPanel } from './ui/CampfireHubPanel';
-import { CharacterPanel } from './ui/CharacterPanel';
 import { FinaleOverlay } from './ui/FinaleOverlay';
-import { KettleModal } from './ui/KettleModal';
-import { OrinForgePanel } from './ui/OrinForgePanel';
 import { HintCard } from './ui/HintCard';
-import { PauseMenu } from './ui/PauseMenu';
-import { QuestLogPanel } from './ui/QuestLogPanel';
-import { ResidentPanel } from './ui/ResidentPanel';
-import { RowanDialog } from './ui/RowanDialog';
-import { SoundPanel } from './ui/SoundPanel';
-import { StashPanel } from './ui/StashPanel';
-import { TalentPanel } from './ui/TalentPanel';
 import { TitleScreen } from './ui/TitleScreen';
-import { TravelPanel } from './ui/TravelPanel';
 import { UnitFrames, type ActiveDrawer } from './ui/UnitFrames';
+
+// Code-split heavy drawers & modals on demand to keep initial bundle lean
+const ActsPanel = lazy(() => import('./ui/ActsPanel').then((m) => ({ default: m.ActsPanel })));
+const BossRushModal = lazy(() => import('./ui/BossRushModal').then((m) => ({ default: m.BossRushModal })));
+const CampfireHubPanel = lazy(() => import('./ui/CampfireHubPanel').then((m) => ({ default: m.CampfireHubPanel })));
+const CharacterPanel = lazy(() => import('./ui/CharacterPanel').then((m) => ({ default: m.CharacterPanel })));
+const KettleModal = lazy(() => import('./ui/KettleModal').then((m) => ({ default: m.KettleModal })));
+const OrinForgePanel = lazy(() => import('./ui/OrinForgePanel').then((m) => ({ default: m.OrinForgePanel })));
+const PauseMenu = lazy(() => import('./ui/PauseMenu').then((m) => ({ default: m.PauseMenu })));
+const QuestLogPanel = lazy(() => import('./ui/QuestLogPanel').then((m) => ({ default: m.QuestLogPanel })));
+const ResidentPanel = lazy(() => import('./ui/ResidentPanel').then((m) => ({ default: m.ResidentPanel })));
+const RowanDialog = lazy(() => import('./ui/RowanDialog').then((m) => ({ default: m.RowanDialog })));
+const SoundPanel = lazy(() => import('./ui/SoundPanel').then((m) => ({ default: m.SoundPanel })));
+const StashPanel = lazy(() => import('./ui/StashPanel').then((m) => ({ default: m.StashPanel })));
+const TalentPanel = lazy(() => import('./ui/TalentPanel').then((m) => ({ default: m.TalentPanel })));
+const TravelPanel = lazy(() => import('./ui/TravelPanel').then((m) => ({ default: m.TravelPanel })));
 
 const INITIAL_HUD: HeroHudSnapshot = {
   name: 'Hearth Warden',
@@ -206,6 +211,22 @@ const INITIAL_HUD: HeroHudSnapshot = {
     activeSec: 0,
     streakCount: 0,
   },
+  fallingStar: {
+    active: false,
+    remainingSec: 0,
+    rivalName: null,
+    starlightBuffSec: 0,
+  },
+  bossRush: {
+    active: false,
+    mode: null,
+    stageIndex: 0,
+    totalStages: 0,
+    bossName: '',
+    elapsedSec: 0,
+    bests: {},
+  },
+  pendingReforge: null,
   finale: null,
   statusMessage: 'Loading Act 1: Misty Pinewood...',
 };
@@ -219,6 +240,7 @@ export function App() {
   const [showTitle, setShowTitle] = useState(true);
   const [pauseOpen, setPauseOpen] = useState(false);
   const [kettleModalOpen, setKettleModalOpen] = useState(false);
+  const [bossRushModalOpen, setBossRushModalOpen] = useState(false);
   const canPause = !showTitle && !hud.finale?.locked;
   const paused = pauseOpen && canPause;
   const bridgeRef = useRef<GameBridge | null>(null);
@@ -266,6 +288,16 @@ export function App() {
   const handleEnchant = useCallback((slot: GearSlot) => bridgeRef.current?.enchantSlot(slot), []);
   const handleForgeSlot = useCallback((slot: GearSlot) => bridgeRef.current?.forgeSlot(slot), []);
   const handleSocketRune = useCallback((slot: GearSlot, runeId: RuneId) => bridgeRef.current?.socketRune(slot, runeId), []);
+  const handleRollReforge = useCallback(
+    (slot: GearSlot, statKey: StatKey) => bridgeRef.current?.rollReforgeSlot(slot, statKey),
+    [],
+  );
+  const handleResolveReforge = useCallback((keepNew: boolean) => bridgeRef.current?.resolveReforge(keepNew), []);
+  const handleStartBossRush = useCallback((mode: BossRushMode) => {
+    setBossRushModalOpen(false);
+    setDrawer(null);
+    bridgeRef.current?.startBossRush(mode);
+  }, []);
   const handleTravelAct = useCallback((act: ActId) => {
     bridgeRef.current?.travelToAct(act);
     setDrawer(null);
@@ -379,7 +411,8 @@ export function App() {
   }, [refreshVault]);
   const handleResume = useCallback(() => setPauseOpen(false), []);
   const handleEscape = () => {
-    if (kettleModalOpen) setKettleModalOpen(false);
+    if (bossRushModalOpen) setBossRushModalOpen(false);
+    else if (kettleModalOpen) setKettleModalOpen(false);
     else if (paused) handleResume();
     else if (drawer) setDrawer(null);
     else if (canPause) handlePause();
@@ -432,11 +465,12 @@ export function App() {
         key={sessionKey}
         onHudUpdate={setHud}
         bridgeRef={bridgeRef}
-        paused={paused || kettleModalOpen}
+        paused={paused || kettleModalOpen || bossRushModalOpen}
         onTitle={showTitle}
         onEscape={handleEscape}
         onToggleDrawer={handleToggleDrawer}
         onOpenKettleModal={() => setKettleModalOpen(true)}
+        onOpenBossRushModal={() => setBossRushModalOpen(true)}
       />
 
       <FinaleOverlay hud={hud} onContinue={handleContinueFinale} onSkip={handleSkipFinale} onChoose={handleChooseEnding} />
@@ -451,6 +485,7 @@ export function App() {
             onPause={handlePause}
             onQuickSave={handleManualSave}
             onToggleNightfall={handleToggleNightfall}
+            onOpenBossRush={() => setBossRushModalOpen(true)}
             onToggleDrawer={handleToggleDrawer}
             onBrewTea={handleBrewTea}
             onSwitchClass={handleSwitchClass}
@@ -461,118 +496,134 @@ export function App() {
             onNewRun={handleNewRun}
           />
 
-          {drawer === 'character' && (
-            <CharacterPanel
-              hud={hud}
-              onClose={() => setDrawer(null)}
-              onEquipFromBag={handleEquip}
-              onSalvageItem={handleSalvage}
-              onSalvageJunk={handleSalvageJunk}
-              onSalvageDowngrades={handleSalvageDowngrades}
-              onToggleLock={handleToggleLock}
-              onSetLooks={handleSetLooks}
-              onSetTransmog={handleSetTransmog}
-              onClearTransmog={handleClearTransmog}
-              onOpenStash={() => setDrawer('stash')}
-              onEnchantSlot={handleEnchant}
-            />
-          )}
+          <Suspense fallback={null}>
+            {drawer === 'character' && (
+              <CharacterPanel
+                hud={hud}
+                onClose={() => setDrawer(null)}
+                onEquipFromBag={handleEquip}
+                onSalvageItem={handleSalvage}
+                onSalvageJunk={handleSalvageJunk}
+                onSalvageDowngrades={handleSalvageDowngrades}
+                onToggleLock={handleToggleLock}
+                onSetLooks={handleSetLooks}
+                onSetTransmog={handleSetTransmog}
+                onClearTransmog={handleClearTransmog}
+                onOpenStash={() => setDrawer('stash')}
+                onEnchantSlot={handleEnchant}
+              />
+            )}
 
-          {drawer === 'stash' && (
-            <StashPanel
-              hud={hud}
-              onClose={() => setDrawer(null)}
-              onDeposit={handleDepositStash}
-              onWithdraw={handleWithdrawStash}
-              onToggleLock={handleToggleLock}
-              onSortStash={handleSortStash}
-            />
-          )}
+            {drawer === 'stash' && (
+              <StashPanel
+                hud={hud}
+                onClose={() => setDrawer(null)}
+                onDeposit={handleDepositStash}
+                onWithdraw={handleWithdrawStash}
+                onToggleLock={handleToggleLock}
+                onSortStash={handleSortStash}
+              />
+            )}
 
-          {drawer === 'talents' && (
-            <TalentPanel
-              hud={hud}
-              onClose={() => setDrawer(null)}
-              onAllocate={handleAllocateTalent}
-              onResetTalents={handleResetTalents}
-              onSelectMorph={handleSelectMorph}
-            />
-          )}
+            {drawer === 'talents' && (
+              <TalentPanel
+                hud={hud}
+                onClose={() => setDrawer(null)}
+                onAllocate={handleAllocateTalent}
+                onResetTalents={handleResetTalents}
+                onSelectMorph={handleSelectMorph}
+              />
+            )}
 
-          {drawer === 'camp' && (
-            <CampfireHubPanel
-              hud={hud}
-              onClose={() => setDrawer(null)}
-              onClaimBounty={handleClaimBounty}
-              onBuyUpgrade={handleBuyUpgrade}
-              onClaimChapter={handleClaimChapter}
-              onWearTitle={handleWearTitle}
-            />
-          )}
+            {drawer === 'camp' && (
+              <CampfireHubPanel
+                hud={hud}
+                onClose={() => setDrawer(null)}
+                onClaimBounty={handleClaimBounty}
+                onBuyUpgrade={handleBuyUpgrade}
+                onClaimChapter={handleClaimChapter}
+                onWearTitle={handleWearTitle}
+              />
+            )}
 
-          {drawer === 'rowan' && (
-            <RowanDialog
-              hud={hud}
-              onClose={() => setDrawer(null)}
-              onGambleSlot={handleGambleSlot}
-              onSetWorldTier={handleSetWorldTier}
-              onAcceptQuest={handleAcceptQuest}
-              onFinishQuest={handleFinishQuest}
-            />
-          )}
+            {drawer === 'rowan' && (
+              <RowanDialog
+                hud={hud}
+                onClose={() => setDrawer(null)}
+                onGambleSlot={handleGambleSlot}
+                onSetWorldTier={handleSetWorldTier}
+                onAcceptQuest={handleAcceptQuest}
+                onFinishQuest={handleFinishQuest}
+              />
+            )}
 
-          {drawer === 'orin' && (
-            <OrinForgePanel
-              hud={hud}
-              onClose={() => setDrawer(null)}
-              onForgeSlot={handleForgeSlot}
-              onSocketRune={handleSocketRune}
-              onAcceptQuest={handleAcceptQuest}
-              onFinishQuest={handleFinishQuest}
-            />
-          )}
+            {drawer === 'orin' && (
+              <OrinForgePanel
+                hud={hud}
+                onClose={() => setDrawer(null)}
+                onForgeSlot={handleForgeSlot}
+                onSocketRune={handleSocketRune}
+                onRollReforge={handleRollReforge}
+                onResolveReforge={handleResolveReforge}
+                onAcceptQuest={handleAcceptQuest}
+                onFinishQuest={handleFinishQuest}
+              />
+            )}
 
-          {(drawer === 'cook' || drawer === 'fisher' || drawer === 'board' || drawer === 'peddler') && (
-            <ResidentPanel
-              id={drawer}
-              hud={hud}
-              onClose={() => setDrawer(null)}
-              onCook={handleCook}
-              onTakeHunt={handleTakeHunt}
-              onBuyFromStall={handleBuyFromStall}
-            />
-          )}
+            {(drawer === 'cook' || drawer === 'fisher' || drawer === 'board' || drawer === 'peddler') && (
+              <ResidentPanel
+                id={drawer}
+                hud={hud}
+                onClose={() => setDrawer(null)}
+                onCook={handleCook}
+                onTakeHunt={handleTakeHunt}
+                onBuyFromStall={handleBuyFromStall}
+              />
+            )}
 
-          {drawer === 'quests' && (
-            <QuestLogPanel
-              hud={hud}
-              onAcceptClassQuest={handleAcceptClassQuest}
-              onClaimClassQuest={handleClaimClassQuest}
-              onClose={() => setDrawer(null)}
-            />
-          )}
+            {drawer === 'quests' && (
+              <QuestLogPanel
+                hud={hud}
+                onAcceptClassQuest={handleAcceptClassQuest}
+                onClaimClassQuest={handleClaimClassQuest}
+                onClose={() => setDrawer(null)}
+              />
+            )}
 
-          {drawer === 'travel' && <TravelPanel hud={hud} onClose={() => setDrawer(null)} onTravel={handleTravelTo} />}
+            {drawer === 'travel' && <TravelPanel hud={hud} onClose={() => setDrawer(null)} onTravel={handleTravelTo} />}
 
-          {drawer === 'acts' && (
-            <ActsPanel
-              hud={hud}
-              onClose={() => setDrawer(null)}
-              onSwitchClass={handleSwitchClass}
-              onTravelAct={handleTravelAct}
-              onToggleNightfall={handleToggleNightfall}
-              onResetSave={handleResetSave}
-            />
-          )}
+            {drawer === 'acts' && (
+              <ActsPanel
+                hud={hud}
+                onClose={() => setDrawer(null)}
+                onSwitchClass={handleSwitchClass}
+                onTravelAct={handleTravelAct}
+                onToggleNightfall={handleToggleNightfall}
+                onResetSave={handleResetSave}
+              />
+            )}
 
-          {kettleModalOpen && (
-            <KettleModal
-              bestFloor={hud.deepKettle.bestFloor}
-              totalFloorsCleared={hud.deepKettle.totalFloorsCleared}
-              onStartFloor={handleStartKettleFloor}
-              onClose={() => setKettleModalOpen(false)}
-            />
-          )}
+            {kettleModalOpen && (
+              <KettleModal
+                bestFloor={hud.deepKettle.bestFloor}
+                totalFloorsCleared={hud.deepKettle.totalFloorsCleared}
+                onStartFloor={handleStartKettleFloor}
+                onClose={() => setKettleModalOpen(false)}
+              />
+            )}
+
+            {bossRushModalOpen && (
+              <BossRushModal
+                classId={hud.classId}
+                worldTier={hud.worldTier}
+                act1Completed={hud.act1Completed}
+                act2Completed={hud.act2Completed}
+                bests={hud.bossRush.bests}
+                onStartMode={handleStartBossRush}
+                onClose={() => setBossRushModalOpen(false)}
+              />
+            )}
+          </Suspense>
 
           {hud.hint && !drawer && <HintCard hint={hud.hint} onDismiss={handleDismissHint} onTurnOff={() => handleSetHints(false)} />}
 
@@ -604,37 +655,39 @@ export function App() {
         />
       )}
 
-      {paused && (
-        <PauseMenu
-          settings={sound}
-          onChange={handleSoundChange}
-          onPreviewEffects={() => cozyAudio.playChestOpen()}
-          onResume={handleResume}
-          hintsOn={hud.hintsOn}
-          hintsSeen={hud.hintsSeen}
-          onSetHints={handleSetHints}
-          onRestartHints={handleRestartHints}
-          vault={vault}
-          onSaveNow={handleManualSave}
-          onSaveAs={handleSaveAs}
-          onLoadSlot={handleLoadSlot}
-          onRenameSlot={handleRenameSlot}
-          onDeleteSlot={handleDeleteSlot}
-          onUpdateSaveSettings={handleUpdateSaveSettings}
-          onReturnToTitle={handleReturnToTitle}
-          onExportSave={handleExportSave}
-          onImportSave={handleImportSave}
-        />
-      )}
+      <Suspense fallback={null}>
+        {paused && (
+          <PauseMenu
+            settings={sound}
+            onChange={handleSoundChange}
+            onPreviewEffects={() => cozyAudio.playChestOpen()}
+            onResume={handleResume}
+            hintsOn={hud.hintsOn}
+            hintsSeen={hud.hintsSeen}
+            onSetHints={handleSetHints}
+            onRestartHints={handleRestartHints}
+            vault={vault}
+            onSaveNow={handleManualSave}
+            onSaveAs={handleSaveAs}
+            onLoadSlot={handleLoadSlot}
+            onRenameSlot={handleRenameSlot}
+            onDeleteSlot={handleDeleteSlot}
+            onUpdateSaveSettings={handleUpdateSaveSettings}
+            onReturnToTitle={handleReturnToTitle}
+            onExportSave={handleExportSave}
+            onImportSave={handleImportSave}
+          />
+        )}
 
-      {drawer === 'sound' && (
-        <SoundPanel
-          settings={sound}
-          onChange={handleSoundChange}
-          onPreviewEffects={() => cozyAudio.playChestOpen()}
-          onClose={() => setDrawer(null)}
-        />
-      )}
+        {drawer === 'sound' && (
+          <SoundPanel
+            settings={sound}
+            onChange={handleSoundChange}
+            onPreviewEffects={() => cozyAudio.playChestOpen()}
+            onClose={() => setDrawer(null)}
+          />
+        )}
+      </Suspense>
     </main>
   );
 }

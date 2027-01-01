@@ -19,7 +19,7 @@ interface Count {
 
 type Countable = Pick<
   PersistentRpgState,
-  'level' | 'codex' | 'camp' | 'campUpgrades' | 'storyQuests' | 'classQuests' | 'totalKills' | 'runsCleared' | 'deepKettle' | 'nightfallKills'
+  'level' | 'codex' | 'camp' | 'campUpgrades' | 'storyQuests' | 'classQuests' | 'totalKills' | 'runsCleared' | 'deepKettle' | 'nightfallKills' | 'starsCaught' | 'bossRushBests'
 >;
 
 /** Deeds that can be read off the save. The others are won in the moment: see getFightDeeds. */
@@ -46,6 +46,8 @@ const COUNTS: Partial<Record<DeedId, (s: Countable) => Count>> = {
   kettle_delver: (s) => ({ have: s.deepKettle?.bestFloor ?? 0, need: 5 }),
   abyssal_brewer: (s) => ({ have: s.deepKettle?.bestFloor ?? 0, need: 10 }),
   class_historian: (s) => ({ have: countCompletedClassQuests(s.classQuests), need: 3 }),
+  star_catcher: (s) => ({ have: s.starsCaught ?? 0, need: 3 }),
+  gauntlet_champion: (s) => ({ have: Object.keys(s.bossRushBests ?? {}).length, need: 1 }),
 };
 
 /** How far along a deed is, or null for one that is won in a single fight. */

@@ -20,6 +20,7 @@ interface UnitFramesProps {
   onPause: () => void;
   onQuickSave: () => void;
   onToggleNightfall: () => void;
+  onOpenBossRush: () => void;
   onToggleDrawer: (drawer: Exclude<ActiveDrawer, null>) => void;
   onBrewTea: (teaId: TeaId) => void;
   onSwitchClass: (classId: ClassId) => void;
@@ -40,6 +41,7 @@ export function UnitFrames({
   onPause,
   onQuickSave,
   onToggleNightfall,
+  onOpenBossRush,
   onToggleDrawer,
   onBrewTea,
   onSwitchClass,
@@ -204,6 +206,40 @@ export function UnitFrames({
               <span>⚡ Momentum ×{hud.momentum.streakCount}</span>
               <strong>+12% Spd</strong>
               <span className="hb-debuff-tip">{hud.momentum.activeSec.toFixed(1)}s</span>
+            </div>
+          )}
+
+          {hud.fallingStar.active && (
+            <div className="hb-debuff-pill is-star-race" role="status">
+              <span>🌠 Falling Star!</span>
+              <strong>{Math.ceil(hud.fallingStar.remainingSec)}s</strong>
+              <span className="hb-debuff-tip">
+                {hud.fallingStar.rivalName ? `Race ${hud.fallingStar.rivalName}!` : 'Follow the star on Minimap!'}
+              </span>
+            </div>
+          )}
+
+          {hud.fallingStar.starlightBuffSec > 0.1 && (
+            <div className="hb-debuff-pill is-proc-lit" role="status">
+              <span>✨ Starlight Surge</span>
+              <strong>+15% Pwr · +12% Haste</strong>
+              <span className="hb-debuff-tip">{Math.ceil(hud.fallingStar.starlightBuffSec)}s</span>
+            </div>
+          )}
+
+          {hud.bossRush.active && (
+            <div className="hb-frame hb-kettle-hud is-boss" role="status">
+              <div className="hb-kettle-hud-top">
+                <strong>
+                  🏆 Boss Rush · {hud.bossRush.stageIndex + 1}/{hud.bossRush.totalStages}
+                </strong>
+                <span className="hb-kettle-mutator">
+                  ⏱ {Math.floor(hud.bossRush.elapsedSec / 60)}:{String(Math.floor(hud.bossRush.elapsedSec % 60)).padStart(2, '0')}
+                </span>
+              </div>
+              <div className="hb-kettle-hud-sub">
+                <span>☠ {hud.bossRush.bossName} · 1 Flask (+1 every 3 kills)</span>
+              </div>
             </div>
           )}
 
@@ -388,6 +424,16 @@ export function UnitFrames({
             >
               Acts <kbd>M</kbd>
             </button>
+            {hud.act1Completed && (
+              <button
+                type="button"
+                className="hb-nav-btn"
+                onClick={onOpenBossRush}
+                title="Boss Rush Gauntlet — Fight every boss back-to-back for Best Time!"
+              >
+                🏆 Rush
+              </button>
+            )}
             <button
               type="button"
               className="hb-mute-btn"

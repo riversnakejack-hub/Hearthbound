@@ -4216,3 +4216,52 @@ button.hb-travel-stop:focus-visible {
   background: linear-gradient(90deg, rgba(18, 46, 48, 0.94), rgba(14, 28, 34, 0.94));
   color: #aefaf0;
 }
+
+.hb-debuff-pill.is-star-race {
+  border-color: #ffe48a;
+  background: linear-gradient(90deg, rgba(42, 34, 72, 0.95), rgba(64, 48, 18, 0.95));
+  color: #fff2b8;
+  box-shadow: 0 0 16px rgba(155, 174, 255, 0.45);
+}
+
+.hb-reforge-stat-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.hb-reforge-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.hb-reforge-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1.5px solid rgba(217, 168, 78, 0.38);
+  background: rgba(18, 14, 11, 0.88);
+}
+
+.hb-reforge-choice.is-new {
+  border-color: #8df5a6;
+  background: rgba(24, 42, 30, 0.88);
+}
+
+.hb-reforge-choice span {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.68rem;
+  color: #cbb996;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.hb-reforge-choice strong {
+  color: #ffe49e;
+  font-size: 0.86rem;
+}
