@@ -1,8 +1,14 @@
 import type { ChargeSpec } from './encounters';
-import type { PoisonDebuff, Vec2 } from './types';
+import type { PoisonDebuff, Vec2, WorldTier } from './types';
 
 export const MARCUS_RATTLE_DURATION_SEC = 3.0;
-export const MARCUS_RATTLE_RADIUS = 158;
+/** The warning lasts 3 seconds on every tier; a wider rattle eats more of it on the way out. */
+const MARCUS_RATTLE_RADIUS: Record<WorldTier, number> = { cozy: 200, adventurer: 245, heroic: 290 };
+
+export function getMarcusRattleRadius(tier: WorldTier): number {
+  return MARCUS_RATTLE_RADIUS[tier];
+}
+
 export const MARCUS_RATTLE_HP_PCT = 0.5; // Exact 50% of Max HP if still inside after 3 seconds
 
 export const VENOM_MAX_STACKS = 3;

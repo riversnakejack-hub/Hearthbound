@@ -1,19 +1,20 @@
 # Hearthbound — Session Handoff & Continuation Brief
 
 > **How to resume in a brand-new chat:** Open workspace `C:\Users\marco\OneDrive\Desktop\Hearthbound` and tell the agent:
-> *"Read `AGENTS.md` and `HANDOFF.md` first, check `npm test`, and let's polish Act 2 or begin Act 3: Amber Tidecoast."*
+> *"Read `AGENTS.md` and `HANDOFF.md` first, check `npm test`, and pick the next item in `ROADMAP.md`."*
 
 ---
 
 ## 1. Current Project Status
 - **Location:** `C:\Users\marco\OneDrive\Desktop\Hearthbound`
 - **Dev Server:** `npm run dev -- --port 5173 --strictPort` → `http://localhost:5173/`
-- **Checks (Last Verified Green):** `npm run typecheck` (`0` errors) · `npm test` (**100/100 Vitest tests across 17 suites**) · `npm run test:e2e` (**2/2 Playwright E2E tests** covering Act 1 + Act 2 & Orin Forging, `0` console errors) · `npm run assets:pack` · `npm run build` (clean `dist/` bundle).
+- **Checks (Last Verified Green):** `npm run typecheck` (`0` errors) · `npm test` (**140/140 Vitest tests across 21 suites**) · `npm run test:e2e` (**2/2 Playwright E2E tests** covering Act 1 + Act 2 & Orin Forging, `0` console errors) · `npm run assets:pack` · `npm run build` (clean `dist/` bundle).
 - **Act 1 (*Misty Pinewood*, Lv 1–10):** **COMPLETE**, including 3 dungeons, Old Grumblepaw, Elder Bramble Slime, Honey Badger gate ambush, 3-phase Marcus De Rattlesnake, and the Act 1 Finale cinematic.
 - **Act 2 (*Sunken Lantern Ruins*, Lv 11–20):** **COMPLETE!** (~2.5×–3× Act 1 scale): `4600 × 3000` flooded overworld with GPU `GodrayFilter`, 5 zones, *The Dry Pier* hub, **Tinker-Smith Orin (`O`)** with 100% cozy guaranteed **Hearth-Forging (`+0→+5`) + 15% Masterwork Crits** & **6 swappable Hearth Runes**, **Spell Rank IV (Lv 12)**, **Tier 4 Capstone Talents (Lv 15)**, **8 Act 2 Chase Epics**, 2 Floodgate Wheels, Shallow Water + Aqueduct Tidal Surge Lanes, 3-Bell Resonance Shrine, **4 Dungeons + The Sunken Belfry** (5 bosses including 3-Phase **☠ Bellkeeper Sentinel** with GPU `ShockwaveFilter` + cathedral-bell boss score + Act 2 Finale card teasing Act 3: *Amber Tidecoast*).
 - **Music & volume:** campfire waltz, trail tune (muffled in dungeons), Act 1 boss theme, Act 2 *Sunken Lantern Ruins* theme (`ruins`, with bronze `bell` instrument), and Act 2 *Bellkeeper Sentinel* boss score (`bellkeeper`) in `src/data/music.ts`. The 🔊 button opens Overall / Music / Effects sliders (`hearthbound.audio.v1`).
 - **Pause menu & Dev Console:** `Esc` / ⏸ pauses everything cleanly (`gameMs()`), and `F9` opens the dev-only Tweakpane live tuning & Act 1 / Act 2 teleport console (`src/render/devConsole.ts`).
-- **Next Major Milestone:** **Act 3 (*Amber Tidecoast*, Lv 21–30)** — sun-drenched coastal cliffs, tidal coves, new crafting/endgame hooks, and Act 3 Chase Epics.
+- **Next up:** [`ROADMAP.md`](./ROADMAP.md), the proposed Act 1 and Act 2 to-do list. Pacing and the Act 2 mini-bosses' second moves are done; a reason to fight on the way to the Belfry is the best next step.
+- **After that:** **Act 3 (*Amber Tidecoast*, Lv 21–30)** — sun-drenched coastal cliffs, tidal coves, new crafting/endgame hooks, and Act 3 Chase Epics.
 
 ---
 
@@ -27,7 +28,7 @@
 - **Controls:** `WASD`/Arrows or Right-Click move, `Space` hop/dodge, `Tab` target, `1`–`5` spells (Rank I/II/III + Level 3+ Spell Morphs), `Q` Hearth Flask (3 charges, 35% Max HP + cleanses 1 Venom stack, +1 charge per 3 kills / 3/3 at Campfire), `E` interact, `H` Hearthstone, `C` Gear, `V` Campfire Vault Stash, `R` Rowan, `B` Camp Hub, `N` Talents, `M` Acts, `Esc` close drawer.
 - **Difficulty & Tension (`src/sim/difficulty.ts`):**
   - **World Tiers:** `Cozy` (classic Lv 1–7), `Adventurer` (scales to hero Lv, +35% HP/Dmg, +40% MF, +25% XP), `Heroic` (scales to Lv+2, Elite Affixes `Swift`/`Venomous`/`Ember-Ringed`, +75% HP, +90% MF, **2× Epic odds**).
-  - **Tier feel:** Cozy is forgiving, Adventurer asks for some dodging, Heroic should beat careless play and be winnable by dodging. Tune avoidable damage with `groundAttackMult`, pacing with `bossTempo`/`chargeChain`/`trackLockSec`, and Knight staggers on Marcus with `bossStaggerMult`.
+  - **Tier feel:** Cozy is forgiving, Adventurer asks for some dodging, Heroic should beat careless play and be winnable by dodging. Tune avoidable damage with `groundAttackMult`, pacing with `bossTempo`/`chargeChain`/`trackLockSec`, and Knight staggers on every boss with `bossStaggerMult` (`getStaggerSec`). A stagger that breaks a boss's move makes it brace for `bossBraceSec`, so the next move gets through.
   - **Chasing packs (`src/sim/encounters.ts`):** every foe has its own aggro radius, chase speed and leash; packs alert each other, boars and vipers open with a charge aimed ahead of a running hero, and being hit hobbles the hero until they hop. Foes past their leash walk home and heal.
   - **Bosses reset** to full health if the hero falls or leaves (`restoreBosses`).
 
@@ -70,6 +71,15 @@
 ## 4. Save State & Important Gotchas
 - **Save Key:** `localStorage['hearthbound.save.v2']` (`src/sim/save.ts`). Always preserve backward compatibility—the user plays on a real persistent save (currently Lv 15+, 1700+ Dust, Epics in gear/bag/vault).
 - **Runs are saved (`rpg.run`, `src/sim/runSnapshot.ts`):** foes are rebuilt from the run's seed + starting hero level, then kills/chests/herbs/lanterns/ground loot are replayed. Keep mob, chest and herb `id`s stable, and call `persist()` after anything that changes run state.
+- **Act 2 is part of the saved run** (`run.act2` holds the waystone, shrine, floodgates and clear reward). A new area must be added to `AREA_ID_SET` in `runSnapshot.ts`; leaving one out is a type error.
+- **Ultimates (`src/sim/ultimates.ts`):** their own hits deal 20% to bosses, full damage to everything else. Pass the ultimate's spell id to `applyDamageToMob` for any new ultimate damage, or it skips that rule.
+- **Act 2 boss damage** lives in `ACT2_BOSS_DAMAGE` (`src/sim/act2Bosses.ts`); their health is in `act2Dungeons.ts`.
+- **Talent pacing (`src/sim/talents.ts`):** one point at level 1 and every second level, plus one for each act boss's first win. Capstones need level 15 and 5 points in their branch. `refundTalentsIfOutdated` runs on load: a saved tree the rules no longer allow comes back as free points. Any rule change must go through it.
+- **Talents that change spells** use `perRankEffects` in `src/data/talents.ts`; `computeHeroStats` sums them into `stats.talentEffects`, which the canvas reads.
+- **Levels (`xpForLevel`)** grow gently to 20, then steeply. **Regular foes drop gear 22% of the time**, mostly uncommon or better.
+- **Off balance:** on Adventurer and Heroic each ground attack that lands makes the next within 7s hurt more (`getOffBalanceMult`). Send new ground attacks through `hitByGroundAttack`, not `damageHero`. Straight volleys from Veyra and the Crab use `volleyMult` instead.
+- **Second moves (`src/sim/act2Moves.ts`):** Mosskeeper's Cogwheel Burst (step out, then back in), Frog's Belly Flop (lands where the hero is heading), Veyra's Spilled Ink (trails from her feet; never while her mirrors are up, or it would give her away) and the Crab's Tidal Scuttle (bait him into a pillar and he flips over). Mosskeeper, Frog and Crab alternate them with their first move through `takeSecondMove`.
+- **Act 1 ending:** the closing card offers Continue to Act 2 or Keep farming Act 1 (`chooseAct1Ending`). Both pick up Marcus's drops first.
 - **Sprites that face left** (boar, Matriarch, badgers, bear) must be listed in `LEFT_FACING_ART` in `HearthboundCanvas.tsx`, or they walk backwards.
 - **Boss damage goes through `computeBossDamage` (`src/sim/difficulty.ts`):** author numbers at the boss's native level; World Tiers scale them.
 - **Keep `HearthboundCanvas.tsx` Clean:** `src/render/HearthboundCanvas.tsx` is very large (~4,000 lines). For Act 2, extract biome rendering (`act2WorldBuilder.ts`), boss AI behaviors (`bossAI.ts`), and act-switching helpers into dedicated modules under `src/render/` and `src/sim/`.

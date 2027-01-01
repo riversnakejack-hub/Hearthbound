@@ -26,7 +26,8 @@ const MOVEMENT: Record<MobKind, MobMovement> = {
   // His bounces carry him far from his corner
   elder_bramble_slime: { aggroRadius: 260, chaseSpeed: 120, standoff: 74, leashRadius: 1100 },
   slimeling: { aggroRadius: 0, chaseSpeed: 0, standoff: 0, leashRadius: 1100 },
-  thornback_matriarch: { aggroRadius: 280, chaseSpeed: 160, standoff: 74 },
+  // Backing away across her cave is part of the fight, so it must not send her home to heal
+  thornback_matriarch: { aggroRadius: 280, chaseSpeed: 160, standoff: 74, leashRadius: 1100 },
   // Her chained burrows cover a lot of ground, and she holds a grudge
   honey_badger: { aggroRadius: 380, chaseSpeed: 165, standoff: 74, leashRadius: 1100 },
   honey_badger_kit: { aggroRadius: 400, chaseSpeed: 200, standoff: 62, leashRadius: 1100 },
@@ -40,8 +41,8 @@ const MOVEMENT: Record<MobKind, MobMovement> = {
   amber_bog_toad: { aggroRadius: 260, chaseSpeed: 152, standoff: 84 },
   lantern_leech: { aggroRadius: 255, chaseSpeed: 192, standoff: 64 },
   tide_clock_automaton: { aggroRadius: 260, chaseSpeed: 142, standoff: 78 },
-  clockwork_mosskeeper: { aggroRadius: 360, chaseSpeed: 132, standoff: 88, leashRadius: 1100 },
-  mire_lantern_frog: { aggroRadius: 380, chaseSpeed: 126, standoff: 110, leashRadius: 1100 },
+  clockwork_mosskeeper: { aggroRadius: 360, chaseSpeed: 132, standoff: 88, leashRadius: 1300 },
+  mire_lantern_frog: { aggroRadius: 380, chaseSpeed: 126, standoff: 110, leashRadius: 1300 },
   archivist_veyra: { aggroRadius: 400, chaseSpeed: 144, standoff: 220, leashRadius: 1100 },
   veyra_illusion: { aggroRadius: 400, chaseSpeed: 138, standoff: 220, leashRadius: 1100 },
   gilded_dredge_crab: { aggroRadius: 360, chaseSpeed: 155, standoff: 82, leashRadius: 1100 },

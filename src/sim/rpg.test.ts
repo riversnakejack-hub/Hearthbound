@@ -62,11 +62,12 @@ describe('Hearthbound Smart-Loot, Stats & Talents', () => {
   });
 
   it('enforces talent tree prerequisites and reflects stats in computeHeroStats', () => {
-    expect(canAllocateTalent('ember_searing_edge', 3, {})).toBe(false);
-    const t1 = allocateTalentPoint('ember_kindling', 3, {});
-    expect(canAllocateTalent('ember_searing_edge', 3, t1)).toBe(true);
-    const t2 = allocateTalentPoint('ember_searing_edge', 3, t1);
-    expect(getUnspentTalentPoints(3, t2)).toBe(1);
+    const hero = { level: 5, act1Completed: false, act2Completed: false };
+    expect(canAllocateTalent('ember_searing_edge', hero, {})).toBe(false);
+    const t1 = allocateTalentPoint('ember_kindling', hero, {});
+    expect(canAllocateTalent('ember_searing_edge', hero, t1)).toBe(true);
+    const t2 = allocateTalentPoint('ember_searing_edge', hero, t1);
+    expect(getUnspentTalentPoints(hero, t2)).toBe(1);
 
     const baseStats = computeHeroStats(3, 'hearth_warden', emptyGear(), {}, 0);
     const talentedStats = computeHeroStats(3, 'hearth_warden', emptyGear(), t2, 4);

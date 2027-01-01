@@ -1,11 +1,14 @@
 import { z } from 'zod';
+import { xpForLevel } from './combat';
 import { sanitizeRunSnapshot } from './runSnapshot';
+import { refundTalentsIfOutdated } from './talents';
 import type {
   ActId,
   ClassId,
   EquipmentMap,
   GearItem,
   PersistentRpgState,
+  TalentAllocations,
   TeaId,
   WorldTier,
 } from './types';
@@ -106,11 +109,20 @@ export function parseRpgSaveWithZod(rawJson: unknown, defaults: PersistentRpgSta
 
   const activeAct: ActId = parsed.activeAct === 2 ? 2 : 1;
 
-  const migratedByClass = {
+  const migratedByClass: Record<ClassId, TalentAllocations> = {
     hearth_warden: parsed.talentsByClass?.hearth_warden ?? parsed.talents ?? {},
     ember_pyromancer: parsed.talentsByClass?.ember_pyromancer ?? {},
     ironbark_knight: parsed.talentsByClass?.ironbark_knight ?? {},
   };
+
+  const level = cleanNonNegInt(parsed.level, defaults.level, 1);
+  const progress = { level, act1Completed: Boolean(parsed.act1Completed), act2Completed: Boolean(parsed.act2Completed) };
+  let talentsRefunded = false;
+  for (const cls of Object.keys(migratedByClass) as ClassId[]) {
+    const kept = refundTalentsIfOutdated(progress, migratedByClass[cls]);
+    if (kept !== migratedByClass[cls]) talentsRefunded = true;
+    migratedByClass[cls] = kept;
+  }
 
   const activeTea: TeaId =
     typeof parsed.activeTea === 'string' && VALID_TEAS.has(parsed.activeTea as TeaId)
@@ -138,8 +150,9 @@ export function parseRpgSaveWithZod(rawJson: unknown, defaults: PersistentRpgSta
     activeAct,
     classId,
     worldTier,
-    level: cleanNonNegInt(parsed.level, defaults.level, 1),
-    xp: cleanNonNegInt(parsed.xp, defaults.xp, 0),
+    level,
+    // Levels may need less XP than when this was saved; keep the bar at most nearly full
+    xp: Math.min(cleanNonNegInt(parsed.xp, defaults.xp, 0), xpForLevel(level) - 1),
     hearthDust: cleanNonNegInt(parsed.hearthDust, defaults.hearthDust, 0),
     sunkenBrass: cleanNonNegInt(parsed.sunkenBrass, defaults.sunkenBrass, 0),
     runesOwned: parsed.runesOwned ?? {},
@@ -150,6 +163,7 @@ export function parseRpgSaveWithZod(rawJson: unknown, defaults: PersistentRpgSta
     lockedItemIds,
     talents: migratedByClass[classId] ?? {},
     talentsByClass: migratedByClass,
+    ...(talentsRefunded ? { talentsRefunded } : {}),
     spellMorphs: parsed.spellMorphs ?? {},
     campUpgrades: { ...defaults.campUpgrades, ...(parsed.campUpgrades ?? {}) },
     bounties: Array.isArray(parsed.bounties) && parsed.bounties.length > 0 ? parsed.bounties : defaults.bounties,
@@ -161,9 +175,9 @@ export function parseRpgSaveWithZod(rawJson: unknown, defaults: PersistentRpgSta
     totalKills: cleanNonNegInt(parsed.totalKills, defaults.totalKills, 0),
     bossKills: cleanNonNegInt(parsed.bossKills, defaults.bossKills, 0),
     runsCleared: cleanNonNegInt(parsed.runsCleared, defaults.runsCleared, 0),
-    act1Completed: Boolean(parsed.act1Completed),
+    act1Completed: progress.act1Completed,
     act1FinaleSeen: Boolean(parsed.act1FinaleSeen),
-    act2Completed: Boolean(parsed.act2Completed),
+    act2Completed: progress.act2Completed,
     act2FinaleSeen: Boolean(parsed.act2FinaleSeen),
     run: sanitizeRunSnapshot(parsed.run, worldTier),
   };

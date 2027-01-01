@@ -21,6 +21,8 @@ export const ACT2_WAYSTONE_POS: Vec2 = { x: 1340, y: 840 };
 export const BELL_SHRINE_POS: Vec2 = { x: 2180, y: 740 };
 export const BELFRY_GATE_X = 3680;
 export const BELFRY_GATE_Y = 1500;
+/** The ruined wall runs the full height of the map, broken only by the gate. */
+export const BELFRY_GATE_HALF_OPENING = 200;
 
 export interface Act2ZoneClearing {
   id: string;
@@ -196,9 +198,14 @@ export function resolveAct2WorldPosition(
   let y = Math.max(margin, Math.min(ACT2_HEIGHT - margin, desired.y));
   let blockedByGate = false;
 
-  if (!belfryGateUnsealed && previous.x <= BELFRY_GATE_X - 18 && x > BELFRY_GATE_X - 18 && Math.abs(y - BELFRY_GATE_Y) < 260) {
-    x = BELFRY_GATE_X - 18;
-    blockedByGate = true;
+  const atGate = Math.abs(y - BELFRY_GATE_Y) < BELFRY_GATE_HALF_OPENING;
+  const west = BELFRY_GATE_X - heroRadius;
+  const east = BELFRY_GATE_X + heroRadius;
+  if (previous.x <= west && x > west && !(atGate && belfryGateUnsealed)) {
+    x = west;
+    blockedByGate = atGate;
+  } else if (previous.x >= east && x < east && !atGate) {
+    x = east;
   }
 
   for (const obs of ACT2_OBSTACLES) {

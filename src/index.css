@@ -1607,6 +1607,13 @@ body,
   color: #dfd4c0;
 }
 
+.hb-talent-lock {
+  margin: 5px 0 0;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--gold-bright);
+}
+
 /* Acts 1-5 Map */
 .hb-acts-list {
   display: flex;
@@ -2730,6 +2737,44 @@ body,
   font-size: 1.25rem;
   font-weight: 700;
   color: var(--cream);
+}
+
+.hb-finale-choice {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.hb-finale-choice .hb-continue-btn {
+  width: auto;
+  margin: 0;
+  padding-inline: 24px;
+}
+
+.hb-finale-farm {
+  padding: 12px 20px;
+  border: 1px solid var(--gold-border);
+  border-radius: 10px;
+  background: rgba(255, 226, 122, 0.06);
+  color: #f2e3c2;
+  font: 600 1rem system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+}
+
+.hb-finale-farm:hover {
+  background: rgba(255, 226, 122, 0.16);
+}
+
+.hb-finale-farm:focus-visible {
+  outline: 2px solid #ffe27a;
+  outline-offset: 3px;
+}
+
+.hb-finale-farm-hint {
+  margin: 12px 0 0;
+  font: 0.85rem system-ui, -apple-system, sans-serif;
+  color: var(--muted-text);
 }
 
 .hb-finale-next {

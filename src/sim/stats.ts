@@ -11,6 +11,8 @@ import type {
   RuneId,
   StatKey,
   TalentAllocations,
+  TalentEffectKey,
+  TalentEffects,
   TalentId,
   TeaId,
 } from './types';
@@ -25,6 +27,23 @@ export const HP_PER_VITALITY = 5;
 export const HP_PER_LEVEL = 14;
 export const POWER_PER_LEVEL = 2;
 export const MAX_LANTERN_GLOW_STACKS = 6; // up to +30% Magic Find & XP
+
+const NO_TALENT_EFFECTS: TalentEffects = {
+  boltRefundSec: 0,
+  finisherRefundSec: 0,
+  healRefundSec: 0,
+  rootSec: 0,
+  pullSpeed: 0,
+  aoeEchoPct: 0,
+  markExtendSec: 0,
+  patchExtraSec: 0,
+  hopBurnPct: 0,
+  twinMortarPct: 0,
+  healBurstPct: 0,
+  lastLightHealPct: 0,
+  bashWardSec: 0,
+  wardExtraSec: 0,
+};
 
 export function computeHeroStats(
   level: number,
@@ -67,6 +86,7 @@ export function computeHeroStats(
   let mortarPatchBonusPct = 0;
   let mendBonusPct = 0;
   let damageTakenMult = classId === 'ironbark_knight' ? 0.9 : 1.0;
+  const talentEffects = { ...NO_TALENT_EFFECTS };
   const passives = new Set<ChasePassiveId>();
   const runes = new Set<RuneId>();
 
@@ -93,6 +113,9 @@ export function computeHeroStats(
     const def = TALENT_MAP[id];
     if (!def || def.classId !== classId) continue;
     applyBlock(def.perRankStats, rank);
+    for (const [key, perRank] of Object.entries(def.perRankEffects ?? {}) as Array<[TalentEffectKey, number]>) {
+      talentEffects[key] += perRank * rank;
+    }
     if (id === 'ember_hearthfire_fury') emberBonusPct += 0.22 * rank;
     if (id === 'pyro_wildfire_crown') emberBonusPct += 0.24 * rank;
     if (id === 'knight_oak_champion') emberBonusPct += 0.25 * rank;
@@ -122,6 +145,7 @@ export function computeHeroStats(
     damageTakenMult,
     owlRank,
     hopCooldownMult: Math.max(0.65, 1 - bootsRank * 0.1),
+    talentEffects,
     passives,
     runes,
   };

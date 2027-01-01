@@ -90,8 +90,24 @@ export function selectNextTabTarget(
   return candidates[(currentIdx + 1) % candidates.length].id;
 }
 
+/**
+ * A boss is always worth more than a regular foe of its level, but not by much: one full clear of an act already
+ * gives most of its levels.
+ */
+export function getKillXp(mob: Pick<MobEntity, 'tier' | 'isElite' | 'level'>): number {
+  const regular = mob.level * 18 + 10;
+  if (mob.tier === 'actboss') return Math.round(regular * 2.5);
+  return mob.isElite ? Math.round(regular * 1.25) : regular;
+}
+
+/** Act 2 ends here. Past it, levels slow down sharply, so endless farming does not outgrow the game. */
+const LAST_STORY_LEVEL = 20;
+
+/** One Act 1 clear reaches about level 7, a few reach 10, and about five Act 2 clears go from there to 20. */
 export function xpForLevel(level: number): number {
-  return Math.round(60 * Math.pow(1.38, Math.max(0, level - 1)));
+  const storyLevel = Math.min(LAST_STORY_LEVEL, Math.max(1, level));
+  const needed = 30 + 30 * storyLevel * storyLevel;
+  return Math.round(needed * Math.pow(1.5, Math.max(0, level - LAST_STORY_LEVEL)));
 }
 
 export function awardExperience(

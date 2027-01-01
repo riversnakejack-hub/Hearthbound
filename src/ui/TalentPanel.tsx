@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { SPELL_MORPHS_BY_CLASS } from '../data/morphs';
 import { BRANCHES_BY_CLASS, getTalentsForClass } from '../data/talents';
-import { canAllocateTalent } from '../sim/talents';
+import { canAllocateTalent, getNextTalentPointLevel, getTalentLockReason } from '../sim/talents';
 import type { HeroHudSnapshot, SpellMorphChoice, SpellMorphSlot, TalentId } from '../sim/types';
 
 interface TalentPanelProps {
@@ -30,7 +30,8 @@ export function TalentPanel({
         <div>
           <h2>{hud.name} Build</h2>
           <p className="hb-drawer-sub">
-            Points: <strong className="hb-gold-val">{hud.unspentTalents}</strong> · Rank{' '}
+            Points: <strong className="hb-gold-val">{hud.unspentTalents}</strong> (next at Lv{' '}
+            {getNextTalentPointLevel(hud.level)}) · Rank{' '}
             {hud.unlockedSpellRank === 1
               ? 'I'
               : hud.unlockedSpellRank === 2
@@ -91,8 +92,9 @@ export function TalentPanel({
                 <div className="hb-branch-nodes">
                   {nodes.map((node) => {
                     const rank = hud.talents[node.id] ?? 0;
-                    const unlocked = canAllocateTalent(node.id, hud.level, hud.talents);
+                    const unlocked = canAllocateTalent(node.id, hud, hud.talents);
                     const maxed = rank >= node.maxRank;
+                    const lockReason = maxed ? null : getTalentLockReason(node.id, hud.level, hud.talents);
 
                     return (
                       <button
@@ -108,7 +110,6 @@ export function TalentPanel({
                             <span className="hb-talent-name">
                               {node.tier === 4 ? '★ ' : ''}
                               {node.name}
-                              {node.tier === 4 && hud.level < 15 ? ' (Lv 15)' : ''}
                             </span>
                             <span className="hb-talent-rank">
                               {rank} / {node.maxRank}
@@ -116,6 +117,7 @@ export function TalentPanel({
                           </div>
                         </div>
                         <p className="hb-talent-desc">{node.summary(rank || 1)}</p>
+                        {lockReason && <p className="hb-talent-lock">{lockReason}</p>}
                       </button>
                     );
                   })}

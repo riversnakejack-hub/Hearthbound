@@ -1,5 +1,6 @@
 import { HONEY_BADGER_ID } from './badger';
 import type {
+  Act2RunProgress,
   AreaId,
   ChestNode,
   GearItem,
@@ -11,7 +12,20 @@ import type {
   WorldTier,
 } from './types';
 
-const AREA_IDS: readonly AreaId[] = ['overworld', 'mossy_burrow', 'thornback_hollow', 'marcus_sanctum'];
+/** Every area of every act. The Record makes leaving out a new area a type error, not lost progress. */
+const AREA_ID_SET: Record<AreaId, true> = {
+  overworld: true,
+  mossy_burrow: true,
+  thornback_hollow: true,
+  marcus_sanctum: true,
+  act2_overworld: true,
+  clockwork_cistern: true,
+  mire_grotto: true,
+  drowned_scriptorium: true,
+  barnacle_vault: true,
+  sunken_belfry: true,
+};
+const AREA_IDS = Object.keys(AREA_ID_SET) as AreaId[];
 const SLOTS: readonly string[] = ['weapon', 'helm', 'chest', 'boots', 'trinket'];
 const RARITIES: readonly string[] = ['common', 'uncommon', 'rare', 'epic'];
 
@@ -31,6 +45,7 @@ export interface RunFlags {
   waystoneLit: boolean;
   shrineCleared: boolean;
   clearRewarded: boolean;
+  act2?: Act2RunProgress;
 }
 
 export function captureRunSnapshot(
@@ -127,5 +142,13 @@ export function sanitizeRunSnapshot(raw: unknown, worldTier: WorldTier): RunSnap
     openedChestIds: stringList(raw.openedChestIds),
     gatheredHerbIds: stringList(raw.gatheredHerbIds),
     groundLoot,
+    act2: isRecord(raw.act2)
+      ? {
+          waystoneLit: raw.act2.waystoneLit === true,
+          shrineCleared: raw.act2.shrineCleared === true,
+          clearRewarded: raw.act2.clearRewarded === true,
+          openedFloodgateIds: stringList(raw.act2.openedFloodgateIds),
+        }
+      : undefined,
   };
 }

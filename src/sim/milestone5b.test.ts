@@ -13,19 +13,20 @@ function emptyGear(): EquipmentMap {
 }
 
 describe('Milestone 5B + Focused Act 1 Expansion', () => {
-  it('enables all 3 classes with unique 6-spell kits (incl. 2m Ultimate), 10-node talent trees, and 3 morph pairs', () => {
+  it('enables all 3 classes with unique 6-spell kits (incl. 2m Ultimate), 15-node talent trees, and 3 morph pairs', () => {
     for (const id of ['hearth_warden', 'ember_pyromancer', 'ironbark_knight'] as const) {
       expect(CLASSES[id].playable).toBe(true);
       expect(getSpellsForClass(id)).toHaveLength(6);
-      expect(getTalentsForClass(id)).toHaveLength(10);
+      expect(getTalentsForClass(id)).toHaveLength(15);
       expect(SPELL_MORPHS_BY_CLASS[id]).toHaveLength(3);
     }
   });
 
   it('applies Ironbark Knight baseline & Bulwark talent damage mitigation properly', () => {
-    let t = allocateTalentPoint('knight_hearty_plate', 8, {});
-    t = allocateTalentPoint('knight_relic_hunter', 8, t);
-    t = allocateTalentPoint('knight_unyielding_bulwark', 8, t);
+    const hero = { level: 8, act1Completed: false, act2Completed: false };
+    let t = allocateTalentPoint('knight_hearty_plate', hero, {});
+    t = allocateTalentPoint('knight_relic_hunter', hero, t);
+    t = allocateTalentPoint('knight_unyielding_bulwark', hero, t);
 
     const stats = computeHeroStats(8, 'ironbark_knight', emptyGear(), t, 0);
     expect(stats.damageTakenMult).toBeLessThan(0.76);

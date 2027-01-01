@@ -1,16 +1,17 @@
 import { ART_MANIFEST } from '../data/art-manifest';
 import { FINALE_CAPTIONS, FINALE_CARD, FINALE_ROWAN_LINES } from '../data/finale';
 import { BELL_TOLL_TIMES } from '../sim/finale';
-import type { HeroHudSnapshot } from '../sim/types';
+import type { Act1Ending, HeroHudSnapshot } from '../sim/types';
 
 interface FinaleOverlayProps {
   hud: HeroHudSnapshot;
   onContinue: () => void;
   onSkip: () => void;
+  onChoose: (next: Act1Ending) => void;
 }
 
 /** Act 1 ending overlay: letterbox, captions, Rowan's dialogue and the closing card. */
-export function FinaleOverlay({ hud, onContinue, onSkip }: FinaleOverlayProps) {
+export function FinaleOverlay({ hud, onContinue, onSkip, onChoose }: FinaleOverlayProps) {
   const { finale } = hud;
   if (!finale?.locked) return null;
   const { beat } = finale;
@@ -96,9 +97,16 @@ export function FinaleOverlay({ hud, onContinue, onSkip }: FinaleOverlayProps) {
               <span>{FINALE_CARD.nextLabel}</span>
               <strong>{FINALE_CARD.nextTitle}</strong>
             </p>
-            <button type="button" className="hb-continue-btn" onClick={onContinue}>
-              {FINALE_CARD.button}
-            </button>
+            <div className="hb-finale-choice">
+              <button type="button" className="hb-continue-btn" autoFocus onClick={() => onChoose('act2')}>
+                {FINALE_CARD.continueButton}
+              </button>
+              <button type="button" className="hb-finale-farm" onClick={() => onChoose('farm')}>
+                {FINALE_CARD.farmButton}
+              </button>
+            </div>
+            {hud.level < FINALE_CARD.act2ReadyLevel && <p className="hb-finale-farm-hint">{FINALE_CARD.notReadyHint}</p>}
+            <p className="hb-finale-farm-hint">{FINALE_CARD.farmHint}</p>
           </div>
         </div>
       )}

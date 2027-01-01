@@ -1,7 +1,9 @@
+import { HERO_SLOW_MULT } from './encounters';
 import { describe, expect, it } from 'vitest';
 import {
   applyVenomStack,
   computeMarcusRattleSlamDamage,
+  getMarcusRattleRadius,
   MARCUS_RATTLE_DURATION_SEC,
   stepVenomDebuff,
   VENOM_MAX_STACKS,
@@ -10,6 +12,10 @@ import {
 describe('Marcus De Rattlesnake boss mechanics', () => {
   it('deals exactly 50% of hero Max HP on Rattle Enrage hit after 3s warning', () => {
     expect(MARCUS_RATTLE_DURATION_SEC).toBe(3.0);
+    const radii = (['cozy', 'adventurer', 'heroic'] as const).map(getMarcusRattleRadius);
+    expect(radii).toEqual([...radii].sort((x, y) => x - y));
+    // Even hobbled, a hero standing on top of him can walk out with a second to spare
+    expect(radii[2] / (225 * HERO_SLOW_MULT)).toBeLessThan(MARCUS_RATTLE_DURATION_SEC - 0.8);
     expect(computeMarcusRattleSlamDamage(200)).toBe(100);
     expect(computeMarcusRattleSlamDamage(170)).toBe(85);
   });

@@ -1,5 +1,27 @@
 import type { Shockwave } from './bear';
-import type { MobEntity, SporeTrap, Vec2, WorldTier } from './types';
+import type { MobEntity, MobKind, SporeTrap, Vec2, WorldTier } from './types';
+
+/**
+ * Authored at each boss's own level, like all boss damage (`computeBossDamage` scales it by World Tier).
+ * `melee` is hard to avoid, so it stays modest; `special` is the one to dodge.
+ */
+export const ACT2_BOSS_DAMAGE = {
+  clockwork_mosskeeper: { melee: 42, special: 62 },
+  mire_lantern_frog: { melee: 44, special: 58 },
+  archivist_veyra: { melee: 38, special: 38 },
+  veyra_illusion: { melee: 26, special: 26 },
+  gilded_dredge_crab: { melee: 58, special: 46 },
+  /** `special` is each toll ring, `slam` the clapper that lands on the hero. */
+  bellkeeper_sentinel: { melee: 55, special: 60, slam: 66 },
+} as const satisfies Partial<Record<MobKind, { melee: number; special: number; slam?: number }>>;
+
+const DEFAULT_BOSS_MELEE = 30;
+
+export function getBossMelee(kind: MobKind): number {
+  return kind in ACT2_BOSS_DAMAGE
+    ? ACT2_BOSS_DAMAGE[kind as keyof typeof ACT2_BOSS_DAMAGE].melee
+    : DEFAULT_BOSS_MELEE;
+}
 
 // ===== Clockwork Mosskeeper (Steam-Valve Overheat Boss) =====
 export const MOSSKEEPER_PLATED_MULT = 0.6;
@@ -62,8 +84,8 @@ export function createVeyraIllusions(center: Vec2, level: number, seed: number):
       id: `veyra-copy-${i}-${ts}`,
       kind: 'veyra_illusion',
       tier: 'normal',
-      name: 'Bright-Lantern Mirror',
-      affix: 'Illusion (Bright Lantern!)',
+      // Named like the real one: only the lantern gives a copy away
+      name: 'Archivist Wraith Veyra',
       level,
       nativeLevel: level,
       isElite: false,
@@ -71,8 +93,8 @@ export function createVeyraIllusions(center: Vec2, level: number, seed: number):
       y: sp.y,
       homeX: sp.x,
       homeY: sp.y,
-      hp: 260,
-      maxHp: 260,
+      hp: 900,
+      maxHp: 900,
       alive: true,
       respawnTimer: 0,
       hitFlash: 0,
@@ -140,8 +162,8 @@ export function createChimePylons(center: Vec2, level: number): MobEntity[] {
     y: center.y + off.y,
     homeX: center.x + off.x,
     homeY: center.y + off.y,
-    hp: 340,
-    maxHp: 340,
+    hp: 1100,
+    maxHp: 1100,
     alive: true,
     respawnTimer: 0,
     hitFlash: 0,
@@ -169,8 +191,8 @@ export function createBellChimeWisps(center: Vec2, level: number): MobEntity[] {
     y: center.y + sign * 115,
     homeX: center.x - 120,
     homeY: center.y + sign * 115,
-    hp: 260,
-    maxHp: 260,
+    hp: 600,
+    maxHp: 600,
     alive: true,
     respawnTimer: 0,
     hitFlash: 0,
@@ -190,6 +212,7 @@ export function createBellTollWaves(
   tier: WorldTier,
   ringCount: number,
   damage: number,
+  label: string,
 ): Shockwave[] {
   const speed = tier === 'heroic' ? 320 : tier === 'adventurer' ? 265 : 215;
   const gap = tier === 'heroic' ? 1.15 : 1.3;
@@ -201,6 +224,7 @@ export function createBellTollWaves(
     radius: 96,
     speed,
     damage,
+    label,
     spent: false,
   }));
 }

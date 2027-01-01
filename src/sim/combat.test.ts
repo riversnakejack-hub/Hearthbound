@@ -68,7 +68,7 @@ describe('Hearthbound combat sim', () => {
   });
 
   it('awards experience and handles multi-level rollovers cleanly', () => {
-    const result = awardExperience(1, 0, 150);
+    const result = awardExperience(1, 0, 250);
     expect(result.leveledUp).toBe(true);
     expect(result.level).toBe(3);
     expect(result.xp).toBeGreaterThanOrEqual(0);

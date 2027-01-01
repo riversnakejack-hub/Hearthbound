@@ -1,4 +1,5 @@
 import type {
+  ActId,
   BountyEntry,
   BountyKind,
   CampUpgradeId,
@@ -97,10 +98,10 @@ interface BountyTemplate {
   grantsLootCache: boolean;
 }
 
-const BOUNTY_POOL: readonly BountyTemplate[] = [
+const ACT1_BOUNTIES: readonly BountyTemplate[] = [
   {
     kind: 'slay_mobs',
-    title: 'Clear 3 Misty Pinewood Foes',
+    title: 'Defeat 3 Foes',
     goal: 3,
     dustReward: 14,
     xpReward: 40,
@@ -124,7 +125,7 @@ const BOUNTY_POOL: readonly BountyTemplate[] = [
   },
   {
     kind: 'open_chest',
-    title: 'Pop Open a Cozy Woodland Chest',
+    title: 'Pop Open a Chest',
     goal: 1,
     dustReward: 15,
     xpReward: 35,
@@ -140,7 +141,7 @@ const BOUNTY_POOL: readonly BountyTemplate[] = [
   },
   {
     kind: 'clear_run',
-    title: '100% Clear an Act 1 Expedition',
+    title: '100% Clear an Expedition',
     goal: 1,
     dustReward: 40,
     xpReward: 130,
@@ -148,9 +149,21 @@ const BOUNTY_POOL: readonly BountyTemplate[] = [
   },
 ];
 
+/** Shared kinds count in either act, so a bounty is never stuck behind the skiff; only the final boss differs. */
+const ACT2_BOUNTIES: readonly BountyTemplate[] = [
+  { kind: 'slay_mobs', title: 'Defeat 6 Foes', goal: 6, dustReward: 22, xpReward: 420, grantsLootCache: false },
+  { kind: 'gather_herbs', title: 'Forage 3 Herbs', goal: 3, dustReward: 18, xpReward: 300, grantsLootCache: false },
+  { kind: 'defeat_miniboss', title: 'Defeat 2 Mini-Bosses (★)', goal: 2, dustReward: 34, xpReward: 800, grantsLootCache: true },
+  { kind: 'open_chest', title: 'Pop Open 2 Chests', goal: 2, dustReward: 24, xpReward: 360, grantsLootCache: false },
+  { kind: 'defeat_bellkeeper', title: 'Silence the ☠ Bellkeeper Sentinel', goal: 1, dustReward: 55, xpReward: 1400, grantsLootCache: true },
+  { kind: 'clear_run', title: '100% Clear an Expedition', goal: 1, dustReward: 60, xpReward: 1600, grantsLootCache: true },
+];
+
+const BOUNTY_POOLS: Record<ActId, readonly BountyTemplate[]> = { 1: ACT1_BOUNTIES, 2: ACT2_BOUNTIES };
+
 export function createInitialBounties(): BountyEntry[] {
   return [0, 1, 4].map((idx, slot) => {
-    const t = BOUNTY_POOL[idx];
+    const t = ACT1_BOUNTIES[idx];
     return {
       id: `bounty-${slot + 1}`,
       ...t,
@@ -175,6 +188,7 @@ export function replaceClaimedBounty(
   bounties: readonly BountyEntry[],
   bountyId: string,
   cycleSeq: number,
+  act: ActId = 1,
 ): { bounties: BountyEntry[]; nextSeq: number; claimed: BountyEntry | null } {
   const target = bounties.find((b) => b.id === bountyId);
   if (!target || target.progress < target.goal) {
@@ -182,8 +196,9 @@ export function replaceClaimedBounty(
   }
 
   const activeKinds = new Set(bounties.filter((b) => b.id !== bountyId).map((b) => b.kind));
-  const candidates = BOUNTY_POOL.filter((t) => !activeKinds.has(t.kind));
-  const nextTemplate = candidates[cycleSeq % candidates.length] ?? BOUNTY_POOL[cycleSeq % BOUNTY_POOL.length];
+  const pool = BOUNTY_POOLS[act];
+  const candidates = pool.filter((t) => !activeKinds.has(t.kind));
+  const nextTemplate = candidates[cycleSeq % candidates.length] ?? pool[cycleSeq % pool.length];
 
   const nextBounties = bounties.map((b) =>
     b.id === bountyId

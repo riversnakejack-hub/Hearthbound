@@ -13,6 +13,7 @@ import {
   ACT2_WATER_POOLS,
   ACT2_WAYSTONE_POS,
   ACT2_WIDTH,
+  BELFRY_GATE_HALF_OPENING,
   BELFRY_GATE_X,
   BELFRY_GATE_Y,
   BELL_SHRINE_POS,
@@ -197,6 +198,21 @@ export function buildAct2World(
     g.y = obs.y;
     g.zIndex = obs.y;
     entityLayer.addChild(g);
+  }
+
+  // Ruined Belfry wall: one block per row so the hero passes in front of and behind it correctly
+  for (let y = 70; y < ACT2_HEIGHT; y += 74) {
+    if (Math.abs(y - BELFRY_GATE_Y) < BELFRY_GATE_HALF_OPENING + 120) continue;
+    const h = 96 + rng() * 34;
+    const block = new Graphics();
+    block.ellipse(0, 10, 46, 18).fill({ color: 0x071012, alpha: 0.5 });
+    block.roundRect(-34, -h, 68, h + 12, 9).fill({ color: 0x4a5c61 }).stroke({ color: 0x1d2629, width: 4 });
+    block.moveTo(-30, -h * 0.45).lineTo(30, -h * 0.45).moveTo(rng() * 30 - 15, -h * 0.45).lineTo(rng() * 30 - 15, 4);
+    block.stroke({ color: 0x2b3a3e, width: 3, alpha: 0.8 });
+    block.roundRect(-32, -h - 3, 64, 15, 7).fill({ color: 0x3b7a60, alpha: 0.85 });
+    block.position.set(BELFRY_GATE_X, y);
+    block.zIndex = y;
+    entityLayer.addChild(block);
   }
 
   // Decorative background ruin arches & cypresses

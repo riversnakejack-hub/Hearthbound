@@ -13,15 +13,36 @@ interface RowanDialogProps {
 const SLOTS: readonly GearSlot[] = ['weapon', 'helm', 'chest', 'boots', 'trinket'];
 const TIERS: readonly WorldTier[] = ['cozy', 'adventurer', 'heroic'];
 
+type Quest = HeroHudSnapshot['quest'];
+
+function getPinewoodLine(quest: Quest): string {
+  switch (quest.step) {
+    case 1:
+      return '“Welcome back to the fire, traveler! Light the Outskirts Waystone to the northeast first—then delve into the two burrows.”';
+    case 2:
+      return `“Marcus’s Serpent Gate wants two Hearth Shards, one from The Mossy Burrow and one from Thornback Hollow, and a quieter wood besides. ${quest.gateKills} of ${quest.gateKillsRequired} foes so far.”`;
+    case 3:
+      return '“The Serpent Gate stands open! Keep your Q Hearth Flask topped off and step out of Marcus’s 3-second Enrage Rattle!”';
+    default:
+      return '“You silenced Marcus De Rattlesnake! Crank up Adventurer or Heroic World Tier below for scaled enemies and double Epic odds!”';
+  }
+}
+
+function getRuinsLine(quest: Quest): string {
+  switch (quest.step) {
+    case 1:
+      return '“Mind the planks, traveler, they’re older than my kettle. Light the Causeway Waystone to the northeast, and we’ll have a way back to dry feet.”';
+    case 2:
+      return `“Three Bell Seals hold the Belfry shut: one in the Clockwork Cistern, one in the Mire-Lantern Grotto, one in the Drowned Scriptorium. That’s ${quest.miniBossesSlain} of ${quest.miniBossesRequired}. Orin will temper your gear between dives.”`;
+    case 3:
+      return '“Hear that? The Belfry’s open. Hop the Bellkeeper’s rings as they reach you, and break his chime pylons before you waste your strength on him.”';
+    default:
+      return '“Listen to that. Nothing at all! The Bellkeeper’s quiet, and the kettle’s on. Try a harder World Tier below if you miss the noise.”';
+  }
+}
+
 export function RowanDialog({ hud, onClose, onGambleSlot, onSetWorldTier }: RowanDialogProps) {
-  const loreLine =
-    hud.quest.step === 1
-      ? '“Welcome back to the fire, traveler! Light the Outskirts Waystone to the northeast first—then delve into the two burrows.”'
-      : hud.quest.step === 2
-        ? `“Marcus’s Serpent Gate wants two Hearth Shards, one from The Mossy Burrow and one from Thornback Hollow, and a quieter wood besides. ${hud.quest.gateKills} of ${hud.quest.gateKillsRequired} foes so far.”`
-        : hud.quest.step === 3
-          ? '“The Serpent Gate stands open! Keep your Q Hearth Flask topped off and step out of Marcus’s 3-second Enrage Rattle!”'
-          : '“You silenced Marcus De Rattlesnake! Crank up Adventurer or Heroic World Tier below for scaled enemies and double Epic odds!”';
+  const loreLine = hud.actNumber === 2 ? getRuinsLine(hud.quest) : getPinewoodLine(hud.quest);
 
   return (
     <aside className="hb-drawer hb-drawer-right hb-rowan-drawer" aria-label="Kettle-Keeper Rowan">
@@ -40,7 +61,7 @@ export function RowanDialog({ hud, onClose, onGambleSlot, onSetWorldTier }: Rowa
       <blockquote className="hb-rowan-quote">{loreLine}</blockquote>
 
       <section className="hb-rowan-section">
-        <h3>Act 1 World Tier (Starts Fresh Scaled Expedition)</h3>
+        <h3>World Tier (Starts a Fresh Expedition)</h3>
         <div className="hb-tier-grid">
           {TIERS.map((tierId) => {
             const t = WORLD_TIERS[tierId];

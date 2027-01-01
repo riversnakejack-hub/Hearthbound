@@ -194,7 +194,50 @@ export type TalentId =
   | 'knight_unyielding_bulwark'
   | 'warden_capstone_hearthlord'
   | 'pyro_capstone_solar_bell'
-  | 'knight_capstone_aegis_titan';
+  | 'knight_capstone_aegis_titan'
+  | 'ember_echoing_embers'
+  | 'briar_clinging_roots'
+  | 'lantern_lingering_light'
+  | 'warden_capstone_briarheart'
+  | 'warden_capstone_last_light'
+  | 'pyro_ember_trail'
+  | 'pyro_lingering_coals'
+  | 'pyro_ashen_step'
+  | 'pyro_capstone_twin_phoenix'
+  | 'pyro_capstone_phoenix_heart'
+  | 'knight_hammer_rhythm'
+  | 'knight_dragging_briars'
+  | 'knight_guarded_stance'
+  | 'knight_capstone_endless_whirl'
+  | 'knight_capstone_unbroken_oath';
+
+/** Ways a talent changes how a spell plays. Each is a plain number per rank; 0 means the hero lacks it. */
+export type TalentEffectKey =
+  /** Slot 1 takes this long off slot 2's cooldown. */
+  | 'boltRefundSec'
+  /** Slot 1 takes this long off slot 5's cooldown. */
+  | 'finisherRefundSec'
+  /** Slot 4 takes this long off slot 5's cooldown. */
+  | 'healRefundSec'
+  /** Slot 3 holds regular foes still. */
+  | 'rootSec'
+  /** Slot 3 pulls regular foes toward the hero at this speed. */
+  | 'pullSpeed'
+  /** Slot 3 goes off a second time for this share of its damage. */
+  | 'aoeEchoPct'
+  | 'markExtendSec'
+  | 'patchExtraSec'
+  /** Per tick, as a share of Power. */
+  | 'hopBurnPct'
+  | 'twinMortarPct'
+  /** Slot 4 burns nearby foes for this share of Power. */
+  | 'healBurstPct'
+  /** Share of max HP restored on dropping low, once a minute. */
+  | 'lastLightHealPct'
+  | 'bashWardSec'
+  | 'wardExtraSec';
+
+export type TalentEffects = Record<TalentEffectKey, number>;
 
 export interface TalentDefinition {
   id: TalentId;
@@ -207,6 +250,7 @@ export interface TalentDefinition {
   icon: string;
   summary: (rank: number) => string;
   perRankStats?: StatBlock;
+  perRankEffects?: Partial<TalentEffects>;
   specialTag?: string;
 }
 
@@ -221,6 +265,7 @@ export type BountyKind =
   | 'open_chest'
   | 'defeat_miniboss'
   | 'defeat_marcus'
+  | 'defeat_bellkeeper'
   | 'clear_run';
 
 export interface BountyEntry {
@@ -256,6 +301,7 @@ export interface HeroComputedStats {
   damageTakenMult: number;
   owlRank: number;
   hopCooldownMult: number;
+  talentEffects: TalentEffects;
   passives: Set<ChasePassiveId>;
   runes: Set<RuneId>;
 }
@@ -319,6 +365,8 @@ export interface MobEntity {
   aggroTimer: number;
   rattlingTimer?: number;
   staggerTimer?: number;
+  /** A boss whose move was just broken: staggers do nothing until this runs out. */
+  braceTimer?: number;
   /** Marcus only: which of his three phases he is in. */
   bossPhase?: 1 | 2 | 3;
   /** Cooldown for the signature move of Marcus's current phase. */
@@ -339,7 +387,7 @@ export interface MobEntity {
   absorbed?: number;
   /** Knocked silly by its own mistake: staggered, and takes extra damage. */
   dazed?: boolean;
-  /** Alternates a boss between its two special moves. */
+  /** Alternates a boss between its two special moves: true when the second one is next. */
   rushNext?: boolean;
   /** Act 2 boss mechanics */
   plated?: boolean;
@@ -368,7 +416,7 @@ export interface MobCharge {
   /** Travels underground: shown as a dirt mound and cannot be hit. */
   burrow?: boolean;
   /** Runs down whoever stands in the way, and may end against a pillar. */
-  rush?: { crashes: boolean; struck: boolean };
+  rush?: { crashes: boolean; struck: boolean; damage: number; label: string };
   /** Travels through the air. */
   leap?: boolean;
 }
@@ -423,6 +471,8 @@ export interface BossTelegraph {
   radius: number;
   elapsed: number;
   duration: number;
+  /** Stays hidden until this much of its time has passed. */
+  appearsAtSec?: number;
   damage: number;
   maxHpPctDamage?: number;
   followSource?: boolean;
@@ -490,7 +540,19 @@ export interface RunSnapshot {
   openedChestIds: string[];
   gatheredHerbIds: string[];
   groundLoot: Array<{ areaId: AreaId; item: GearItem; x: number; y: number }>;
+  /** Missing on runs saved before Act 2 progress was stored. */
+  act2?: Act2RunProgress;
 }
+
+export interface Act2RunProgress {
+  waystoneLit: boolean;
+  shrineCleared: boolean;
+  clearRewarded: boolean;
+  openedFloodgateIds: string[];
+}
+
+/** What the player picks on the card that closes Act 1. */
+export type Act1Ending = 'act2' | 'farm';
 
 export type FinaleBeatId =
   | 'silenced'
@@ -531,6 +593,8 @@ export interface PersistentRpgState {
   act1FinaleSeen: boolean;
   act2Completed: boolean;
   act2FinaleSeen: boolean;
+  /** Set on load when an old talent tree was handed back; the game tells the player once and clears it. */
+  talentsRefunded?: boolean;
   /** Expedition in progress; absent on older saves. */
   run?: RunSnapshot;
 }
@@ -591,6 +655,7 @@ export interface HeroHudSnapshot {
   shrineActive: { wave: number; totalWaves: number } | null;
   act1Completed: boolean;
   act2Completed: boolean;
+  act2FinaleSeen: boolean;
   interactPrompt: {
     keyLabel: string;
     title: string;

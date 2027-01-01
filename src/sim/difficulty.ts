@@ -15,12 +15,18 @@ export interface WorldTierConfig {
   bossHpMult: number;
   /** Applied to telegraphed ground attacks only: damage a careful player can avoid entirely. */
   groundAttackMult: number;
+  /** Applied to volleys Act 2 bosses fire in straight lines: a sidestep avoids them, but several can land at once. */
+  volleyMult: number;
+  /** Each ground attack that lands makes the next one within OFF_BALANCE_SEC hurt this much more. */
+  offBalanceStep: number;
   /** Multiplies the pause between Marcus's attacks. Warning times never shrink. */
   bossTempo: number;
   /** How many lunges or eruptions a boss strings together. */
   chargeChain: number;
-  /** How much of a stagger sticks to an act boss. */
+  /** How much of a stagger sticks to a boss. */
   bossStaggerMult: number;
+  /** After a stagger breaks a boss's move, how long the boss holds firm against the next one. */
+  bossBraceSec: number;
   /**
    * Boss lunges and venom rain follow the hero, then lock this long before landing. null = aimed once, never
    * follows. Short enough on Heroic that walking out is not an option: hop.
@@ -39,16 +45,19 @@ export const WORLD_TIERS: Record<WorldTier, WorldTierConfig> = {
     id: 'cozy',
     label: 'Cozy',
     badge: '🌿 Cozy',
-    description: 'Classic Act 1 Lv 1–7 chill pacing. Mistakes are forgiven.',
+    description: 'Foes keep their own level, at a chill pace. Mistakes are forgiven.',
     scaleToHeroLevel: false,
     levelOffset: 0,
     hpMult: 1.0,
     dmgMult: 1.0,
     bossHpMult: 1.0,
     groundAttackMult: 0.8,
+    volleyMult: 1,
+    offBalanceStep: 0,
     bossTempo: 1.0,
     chargeChain: 1,
     bossStaggerMult: 1,
+    bossBraceSec: 0,
     trackLockSec: null,
     venomPctPerStack: 0.015,
     magicFindBonus: 0,
@@ -67,9 +76,12 @@ export const WORLD_TIERS: Record<WorldTier, WorldTierConfig> = {
     dmgMult: 1.35,
     bossHpMult: 1.3,
     groundAttackMult: 1.6,
+    volleyMult: 1.5,
+    offBalanceStep: 0.2,
     bossTempo: 0.85,
     chargeChain: 2,
     bossStaggerMult: 0.7,
+    bossBraceSec: 4,
     trackLockSec: 0.5,
     venomPctPerStack: 0.026,
     magicFindBonus: 0.4,
@@ -88,9 +100,12 @@ export const WORLD_TIERS: Record<WorldTier, WorldTierConfig> = {
     dmgMult: 1.65,
     bossHpMult: 1.3,
     groundAttackMult: 2.7,
+    volleyMult: 2.5,
+    offBalanceStep: 0.4,
     bossTempo: 0.7,
     chargeChain: 3,
     bossStaggerMult: 0.4,
+    bossBraceSec: 7,
     trackLockSec: 0.35,
     venomPctPerStack: 0.034,
     magicFindBonus: 0.9,
@@ -99,6 +114,17 @@ export const WORLD_TIERS: Record<WorldTier, WorldTierConfig> = {
     enableHeroicAffixes: true,
   },
 };
+
+/**
+ * Standing in one attack after another is what gear must not carry, so hits stack up. A hero who slips once and then
+ * dodges for this long pays nothing extra.
+ */
+export const OFF_BALANCE_SEC = 7;
+const OFF_BALANCE_MAX_STACKS = 4;
+
+export function getOffBalanceMult(recentHits: number, tier: WorldTier): number {
+  return 1 + Math.min(OFF_BALANCE_MAX_STACKS, recentHits) * WORLD_TIERS[tier].offBalanceStep;
+}
 
 const HEROIC_AFFIXES: ReadonlyArray<{ id: 'swift' | 'venomous' | 'ember_ringed'; label: string }> = [
   { id: 'swift', label: 'Swift' },
@@ -195,6 +221,11 @@ export const BOSS_MELEE_EDGE = 1.15;
  * Elite & boss damage is authored at the foe's native level, then grows at the same rate as regular foes.
  * At native level (all of Cozy) the authored number is used untouched.
  */
+/** Bosses shake staggers off sooner on harder tiers, or a Knight could hold one still for the whole fight. */
+export function getStaggerSec(mob: Pick<MobEntity, 'isElite'>, sec: number, tier: WorldTier): number {
+  return mob.isElite ? sec * WORLD_TIERS[tier].bossStaggerMult : sec;
+}
+
 export function computeBossDamage(
   mob: Pick<MobEntity, 'level' | 'nativeLevel'>,
   authoredDamage: number,

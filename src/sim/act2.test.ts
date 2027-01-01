@@ -78,7 +78,7 @@ describe('Act 2: Sunken Lantern Ruins — World, Dungeons, Bosses & Quest', () =
     expect(p3.enteredPhase).toBe(3);
     expect(p3.hp).toBe(990);
     expect(createChimePylons({ x: 1020, y: 520 }, 20)).toHaveLength(3);
-    expect(createBellTollWaves('bellkeeper-sentinel', { x: 1020, y: 520 }, 'heroic', 2, 40)).toHaveLength(2);
+    expect(createBellTollWaves('bellkeeper-sentinel', { x: 1020, y: 520 }, 'heroic', 2, 40, 'Bell Toll')).toHaveLength(2);
   });
 
   it('tracks Act 2 3-Seal Quest progression and routes Act 2 boss Chase Epics', () => {
@@ -130,9 +130,12 @@ describe('Act 2: Sunken Lantern Ruins — World, Dungeons, Bosses & Quest', () =
     const rank3 = getSpellRankSpec(SPELL_MAP.hearthbolt, 3);
     expect(rank4.maxValue).toBeGreaterThan(rank3.maxValue);
 
-    const preReq = { ember_kindling: 1, ember_searing_edge: 1, ember_hearthfire_fury: 1 };
-    expect(canAllocateTalent('warden_capstone_hearthlord', 14, preReq)).toBe(false);
-    expect(canAllocateTalent('warden_capstone_hearthlord', 15, preReq)).toBe(true);
+    const at = (level: number) => ({ level, act1Completed: true, act2Completed: false });
+    const preReq = { ember_kindling: 2, ember_searing_edge: 2, ember_hearthfire_fury: 1 };
+    expect(canAllocateTalent('warden_capstone_hearthlord', at(14), preReq)).toBe(false);
+    expect(canAllocateTalent('warden_capstone_hearthlord', at(15), preReq)).toBe(true);
+    // One point in each step is not enough commitment to the branch
+    expect(canAllocateTalent('warden_capstone_hearthlord', at(15), { ...preReq, ember_kindling: 1 })).toBe(false);
   });
 
   it('gives every class a distinct 6th Ultimate ability on a 120s cooldown', () => {

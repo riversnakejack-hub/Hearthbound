@@ -64,7 +64,7 @@ describe('Old Grumblepaw', () => {
     const running = { ...charge, elapsedSec: charge.windupSec + 0.1 };
     expect(isInRushPath(running, mid, { x: 600, y: 570 })).toBe(true);
     expect(isInRushPath(running, mid, { x: 600, y: 640 })).toBe(false);
-    expect(isInRushPath({ ...running, rush: { crashes: false, struck: true } }, mid, mid)).toBe(false);
+    expect(isInRushPath({ ...running, rush: { ...running.rush!, struck: true } }, mid, mid)).toBe(false);
   });
 
   it('sends out more rings on harder tiers, never closer together than a hop can recharge', () => {

@@ -25,8 +25,8 @@ const ALL_SLOTS: readonly GearSlot[] = ['weapon', 'helm', 'chest', 'boots', 'tri
 const ALL_STATS: readonly StatKey[] = ['power', 'vitality', 'critChance', 'haste', 'moveSpeed', 'magicFind'];
 
 export const RARITY_DROP_CHANCES: Record<MobTier, { dropChance: number; epic: number; rare: number; uncommon: number }> = {
-  // Ultra-rare epics on regular mobs (~0.5%), meaningful bump on mini-bosses (~6%), big chase on act bosses (~18%)
-  normal: { dropChance: 0.42, epic: 0.005, rare: 0.075, uncommon: 0.34 },
+  // Regular foes drop seldom but well, so a drop is worth reading. Epics: ~0.5% regular, ~6% mini-boss, ~18% act boss
+  normal: { dropChance: 0.22, epic: 0.005, rare: 0.16, uncommon: 0.5 },
   miniboss: { dropChance: 1.0, epic: 0.06, rare: 0.34, uncommon: 0.45 },
   actboss: { dropChance: 1.0, epic: 0.18, rare: 0.52, uncommon: 0.3 },
 };
@@ -52,8 +52,8 @@ function pickOne<T>(list: readonly T[], rng: Rng): T {
 export function rollItemRarity(tier: MobTier, magicFind: number, rng: Rng, epicChanceMult = 1): ItemRarity {
   const table = RARITY_DROP_CHANCES[tier];
   // Magic Find scales Epic and Rare chances gently (diminishing-friendly)
-  const mfFactor = 1 + Math.max(0, magicFind) * 0.85;
-  const epicChance = Math.min(0.45, table.epic * mfFactor * Math.max(1, epicChanceMult));
+  const mfFactor = 1 + Math.max(0, magicFind) * 0.45;
+  const epicChance = Math.min(0.4, table.epic * mfFactor * Math.max(1, epicChanceMult));
   const rareChance = Math.min(0.65, table.rare * (1 + Math.max(0, magicFind) * 0.5));
   const uncommonChance = table.uncommon;
 
@@ -208,7 +208,7 @@ export function generateSmartLootItem(params: {
 export function shouldMobDropLoot(tier: MobTier, magicFind: number, rng: Rng): boolean {
   const base = RARITY_DROP_CHANCES[tier].dropChance;
   if (base >= 1) return true;
-  const boosted = Math.min(0.75, base + Math.max(0, magicFind) * 0.25);
+  const boosted = Math.min(0.5, base * (1 + Math.max(0, magicFind) * 0.35));
   return rng() < boosted;
 }
 

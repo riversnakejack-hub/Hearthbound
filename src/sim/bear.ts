@@ -34,6 +34,17 @@ export interface RushBounds {
   maxY: number;
 }
 
+export interface RushSpec {
+  windupSec: number;
+  speed: number;
+  /** How far past the hero the lane runs. */
+  overshoot: number;
+  maxLength: number;
+  bodyRadius: number;
+  damage: number;
+  label: string;
+}
+
 /**
  * Picks his lane: straight through the hero and a little beyond. He is not a thinker, so a stone pillar in
  * the way ends the rush early and leaves him dazed.
@@ -45,10 +56,21 @@ export function planBearRush(
   pillars: readonly CollisionCircle[],
   bounds: RushBounds,
 ): MobCharge {
+  return planRush(from, hero, { ...BEAR_RUSH, windupSec: PACE[tier].rushWindupSec, label: 'Grumblepaw Charge' }, pillars, bounds);
+}
+
+/** A lane straight through the hero and a little beyond, cut short by walls and by pillars. */
+export function planRush(
+  from: Vec2,
+  hero: Vec2,
+  spec: RushSpec,
+  pillars: readonly CollisionCircle[],
+  bounds: RushBounds,
+): MobCharge {
   const dx = hero.x - from.x;
   const dy = hero.y - from.y;
   const dist = Math.hypot(dx, dy) || 1;
-  const length = Math.min(BEAR_RUSH.maxLength, dist + BEAR_RUSH.overshoot);
+  const length = Math.min(spec.maxLength, dist + spec.overshoot);
   const at = (d: number): Vec2 => ({ x: from.x + (dx / dist) * d, y: from.y + (dy / dist) * d });
 
   let travelled = 0;
@@ -57,7 +79,7 @@ export function planBearRush(
     const p = at(d);
     if (p.x < bounds.minX || p.x > bounds.maxX || p.y < bounds.minY || p.y > bounds.maxY) break;
     const closing = (c: CollisionCircle) => (c.x - from.x) * dx + (c.y - from.y) * dy > 0;
-    if (pillars.some((c) => closing(c) && Math.hypot(p.x - c.x, p.y - c.y) < c.radius + BEAR_RUSH.bodyRadius)) {
+    if (pillars.some((c) => closing(c) && Math.hypot(p.x - c.x, p.y - c.y) < c.radius + spec.bodyRadius)) {
       crashes = true;
       break;
     }
@@ -67,9 +89,9 @@ export function planBearRush(
     from: { ...from },
     to: at(travelled),
     elapsedSec: 0,
-    windupSec: PACE[tier].rushWindupSec,
-    dashSec: Math.max(0.12, travelled / BEAR_RUSH.speed),
-    rush: { crashes, struck: false },
+    windupSec: spec.windupSec,
+    dashSec: Math.max(0.12, travelled / spec.speed),
+    rush: { crashes, struck: false, damage: spec.damage, label: spec.label },
   };
 }
 
@@ -88,6 +110,7 @@ export interface Shockwave {
   radius: number;
   speed: number;
   damage: number;
+  label: string;
   spent: boolean;
 }
 
@@ -102,6 +125,7 @@ export function createSlamWaves(mobId: string, at: Vec2, tier: WorldTier, damage
     radius: BEAR_SLAM.radius,
     speed: pace.waveSpeed,
     damage,
+    label: 'Grumblepaw Shockwave',
     spent: false,
   }));
 }

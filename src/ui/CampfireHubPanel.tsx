@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ACT1_CHASE_EPICS } from '../data/items';
+import { ACT1_CHASE_EPICS, ACT2_CHASE_EPICS, ALL_CHASE_EPICS } from '../data/items';
 import {
   BESTIARY_ENTRIES,
   CAMP_UPGRADES,
@@ -66,7 +66,7 @@ export function CampfireHubPanel({
           className={`hb-tab-btn ${tab === 'codex' ? 'is-active' : ''}`}
           onClick={() => setTab('codex')}
         >
-          Codex ({hud.codex.discoveredEpics.length}/{ACT1_CHASE_EPICS.length})
+          Codex ({hud.codex.discoveredEpics.length}/{ALL_CHASE_EPICS.length})
         </button>
       </div>
 
@@ -141,23 +141,25 @@ export function CampfireHubPanel({
 
       {tab === 'codex' && (
         <div className="hb-hub-list">
-          <div className="hb-codex-section">
-            <h3>Act 1 Chase Epics (+5% Permanent MF Each)</h3>
-            <div className="hb-epic-shelf">
-              {ACT1_CHASE_EPICS.map((ep) => {
-                const found = hud.codex.discoveredEpics.includes(ep.name);
-                return (
-                  <div key={ep.key} className={`hb-codex-epic ${found ? 'is-found' : 'is-hidden'}`}>
-                    <strong>{found ? `★ ${ep.name}` : '??? Undiscovered Chase Epic'}</strong>
-                    <span>{found ? ep.passiveText : ep.sourceLabel}</span>
-                  </div>
-                );
-              })}
+          {[ACT1_CHASE_EPICS, ACT2_CHASE_EPICS].map((epics, i) => (
+            <div key={i} className="hb-codex-section">
+              <h3>Act {i + 1} Chase Epics (+5% Permanent MF Each)</h3>
+              <div className="hb-epic-shelf">
+                {epics.map((ep) => {
+                  const found = hud.codex.discoveredEpics.includes(ep.name);
+                  return (
+                    <div key={ep.key} className={`hb-codex-epic ${found ? 'is-found' : 'is-hidden'}`}>
+                      <strong>{found ? `★ ${ep.name}` : '??? Undiscovered Chase Epic'}</strong>
+                      <span>{found ? ep.passiveText : ep.sourceLabel}</span>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          ))}
 
           <div className="hb-codex-section">
-            <h3>Misty Pinewood Bestiary</h3>
+            <h3>Bestiary</h3>
             {BESTIARY_ENTRIES.map((entry) => {
               const kills = hud.codex.killsByKind[entry.kind] ?? 0;
               return (
@@ -166,7 +168,7 @@ export function CampfireHubPanel({
                     <strong>{entry.name}</strong>
                     <span>{kills} slain</span>
                   </div>
-                  <p>{kills > 0 ? entry.lore : 'Encounter this woodland creature to log field notes.'}</p>
+                  <p>{kills > 0 ? entry.lore : 'Defeat this creature to log field notes.'}</p>
                 </div>
               );
             })}

@@ -7,6 +7,7 @@ import { createDefaultCampUpgrades, createDefaultCodex, createInitialBounties } 
 import { GLOBAL_COOLDOWN_SEC, xpForLevel } from './sim/combat';
 import { BAG_MAX_SLOTS, STASH_MAX_SLOTS } from './sim/inventory';
 import type {
+  Act1Ending,
   ActId,
   CampUpgradeId,
   ClassId,
@@ -100,6 +101,7 @@ const INITIAL_HUD: HeroHudSnapshot = {
   shrineActive: null,
   act1Completed: false,
   act2Completed: false,
+  act2FinaleSeen: false,
   interactPrompt: null,
   areaBanner: null,
   activeBossBar: null,
@@ -132,8 +134,7 @@ export function App() {
   const [drawer, setDrawer] = useState<ActiveDrawer>(null);
   const [showTitle, setShowTitle] = useState(true);
   const [pauseOpen, setPauseOpen] = useState(false);
-  const [act2FinaleModalOpen, setAct2FinaleModalOpen] = useState(false);
-  const prevAct2Completed = useRef(false);
+  const act2FinaleModalOpen = !showTitle && hud.act2Completed && !hud.act2FinaleSeen && hud.actNumber === 2;
   const canPause = !showTitle && !hud.finale?.locked && !act2FinaleModalOpen;
   const paused = pauseOpen && canPause;
   const bridgeRef = useRef<GameBridge | null>(null);
@@ -184,6 +185,7 @@ export function App() {
 
   const handleContinueFinale = useCallback(() => bridgeRef.current?.continueFinale(), []);
   const handleSkipFinale = useCallback(() => bridgeRef.current?.skipFinale(), []);
+  const handleChooseEnding = useCallback((next: Act1Ending) => bridgeRef.current?.chooseAct1Ending(next), []);
 
   const handleStartWithClass = useCallback((classId: ClassId) => {
     bridgeRef.current?.switchClass(classId);
@@ -221,13 +223,6 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (hud.act2Completed && !prevAct2Completed.current && hud.actNumber === 2) {
-      setAct2FinaleModalOpen(true);
-    }
-    prevAct2Completed.current = hud.act2Completed;
-  }, [hud.act2Completed, hud.actNumber]);
-
-  useEffect(() => {
     const onVisibility = () => {
       cozyAudio.setPaused(document.hidden);
       // Nobody should come back to a fight already in full swing
@@ -247,7 +242,7 @@ export function App() {
         onToggleDrawer={handleToggleDrawer}
       />
 
-      <FinaleOverlay hud={hud} onContinue={handleContinueFinale} onSkip={handleSkipFinale} />
+      <FinaleOverlay hud={hud} onContinue={handleContinueFinale} onSkip={handleSkipFinale} onChoose={handleChooseEnding} />
 
       {!showTitle && !hud.finale?.locked && (
         <>
@@ -392,10 +387,7 @@ export function App() {
             <button
               type="button"
               className="hb-nav-btn hb-claim-btn"
-              onClick={() => {
-                setAct2FinaleModalOpen(false);
-                bridgeRef.current?.hearthstone();
-              }}
+              onClick={() => bridgeRef.current?.finishAct2()}
             >
               {ACT2_FINALE_CARD.button}
             </button>

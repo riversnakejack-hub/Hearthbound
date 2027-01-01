@@ -82,15 +82,15 @@ export const ACT2_INTERIOR_AREAS: Record<Act2InteriorId, InteriorAreaSpec> = {
       { id: 'steam-2', x: 1255, y: 390, radius: 78, cycleSec: 4.8, phaseOffset: 1.6, damage: 28 },
       { id: 'steam-3', x: 1255, y: 730, radius: 78, cycleSec: 4.8, phaseOffset: 3.2, damage: 28 },
     ],
-    seal: { x: 1120, requiredKills: 4, bossId: 'clockwork-mosskeeper', label: 'Clear 4 Cistern Automatons to unlock the Brass Chamber' },
+    seal: { x: 1120, requiredKills: 4, bossId: 'clockwork-mosskeeper', label: 'Brass Seal' },
     createMobs: () => [
       makeDungeonMob('cistern-clock-1', 'tide_clock_automaton', 'normal', 'Cistern Gearguard', 12, 470, 500, 325, 0.46),
       makeDungeonMob('cistern-golem-1', 'moss_golem', 'normal', 'Boiler Moss Golem', 12, 510, 625, 345, 0.48),
       makeDungeonMob('cistern-sprite-1', 'ruin_sprite', 'normal', 'Steam-Spark Sprite', 13, 830, 370, 275, 0.44),
       makeDungeonMob('cistern-clock-2', 'tide_clock_automaton', 'normal', 'Cistern Gearguard', 13, 840, 750, 345, 0.46),
       makeDungeonMob('cistern-golem-2', 'moss_golem', 'normal', 'Valve Golem', 13, 980, 560, 365, 0.49),
-      makeDungeonMob('clockwork-mosskeeper', 'clockwork_mosskeeper', 'miniboss', 'Clockwork Mosskeeper', 14, 1465, 560, 1450, 0.68, {
-        affix: 'Plated · Lure Over Steam Valves · Bell Seal 1',
+      makeDungeonMob('clockwork-mosskeeper', 'clockwork_mosskeeper', 'miniboss', 'Clockwork Mosskeeper', 14, 1465, 560, 7000, 0.68, {
+        affix: 'Plated · Lure Over Steam Valves · Cogwheel Burst',
         plated: true,
       }),
     ],
@@ -135,15 +135,15 @@ export const ACT2_INTERIOR_AREAS: Record<Act2InteriorId, InteriorAreaSpec> = {
       { id: 'bog-vent-1', x: 780, y: 420, radius: 66, cycleSec: 4.5, phaseOffset: 0.4, damage: 30 },
       { id: 'bog-vent-2', x: 780, y: 700, radius: 66, cycleSec: 4.5, phaseOffset: 2.2, damage: 30 },
     ],
-    seal: { x: 1140, requiredKills: 4, bossId: 'mire-lantern-frog', label: 'Clear 4 Mire creatures to wake the Grotto Monarch' },
+    seal: { x: 1140, requiredKills: 4, bossId: 'mire-lantern-frog', label: 'Mire Seal' },
     createMobs: () => [
       makeDungeonMob('grotto-toad-1', 'amber_bog_toad', 'normal', 'Grotto Bog Toad', 14, 480, 510, 355, 0.47),
       makeDungeonMob('grotto-leech-1', 'lantern_leech', 'normal', 'Glow-Mire Leech', 14, 520, 620, 265, 0.42),
       makeDungeonMob('grotto-toad-2', 'amber_bog_toad', 'normal', 'Amber Hopper', 15, 860, 330, 380, 0.48),
       makeDungeonMob('grotto-leech-2', 'lantern_leech', 'normal', 'Glow-Mire Leech', 15, 875, 790, 280, 0.43),
       makeDungeonMob('grotto-sprite-1', 'ruin_sprite', 'normal', 'Bog Lantern Sprite', 15, 940, 440, 320, 0.44),
-      makeDungeonMob('mire-lantern-frog', 'mire_lantern_frog', 'miniboss', 'Mire-Lantern Frog', 16, 1465, 560, 1680, 0.72, {
-        affix: 'Tongue Yank · Croak Shockwave · Bell Seal 2',
+      makeDungeonMob('mire-lantern-frog', 'mire_lantern_frog', 'miniboss', 'Mire-Lantern Frog', 16, 1465, 560, 11000, 0.72, {
+        affix: 'Tongue Yank · Croak Shockwave · Belly Flop',
       }),
     ],
     createHerbs: () => [
@@ -185,15 +185,15 @@ export const ACT2_INTERIOR_AREAS: Record<Act2InteriorId, InteriorAreaSpec> = {
       { x: 960, y: 800, radius: 54 },
     ],
     sporeTraps: [],
-    seal: { x: 1120, requiredKills: 4, bossId: 'archivist-veyra', label: 'Silence 4 Library Spirits to unseal the Reading Hall' },
+    seal: { x: 1120, requiredKills: 4, bossId: 'archivist-veyra', label: 'Ink Seal' },
     createMobs: () => [
       makeDungeonMob('scrip-sprite-1', 'ruin_sprite', 'normal', 'Ink-Lantern Sprite', 16, 480, 490, 330, 0.45),
       makeDungeonMob('scrip-sprite-2', 'ruin_sprite', 'normal', 'Ink-Lantern Sprite', 16, 510, 640, 330, 0.45),
       makeDungeonMob('scrip-clock-1', 'tide_clock_automaton', 'normal', 'Tome-Keeper Automaton', 17, 830, 460, 430, 0.48),
       makeDungeonMob('scrip-golem-1', 'moss_golem', 'normal', 'Marble Book-Golem', 17, 845, 670, 455, 0.5),
       makeDungeonMob('scrip-leech-1', 'lantern_leech', 'normal', 'Aether Leech', 17, 980, 560, 320, 0.43),
-      makeDungeonMob('archivist-veyra', 'archivist_veyra', 'miniboss', 'Archivist Wraith Veyra', 18, 1465, 560, 1880, 0.68, {
-        affix: 'Mirror Illusions (Spot the Unlit Lantern!) · Bell Seal 3',
+      makeDungeonMob('archivist-veyra', 'archivist_veyra', 'miniboss', 'Archivist Wraith Veyra', 18, 1465, 560, 11500, 0.68, {
+        affix: 'Mirror Illusions (Spot the Unlit Lantern!) · Spilled Ink',
         veyraSplits: 0,
       }),
     ],
@@ -232,13 +232,16 @@ export const ACT2_INTERIOR_AREAS: Record<Act2InteriorId, InteriorAreaSpec> = {
     obstacles: [
       { x: 520, y: 300, radius: 52 },
       { x: 520, y: 720, radius: 52 },
+      // Close enough to the Dredge-Crab to bait his scuttle into
+      { x: 960, y: 290, radius: 52 },
+      { x: 960, y: 730, radius: 52 },
     ],
     sporeTraps: [],
     createMobs: () => [
       makeDungeonMob('vault-clock-1', 'tide_clock_automaton', 'normal', 'Vault Dredge-Guard', 18, 560, 440, 470, 0.49),
       makeDungeonMob('vault-clock-2', 'tide_clock_automaton', 'normal', 'Vault Dredge-Guard', 18, 560, 590, 470, 0.49),
-      makeDungeonMob('gilded-dredge-crab', 'gilded_dredge_crab', 'miniboss', 'Gilded Dredge-Crab', 19, 1140, 510, 2150, 0.72, {
-        affix: 'Jeweled Shell · Sea-Glass Volley · Secret Vault',
+      makeDungeonMob('gilded-dredge-crab', 'gilded_dredge_crab', 'miniboss', 'Gilded Dredge-Crab', 19, 1140, 510, 10500, 0.72, {
+        affix: 'Jeweled Shell · Tidal Scuttle (Bait a Pillar!)',
       }),
     ],
     createHerbs: () => [
@@ -281,7 +284,7 @@ export const ACT2_INTERIOR_AREAS: Record<Act2InteriorId, InteriorAreaSpec> = {
     ],
     sporeTraps: [],
     createMobs: () => [
-      makeDungeonMob('bellkeeper-sentinel', 'bellkeeper_sentinel', 'actboss', 'Bellkeeper Sentinel', 20, 1020, 520, 3200, 0.78, {
+      makeDungeonMob('bellkeeper-sentinel', 'bellkeeper_sentinel', 'actboss', 'Bellkeeper Sentinel', 20, 1020, 520, 12000, 0.78, {
         affix: '3-Phase · Toll Shockwaves · Chime Pylons',
         bossPhase: 1,
         bellPeals: 0,

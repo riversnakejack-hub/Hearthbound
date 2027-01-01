@@ -106,7 +106,7 @@ export const WARDEN_SPELLS: readonly SpellDefinition[] = [
     unlockLevel: 5,
     icon: ART_MANIFEST.icons.astral_hearthstorm,
     summary:
-      'ULTIMATE (2m CD): Unleashes a 260px Starlight Shockwave marking all foes, then ascends for 10s with +35% Haste, +25% Crit, +20% Move Speed, and automatic Starlight Meteors raining onto nearby enemies! Kills shave CD (-3s / -15s boss).',
+      'ULTIMATE (2m CD): Unleashes a 260px Starlight Shockwave marking all foes, then ascends for 10s with +35% Haste, +25% Crit, +20% Move Speed, and automatic Starlight Meteors raining onto nearby enemies! Its own hits are softer on bosses. Kills shave CD (-3s / -15s boss).',
     ranks: {
       1: { rank: 1, unlockLevel: 5, minValue: 68, maxValue: 88, cooldownSec: 120, bonusText: '10s Astral Ascension + Starfall.' },
       2: { rank: 2, unlockLevel: 5, minValue: 68, maxValue: 88, cooldownSec: 120, bonusText: '10s Astral Ascension + Starfall.' },
@@ -221,7 +221,7 @@ export const PYROMANCER_SPELLS: readonly SpellDefinition[] = [
     unlockLevel: 5,
     icon: ART_MANIFEST.icons.supernova_cataclysm,
     summary:
-      'ULTIMATE (2m CD): Calls down a 3-Meteor Supernova Barrage leaving giant Burning Hearth Patches, then ignites Solar Overcharge for 10s: 100% Crit Chance, +40% Haste, and every spell triggers a fiery Ember Nova! Kills shave CD (-3s / -15s boss).',
+      'ULTIMATE (2m CD): Calls down a 3-Meteor Supernova Barrage leaving giant Burning Hearth Patches, then ignites Solar Overcharge for 10s: 100% Crit Chance, +40% Haste, and every spell triggers a fiery Ember Nova! Its own hits are softer on bosses. Kills shave CD (-3s / -15s boss).',
     ranks: {
       1: { rank: 1, unlockLevel: 5, minValue: 74, maxValue: 98, cooldownSec: 120, bonusText: '3 Meteors + 10s 100% Crit.' },
       2: { rank: 2, unlockLevel: 5, minValue: 74, maxValue: 98, cooldownSec: 120, bonusText: '3 Meteors + 10s 100% Crit.' },
@@ -336,7 +336,7 @@ export const KNIGHT_SPELLS: readonly SpellDefinition[] = [
     unlockLevel: 5,
     icon: ART_MANIFEST.icons.worldtree_titan,
     summary:
-      'ULTIMATE (2m CD): Grow 1.38× larger, heal 50% Max HP & cleanse Venom! For 12s gain -60% Damage Taken, +45% Power, Unstoppable (immune to slows & pulls), and pulse a whirling Golden Briar Tempest every 0.7s! Kills shave CD (-3s / -15s boss).',
+      'ULTIMATE (2m CD): Grow 1.38× larger, heal 50% Max HP & cleanse Venom! For 12s gain -60% Damage Taken, +45% Power, Unstoppable (immune to slows & pulls), and pulse a whirling Golden Briar Tempest every 0.7s! Its own hits are softer on bosses. Kills shave CD (-3s / -15s boss).',
     ranks: {
       1: { rank: 1, unlockLevel: 5, minValue: 56, maxValue: 76, cooldownSec: 120, bonusText: '12s Giant Avatar + Tempest.' },
       2: { rank: 2, unlockLevel: 5, minValue: 56, maxValue: 76, cooldownSec: 120, bonusText: '12s Giant Avatar + Tempest.' },

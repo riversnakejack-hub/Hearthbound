@@ -16,7 +16,12 @@ export const FINALE_CAPTIONS: Partial<Record<FinaleBeatId, string>> = {
 export const FINALE_CARD = {
   crest: 'Act 1 Complete',
   title: 'Misty Pinewood is quiet again',
-  nextLabel: 'Coming next',
+  nextLabel: 'The bell is calling',
   nextTitle: 'Act 2: Sunken Lantern Ruins',
-  button: 'Stay by the fire',
+  continueButton: 'Continue to Act 2',
+  farmButton: 'Keep farming Act 1',
+  /** Act 2's first foes are level 11; below this a hero does better with another Act 1 run. */
+  act2ReadyLevel: 10,
+  notReadyHint: 'Foes in Act 2 start at level 11. Another run or two of Act 1 first will make it a fairer fight.',
+  farmHint: 'Farming starts a fresh run with new foes and loot. You can sail to Act 2 anytime from Acts (M).',
 } as const;
