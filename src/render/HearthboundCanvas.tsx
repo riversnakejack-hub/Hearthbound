@@ -279,6 +279,7 @@ import {
   type QueuedSpell,
 } from '../sim/combatFeel';
 import { clearRpgState, createDefaultSaveState, loadRpgState, saveRpgState } from '../sim/save';
+import { autosaveActCompletion, saveAsNamedSlot, saveToActiveSlot } from '../sim/saveSlots';
 import { computeHeroStats, MAX_LANTERN_GLOW_STACKS } from '../sim/stats';
 import { allocateTalentPoint, getUnspentTalentPoints, levelGrantsTalentPoint } from '../sim/talents';
 import type {
@@ -431,6 +432,8 @@ export interface GameBridge {
   resetTalents: () => void;
   selectMorph: (slot: SpellMorphSlot, choice: SpellMorphChoice) => void;
   resetSave: () => void;
+  saveGameNow: () => { ok: boolean; slotName: string };
+  saveGameAs: (name: string) => { ok: boolean; slotName: string };
   exportSaveJson: () => string;
   importSaveJson: (rawText: string) => { ok: boolean; message: string };
   setHints: (on: boolean) => void;
@@ -910,7 +913,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
       /** When each boss took notice of the hero, and when the hero was last hurt. */
       const fightSince = new Map<string, number>();
       let lastHurtAt = -1;
-      const persist = () => {
+      const captureStateSnapshot = () => {
         noteDeeds();
         rpg.run = captureRunSnapshot(areas, [...roadLanterns, ...act2RoadLanterns], {
           ...actRuns[1],
@@ -928,7 +931,11 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
             openedFloodgateIds: [...openedFloodgates],
           },
         });
-        saveRpgState(rpg);
+      };
+
+      const persist = (opts?: { force?: boolean }) => {
+        captureStateSnapshot();
+        saveToActiveSlot(rpg, { force: opts?.force === true });
       };
 
       // Persistent hero & UI graphics (re-attached cleanly across area transitions)
@@ -3396,8 +3403,11 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           if (mob.kind === 'marcus_rattlesnake') {
             const pointNote = rpg.act1Completed ? '' : ' +1 Talent Point (press N)';
             rpg.act1Completed = true;
-            setStatus(`🐍 Victory! Marcus De Rattlesnake silenced — Act 1 Complete & Act 2 Unlocked!${pointNote}`);
             rpg.hearthDust += 55;
+            captureStateSnapshot();
+            const actSave = autosaveActCompletion(rpg, 1);
+            const saveNote = actSave.saved ? ` · 💾 Autosaved "${actSave.milestoneName}"` : '';
+            setStatus(`🐍 Victory! Marcus De Rattlesnake silenced — Act 1 Complete & Act 2 Unlocked!${pointNote}${saveNote}`);
           } else if (mob.kind === 'bellkeeper_sentinel') {
             const pointNote = rpg.act2Completed ? '' : ' +1 Talent Point (press N)';
             rpg.act2Completed = true;
@@ -3414,7 +3424,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
             }
             activeArea.mobs = activeArea.mobs.filter((m) => m.kind !== 'chime_pylon' && m.kind !== 'chime_wisp');
             onBellkeeperSilenced();
-            setStatus(`🔔 Victory! Bellkeeper Sentinel silenced — Act 2: Sunken Lantern Ruins Complete!${pointNote}`);
+            captureStateSnapshot();
+            const actSave = autosaveActCompletion(rpg, 2);
+            const saveNote = actSave.saved ? ` · 💾 Autosaved "${actSave.milestoneName}"` : '';
+            setStatus(`🔔 Victory! Bellkeeper Sentinel silenced — Act 2: Sunken Lantern Ruins Complete!${pointNote}${saveNote}`);
           }
 
           if (mob.kind === 'elder_bramble_slime') puddles = puddles.map((p) => ({ ...p, lifeSec: Math.min(p.lifeSec, p.ageSec + 0.6) }));
@@ -5087,13 +5100,29 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           hints.dismiss();
           pushHud();
         },
+        saveGameNow: () => {
+          captureStateSnapshot();
+          const res = saveToActiveSlot(rpg, { force: true });
+          const slotName = res.slot?.name ?? 'Expedition';
+          setStatus(`💾 Saved “${slotName}”!`);
+          pushHud();
+          return { ok: res.saved, slotName };
+        },
+        saveGameAs: (name) => {
+          captureStateSnapshot();
+          const res = saveAsNamedSlot(rpg, name, { makeActive: true });
+          setStatus(`💾 Saved new slot “${res.slot.name}”!`);
+          pushHud();
+          return { ok: true, slotName: res.slot.name };
+        },
         exportSaveJson: () => {
-          persist();
+          captureStateSnapshot();
           return exportSaveBackupJson(rpg);
         },
         importSaveJson: (rawText) => {
           const parsed = parseSaveBackupJson(rawText);
           if (!parsed.ok) return { ok: false, message: parsed.error };
+          saveToActiveSlot(parsed.state, { force: true });
           saveRpgState(parsed.state);
           window.location.reload();
           return { ok: true, message: 'Save restored! Reloading...' };
@@ -5184,6 +5213,11 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
       };
 
       const onKeyDown = (e: KeyboardEvent) => {
+        const targetEl = e.target as HTMLElement | null;
+        if (targetEl && (targetEl.tagName === 'INPUT' || targetEl.tagName === 'TEXTAREA' || targetEl.isContentEditable)) {
+          return;
+        }
+        if (onTitleRef.current) return;
         if (isSceneLocked()) {
           // The closing card is a choice: leave the keys to its buttons
           if (finale && getFinaleBeat(finale).id === 'card') return;

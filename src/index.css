@@ -3731,3 +3731,248 @@ button.hb-travel-stop:focus-visible {
   font-weight: 700;
   white-space: nowrap;
 }
+
+/* Multi-Slot Named Save Manager (Title Screen & Pause Menu) */
+.hb-saves-section {
+  margin: 0 auto 18px;
+  text-align: left;
+}
+
+.hb-saves-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 210px;
+  overflow-y: auto;
+  margin-top: 8px;
+  padding-right: 4px;
+}
+
+.hb-save-card,
+.hb-pause-slot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(217, 168, 78, 0.38);
+  background: rgba(20, 15, 11, 0.85);
+}
+
+.hb-save-card.is-active,
+.hb-pause-slot-row.is-active {
+  border-color: #8df5a6;
+  background: rgba(29, 44, 33, 0.82);
+}
+
+.hb-save-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.hb-save-icon {
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.hb-save-meta,
+.hb-pause-slot-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  text-align: left;
+}
+
+.hb-save-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hb-save-title-row strong,
+.hb-pause-slot-text strong {
+  color: #fff0cc;
+  font-size: 0.9rem;
+}
+
+.hb-save-chip {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.67rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 213, 107, 0.14);
+  border: 1px solid rgba(255, 213, 107, 0.38);
+  color: #ffe299;
+}
+
+.hb-save-chip.is-milestone {
+  background: rgba(111, 245, 221, 0.16);
+  border-color: rgba(111, 245, 221, 0.5);
+  color: #9ef7e8;
+}
+
+.hb-save-sub,
+.hb-pause-slot-text span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.72rem;
+  color: #cbb996;
+}
+
+.hb-save-ago {
+  color: #9aa798;
+}
+
+.hb-save-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.hb-mini-btn.is-play {
+  border-color: #8df5a6;
+  background: linear-gradient(180deg, #2d5c37, #204528);
+  color: #f4fff6;
+}
+
+.hb-mini-btn.is-danger {
+  border-color: #ff7c6b;
+  background: #5a221d;
+  color: #ffd7d1;
+}
+
+.hb-new-char-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 8px 0 12px;
+}
+
+.hb-save-input {
+  flex: 1 1 220px;
+  min-width: 180px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(217, 168, 78, 0.55);
+  background: rgba(14, 11, 8, 0.92);
+  color: #fff2d6;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.82rem;
+}
+
+.hb-save-input:focus {
+  outline: none;
+  border-color: #ffd56b;
+}
+
+.hb-tier-picker {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.hb-save-rename-form {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex: 1;
+}
+
+.hb-save-rename-form input {
+  flex: 1;
+  min-width: 120px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1.5px solid #ffd56b;
+  background: rgba(14, 11, 8, 0.95);
+  color: #fff2d6;
+  font-size: 0.82rem;
+}
+
+.hb-pause-top-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.hb-title-return-btn {
+  width: 100%;
+  max-width: 520px;
+  padding: 7px 12px;
+}
+
+.hb-active-save-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(18, 13, 10, 0.85);
+  border: 1px solid rgba(217, 168, 78, 0.35);
+}
+
+.hb-active-save-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hb-active-save-info strong {
+  color: #ffe299;
+  font-size: 0.86rem;
+}
+
+.hb-active-save-info span {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.72rem;
+  color: #cbb996;
+}
+
+.hb-active-save-btns {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.hb-save-as-row {
+  display: flex;
+  gap: 6px;
+}
+
+.hb-autosave-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hb-check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.78rem;
+  color: #e6dac4;
+  cursor: pointer;
+}
+
+.hb-pause-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 155px;
+  overflow-y: auto;
+}

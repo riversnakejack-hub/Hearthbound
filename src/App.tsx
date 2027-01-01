@@ -28,6 +28,16 @@ import type {
 import { GATE_REQUIRED_KILLS } from './sim/quest';
 import { createCampState } from './sim/campLife';
 import { createStoryQuestState } from './sim/storyQuests';
+import {
+  createNewCharacterSlot,
+  deleteSaveSlot,
+  loadSaveVault,
+  loadSlotIntoActive,
+  renameSaveSlot,
+  updateSaveSettings,
+  type SaveSettings,
+  type SaveVault,
+} from './sim/saveSlots';
 import { WORLD_HEIGHT, WORLD_WIDTH } from './sim/world';
 import { HearthboundCanvas, type GameBridge } from './render/HearthboundCanvas';
 import { ActionBar } from './ui/ActionBar';
@@ -181,12 +191,15 @@ const INITIAL_HUD: HeroHudSnapshot = {
 export function App() {
   const [hud, setHud] = useState<HeroHudSnapshot>(INITIAL_HUD);
   const [sound, setSound] = useState(loadAudioSettings);
+  const [vault, setVault] = useState<SaveVault>(loadSaveVault);
+  const [sessionKey, setSessionKey] = useState(0);
   const [drawer, setDrawer] = useState<ActiveDrawer>(null);
   const [showTitle, setShowTitle] = useState(true);
   const [pauseOpen, setPauseOpen] = useState(false);
   const canPause = !showTitle && !hud.finale?.locked;
   const paused = pauseOpen && canPause;
   const bridgeRef = useRef<GameBridge | null>(null);
+  const refreshVault = useCallback(() => setVault(loadSaveVault()), []);
 
   const handleToggleDrawer = useCallback((next: ActiveDrawer) => {
     setDrawer((prev) => (next === null ? null : prev === next ? null : next));
@@ -262,17 +275,74 @@ export function App() {
   const handleSkipFinale = useCallback(() => bridgeRef.current?.skipFinale(), []);
   const handleChooseEnding = useCallback((next: ActEnding) => bridgeRef.current?.chooseEnding(next), []);
 
-  const handleStartWithClass = useCallback((classId: ClassId) => {
-    bridgeRef.current?.switchClass(classId);
+  const handleStartNewCharacter = useCallback(
+    (params: { name: string; classId: ClassId; worldTier: WorldTier }) => {
+      const canReuseFreshCanvas = vault.slots.length === 0 && hud.level === 1 && hud.totalKills === 0;
+      const { vault: nextVault } = createNewCharacterSlot(params);
+      setVault(nextVault);
+      if (canReuseFreshCanvas) {
+        if (params.classId !== hud.classId) bridgeRef.current?.switchClass(params.classId);
+        if (params.worldTier !== hud.worldTier) bridgeRef.current?.setWorldTier(params.worldTier);
+      } else {
+        setSessionKey((k) => k + 1);
+      }
+      setShowTitle(false);
+      setPauseOpen(false);
+      setDrawer(null);
+    },
+    [vault.slots.length, hud.level, hud.totalKills, hud.classId, hud.worldTier],
+  );
+
+  const handleLoadSlot = useCallback((slotId: string) => {
+    const { vault: nextVault, slot } = loadSlotIntoActive(slotId);
+    setVault(nextVault);
+    if (!slot) return;
+    setSessionKey((k) => k + 1);
     setShowTitle(false);
+    setPauseOpen(false);
     setDrawer(null);
   }, []);
 
+  const handleManualSave = useCallback(() => {
+    const res = bridgeRef.current?.saveGameNow();
+    refreshVault();
+    return res ?? { ok: false, slotName: '' };
+  }, [refreshVault]);
+
+  const handleSaveAs = useCallback(
+    (name: string) => {
+      const res = bridgeRef.current?.saveGameAs(name);
+      refreshVault();
+      return res ?? { ok: false, slotName: name };
+    },
+    [refreshVault],
+  );
+
+  const handleRenameSlot = useCallback((slotId: string, newName: string) => {
+    setVault(renameSaveSlot(slotId, newName));
+  }, []);
+
+  const handleDeleteSlot = useCallback((slotId: string) => {
+    setVault(deleteSaveSlot(slotId));
+  }, []);
+
+  const handleUpdateSaveSettings = useCallback((patch: Partial<SaveSettings>) => {
+    setVault(updateSaveSettings(patch));
+  }, []);
+
+  const handleReturnToTitle = useCallback(() => {
+    refreshVault();
+    setPauseOpen(false);
+    setDrawer(null);
+    setShowTitle(true);
+  }, [refreshVault]);
+
   const handlePause = useCallback(() => {
     cozyAudio.stopMarcusRattle();
+    refreshVault();
     setDrawer(null);
     setPauseOpen(true);
-  }, []);
+  }, [refreshVault]);
   const handleResume = useCallback(() => setPauseOpen(false), []);
   const handleEscape = () => {
     if (paused) handleResume();
@@ -310,6 +380,7 @@ export function App() {
   return (
     <main className="hb-shell">
       <HearthboundCanvas
+        key={sessionKey}
         onHudUpdate={setHud}
         bridgeRef={bridgeRef}
         paused={paused}
@@ -448,7 +519,11 @@ export function App() {
       {showTitle && (
         <TitleScreen
           hud={hud}
-          onStartClass={handleStartWithClass}
+          vault={vault}
+          onStartNewCharacter={handleStartNewCharacter}
+          onLoadSlot={handleLoadSlot}
+          onRenameSlot={handleRenameSlot}
+          onDeleteSlot={handleDeleteSlot}
           onContinue={() => {
             setShowTitle(false);
             setDrawer(null);
@@ -469,6 +544,14 @@ export function App() {
           hintsSeen={hud.hintsSeen}
           onSetHints={handleSetHints}
           onRestartHints={handleRestartHints}
+          vault={vault}
+          onSaveNow={handleManualSave}
+          onSaveAs={handleSaveAs}
+          onLoadSlot={handleLoadSlot}
+          onRenameSlot={handleRenameSlot}
+          onDeleteSlot={handleDeleteSlot}
+          onUpdateSaveSettings={handleUpdateSaveSettings}
+          onReturnToTitle={handleReturnToTitle}
           onExportSave={handleExportSave}
           onImportSave={handleImportSave}
         />
