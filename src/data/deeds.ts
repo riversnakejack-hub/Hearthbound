@@ -22,7 +22,8 @@ export type DeedId =
   | 'night_walker'
   | 'night_boss_slayer'
   | 'kettle_delver'
-  | 'abyssal_brewer';
+  | 'abyssal_brewer'
+  | 'class_historian';
 
 export interface Deed {
   id: DeedId;
@@ -58,4 +59,5 @@ export const DEEDS: readonly Deed[] = [
   { id: 'night_boss_slayer', title: 'Moonlit Victor', task: 'Defeat Marcus or the Bellkeeper during Nightfall' },
   { id: 'kettle_delver', title: 'Kettle Delver', task: 'Clear Floor 5 of The Deep Kettle' },
   { id: 'abyssal_brewer', title: 'Abyssal Brewer', task: 'Clear Floor 10 of The Deep Kettle' },
+  { id: 'class_historian', title: 'Keeper of Three Oaths', task: 'Finish all three Class Origin Quests' },
 ];

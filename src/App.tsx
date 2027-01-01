@@ -138,6 +138,7 @@ const INITIAL_HUD: HeroHudSnapshot = {
     objective: 'Light the Outskirts Waystone (NE in Lantern Outskirts)',
   },
   storyQuests: createStoryQuestState(),
+  classQuests: {},
   storyQuestNote: null,
   atQuestGiver: false,
   shrineActive: null,
@@ -232,6 +233,8 @@ export function App() {
   const handleClaimBounty = useCallback((id: string) => bridgeRef.current?.claimBounty(id), []);
   const handleAcceptQuest = useCallback(() => bridgeRef.current?.acceptStoryQuest(), []);
   const handleFinishQuest = useCallback((reward: number, giftId?: string) => bridgeRef.current?.finishStoryQuest(reward, giftId), []);
+  const handleAcceptClassQuest = useCallback(() => bridgeRef.current?.acceptClassQuest(), []);
+  const handleClaimClassQuest = useCallback(() => bridgeRef.current?.claimClassQuest(), []);
   const handleClaimChapter = useCallback((id: BestiaryChapterId) => bridgeRef.current?.claimBestiaryChapter(id), []);
   const handleWearTitle = useCallback((id: DeedId) => bridgeRef.current?.wearTitle(id), []);
   const handleBuyUpgrade = useCallback((id: CampUpgradeId) => bridgeRef.current?.buyCampUpgrade(id), []);
@@ -527,7 +530,14 @@ export function App() {
             />
           )}
 
-          {drawer === 'quests' && <QuestLogPanel hud={hud} onClose={() => setDrawer(null)} />}
+          {drawer === 'quests' && (
+            <QuestLogPanel
+              hud={hud}
+              onAcceptClassQuest={handleAcceptClassQuest}
+              onClaimClassQuest={handleClaimClassQuest}
+              onClose={() => setDrawer(null)}
+            />
+          )}
 
           {drawer === 'travel' && <TravelPanel hud={hud} onClose={() => setDrawer(null)} onTravel={handleTravelTo} />}
 

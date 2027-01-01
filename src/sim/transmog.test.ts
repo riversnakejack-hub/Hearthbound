@@ -17,6 +17,11 @@ describe('Wardrobe & Transmog system', () => {
       act2Completed: true,
       nightfallKills: 50,
       deepKettle: { bestFloor: 10, totalFloorsCleared: 10 },
+      classQuests: {
+        hearth_warden: { accepted: true, stage: 3, progress: 0, completed: true },
+        ember_pyromancer: { accepted: true, stage: 3, progress: 0, completed: true },
+        ironbark_knight: { accepted: true, stage: 3, progress: 0, completed: true },
+      },
       codex: { ...lv1.codex, discoveredEpics: [ACT1_CHASE_EPICS[0].name] },
     };
     const unlocked = getUnlockedTransmogs(lv20);

@@ -1,10 +1,15 @@
+import { CLASS_ORIGIN_QUESTS, CLASS_QUEST_ORDER } from '../data/classQuests';
+import { CLASSES } from '../data/classes';
 import { QUEST_GIVERS, STORY_QUESTS, type StoryQuest } from '../data/storyQuests';
+import { describeClassQuestStep, getClassQuestStatus } from '../sim/classQuests';
 import { describeObjective, getQuestStatus, getRequiredLevel, type StoryQuestStatus } from '../sim/storyQuests';
-import { HelpTip } from './HelpTip';
 import type { ActId, HeroHudSnapshot } from '../sim/types';
+import { HelpTip } from './HelpTip';
 
 interface QuestLogPanelProps {
   hud: HeroHudSnapshot;
+  onAcceptClassQuest: () => void;
+  onClaimClassQuest: () => void;
   onClose: () => void;
 }
 
@@ -29,8 +34,13 @@ function getLine(hud: HeroHudSnapshot, quest: StoryQuest, status: StoryQuestStat
   }
 }
 
-export function QuestLogPanel({ hud, onClose }: QuestLogPanelProps) {
+export function QuestLogPanel({ hud, onAcceptClassQuest, onClaimClassQuest, onClose }: QuestLogPanelProps) {
   const acts: readonly ActId[] = hud.actNumber === 2 ? [2, 1] : hud.act1Completed ? [1, 2] : [1];
+  const activeClassQuest = CLASS_ORIGIN_QUESTS[hud.classId];
+  const classStatus = getClassQuestStatus(hud.classQuests, hud.classId, hud.level);
+  const classEntry = hud.classQuests[hud.classId];
+  const classStepText = describeClassQuestStep(hud.classQuests, hud.classId);
+
   return (
     <aside className="hb-drawer hb-drawer-right hb-quest-log" aria-label="Quest Log">
       <div className="hb-drawer-head">
@@ -43,6 +53,76 @@ export function QuestLogPanel({ hud, onClose }: QuestLogPanelProps) {
         </button>
       </div>
       <HelpTip topic="quests" />
+
+      <section className={`hb-class-quest-box is-${classStatus}`} aria-label="Class Origin Quest">
+        <div className="hb-class-quest-head">
+          <strong>✨ {CLASSES[hud.classId].name} Origin · {activeClassQuest.title}</strong>
+          <span className="hb-class-quest-badge">
+            {classStatus === 'done'
+              ? '✓ Complete'
+              : classStatus === 'ready'
+                ? '★ Ready to Claim!'
+                : classStatus === 'active'
+                  ? `Ch. ${Math.min(3, (classEntry?.stage ?? 0) + 1)} / 3`
+                  : classStatus === 'offered'
+                    ? 'Available'
+                    : `Lv ${activeClassQuest.unlockLevel}`}
+          </span>
+        </div>
+        <p className="hb-class-quest-lore">{activeClassQuest.backstory}</p>
+
+        {classStatus === 'locked' && (
+          <p className="hb-class-quest-obj">Unlocks at Level {activeClassQuest.unlockLevel} · Reward: {activeClassQuest.weaponLookName}</p>
+        )}
+
+        {classStatus === 'offered' && (
+          <>
+            <p className="hb-log-words">{activeClassQuest.offerQuote}</p>
+            <div className="hb-class-quest-foot">
+              <span>Reward: ✨ +{activeClassQuest.dustReward} Dust &amp; Weapon Look</span>
+              <button type="button" className="hb-mini-btn hb-claim-btn" onClick={onAcceptClassQuest}>
+                Begin Origin Quest
+              </button>
+            </div>
+          </>
+        )}
+
+        {classStatus === 'active' && (
+          <p className="hb-class-quest-obj">
+            <strong>{activeClassQuest.chapters[classEntry?.stage ?? 0]?.title}:</strong> {classStepText}
+          </p>
+        )}
+
+        {classStatus === 'ready' && (
+          <>
+            <p className="hb-log-words">{activeClassQuest.epilogue}</p>
+            <div className="hb-class-quest-foot">
+              <span>Unlocks: {activeClassQuest.weaponLookName}</span>
+              <button type="button" className="hb-mini-btn hb-claim-btn" onClick={onClaimClassQuest}>
+                ✨ Claim Weapon Look
+              </button>
+            </div>
+          </>
+        )}
+
+        {classStatus === 'done' && (
+          <p className="hb-class-quest-obj">
+            ✓ Unlocked <strong>{activeClassQuest.weaponLookName}</strong> in Wardrobe (<code>C → ✨ Wardrobe</code>).
+          </p>
+        )}
+
+        <div className="hb-class-quest-tally">
+          {CLASS_QUEST_ORDER.map((cid) => {
+            const done = hud.classQuests[cid]?.completed === true;
+            return (
+              <span key={cid} className={done ? 'is-done' : ''}>
+                {done ? '✓' : '○'} {CLASSES[cid].name}
+              </span>
+            );
+          })}
+        </div>
+      </section>
+
       {acts.map((act) => {
         const quests = STORY_QUESTS.filter((q) => q.act === act);
         return (

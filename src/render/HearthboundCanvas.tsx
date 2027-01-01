@@ -250,6 +250,12 @@ import {
   NIGHTFALL_MODIFIERS,
   type NightLightSource,
 } from '../sim/nightfall';
+import {
+  acceptClassQuest as acceptClassOriginQuest,
+  claimClassQuestReward,
+  recordClassQuestEvent,
+} from '../sim/classQuests';
+import { CLASS_ORIGIN_QUESTS } from '../data/classQuests';
 import { createHintState } from '../sim/hints';
 import { addKey, CHESTS, rollKeyDrop } from '../sim/chests';
 import { getItemLook, isCollectible, PAIR_POWER, SET_MAP } from '../sim/relics';
@@ -423,6 +429,8 @@ export interface GameBridge {
   acceptStoryQuest: () => void;
   /** Hands the finished quest in, taking one of its three rewards. */
   finishStoryQuest: (rewardIndex: number, giftId?: string) => void;
+  acceptClassQuest: () => void;
+  claimClassQuest: () => void;
   buyCampUpgrade: (upgradeId: CampUpgradeId) => void;
   equipFromBag: (itemId: string) => void;
   salvageItem: (itemId: string) => void;
@@ -3435,6 +3443,18 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
             const bonusDust = mob.isElite ? 4 : 1;
             rpg.hearthDust += bonusDust;
           }
+          const cqEvent =
+            mob.tier === 'actboss' || (currentArea === 'deep_kettle' && isKettleBossFloor(kettleFloor) && mob.isElite)
+              ? 'major_boss'
+              : mob.tier === 'miniboss'
+                ? 'miniboss'
+                : 'kill';
+          const cqRes = recordClassQuestEvent(rpg.classQuests, rpg.classId, cqEvent);
+          rpg.classQuests = cqRes.next;
+          if (cqRes.advancedNote) {
+            cozyAudio.playWaystoneLight();
+            setStatus(`⚔️ ${CLASS_ORIGIN_QUESTS[rpg.classId].title}: ${cqRes.advancedNote}`);
+          }
           rpg.codex = recordCodexKill(rpg.codex, mob.kind);
           noteDeeds(getFightDeeds(mob, rpg.worldTier, lastHurtAt < (fightSince.get(mob.id) ?? elapsed), Boolean(rpg.nightfallMode)));
           const filled = getPageJustFilled(rpg.codex, mob.kind);
@@ -5212,6 +5232,31 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         enterDeepKettle: (startFloor) => {
           enterDeepKettle(startFloor ?? 1);
         },
+        acceptClassQuest: () => {
+          const next = acceptClassOriginQuest(rpg.classQuests, rpg.classId, rpg.level);
+          if (next === rpg.classQuests) return;
+          rpg.classQuests = next;
+          cozyAudio.playWaystoneLight();
+          setStatus(`📖 Class Origin Quest started: ${CLASS_ORIGIN_QUESTS[rpg.classId].title}!`);
+          persist();
+          pushHud();
+        },
+        claimClassQuest: () => {
+          const res = claimClassQuestReward(rpg.classQuests, rpg.classId);
+          if (!res.claimed) return;
+          const def = CLASS_ORIGIN_QUESTS[rpg.classId];
+          rpg.classQuests = res.next;
+          rpg.hearthDust += res.dustReward;
+          // Auto-equip the new signature weapon look in Wardrobe so the player immediately sees it!
+          rpg.showEpicLooks = true;
+          rpg.transmog = { ...(rpg.transmog ?? {}), weapon: def.weaponLookId };
+          cozyAudio.playLevelUp();
+          spawnRing(heroState.x, heroState.y - 18, 130, 0xffe27a, 0.72);
+          spawnFloatingText(heroState.x, heroState.y - 118, `✨ ${def.weaponLookName} Unlocked! +${res.dustReward} Dust`, '#ffe27a', true);
+          setStatus(`✨ Completed ${def.title}! Unlocked & equipped ${def.weaponLookName} (+${res.dustReward} Dust).`);
+          persist();
+          pushHud();
+        },
         exportSaveJson: () => {
           captureStateSnapshot();
           return exportSaveBackupJson(rpg);
@@ -5838,6 +5883,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           bossWarning,
           minimapBlips,
           storyQuests: rpg.storyQuests,
+          classQuests: { ...(rpg.classQuests ?? {}) },
           storyQuestNote: quests.getNote(),
           atQuestGiver: quests.isNearGiver(),
           stats: {

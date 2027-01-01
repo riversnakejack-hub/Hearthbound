@@ -7,6 +7,7 @@ import { getWelcomeKeys, sanitizeKeys } from './chests';
 import { xpForLevel } from './combat';
 import { sanitizeRunSnapshot } from './runSnapshot';
 import { sanitizeStoryQuests } from './storyQuests';
+import { sanitizeClassQuests } from './classQuests';
 import { refundTalentsIfOutdated } from './talents';
 import { sanitizeTreasureMaps } from './treasure';
 import { sanitizeTransmog } from './transmog';
@@ -93,6 +94,7 @@ const RawSaveSchema = z
     act2FinaleSeen: z.unknown().optional(),
     foundWaystones: z.unknown().optional(),
     storyQuests: z.unknown().optional(),
+    classQuests: z.unknown().optional(),
     run: z.unknown().optional(),
   })
   .passthrough();
@@ -234,6 +236,7 @@ export function parseRpgSaveWithZod(rawJson: unknown, defaults: PersistentRpgSta
     act2FinaleSeen: Boolean(parsed.act2FinaleSeen),
     foundWaystones: sanitizeWaystones(parsed.foundWaystones),
     storyQuests,
+    classQuests: sanitizeClassQuests(parsed.classQuests),
     run: sanitizeRunSnapshot(parsed.run, worldTier),
   };
 }

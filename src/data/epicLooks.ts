@@ -177,6 +177,33 @@ export const EXTRA_TRANSMOGS: Record<ExtraTransmogId, EpicLook> = {
     unlockHint: 'Clear Floor 10 of The Deep Kettle',
     tag: 'Deep Kettle F10',
   },
+  tmog_warden_oathblade: {
+    slot: 'weapon',
+    name: 'Oathblade of the First Watch',
+    color: 0x63e6a8,
+    accent: 0xffe48a,
+    text: 'Emerald-gold Lantern Guild sigils orbit along your weapon’s edge.',
+    unlockHint: 'Complete Hearth Warden’s Origin Quest (The Lamplighter’s Oath)',
+    tag: 'Warden Origin',
+  },
+  tmog_pyro_hearthstaff: {
+    slot: 'weapon',
+    name: 'Dean’s Singed Sun-Kettle Staff',
+    color: 0xff7b29,
+    accent: 0xfff3a8,
+    text: 'Crowns your weapon with a hovering miniature sun-kettle venting golden sparks.',
+    unlockHint: 'Complete Ember Pyromancer’s Origin Quest (The Apprentice Who Burned the Kettle)',
+    tag: 'Pyromancer Origin',
+  },
+  tmog_knight_worldhammer: {
+    slot: 'weapon',
+    name: 'Living Heartwood Greatmaul',
+    color: 0xc28a3a,
+    accent: 0x7ef08a,
+    text: 'Sprouting emerald oak leaves and golden heartwood runes wreath your weapon.',
+    unlockHint: 'Complete Ironbark Knight’s Origin Quest (The Gatekeeper Without a Gate)',
+    tag: 'Knight Origin',
+  },
 };
 
 export const ALL_LOOKS: Record<LookId, EpicLook> = {

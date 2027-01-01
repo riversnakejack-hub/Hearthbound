@@ -5,6 +5,7 @@ import { GEAR_SETS } from '../data/relics';
 import { STORY_QUESTS } from '../data/storyQuests';
 import { getPageStage } from './bestiary';
 import { CAMP_UPGRADES } from './bounties';
+import { countCompletedClassQuests } from './classQuests';
 import type { DeedState, MobEntity, PersistentRpgState, WorldTier } from './types';
 
 export const createDeedState = (): DeedState => ({ done: [], title: null });
@@ -18,7 +19,7 @@ interface Count {
 
 type Countable = Pick<
   PersistentRpgState,
-  'level' | 'codex' | 'camp' | 'campUpgrades' | 'storyQuests' | 'totalKills' | 'runsCleared' | 'deepKettle' | 'nightfallKills'
+  'level' | 'codex' | 'camp' | 'campUpgrades' | 'storyQuests' | 'classQuests' | 'totalKills' | 'runsCleared' | 'deepKettle' | 'nightfallKills'
 >;
 
 /** Deeds that can be read off the save. The others are won in the moment: see getFightDeeds. */
@@ -44,6 +45,7 @@ const COUNTS: Partial<Record<DeedId, (s: Countable) => Count>> = {
   night_walker: (s) => ({ have: s.nightfallKills ?? 0, need: 50 }),
   kettle_delver: (s) => ({ have: s.deepKettle?.bestFloor ?? 0, need: 5 }),
   abyssal_brewer: (s) => ({ have: s.deepKettle?.bestFloor ?? 0, need: 10 }),
+  class_historian: (s) => ({ have: countCompletedClassQuests(s.classQuests), need: 3 }),
 };
 
 /** How far along a deed is, or null for one that is won in a single fight. */

@@ -51,7 +51,10 @@ export type ExtraTransmogId =
   | 'tmog_astral_walk'
   | 'tmog_midnight_mantle'
   | 'tmog_soot_crown'
-  | 'tmog_boilerplate_mantle';
+  | 'tmog_boilerplate_mantle'
+  | 'tmog_warden_oathblade'
+  | 'tmog_pyro_hearthstaff'
+  | 'tmog_knight_worldhammer';
 
 export type LookId = ChasePassiveId | ExtraTransmogId;
 export type TransmogMap = Partial<Record<GearSlot, LookId | 'none'>>;
@@ -775,6 +778,16 @@ export type FinaleBeatId =
   | 'orin_light'
   | 'card';
 
+/** Roadmap Item H: Per-class origin story quest state. */
+export interface ClassQuestProgress {
+  accepted: boolean;
+  stage: number;
+  progress: number;
+  completed: boolean;
+}
+
+export type ClassQuestState = Partial<Record<ClassId, ClassQuestProgress>>;
+
 export interface PersistentRpgState {
   version: 2;
   activeAct: ActId;
@@ -832,6 +845,7 @@ export interface PersistentRpgState {
   /** Act 1 and 2 waystones that stay lit across runs. */
   foundWaystones: string[];
   storyQuests: StoryQuestState;
+  classQuests?: ClassQuestState;
   act2FinaleSeen: boolean;
   /** Set on load when an old talent tree was handed back; the game tells the player once and clears it. */
   talentsRefunded?: boolean;
@@ -949,6 +963,7 @@ export interface HeroHudSnapshot {
   act2Completed: boolean;
   travelStops: TravelStop[];
   storyQuests: StoryQuestState;
+  classQuests: ClassQuestState;
   /** How the current step is going, such as the wave and the light left. */
   storyQuestNote: string | null;
   /** Standing close enough to this act's quest giver to take or hand in a quest. */

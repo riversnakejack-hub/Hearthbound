@@ -4,6 +4,7 @@ import { createHintState } from './hints';
 import { createStarterWeapon } from '../data/items';
 import { createDefaultCampUpgrades, createDefaultCodex, createInitialBounties } from './bounties';
 import { parseRpgSaveWithZod } from './saveSchema';
+import { createClassQuestState } from './classQuests';
 import { createStoryQuestState } from './storyQuests';
 import type { PersistentRpgState } from './types';
 
@@ -63,6 +64,7 @@ export function createDefaultSaveState(): PersistentRpgState {
     act2FinaleSeen: false,
     foundWaystones: [],
     storyQuests: createStoryQuestState(),
+    classQuests: createClassQuestState(),
   };
 }
 

@@ -122,8 +122,7 @@ More ideas, to take in this order once everything above is done ("anything else 
       full chapter gives a small reward. Losing to a foe gives its tip away at once.
 - [x] **F. Deeds and titles.** (done 2027-01-01) "Never touched by Marcus", "Badger's Friend", worn under the hero's name.
 - [x] **G. Night falls.** (done 2027-01-01) After dark, a tougher version of each act (`src/sim/nightfall.ts`, `src/render/nightfallOverlay.ts`): toggleable at Campfire Sanctuary or The Dry Pier, deep twilight veil with golden lantern light pools & fireflies, +10% Haste & regen inside lit lamp pools, +15% foe damage, +25% MF & 1.25× Epic odds, plus Nightfall Deeds & Midnight Lantern Mantle look.
-- [ ] **H. A quest for each class.** Three short stories about who the hero was before the campfire, each ending in a
-      look for their weapon.
+- [x] **H. A quest for each class.** (done 2027-01-01) Three 3-chapter origin stories (`src/data/classQuests.ts`, `src/sim/classQuests.ts`) about who each hero was before the campfire, accessible in Quest Log (`J`) at Lv 5+, each ending in a signature weapon look (`Oathblade of the First Watch`, `Dean’s Singed Sun-Kettle Staff`, `Living Heartwood Greatmaul`) plus the `Keeper of Three Oaths` deed.
 - [ ] **I. Falling stars.** Now and then a star lands somewhere on the map. Whoever reaches it first, hero or elite, keeps it.
 - [ ] **J. A snail to ride.** Slow to win over, quick on the road. Foes knock you off it.
 - [ ] **K. Dyes at Orin's forge.** Recolour what you wear, with colours found in chests.

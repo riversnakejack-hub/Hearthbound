@@ -140,6 +140,48 @@ export class EpicLooks {
       return;
     }
 
+    if (id === 'tmog_warden_oathblade') {
+      const tip = at(reach * 1.06);
+      const edgeL = at(reach * 0.58, -6.5);
+      const edgeR = at(reach * 0.58, 6.5);
+      const hilt = at(reach * 0.24);
+      g.poly([...tip, ...edgeL, ...hilt, ...edgeR])
+        .fill({ color, alpha: 0.42 })
+        .stroke({ color: accent, width: 2.2, join: 'round' });
+      for (let i = 0; i < 4; i++) {
+        const a = time * 2.2 + (i * Math.PI) / 2;
+        const [rx, ry] = at(reach * (0.42 + i * 0.16), Math.sin(a) * 9);
+        g.circle(rx, ry, 2.5).fill({ color: i % 2 ? accent : 0xffffff, alpha: 0.92 });
+      }
+      return;
+    }
+
+    if (id === 'tmog_pyro_hearthstaff') {
+      const [tx, ty] = at(reach * 0.95);
+      g.circle(tx, ty, 12 * pulse).fill({ color, alpha: 0.34 });
+      g.ellipse(tx, ty, 8.5, 6.5).fill({ color: 0xc9744a }).stroke({ color: INK, width: 1.8 });
+      g.circle(tx, ty - 1, 4.2).fill({ color: accent });
+      for (let i = 0; i < 3; i++) {
+        const t = (time * 1.2 + i / 3) % 1;
+        g.circle(tx + Math.sin(time * 5 + i * 2) * 5, ty - 5 - t * 18, 2.2 * (1 - t) + 0.8).fill({ color: accent, alpha: 1 - t });
+      }
+      return;
+    }
+
+    if (id === 'tmog_knight_worldhammer') {
+      const [tx, ty] = at(reach * 0.9);
+      const [l1, l2] = at(reach * 0.9, -12);
+      const [r1, r2] = at(reach * 0.9, 12);
+      g.moveTo(l1, l2).lineTo(r1, r2).stroke({ color, width: 9.5, cap: 'round' });
+      g.moveTo(l1, l2).lineTo(r1, r2).stroke({ color: INK, width: 2.2, cap: 'round' });
+      g.circle(tx, ty, 5.2 * pulse).fill({ color: accent }).stroke({ color: INK, width: 1.5 });
+      for (const side of [-1, 1]) {
+        const [lx, ly] = at(reach * 0.78, side * 12);
+        g.ellipse(lx, ly, 5.5, 3).fill({ color: accent, alpha: 0.92 }).stroke({ color: INK, width: 1.2 });
+      }
+      return;
+    }
+
     for (let i = 0; i < 4; i++) {
       const t = (time * 0.7 + i / 4) % 1;
       const [x, y] = at(reach * (0.35 + 0.2 * i), Math.sin(i * 2.4) * 6);
