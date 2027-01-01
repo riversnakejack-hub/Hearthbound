@@ -32,6 +32,7 @@ const AREA_ID_SET: Record<AreaId, true> = {
   rootway_deep: true,
   engine_deeps: true,
   sunken_stacks: true,
+  deep_kettle: true,
 };
 const AREA_IDS = Object.keys(AREA_ID_SET) as AreaId[];
 const SLOTS: readonly string[] = ['weapon', 'helm', 'chest', 'boots', 'trinket'];

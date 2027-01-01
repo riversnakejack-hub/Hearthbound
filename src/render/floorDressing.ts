@@ -299,6 +299,7 @@ const DRESSINGS: Partial<Record<AreaId, Dressing>> = {
   rootway_deep: { surface: 'earth' },
   engine_deeps: { surface: 'plates' },
   sunken_stacks: { surface: 'flagstone' },
+  deep_kettle: { surface: 'flagstone', wall: 0x2e2420, hang: chain, clutter: [grate, gear, candles, urn] },
 };
 
 /** A stump, a boulder, a boiler or a broken column, whatever would stand in such a room. Fills the same space as its obstacle. */

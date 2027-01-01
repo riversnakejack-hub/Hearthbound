@@ -120,6 +120,11 @@ export function UnitFrames({
                   ⚙️ {hud.sunkenBrass} Brass
                 </span>
               )}
+              {hud.deepKettle.bestFloor > 0 && (
+                <span className="hb-pill-badge hb-kettle-badge" title={`Deep Kettle Endless Delve · ${hud.deepKettle.totalFloorsCleared} total floors cleared`}>
+                  🪜 Kettle Best F{hud.deepKettle.bestFloor}
+                </span>
+              )}
             </div>
           </div>
 
@@ -175,6 +180,31 @@ export function UnitFrames({
               >
                 ↺
               </button>
+            </div>
+          )}
+
+          {hud.deepKettle.active && (
+            <div
+              className={`hb-frame hb-kettle-hud ${hud.deepKettle.floorCleared ? 'is-clear' : hud.deepKettle.isBossFloor ? 'is-boss' : ''}`}
+              role="status"
+              title={hud.deepKettle.mutatorText}
+            >
+              <div className="hb-kettle-hud-top">
+                <strong>
+                  {hud.deepKettle.isBossFloor ? '☠' : '🪜'} Deep Kettle · Floor {hud.deepKettle.floor}
+                </strong>
+                <span className="hb-kettle-mutator">
+                  {hud.deepKettle.mutatorIcon} {hud.deepKettle.mutatorName}
+                </span>
+              </div>
+              <div className="hb-kettle-hud-sub">
+                <span>
+                  {hud.deepKettle.floorCleared
+                    ? `✨ Floor Clear — Descend East to F${hud.deepKettle.floor + 1}!`
+                    : `${hud.deepKettle.foesLeft} foe${hud.deepKettle.foesLeft === 1 ? '' : 's'} left · ${hud.deepKettle.mutatorText}`}
+                </span>
+                {hud.deepKettle.bestFloor > 0 && <span className="hb-kettle-best">Best F{hud.deepKettle.bestFloor}</span>}
+              </div>
             </div>
           )}
 

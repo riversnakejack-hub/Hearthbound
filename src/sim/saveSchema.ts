@@ -10,6 +10,7 @@ import { sanitizeStoryQuests } from './storyQuests';
 import { refundTalentsIfOutdated } from './talents';
 import { sanitizeTreasureMaps } from './treasure';
 import { sanitizeTransmog } from './transmog';
+import { sanitizeDeepKettle } from './deepKettle';
 import { sanitizeWaystones } from './waystones';
 import type {
   ActId,
@@ -58,6 +59,8 @@ const RawSaveSchema = z
     deeds: z.unknown().optional(),
     showEpicLooks: z.unknown().optional(),
     transmog: z.unknown().optional(),
+    deepKettle: z.unknown().optional(),
+    bossEpicPity: z.unknown().optional(),
     keepsakes: z.unknown().optional(),
     camp: z.unknown().optional(),
     treasureMaps: z.unknown().optional(),
@@ -197,6 +200,8 @@ export function parseRpgSaveWithZod(rawJson: unknown, defaults: PersistentRpgSta
     deeds: sanitizeDeeds(parsed.deeds),
     showEpicLooks: parsed.showEpicLooks !== false,
     transmog: sanitizeTransmog(parsed.transmog),
+    deepKettle: sanitizeDeepKettle(parsed.deepKettle),
+    bossEpicPity: cleanNonNegInt(parsed.bossEpicPity, 0, 0),
     camp: sanitizeCamp(parsed.camp),
     chestKeys: sanitizeKeys(parsed.chestKeys, getWelcomeKeys(progress, storyQuests.done.length)),
     treasureMaps: sanitizeTreasureMaps(parsed.treasureMaps),

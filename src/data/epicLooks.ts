@@ -33,6 +33,9 @@ export const EPIC_LOOKS: Record<ChasePassiveId, EpicLook> = {
   eclipse_decoy: { slot: 'trinket', name: 'Eclipse Lantern Band', color: 0x2b2140, accent: 0xffa64a, text: 'A burning miniature eclipse hangs over your shoulder.', unlockHint: 'Find Eclipse Lantern Band (Hollow Stalker)', tag: 'Secret Epic' },
   veyra_mirror: { slot: 'trinket', name: "Veyra's Mirror Lantern", color: 0xb79cff, accent: 0xf1eaff, text: 'A shimmering mirror lantern floats beside you.', unlockHint: "Find Veyra's Mirror Lantern (Archivist Veyra)", tag: 'Boss Epic' },
   tideglass_haste: { slot: 'trinket', name: 'Tideglass Band', color: 0x5cc8f0, accent: 0xe4fbff, text: 'Luminous droplets of tidewater circle around you.', unlockHint: 'Find Tideglass Band (Act 2)', tag: 'Epic' },
+  crumb_crown: { slot: 'helm', name: "Crumb's Baker Crown", color: 0xf7efe0, accent: 0xf2c252, text: 'A proud gilded baker’s crown perches atop your head.', unlockHint: "Find Crumb's Baker Crown (Baron von Crumb)", tag: 'Boss Epic' },
+  marrowby_roots: { slot: 'boots', name: "Marrowby's Vine-Stalker Greaves", color: 0x4ca84a, accent: 0xffa64a, text: 'Sprouting pumpkin-vine footprints trail behind your steps.', unlockHint: "Find Marrowby's Vine-Stalker Greaves (Lord Marrowby)", tag: 'Boss Epic', footprint: 'lily' },
+  admiral_tricorne: { slot: 'helm', name: "Billowbeak's Brass Tricorne", color: 0x22384a, accent: 0xf2c252, text: 'A brass-trimmed admiral’s tricorne with a gull feather.', unlockHint: "Find Billowbeak's Brass Tricorne (Admiral Billowbeak)", tag: 'Boss Epic' },
 };
 
 /** Class-themed Robes, Heavy Armor, Crowns, Weapons & Trails unlocked via milestones & feats! */

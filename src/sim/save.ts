@@ -36,6 +36,8 @@ export function createDefaultSaveState(): PersistentRpgState {
     hints: createHintState(true),
     showEpicLooks: true,
     transmog: {},
+    deepKettle: { bestFloor: 0, totalFloorsCleared: 0 },
+    bossEpicPity: 0,
     camp: createCampState(),
     treasureMaps: {},
     talents: {},

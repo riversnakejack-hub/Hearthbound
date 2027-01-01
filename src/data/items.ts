@@ -131,6 +131,16 @@ export const ACT1_CHASE_EPICS: readonly ChaseEpicTemplate[] = [
     passiveText: 'Unique: Space Dodge-Hop erupts in a dirt shockwave for AoE damage and extends hop.',
     sourceLabel: 'Act 1 Chase Epic · Honey Badger',
   },
+  {
+    key: 'crumb_baker_crown',
+    name: "Crumb's Baker Crown",
+    slot: 'helm',
+    minLevel: 6,
+    stats: { power: 15, vitality: 14, haste: 0.08 },
+    passiveId: 'crumb_crown',
+    passiveText: 'Unique: Drinking your Hearth Flask or casting a heal grants +15% Power and +18% Move Speed for 5s.',
+    sourceLabel: 'Act 1 Boss Chase Epic · Baron von Crumb',
+  },
 ];
 
 export const ACT2_CHASE_EPICS: readonly ChaseEpicTemplate[] = [
@@ -213,6 +223,26 @@ export const ACT2_CHASE_EPICS: readonly ChaseEpicTemplate[] = [
     passiveId: 'tideglass_haste',
     passiveText: 'Unique: Your Haste can go up to 62% instead of 50%, and spell 5 recharges 15% faster.',
     sourceLabel: 'Act 2 Chase Epic · Sunken Belfry',
+  },
+  {
+    key: 'marrowby_vine_greaves',
+    name: "Marrowby's Vine-Stalker Greaves",
+    slot: 'boots',
+    minLevel: 17,
+    stats: { power: 24, moveSpeed: 0.12, critChance: 0.08 },
+    passiveId: 'marrowby_roots',
+    passiveText: 'Unique: Space Dodge-Hop lashes nearby foes with glowing vines for bonus nature damage.',
+    sourceLabel: 'Act 2 Boss Chase Epic · Lord Marrowby',
+  },
+  {
+    key: 'admiral_brass_tricorne',
+    name: "Billowbeak's Brass Tricorne",
+    slot: 'helm',
+    minLevel: 19,
+    stats: { power: 28, critChance: 0.1, moveSpeed: 0.1 },
+    passiveId: 'admiral_tricorne',
+    passiveText: 'Unique: Critical hits call a sea-breeze that shaves 0.4s off your Hop cooldown.',
+    sourceLabel: 'Act 2 Boss Chase Epic · Admiral Billowbeak',
   },
 ];
 

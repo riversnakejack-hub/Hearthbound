@@ -50,11 +50,19 @@ function pickOne<T>(list: readonly T[], rng: Rng): T {
   return list[Math.floor(rng() * list.length) % list.length];
 }
 
-export function rollItemRarity(tier: MobTier, magicFind: number, rng: Rng, epicChanceMult = 1): ItemRarity {
+/** Soft bad-luck protection: each boss kill without an Epic adds +4% Epic chance (max +24%), resetting on drop. */
+export const BOSS_PITY_STEP = 0.04;
+export const BOSS_PITY_MAX_BONUS = 0.24;
+
+export function getBossPityBonus(pityCount: number): number {
+  return Math.min(BOSS_PITY_MAX_BONUS, Math.max(0, Math.floor(pityCount)) * BOSS_PITY_STEP);
+}
+
+export function rollItemRarity(tier: MobTier, magicFind: number, rng: Rng, epicChanceMult = 1, pityBonus = 0): ItemRarity {
   const table = RARITY_DROP_CHANCES[tier];
   // Magic Find scales Epic and Rare chances gently (diminishing-friendly)
   const mfFactor = 1 + Math.max(0, magicFind) * 0.45;
-  const epicChance = Math.min(0.4, table.epic * mfFactor * Math.max(1, epicChanceMult));
+  const epicChance = Math.min(0.55, table.epic * mfFactor * Math.max(1, epicChanceMult) + (tier !== 'normal' ? pityBonus : 0));
   const rareChance = Math.min(0.65, table.rare * (1 + Math.max(0, magicFind) * 0.5));
   const uncommonChance = table.uncommon;
 
@@ -120,6 +128,8 @@ export function generateSmartLootItem(params: {
   actNumber?: ActId;
   sourceLabel?: string;
   epicChanceMult?: number;
+  /** Soft boss bad-luck protection bonus Epic probability. */
+  pityBonus?: number;
   /** Everything the hero has, so set pieces still missing turn up first. */
   owned?: readonly GearItem[];
   /** Keeps a rare plain: no set piece, no named rare. */
@@ -138,10 +148,11 @@ export function generateSmartLootItem(params: {
     actNumber = 1,
     sourceLabel,
     epicChanceMult = 1,
+    pityBonus = 0,
     owned = [],
     plain = false,
   } = params;
-  const rarity = forcedRarity ?? rollItemRarity(tier, magicFind, rng, epicChanceMult);
+  const rarity = forcedRarity ?? rollItemRarity(tier, magicFind, rng, epicChanceMult, pityBonus);
 
   // If Epic rolled on a Mini-Boss/Act Boss (or lucky 50% chance on world epic), roll a Named Chase Epic!
   if (rarity === 'epic' && (tier !== 'normal' || rng() < 0.5)) {
@@ -150,10 +161,13 @@ export function generateSmartLootItem(params: {
       honey_badger: 'badger_burrow_boots',
       hollow_stalker: 'eclipse_lantern_band',
       elder_bramble_slime: 'bramblecrown_signet',
+      mouse_baron: 'crumb_baker_crown',
       clockwork_mosskeeper: 'clockwork_gear_helm',
       mire_lantern_frog: 'mirehopper_treads',
       archivist_veyra: 'veyra_mirror_lantern',
       gilded_dredge_crab: 'dredge_king_carapace',
+      prize_pumpkin: 'marrowby_vine_greaves',
+      admiral_pelican: 'admiral_brass_tricorne',
     };
     const specificKey = bossKind ? bossKeyMap[bossKind] : undefined;
     const specificPool = specificKey ? ALL_CHASE_EPICS.filter((e) => e.key === specificKey) : [];

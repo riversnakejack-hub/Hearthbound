@@ -162,6 +162,18 @@ const INITIAL_HUD: HeroHudSnapshot = {
   activeUltimate: null,
   target: null,
   recentLootBanner: null,
+  deepKettle: {
+    active: false,
+    floor: 0,
+    bestFloor: 0,
+    totalFloorsCleared: 0,
+    isBossFloor: false,
+    floorCleared: false,
+    mutatorName: 'Boiling Steam',
+    mutatorIcon: '♨️',
+    mutatorText: '',
+    foesLeft: 0,
+  },
   finale: null,
   statusMessage: 'Loading Act 1: Misty Pinewood...',
 };

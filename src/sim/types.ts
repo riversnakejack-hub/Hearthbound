@@ -31,7 +31,10 @@ export type ChasePassiveId =
   | 'veyra_mirror'
   | 'bellkeeper_toll'
   | 'dredge_shell'
-  | 'tideglass_haste';
+  | 'tideglass_haste'
+  | 'crumb_crown'
+  | 'marrowby_roots'
+  | 'admiral_tricorne';
 
 export type ExtraTransmogId =
   | 'tmog_solaris_blade'
@@ -104,7 +107,8 @@ export type AreaId =
   | 'sunken_belfry'
   | 'rootway_deep'
   | 'engine_deeps'
-  | 'sunken_stacks';
+  | 'sunken_stacks'
+  | 'deep_kettle';
 
 export interface PortalDef {
   id: string;
@@ -793,6 +797,13 @@ export interface PersistentRpgState {
   showEpicLooks: boolean;
   /** Optional per-slot Wardrobe transmog overrides (purely cosmetic). */
   transmog?: TransmogMap;
+  /** Endless Deep Kettle progression (best floor reached & total floors cleared). */
+  deepKettle?: {
+    bestFloor: number;
+    totalFloorsCleared: number;
+  };
+  /** Soft bad-luck protection: boss kills without an Epic add +4% Epic chance (resets on Epic drop). */
+  bossEpicPity?: number;
   /** First-time hints: switched on or not, and which were already shown. */
   hints: HintState;
   /** Fish, tonight's meal, the hunt board and Pemberton's stall. */
@@ -940,7 +951,7 @@ export interface HeroHudSnapshot {
     keyLabel: string;
     title: string;
     subtitle: string;
-    kind: 'rowan' | 'portal' | 'stash' | 'gate' | 'orin' | 'floodgate' | 'skiff' | 'bell_shrine' | 'merchant' | 'waystone' | 'hatch' | 'dig' | 'fish' | 'resident';
+    kind: 'rowan' | 'portal' | 'stash' | 'gate' | 'orin' | 'floodgate' | 'skiff' | 'bell_shrine' | 'merchant' | 'waystone' | 'hatch' | 'dig' | 'fish' | 'resident' | 'kettle_hatch' | 'kettle_descend' | 'kettle_exit';
     portalId?: string;
     targetId?: string;
   } | null;
@@ -1026,6 +1037,18 @@ export interface HeroHudSnapshot {
     epicsFound: number;
     epicsTotal: number;
   } | null;
+  deepKettle: {
+    active: boolean;
+    floor: number;
+    bestFloor: number;
+    totalFloorsCleared: number;
+    isBossFloor: boolean;
+    floorCleared: boolean;
+    mutatorName: string;
+    mutatorIcon: string;
+    mutatorText: string;
+    foesLeft: number;
+  };
   statusMessage: string | null;
 }
 

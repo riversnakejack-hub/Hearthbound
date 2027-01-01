@@ -1,10 +1,12 @@
 import { Container, Graphics, Rectangle, Sprite, Text, TextStyle, Texture } from 'pixi.js';
+import { KETTLE_HATCH_ACT1_POS } from '../sim/deepKettle';
 import { OVERWORLD_PORTALS } from '../sim/dungeons';
 import { createRng } from '../sim/rng';
 import { GATE_REQUIRED_KILLS } from '../sim/quest';
 import type { PortalDef, RoadLantern, Vec2 } from '../sim/types';
 import { drawBoulder, drawForestFloor, drawPine, dressBanks, dressForest, wearTrails } from './act1Ground';
 import { createPortalArchway } from './dungeonBuilder';
+import { createKettleHatchProp } from './kettleVisuals';
 import { createMasonry, type RoadCurve } from './scenery';
 import { buildSouthlands, isSouthlandProp, SOUTHLAND_TRAILS, type SouthlandVisuals } from './southlandsBuilder';
 import {
@@ -36,6 +38,7 @@ export interface WorldDynamicVisuals {
   serpentGateLabel: Text;
   lanternGlows: Map<string, Graphics>;
   portalRings: Graphics[];
+  kettleHatchLabel: Text;
   southlands: SouthlandVisuals;
 }
 
@@ -51,6 +54,8 @@ export function buildAct1World(
   onClickStash: () => void,
   onClickPortal: (portal: PortalDef) => void,
   onClickGate: () => void,
+  onClickKettle: () => void,
+  kettleBestFloor: number,
 ): WorldDynamicVisuals {
   const rng = createRng(16005);
 
@@ -447,6 +452,9 @@ export function buildAct1World(
   stashContainer.addChild(stashG, stashLabel);
   entityLayer.addChild(stashContainer);
 
+  const kettleHatch = createKettleHatchProp(KETTLE_HATCH_ACT1_POS, kettleBestFloor, onClickKettle);
+  entityLayer.addChild(kettleHatch.container);
+
   // Overworld Dungeon / Boss Sanctum Entrance Archways
   const portalRings: Graphics[] = [];
   for (const p of OVERWORLD_PORTALS) {
@@ -467,6 +475,7 @@ export function buildAct1World(
     serpentGateLabel: gateText,
     lanternGlows,
     portalRings,
+    kettleHatchLabel: kettleHatch.label,
     southlands,
   };
 }

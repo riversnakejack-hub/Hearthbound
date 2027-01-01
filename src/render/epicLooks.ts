@@ -230,6 +230,22 @@ export class EpicLooks {
           .circle(cx + Math.cos(a) * 24, cy - 11 + hover + Math.sin(a) * 7, 2.2)
           .fill({ color: i % 2 ? accent : color, alpha: 0.9 });
       }
+      return;
+    }
+    if (id === 'crumb_crown') {
+      const g = this.front;
+      g.roundRect(cx - 14, cy - 3, 28, 9, 3).fill({ color: accent }).stroke({ color: INK, width: 1.8 });
+      g.circle(cx - 9, cy - 11, 8).fill({ color }).stroke({ color: INK, width: 1.8 });
+      g.circle(cx + 9, cy - 11, 8).fill({ color }).stroke({ color: INK, width: 1.8 });
+      g.circle(cx, cy - 16, 10).fill({ color }).stroke({ color: INK, width: 1.8 });
+      return;
+    }
+    if (id === 'admiral_tricorne') {
+      const g = this.front;
+      g.poly([cx - 24, cy + 4, cx - 14, cy - 14, cx, cy - 8, cx + 14, cy - 14, cx + 24, cy + 4])
+        .fill({ color })
+        .stroke({ color: accent, width: 2.2, join: 'round' });
+      g.moveTo(cx + 12, cy - 12).quadraticCurveTo(cx + 25, cy - 26, cx + 28, cy - 14).stroke({ color: 0xf7f2e6, width: 3.5, cap: 'round' });
     }
   }
 

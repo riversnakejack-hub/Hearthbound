@@ -77,6 +77,8 @@ export function createDevConsoleController(actions: DevConsoleActions): {
     tp.addButton({ title: 'Act 2 · Barnacle Vault' }).on('click', () => actions.teleportArea('barnacle_vault'));
     tp.addButton({ title: 'Act 2 · Tangled Conservatory' }).on('click', () => actions.teleportArea('tangled_conservatory'));
     tp.addButton({ title: 'Act 2 · Sunken Belfry' }).on('click', () => actions.teleportArea('sunken_belfry'));
+    tp.addButton({ title: '🪜 Deep Kettle (Floor 1)' }).on('click', () => actions.teleportArea('deep_kettle'));
+    tp.addButton({ title: '☠ Deep Kettle (Boss F5)' }).on('click', () => actions.teleportArea('deep_kettle_boss'));
 
     pane = created;
   };

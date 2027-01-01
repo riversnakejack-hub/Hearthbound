@@ -223,9 +223,22 @@ import {
   applyCampfireEnchant,
   ENCHANT_DUST_COST,
   generateSmartLootItem,
+  getBossPityBonus,
   getSalvageDustValue,
   shouldMobDropLoot,
 } from '../sim/loot';
+import {
+  buildKettleFloorEncounter,
+  DEEP_KETTLE_SPEC,
+  getKettleFloorScaling,
+  isKettleBossFloor,
+  KETTLE_DESCEND_POS,
+  KETTLE_EXIT_POS,
+  KETTLE_HATCH_ACT1_POS,
+  KETTLE_HATCH_ACT2_POS,
+  KETTLE_MUTATORS,
+  type KettleMutator,
+} from '../sim/deepKettle';
 import { createHintState } from '../sim/hints';
 import { addKey, CHESTS, rollKeyDrop } from '../sim/chests';
 import { getItemLook, isCollectible, PAIR_POWER, SET_MAP } from '../sim/relics';
@@ -377,6 +390,7 @@ import { VfxManager } from './vfxManager';
 import { findFreeRow, getReadSec, guessLabelWidth } from './labelSpots';
 import { CozyWeatherOverlay } from './weather';
 import { buildAct1World, type WorldDynamicVisuals } from './worldBuilder';
+import { buildKettleStairs, type KettleInteriorControls } from './kettleVisuals';
 
 export interface GameBridge {
   castSpell: (spellId: SpellId) => void;
@@ -775,6 +789,13 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
       const openedFloodgates = new Set<string>(savedRun?.act2?.openedFloodgateIds);
       const tidalBursted = new Map<string, number>();
       let overdriveTimer = 0;
+      let crumbBuffTimer = 0;
+      let kettleFloor = 0;
+      let kettleSeed = createRunSeed();
+      let kettleMutator: KettleMutator = KETTLE_MUTATORS[0];
+      let kettleFloorCleared = false;
+      let kettleReturnAct: ActId = activeAct;
+      let kettleControls: KettleInteriorControls | null = null;
       let queuedSpell: QueuedSpell | null = null;
       let hitStopSec = 0;
       let ultimateState: {
@@ -844,24 +865,34 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
 
       const camera = { x: heroState.x, y: heroState.y };
 
-      const getStats = () =>
-        applyMeal(
+      const getStats = () => {
+        const base = applyMeal(
           applyBlessing(
-          computeHeroStats(
-            rpg.level,
-            rpg.classId,
-            rpg.equipped,
-            rpg.talents,
-            heroState.lanternGlowStacks,
-            rpg.activeTea,
-            rpg.campUpgrades,
-            rpg.codex,
-            rpg.worldTier,
-          ),
-          heroState.blessing?.id ?? null,
+            computeHeroStats(
+              rpg.level,
+              rpg.classId,
+              rpg.equipped,
+              rpg.talents,
+              heroState.lanternGlowStacks,
+              rpg.activeTea,
+              rpg.campUpgrades,
+              rpg.codex,
+              rpg.worldTier,
+            ),
+            heroState.blessing?.id ?? null,
           ),
           rpg.camp.meal,
         );
+        if (currentArea === 'deep_kettle' && kettleFloor > 0) {
+          const kScale = getKettleFloorScaling(kettleFloor);
+          return {
+            ...base,
+            haste: Math.min(0.65, base.haste + kettleMutator.bonusHaste),
+            magicFind: base.magicFind + kScale.magicFindBonus,
+          };
+        }
+        return base;
+      };
 
       const getTierCfg = () => WORLD_TIERS[rpg.worldTier];
       heroState.hp = getStats().maxHp;
@@ -1211,12 +1242,13 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         restoreBosses(activeArea);
         heroState.slowTimer = 0;
         currentArea = targetArea;
-        activeAct = isAct2Area(targetArea) ? 2 : 1;
+        activeAct = targetArea === 'deep_kettle' ? kettleReturnAct : isAct2Area(targetArea) ? 2 : 1;
         rpg.activeAct = activeAct;
         activeArea = areas[targetArea];
         worldVisuals = null;
         act2WorldVisuals = null;
         interiorVisuals = null;
+        kettleControls = null;
 
         if (targetArea === 'overworld') {
           worldVisuals = buildAct1World(
@@ -1228,6 +1260,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
             () => toggleDrawerRef.current('stash'),
             (portal) => tryUsePortal(portal),
             touchGate,
+            enterDeepKettle,
+            rpg.deepKettle?.bestFloor ?? 0,
           );
           weather.container.visible = true;
         } else if (targetArea === 'act2_overworld') {
@@ -1245,6 +1279,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
               onClickFloodgate: (id) => toggleFloodgate(id),
               onClickPortal: (portal) => tryUsePortal(portal),
               onClickGate: touchGate,
+              onClickKettle: enterDeepKettle,
+              kettleBestFloor: rpg.deepKettle?.bestFloor ?? 0,
             },
           );
           weather.container.visible = true;
@@ -1255,6 +1291,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
             entityLayer,
             (portal) => tryUsePortal(portal),
           );
+          if (targetArea === 'deep_kettle') {
+            kettleControls = buildKettleStairs(entityLayer, Math.max(1, kettleFloor), exitDeepKettle, descendKettle);
+          }
           weather.container.visible = false;
         }
         deepFloors.enterArea();
@@ -1287,6 +1326,60 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         persist();
 
         pushHud();
+      }
+
+      function startKettleFloor(floor: number) {
+        const enc = buildKettleFloorEncounter({
+          floor,
+          heroLevel: rpg.level,
+          worldTier: rpg.worldTier,
+          seed: kettleSeed,
+          actNumber: kettleReturnAct,
+        });
+        kettleFloor = floor;
+        kettleMutator = enc.mutator;
+        kettleFloorCleared = false;
+        areas.deep_kettle.mobs = enc.mobs;
+        areas.deep_kettle.chests = enc.chests;
+        areas.deep_kettle.herbs = DEEP_KETTLE_SPEC.createHerbs();
+        areas.deep_kettle.groundLootEntities = [];
+        enterArea('deep_kettle', DEEP_KETTLE_SPEC.spawnPos.x, DEEP_KETTLE_SPEC.spawnPos.y, { silent: true });
+        cozyAudio.playPortalEnter();
+        heroState.areaBanner = {
+          title: enc.isBossFloor ? `☠ Deep Kettle · Floor ${floor} (Boss)` : `🪜 Deep Kettle · Floor ${floor}`,
+          subtitle: `${enc.mutator.icon} ${enc.mutator.name}: ${enc.mutator.text}`,
+          timestamp: gameMs(),
+          slam: enc.isBossFloor,
+        };
+        setStatus(
+          enc.isBossFloor
+            ? `☠ Deep Kettle Floor ${floor} Boss Floor! (${enc.mutator.icon} ${enc.mutator.name})`
+            : `🪜 Deep Kettle Floor ${floor} · ${enc.mutator.icon} ${enc.mutator.name} — clear all foes to descend!`,
+        );
+        pushHud();
+      }
+
+      function enterDeepKettle() {
+        kettleReturnAct = activeAct;
+        kettleSeed = createRunSeed();
+        startKettleFloor(1);
+      }
+
+      function exitDeepKettle() {
+        const target: AreaId = kettleReturnAct === 2 ? 'act2_overworld' : 'overworld';
+        const campPos = kettleReturnAct === 2 ? DRY_PIER_POS : CAMPFIRE_POS;
+        enterArea(target, campPos.x - 70, campPos.y + 72);
+        setStatus(`🪜 Climbed out of The Deep Kettle (Best Floor: F${rpg.deepKettle?.bestFloor ?? 0}).`);
+      }
+
+      function descendKettle() {
+        if (!kettleFloorCleared) {
+          cozyAudio.playTelegraphWarn();
+          setStatus(`🔒 Clear all remaining foes on Floor ${kettleFloor} before descending!`);
+          pushHud();
+          return;
+        }
+        startKettleFloor(kettleFloor + 1);
       }
 
       /** The foe who still keeps this portal shut, if any. */
@@ -2981,6 +3074,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
             ? 1.18
             : 1;
         const overdriveMult = overdriveTimer > 0 ? 1.15 : 1;
+        const crumbMult = crumbBuffTimer > 0 ? 1.15 : 1;
         const titanPowerMult = ultimateState?.spellId === 'worldtree_titan' ? 1.45 : 1;
         const ultimateMult = getUltimateDamageMult(mob, spellId !== undefined && SPELL_MAP[spellId].isUltimate === true);
         const amount = Math.max(
@@ -2996,6 +3090,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
               grumbleMult *
               amberRuneMult *
               overdriveMult *
+              crumbMult *
               titanPowerMult *
               ultimateMult *
               getTraitDamageTakenMult(mob, activeArea.mobs) *
@@ -3153,6 +3248,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
             }
           }
           if (isCrit) gearPowers.onCrit();
+          if (isCrit && stats.passives.has('admiral_tricorne')) {
+            heroState.hopCooldown = Math.max(0, heroState.hopCooldown - 0.4);
+          }
           if (isCrit && stats.passives.has('clockwork_overdrive')) {
             overdriveTimer = 4.0;
           }
@@ -3450,6 +3548,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           if (key) giveKey(key, mob);
           if (rollMapDrop(mob, rng)) giveMap(mob);
           const dropCount = chests.onDefeated(mob) || wilds.onDefeated(mob) ? 0 : mob.tier === 'actboss' ? 2 : 1;
+          let bossDroppedEpic = false;
           for (let d = 0; d < dropCount; d++) {
             if (shouldMobDropLoot(mob.tier, stats.magicFind, rng)) {
               const dropped = rollGear({
@@ -3461,16 +3560,75 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
                 actNumber: inAct2 ? 2 : 1,
                 magicFind: stats.magicFind,
                 epicChanceMult: tierCfg.epicChanceMult,
+                pityBonus: mob.isElite && d === 0 ? getBossPityBonus(rpg.bossEpicPity ?? 0) : 0,
                 rng,
                 idSeed: `${Date.now()}-${lootSeq++}`,
                 sourceLabel:
-                  mob.tier === 'actboss'
-                    ? `☠ ${mob.name} (Act ${inAct2 ? 2 : 1} Boss)`
-                    : mob.isElite
-                      ? `★ ${mob.name} (Act ${inAct2 ? 2 : 1} Mini-Boss)`
-                      : `${mob.name} · Act ${inAct2 ? 2 : 1}`,
+                  currentArea === 'deep_kettle'
+                    ? `🪜 Deep Kettle F${kettleFloor} · ${mob.name}`
+                    : mob.tier === 'actboss'
+                      ? `☠ ${mob.name} (Act ${inAct2 ? 2 : 1} Boss)`
+                      : mob.isElite
+                        ? `★ ${mob.name} (Act ${inAct2 ? 2 : 1} Mini-Boss)`
+                        : `${mob.name} · Act ${inAct2 ? 2 : 1}`,
               });
+              if (dropped.rarity === 'epic') bossDroppedEpic = true;
               spawnGroundLoot(dropped, mob.x, mob.y);
+            }
+          }
+          if (mob.isElite) {
+            rpg.bossEpicPity = bossDroppedEpic ? 0 : (rpg.bossEpicPity ?? 0) + 1;
+          }
+
+          // Deep Kettle Floor Clear Check
+          if (currentArea === 'deep_kettle' && !kettleFloorCleared) {
+            const left = areas.deep_kettle.mobs.filter((m) => m.alive && !m.isDummy).length;
+            if (left === 0) {
+              kettleFloorCleared = true;
+              const kScale = getKettleFloorScaling(kettleFloor);
+              const dustGain = kScale.dustReward + kettleMutator.bonusDust;
+              const brassGain = kScale.brassReward + kettleMutator.bonusBrass;
+              rpg.hearthDust += dustGain;
+              rpg.sunkenBrass += brassGain;
+              if (kScale.grantsKeepsake) rpg.keepsakes += 1;
+              const prevBest = rpg.deepKettle?.bestFloor ?? 0;
+              rpg.deepKettle = {
+                bestFloor: Math.max(prevBest, kettleFloor),
+                totalFloorsCleared: (rpg.deepKettle?.totalFloorsCleared ?? 0) + 1,
+              };
+              const floorLoot = rollGear({
+                itemLevel: Math.max(rpg.level, 4 + kettleFloor),
+                classId: rpg.classId,
+                tier: isKettleBossFloor(kettleFloor) ? 'actboss' : 'miniboss',
+                actNumber: kettleReturnAct,
+                magicFind: stats.magicFind + kScale.magicFindBonus,
+                epicChanceMult: tierCfg.epicChanceMult * (isKettleBossFloor(kettleFloor) ? 1.35 : 1.0),
+                pityBonus: isKettleBossFloor(kettleFloor) ? getBossPityBonus(rpg.bossEpicPity ?? 0) : 0,
+                rng,
+                idSeed: `kettle-f${kettleFloor}-${Date.now()}-${lootSeq++}`,
+                sourceLabel: `🪜 Deep Kettle Floor ${kettleFloor} Clear`,
+              });
+              spawnGroundLoot(floorLoot, KETTLE_DESCEND_POS.x - 90, KETTLE_DESCEND_POS.y);
+              if (kettleControls) {
+                kettleControls.descendLabel.text = `🪜 Descend to Floor ${kettleFloor + 1} [E]`;
+                kettleControls.descendRing.clear();
+                kettleControls.descendRing
+                  .circle(0, 0, 48)
+                  .fill({ color: 0xffe27a, alpha: 0.25 })
+                  .stroke({ color: 0xffe27a, width: 3.5, alpha: 0.95 });
+              }
+              cozyAudio.playLevelUp();
+              spawnRing(heroState.x, heroState.y - 16, 130, 0xffe27a, 0.7);
+              spawnFloatingText(
+                heroState.x,
+                heroState.y - 118,
+                `🪜 Floor ${kettleFloor} Clear! +${dustGain} Dust · +${brassGain} Brass${kScale.grantsKeepsake ? ' · +1 🎗️' : ''}`,
+                '#ffe27a',
+                true,
+              );
+              setStatus(
+                `✨ Deep Kettle Floor ${kettleFloor} cleared! Grab your loot & head east to Descend to Floor ${kettleFloor + 1}!`,
+              );
             }
           }
 
@@ -3504,6 +3662,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           heroState.ironbarkWardTimer = Math.max(heroState.ironbarkWardTimer, 3.5);
           spawnFloatingText(heroState.x, heroState.y - 126, '🛡️ Mossguard Ward (-30% dmg)', '#85f2a6', false);
         }
+        if (stats.passives.has('crumb_crown')) {
+          crumbBuffTimer = 5.0;
+          spawnFloatingText(heroState.x, heroState.y - 144, '👑 Baker’s Rush (+15% dmg · +18% spd)', '#ffd56b', false);
+        }
         if (heroState.poisonDebuff) {
           if (heroState.poisonDebuff.stacks > 1) {
             heroState.poisonDebuff = { ...heroState.poisonDebuff, stacks: heroState.poisonDebuff.stacks - 1 };
@@ -3523,9 +3685,41 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         if (trader) return trader;
         const hatch = quests.getPrompt() ?? treasureHunt.getPrompt() ?? campLife.getPrompt();
         if (hatch) return hatch;
+        if (currentArea === 'deep_kettle') {
+          const dExit = distance(heroState, KETTLE_EXIT_POS);
+          const dDesc = distance(heroState, KETTLE_DESCEND_POS);
+          if (dExit < 120 && dExit <= dDesc) {
+            return {
+              keyLabel: 'E',
+              title: 'Climb Back to Camp',
+              subtitle: `Leave Deep Kettle (Floor ${kettleFloor})`,
+              kind: 'kettle_exit',
+            };
+          }
+          if (dDesc < 125) {
+            return {
+              keyLabel: 'E',
+              title: kettleFloorCleared ? `Descend to Floor ${kettleFloor + 1}` : `Floor ${kettleFloor} Sealed`,
+              subtitle: kettleFloorCleared
+                ? 'Next mutator, tougher foes & richer loot'
+                : 'Defeat every foe on this floor to unlock',
+              kind: 'kettle_descend',
+            };
+          }
+        }
         if (currentArea === 'overworld') {
+          const dKettle = distance(heroState, KETTLE_HATCH_ACT1_POS);
           const dRowan = distance(heroState, ELDER_NPC_POS);
           const dStash = distance(heroState, STASH_POS);
+          if (dKettle < 110 && dKettle <= dStash && dKettle <= dRowan) {
+            const best = rpg.deepKettle?.bestFloor ?? 0;
+            return {
+              keyLabel: 'E',
+              title: 'The Deep Kettle (Endless Delve)',
+              subtitle: best > 0 ? `Enter Floor 1 · Personal Best: Floor ${best}` : 'Descend for rotating mutators, Brass & Bosses',
+              kind: 'kettle_hatch',
+            };
+          }
           if (dStash < 115 && dStash <= dRowan) {
             return {
               keyLabel: 'E',
@@ -3590,6 +3784,19 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
                 title: 'Lantern Skiff → Act 1',
                 subtitle: 'Sail back to Misty Pinewood',
                 kind: 'skiff',
+              },
+            });
+          }
+          const dKettle2 = distance(heroState, KETTLE_HATCH_ACT2_POS);
+          if (dKettle2 < 115) {
+            const best = rpg.deepKettle?.bestFloor ?? 0;
+            candidates.push({
+              dist: dKettle2,
+              prompt: {
+                keyLabel: 'E',
+                title: 'The Deep Kettle (Endless Delve)',
+                subtitle: best > 0 ? `Enter Floor 1 · Personal Best: Floor ${best}` : 'Descend for rotating mutators, Brass & Bosses',
+                kind: 'kettle_hatch',
               },
             });
           }
@@ -3707,6 +3914,18 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         }
         if (prompt.kind === 'skiff') {
           travelToAct(1);
+          return;
+        }
+        if (prompt.kind === 'kettle_hatch') {
+          enterDeepKettle();
+          return;
+        }
+        if (prompt.kind === 'kettle_exit') {
+          exitDeepKettle();
+          return;
+        }
+        if (prompt.kind === 'kettle_descend') {
+          descendKettle();
           return;
         }
         if (prompt.kind === 'floodgate' && prompt.portalId) {
@@ -4229,6 +4448,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           if (spellId === 'hearth_rally') {
             heroState.ironbarkWardTimer = 4.0 + stats.talentEffects.wardExtraSec;
             spawnFloatingText(heroState.x, heroState.y - 126, '🛡️ Ironbark Ward (-30% dmg)', '#ffe485', false);
+          }
+          if (stats.passives.has('crumb_crown')) {
+            crumbBuffTimer = 5.0;
+            spawnFloatingText(heroState.x, heroState.y - 144, '👑 Baker’s Rush (+15% dmg · +18% spd)', '#ffd56b', false);
           }
           if (heroState.poisonDebuff) {
             heroState.poisonDebuff = null;
@@ -4921,7 +5144,12 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         teleportArea: (area) => {
           if (area === 'overworld') enterArea('overworld', CAMPFIRE_POS.x + 88, CAMPFIRE_POS.y + 18);
           else if (area === 'act2_overworld') enterArea('act2_overworld', DRY_PIER_POS.x + 88, DRY_PIER_POS.y + 18);
-          else if (area in ALL_INTERIOR_SPECS) {
+          else if (area === 'deep_kettle') enterDeepKettle();
+          else if (area === 'deep_kettle_boss') {
+            kettleReturnAct = activeAct;
+            kettleSeed = createRunSeed();
+            startKettleFloor(5);
+          } else if (area in ALL_INTERIOR_SPECS) {
             const spec = ALL_INTERIOR_SPECS[area as Exclude<AreaId, 'overworld' | 'act2_overworld'>];
             enterArea(spec.id, spec.spawnPos.x, spec.spawnPos.y);
           }
@@ -5087,6 +5315,16 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
               for (const m of activeArea.mobs) {
                 if (m.alive && isMobActiveForTea(m) && distance(heroState, m) <= 125) {
                   applyDamageToMob(m, eruptDmg, false, undefined, true);
+                }
+              }
+            }
+            if (st.passives.has('marrowby_roots')) {
+              spawnRing(heroState.x, heroState.y - 8, 135, 0x6ef096, 0.42);
+              const vineDmg = Math.round(26 + st.power * 1.25);
+              for (const m of activeArea.mobs) {
+                if (m.alive && isMobActiveForTea(m) && distance(heroState, m) <= 135) {
+                  applyDamageToMob(m, vineDmg, false, undefined, true);
+                  if (m.alive && !m.isElite) m.staggerTimer = Math.max(m.staggerTimer ?? 0, 0.6);
                 }
               }
             }
@@ -5445,6 +5683,18 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
               }
             : null,
           recentLootBanner: bannerActive,
+          deepKettle: {
+            active: currentArea === 'deep_kettle',
+            floor: kettleFloor,
+            bestFloor: rpg.deepKettle?.bestFloor ?? 0,
+            totalFloorsCleared: rpg.deepKettle?.totalFloorsCleared ?? 0,
+            isBossFloor: isKettleBossFloor(kettleFloor),
+            floorCleared: kettleFloorCleared,
+            mutatorName: kettleMutator.name,
+            mutatorIcon: kettleMutator.icon,
+            mutatorText: kettleMutator.text,
+            foesLeft: currentArea === 'deep_kettle' ? activeArea.mobs.filter((m) => m.alive && !m.isDummy).length : 0,
+          },
           finale: finale
             ? {
                 act: finale.act,
@@ -5460,9 +5710,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         });
       }
 
-      // Mount initial Overworld scene (respecting saved activeAct)
+      // Mount initial Overworld scene (respecting saved activeAct; never cold-resume an empty Deep Kettle)
       const resumeArea = savedRun?.areaId;
-      if (resumeArea && !isOverworldArea(resumeArea) && isAct2Area(resumeArea) === (activeAct === 2)) {
+      if (resumeArea && resumeArea !== 'deep_kettle' && !isOverworldArea(resumeArea) && isAct2Area(resumeArea) === (activeAct === 2)) {
         const spec = ALL_INTERIOR_SPECS[resumeArea as keyof typeof ALL_INTERIOR_SPECS];
         enterArea(resumeArea, spec.spawnPos.x, spec.spawnPos.y, { silent: true });
       } else if (activeAct === 2) {
@@ -5896,6 +6146,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
 
         // Timers
         overdriveTimer = Math.max(0, overdriveTimer - dt);
+        crumbBuffTimer = Math.max(0, crumbBuffTimer - dt);
         if (ultimateState) {
           ultimateState.remainingSec = Math.max(0, ultimateState.remainingSec - dt);
           ultimateState.pulseAccum -= dt;
@@ -6038,6 +6289,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           (1 + stats.moveSpeedBonus + getGiftPerks(rpg.storyQuests).moveSpeed + spellTwists.getMoveSpeed()) *
           devTuning.speedMult *
           (overdriveTimer > 0 ? 1.15 : 1) *
+          (crumbBuffTimer > 0 ? 1.18 : 1) *
           (ultimateState?.spellId === 'astral_hearthstorm' ? 1.2 : 1);
         heroState.slowTimer = Math.max(0, heroState.slowTimer - dt);
         const wadingWater =

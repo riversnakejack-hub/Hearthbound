@@ -117,8 +117,7 @@ Asked for on 2027-01-01: polish what is there before adding more content.
 
 More ideas, to take in this order once everything above is done ("anything else you can think of, add it to the list"):
 
-- [ ] **D. The Deep Kettle.** An endless dungeon under the camp. Every floor is a little harder, every fifth has a
-      boss met before with one new trait, and the best floor reached is shown at the fire.
+- [x] **D. The Deep Kettle.** (done 2027-01-01) An endless dungeon under the camp (accessible from both Campfire Sanctuary and The Dry Pier). Every floor scales tougher with a rotating mutator, every fifth has a boss met before with an extra trait and guaranteed Keepsake, and the best floor reached is shown on the hatch plaque and HUD badge.
 - [x] **E. A bestiary.** (done 2027-01-01, ahead of D because it deepens what is there) Each foe fills in a page with a drawing, a joke and a tip, and a
       full chapter gives a small reward. Losing to a foe gives its tip away at once.
 - [x] **F. Deeds and titles.** (done 2027-01-01) "Never touched by Marcus", "Badger's Friend", worn under the hero's name.

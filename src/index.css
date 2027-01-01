@@ -3677,3 +3677,57 @@ button.hb-travel-stop:focus-visible {
   line-height: 1.35;
   color: #cdbb97;
 }
+
+.hb-kettle-badge {
+  border-color: rgba(111, 245, 221, 0.5);
+  color: #9ef7e8;
+}
+
+.hb-kettle-hud {
+  padding: 7px 11px;
+  border-color: rgba(255, 198, 92, 0.72);
+  background: linear-gradient(135deg, rgba(44, 30, 18, 0.94), rgba(24, 18, 14, 0.94));
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 310px;
+}
+
+.hb-kettle-hud.is-boss {
+  border-color: rgba(255, 114, 86, 0.85);
+}
+
+.hb-kettle-hud.is-clear {
+  border-color: rgba(125, 245, 168, 0.85);
+}
+
+.hb-kettle-hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: #ffe299;
+}
+
+.hb-kettle-mutator {
+  font-size: 0.72rem;
+  color: #9ef7e8;
+  font-weight: 700;
+}
+
+.hb-kettle-hud-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.69rem;
+  color: #e6dac4;
+  line-height: 1.25;
+}
+
+.hb-kettle-best {
+  color: #ffd56b;
+  font-weight: 700;
+  white-space: nowrap;
+}
