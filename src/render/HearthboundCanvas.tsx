@@ -254,6 +254,17 @@ import { SPELL_MORPHS_BY_CLASS } from '../data/morphs';
 import { canPickMorph, getActiveMorph, getNewMorphs, getWaitingMorphs } from '../sim/morphs';
 import { acceptQuest, completeQuest, createQuestRewards, getCurrentQuest, getGiftPerks, getQuestXp } from '../sim/storyQuests';
 import { getSolarNovaDamage, getStarfallDamage, getTitanPulseDamage, getUltimateDamageMult } from '../sim/ultimates';
+import {
+  canFireQueuedSpell,
+  exportSaveBackupJson,
+  HIT_STOP_BOSS_DEFEAT_SEC,
+  HIT_STOP_ULTIMATE_SEC,
+  parseSaveBackupJson,
+  queueSpellInput,
+  stepHitStop,
+  stepSpellQueue,
+  type QueuedSpell,
+} from '../sim/combatFeel';
 import { clearRpgState, createDefaultSaveState, loadRpgState, saveRpgState } from '../sim/save';
 import { computeHeroStats, MAX_LANTERN_GLOW_STACKS } from '../sim/stats';
 import { allocateTalentPoint, getUnspentTalentPoints, levelGrantsTalentPoint } from '../sim/talents';
@@ -272,6 +283,7 @@ import type {
   HerbNode,
   HeroComputedStats,
   HeroHudSnapshot,
+  LookId,
   MealId,
   MinimapBlip,
   MobEntity,
@@ -335,8 +347,8 @@ import { SouthFights } from './southFights';
 import { ChestRuntime } from './chestRuntime';
 import { GearPowers, type CastReport } from './gearPowers';
 import { pushAway, SpellTwists } from './spellTwists';
-import { EPIC_LOOKS } from '../data/epicLooks';
-import { getWornLooks } from './epicLooks';
+import { ALL_LOOKS } from '../data/epicLooks';
+import { getUnlockedTransmogs, resolveDisplayedLooks } from '../sim/transmog';
 import { HeroRig } from './heroRig';
 import { drawBolt, SPARK_COLOR, SpellLooks } from './spellLooks';
 import { THIRD_FORMS } from '../data/twists';
@@ -405,8 +417,12 @@ export interface GameBridge {
   resetTalents: () => void;
   selectMorph: (slot: SpellMorphSlot, choice: SpellMorphChoice) => void;
   resetSave: () => void;
+  exportSaveJson: () => string;
+  importSaveJson: (rawText: string) => { ok: boolean; message: string };
   setHints: (on: boolean) => void;
   setEpicLooks: (on: boolean) => void;
+  setTransmog: (slot: GearSlot, lookId: LookId | 'none' | null) => void;
+  clearAllTransmog: () => void;
   restartHints: () => void;
   dismissHint: () => void;
   continueFinale: () => void;
@@ -759,6 +775,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
       const openedFloodgates = new Set<string>(savedRun?.act2?.openedFloodgateIds);
       const tidalBursted = new Map<string, number>();
       let overdriveTimer = 0;
+      let queuedSpell: QueuedSpell | null = null;
+      let hitStopSec = 0;
       let ultimateState: {
         spellId: 'astral_hearthstorm' | 'supernova_cataclysm' | 'worldtree_titan';
         name: string;
@@ -3189,6 +3207,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           mob.aggroTimer = 0;
           mob.lanternMarkTimer = 0;
           mob.charge = undefined;
+          if (mob.isElite) hitStopSec = Math.max(hitStopSec, HIT_STOP_BOSS_DEFEAT_SEC);
           removeTelegraphsFrom(mob.id);
           if (mob.kind === 'marcus_rattlesnake') {
             mob.rattlingTimer = 0;
@@ -3744,12 +3763,21 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         const spell = getClassSpell(rpg.classId, spellId);
         if (!spell) return;
         // Ultimates are off the Global Cooldown so pressing 6 fires instantly mid-combo!
-        if (!isLanding && ((!spell.isUltimate && heroState.gcdRemaining > 0.01) || spellTwists.getLeap())) return;
-        if (!isLanding && (heroState.cooldowns[spellId] ?? 0) > 0.01) {
+        if (!isLanding && ((!spell.isUltimate && heroState.gcdRemaining > 0.01) || spellTwists.getLeap())) {
+          if (!spell.isUltimate && heroState.gcdRemaining <= 0.3) queuedSpell = queueSpellInput(spellId);
+          return;
+        }
+        const spellCdLeft = heroState.cooldowns[spellId] ?? 0;
+        if (!isLanding && spellCdLeft > 0.01) {
+          if (!spell.isUltimate && spellCdLeft <= 0.25) {
+            queuedSpell = queueSpellInput(spellId);
+            return;
+          }
           setStatus(`${spell.name} is recharging...`);
           pushHud();
           return;
         }
+        queuedSpell = null;
 
         const stats = getStats();
         const rank = getUnlockedSpellRank(rpg.level);
@@ -3788,6 +3816,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           heroRig.play(spellId);
           heroState.cooldowns[spellId] = effectiveCd;
           heroState.screenShake = Math.max(heroState.screenShake, 15);
+          hitStopSec = Math.max(hitStopSec, HIT_STOP_ULTIMATE_SEC);
           triggerBellkeeperShockwave(heroState.x, heroState.y);
           cozyAudio.playSpell(spellId, true);
 
@@ -4804,6 +4833,22 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           persist();
           pushHud();
         },
+        setTransmog: (slot, lookId) => {
+          const next = { ...(rpg.transmog ?? {}) };
+          if (lookId === null) delete next[slot];
+          else next[slot] = lookId;
+          rpg.transmog = next;
+          if (lookId && lookId !== 'none') rpg.showEpicLooks = true;
+          cozyAudio.playEnchant();
+          persist();
+          pushHud();
+        },
+        clearAllTransmog: () => {
+          rpg.transmog = {};
+          cozyAudio.playTargetSelect();
+          persist();
+          pushHud();
+        },
         setHints: (on) => {
           rpg.hints = { ...rpg.hints, on };
           if (!on) hints.dismiss();
@@ -4818,6 +4863,17 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         dismissHint: () => {
           hints.dismiss();
           pushHud();
+        },
+        exportSaveJson: () => {
+          persist();
+          return exportSaveBackupJson(rpg);
+        },
+        importSaveJson: (rawText) => {
+          const parsed = parseSaveBackupJson(rawText);
+          if (!parsed.ok) return { ok: false, message: parsed.error };
+          saveRpgState(parsed.state);
+          window.location.reload();
+          return { ok: true, message: 'Save restored! Reloading...' };
         },
         resetSave: () => {
           clearRpgState();
@@ -4879,6 +4935,25 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
 
       // Input handlers
       const pressedKeys = new Set<string>();
+      let holdingBasicAttack = false;
+      let rightMouseHeld = false;
+      let rightMouseScreen = { x: 0, y: 0 };
+
+      const setMoveTargetFromScreen = (clientX: number, clientY: number) => {
+        const rect = pixiApp.canvas.getBoundingClientRect();
+        const worldX = clientX - rect.left - world.x;
+        const worldY = clientY - rect.top - world.y;
+        const dims = getAreaDimensions(currentArea);
+        heroState.moveTarget = {
+          x: Math.max(70, Math.min(dims.width - 70, worldX)),
+          y: Math.max(70, Math.min(dims.height - 70, worldY)),
+        };
+        moveMarker.clear();
+        moveMarker.circle(0, 0, 10).stroke({ color: 0xf7c96d, width: 2, alpha: 0.85 });
+        moveMarker.x = heroState.moveTarget.x;
+        moveMarker.y = heroState.moveTarget.y;
+        moveMarker.visible = true;
+      };
 
       const onKeyDown = (e: KeyboardEvent) => {
         if (isSceneLocked()) {
@@ -5024,6 +5099,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         );
         if (matchedSpell) {
           e.preventDefault();
+          if (matchedSpell.hotkey === '1') holdingBasicAttack = true;
           castSpell(matchedSpell.id);
           return;
         }
@@ -5032,36 +5108,57 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
 
       const onKeyUp = (e: KeyboardEvent) => {
         pressedKeys.delete(e.key.toLowerCase());
+        if (e.key === '1' || e.code === 'Digit1' || e.code === 'Numpad1') holdingBasicAttack = false;
+      };
+
+      const onBlur = () => {
+        pressedKeys.clear();
+        holdingBasicAttack = false;
+        rightMouseHeld = false;
       };
 
       const onContextMenu = (e: MouseEvent) => {
         e.preventDefault();
-        const rect = pixiApp.canvas.getBoundingClientRect();
-        const worldX = e.clientX - rect.left - world.x;
-        const worldY = e.clientY - rect.top - world.y;
-        const dims = getAreaDimensions(currentArea);
-        heroState.moveTarget = {
-          x: Math.max(70, Math.min(dims.width - 70, worldX)),
-          y: Math.max(70, Math.min(dims.height - 70, worldY)),
-        };
-        moveMarker.clear();
-        moveMarker.circle(0, 0, 10).stroke({ color: 0xf7c96d, width: 2, alpha: 0.85 });
-        moveMarker.x = heroState.moveTarget.x;
-        moveMarker.y = heroState.moveTarget.y;
-        moveMarker.visible = true;
+        setMoveTargetFromScreen(e.clientX, e.clientY);
+      };
+
+      const onPointerDown = (e: PointerEvent) => {
+        if (e.button === 2) {
+          rightMouseHeld = true;
+          rightMouseScreen = { x: e.clientX, y: e.clientY };
+          setMoveTargetFromScreen(e.clientX, e.clientY);
+        }
+      };
+
+      const onPointerMove = (e: PointerEvent) => {
+        if (rightMouseHeld) {
+          rightMouseScreen = { x: e.clientX, y: e.clientY };
+        }
+      };
+
+      const onPointerUp = (e: PointerEvent) => {
+        if (e.button === 2) rightMouseHeld = false;
       };
 
       const onResize = () => weather.resize(pixiApp.screen.width, pixiApp.screen.height);
 
       window.addEventListener('keydown', onKeyDown);
       window.addEventListener('keyup', onKeyUp);
+      window.addEventListener('blur', onBlur);
       window.addEventListener('resize', onResize);
+      window.addEventListener('pointerup', onPointerUp);
       pixiApp.canvas.addEventListener('contextmenu', onContextMenu);
+      pixiApp.canvas.addEventListener('pointerdown', onPointerDown);
+      pixiApp.canvas.addEventListener('pointermove', onPointerMove);
       cleanupListeners.push(
         () => window.removeEventListener('keydown', onKeyDown),
         () => window.removeEventListener('keyup', onKeyUp),
+        () => window.removeEventListener('blur', onBlur),
         () => window.removeEventListener('resize', onResize),
+        () => window.removeEventListener('pointerup', onPointerUp),
         () => pixiApp.canvas.removeEventListener('contextmenu', onContextMenu),
+        () => pixiApp.canvas.removeEventListener('pointerdown', onPointerDown),
+        () => pixiApp.canvas.removeEventListener('pointermove', onPointerMove),
       );
 
       let hudSyncAccum = 0;
@@ -5238,6 +5335,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           hintsOn: rpg.hints.on,
           keepsakes: rpg.keepsakes,
           showEpicLooks: rpg.showEpicLooks,
+          transmog: { ...(rpg.transmog ?? {}) },
+          unlockedTransmogs: getUnlockedTransmogs(rpg),
           deeds: rpg.deeds,
           totalKills: rpg.totalKills,
           runsCleared: rpg.runsCleared,
@@ -5291,6 +5390,18 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
                 sourceName: heroState.poisonDebuff.sourceName,
               }
             : null,
+          offBalance:
+            offBalanceHits > 0 && offBalanceTimer > 0 && getOffBalanceMult(offBalanceHits, rpg.worldTier) > 1
+              ? {
+                  stacks: Math.min(4, offBalanceHits),
+                  bonusPct: Math.round((getOffBalanceMult(offBalanceHits, rpg.worldTier) - 1) * 100),
+                  remainingSec: offBalanceTimer,
+                }
+              : null,
+          ironbarkWardSec: heroState.ironbarkWardTimer,
+          slowRemainingSec: heroState.slowTimer,
+          hopCooldown: heroState.hopCooldown,
+          hopCooldownMax: 1.05 * stats.hopCooldownMult,
           blessing: heroState.blessing && { id: heroState.blessing.id, remainingSec: Math.ceil(heroState.blessing.remainingSec) },
           bossWarning,
           minimapBlips,
@@ -5367,9 +5478,17 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         if (pausedRef.current) {
           // A key let go while paused, or in another tab, must not leave the hero walking
           pressedKeys.clear();
+          holdingBasicAttack = false;
+          rightMouseHeld = false;
           return;
         }
         const dt = Math.min(ticker.deltaMS / 1000, 0.05);
+        const hs = stepHitStop(hitStopSec, dt);
+        hitStopSec = hs.remainingSec;
+        if (hs.frozen) return;
+        if (rightMouseHeld && !isSceneLocked()) {
+          setMoveTargetFromScreen(rightMouseScreen.x, rightMouseScreen.y);
+        }
         elapsed += dt;
         updateFinale(dt);
         const stats = getStats();
@@ -5857,6 +5976,30 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         for (const id of Object.keys(heroState.cooldowns) as SpellId[]) {
           heroState.cooldowns[id] = Math.max(0, (heroState.cooldowns[id] ?? 0) - dt);
         }
+        // Spell Input Queue & Hold-to-Repeat filler (1)
+        queuedSpell = stepSpellQueue(queuedSpell, dt);
+        if (
+          !isSceneLocked() &&
+          queuedSpell &&
+          canFireQueuedSpell(
+            queuedSpell,
+            heroState.gcdRemaining,
+            heroState.cooldowns[queuedSpell.spellId] ?? 0,
+            Boolean(spellTwists.getLeap()),
+          )
+        ) {
+          const toCast = queuedSpell.spellId;
+          queuedSpell = null;
+          castSpell(toCast);
+        } else if (!isSceneLocked() && holdingBasicAttack && heroState.gcdRemaining <= 0.01 && !spellTwists.getLeap()) {
+          const basicSpell = getSpellsForClass(rpg.classId)[0];
+          if (basicSpell && (heroState.cooldowns[basicSpell.id] ?? 0) <= 0.01 && heroState.selectedMobId) {
+            const target = activeArea.mobs.find((m) => m.id === heroState.selectedMobId && m.alive && isTargetable(m));
+            if (target && distance(heroState, target) <= getReach(basicSpell, stats).range) {
+              castSpell(basicSpell.id);
+            }
+          }
+        }
         if (heroState.statusTimer > 0) {
           heroState.statusTimer -= dt;
           if (heroState.statusTimer <= 0) heroState.statusMessage = null;
@@ -6114,14 +6257,15 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         );
         heroContainer.rotation = moving ? Math.sin(heroState.walkBob) * 0.05 : 0;
         heroContainer.zIndex = heroState.y;
-        const worn = rpg.showEpicLooks ? getWornLooks(rpg.equipped) : {};
+        const unlockedLooks = getUnlockedTransmogs(rpg);
+        const worn = resolveDisplayedLooks(rpg.equipped, rpg.transmog, unlockedLooks, rpg.showEpicLooks);
         heroRig.setWorn(worn);
         heroRig.step(dt);
         if (moving && worn.boots) {
           const step = Math.floor(heroState.walkBob / Math.PI);
           if (step !== lastStep) {
-            const look = EPIC_LOOKS[worn.boots];
-            spellLooks.footprint(heroState, worn.boots === 'mirehopper_leap' ? 'lily' : 'claws', step % 2 === 0, look.color, look.accent);
+            const look = ALL_LOOKS[worn.boots];
+            spellLooks.footprint(heroState, look.footprint ?? 'claws', step % 2 === 0, look.color, look.accent);
           }
           lastStep = step;
         }

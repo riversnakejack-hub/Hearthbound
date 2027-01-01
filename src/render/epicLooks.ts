@@ -1,28 +1,54 @@
 import { Graphics } from 'pixi.js';
-import { EPIC_LOOKS } from '../data/epicLooks';
-import type { ChasePassiveId, ClassId, EquipmentMap, GearSlot } from '../sim/types';
+import { ALL_LOOKS } from '../data/epicLooks';
+import type { ClassId, EquipmentMap, GearSlot, LookId } from '../sim/types';
 
 const INK = 0x22150e;
 type Spot = readonly [x: number, y: number];
 
 /** Where things sit, in pixels from the hero's feet. */
-const BODY: Record<ClassId, { head: Spot; ears: readonly [Spot, Spot]; shoulders: readonly [Spot, Spot] }> = {
-  hearth_warden: { head: [-3, -76], ears: [[-19, -92], [9, -95]], shoulders: [[-23, -56], [18, -56]] },
-  ember_pyromancer: { head: [-1, -58], ears: [[-15, -71], [13, -71]], shoulders: [[-19, -41], [18, -41]] },
-  ironbark_knight: { head: [-1, -66], ears: [[-15, -80], [14, -80]], shoulders: [[-22, -44], [20, -44]] },
+const BODY: Record<
+  ClassId,
+  { head: Spot; crown: Spot; ears: readonly [Spot, Spot]; shoulders: readonly [Spot, Spot]; chest: Spot; cloakTopY: number }
+> = {
+  hearth_warden: {
+    head: [-3, -76],
+    crown: [-3, -95],
+    ears: [[-19, -92], [9, -95]],
+    shoulders: [[-23, -56], [18, -56]],
+    chest: [-2, -45],
+    cloakTopY: -62,
+  },
+  ember_pyromancer: {
+    head: [-1, -58],
+    crown: [-1, -76],
+    ears: [[-15, -71], [13, -71]],
+    shoulders: [[-19, -41], [18, -41]],
+    chest: [-1, -33],
+    cloakTopY: -48,
+  },
+  ironbark_knight: {
+    head: [-1, -66],
+    crown: [-1, -85],
+    ears: [[-15, -80], [14, -80]],
+    shoulders: [[-22, -44], [20, -44]],
+    chest: [-1, -36],
+    cloakTopY: -52,
+  },
 };
 
-export type Worn = Partial<Record<GearSlot, ChasePassiveId>>;
+export type Worn = Partial<Record<GearSlot, LookId>>;
 
 export function getWornLooks(equipped: EquipmentMap): Worn {
   const worn: Worn = {};
   for (const item of Object.values(equipped)) {
-    if (item?.rarity === 'epic' && item.passiveId && EPIC_LOOKS[item.passiveId]?.slot === item.slot) worn[item.slot] = item.passiveId;
+    if (item?.rarity === 'epic' && item.passiveId && ALL_LOOKS[item.passiveId]?.slot === item.slot) {
+      worn[item.slot] = item.passiveId;
+    }
   }
   return worn;
 }
 
-/** Draws what the worn epics add to the hero. The rig puts the layers where they belong. */
+/** Draws what the worn epics & Wardrobe transmogs add to the hero. The rig puts the layers where they belong. */
 export class EpicLooks {
   readonly behind = new Graphics();
   readonly shoulders = new Graphics();
@@ -33,7 +59,7 @@ export class EpicLooks {
 
   /** Color for the swing, if the weapon has one. */
   get trail(): number | undefined {
-    return this.worn.weapon && EPIC_LOOKS[this.worn.weapon].color;
+    return this.worn.weapon && ALL_LOOKS[this.worn.weapon]?.color;
   }
 
   private isClear = false;
@@ -47,20 +73,73 @@ export class EpicLooks {
     for (const g of [this.behind, this.shoulders, this.front, this.weapon]) g.clear();
     const body = BODY[classId];
     if (worn.weapon) this.drawWeapon(worn.weapon, time, along, reach);
-    if (worn.helm === 'grumble_crush') this.drawEars(body.ears);
-    if (worn.helm === 'clockwork_overdrive') this.drawGear(body.head, time);
-    if (worn.chest) this.drawShoulders(worn.chest, body.shoulders);
+    if (worn.helm) this.drawHelm(worn.helm, body, time);
+    if (worn.chest) this.drawChest(worn.chest, body, time);
     if (worn.trinket) this.drawTrinket(worn.trinket, time);
   }
 
-  private drawWeapon(id: ChasePassiveId, time: number, along: number, reach: number): void {
-    const { color, accent } = EPIC_LOOKS[id];
+  private drawWeapon(id: LookId, time: number, along: number, reach: number): void {
+    const look = ALL_LOOKS[id];
+    if (!look) return;
+    const { color, accent } = look;
     const g = this.weapon;
-    const at = (far: number, side = 0): Spot => [Math.cos(along) * far - Math.sin(along) * side, Math.sin(along) * far + Math.cos(along) * side];
+    const at = (far: number, side = 0): Spot => [
+      Math.cos(along) * far - Math.sin(along) * side,
+      Math.sin(along) * far + Math.cos(along) * side,
+    ];
     const pulse = 0.85 + Math.sin(time * 4) * 0.15;
-    for (const [width, alpha] of [[26, 0.12], [17, 0.2], [10, 0.3]]) {
-      g.moveTo(...at(reach * 0.25)).lineTo(...at(reach)).stroke({ color, width: width * pulse, alpha, cap: 'round' });
+    for (const [width, alpha] of [
+      [26, 0.12],
+      [17, 0.2],
+      [10, 0.3],
+    ]) {
+      g.moveTo(...at(reach * 0.25))
+        .lineTo(...at(reach))
+        .stroke({ color, width: width * pulse, alpha, cap: 'round' });
     }
+
+    if (id === 'tmog_solaris_blade') {
+      const [tx, ty] = at(reach * 0.94);
+      g.circle(tx, ty, 13 * pulse).fill({ color, alpha: 0.28 });
+      for (let i = 0; i < 8; i++) {
+        const a = time * 1.4 + (i * Math.PI) / 4;
+        g.moveTo(tx + Math.cos(a) * 6, ty + Math.sin(a) * 6)
+          .lineTo(tx + Math.cos(a) * 13, ty + Math.sin(a) * 13)
+          .stroke({ color: accent, width: 2.2, cap: 'round' });
+      }
+      g.circle(tx, ty, 6.5).fill({ color: accent }).stroke({ color: INK, width: 1.6 });
+      g.circle(tx, ty, 3).fill({ color: 0xffffff });
+      return;
+    }
+
+    if (id === 'tmog_astral_edge') {
+      const tip = at(reach * 1.05);
+      const midL = at(reach * 0.65, -7);
+      const midR = at(reach * 0.65, 7);
+      const base = at(reach * 0.25);
+      g.poly([...tip, ...midL, ...base, ...midR])
+        .fill({ color, alpha: 0.45 })
+        .stroke({ color: accent, width: 2, join: 'round' });
+      for (let i = 0; i < 4; i++) {
+        const t = (time * 0.9 + i / 4) % 1;
+        const [sx, sy] = at(reach * (0.35 + 0.18 * i), Math.sin(time * 4 + i * 2) * 8);
+        g.circle(sx, sy, 2.4 * (1 - t * 0.4)).fill({ color: i % 2 ? 0xffffff : accent, alpha: 0.95 - t * 0.5 });
+      }
+      return;
+    }
+
+    if (id === 'tmog_admiral_anchor') {
+      const [tx, ty] = at(reach * 0.88);
+      const [flukeL1, flukeL2] = at(reach * 0.72, -13);
+      const [flukeR1, flukeR2] = at(reach * 0.72, 13);
+      const [crossL1, crossL2] = at(reach * 0.55, -8);
+      const [crossR1, crossR2] = at(reach * 0.55, 8);
+      g.moveTo(crossL1, crossL2).lineTo(crossR1, crossR2).stroke({ color, width: 3.5, cap: 'round' });
+      g.moveTo(flukeL1, flukeL2).quadraticCurveTo(tx, ty, flukeR1, flukeR2).stroke({ color, width: 4.2, cap: 'round' });
+      g.circle(tx, ty, 5).fill({ color: accent }).stroke({ color: INK, width: 1.6 });
+      return;
+    }
+
     for (let i = 0; i < 4; i++) {
       const t = (time * 0.7 + i / 4) % 1;
       const [x, y] = at(reach * (0.35 + 0.2 * i), Math.sin(i * 2.4) * 6);
@@ -76,32 +155,149 @@ export class EpicLooks {
     }
   }
 
-  private drawEars(ears: readonly [Spot, Spot]): void {
-    const { color, accent } = EPIC_LOOKS.grumble_crush;
-    for (const [x, y] of ears) {
-      this.behind.circle(x, y, 9.5).fill({ color }).stroke({ color: INK, width: 2 });
-      this.behind.circle(x, y - 1, 4.8).fill({ color: accent });
+  private drawHelm(id: LookId, body: (typeof BODY)[ClassId], time: number): void {
+    const look = ALL_LOOKS[id];
+    if (!look) return;
+    const { color, accent } = look;
+    if (id === 'grumble_crush') {
+      for (const [x, y] of body.ears) {
+        this.behind.circle(x, y, 9.5).fill({ color }).stroke({ color: INK, width: 2 });
+        this.behind.circle(x, y - 1, 4.8).fill({ color: accent });
+      }
+      return;
+    }
+    if (id === 'clockwork_overdrive') {
+      const [x, y] = body.head;
+      const teeth: number[] = [];
+      const n = 12;
+      for (let i = 0; i < n * 4; i++) {
+        const a = time * 0.7 + (i / (n * 4)) * Math.PI * 2;
+        const r = i % 4 < 2 ? 33 : 27;
+        teeth.push(x + Math.cos(a) * r, y + Math.sin(a) * r);
+      }
+      this.behind.poly(teeth).fill({ color }).stroke({ color: INK, width: 2, join: 'round' });
+      this.behind.circle(x, y, 22).stroke({ color: accent, width: 2, alpha: 0.9 });
+      return;
+    }
+    const [cx, cy] = body.crown;
+    if (id === 'tmog_hearth_crown') {
+      const g = this.front;
+      g.poly([cx - 16, cy + 5, cx - 18, cy - 8, cx - 8, cy - 1, cx, cy - 14, cx + 8, cy - 1, cx + 18, cy - 8, cx + 16, cy + 5])
+        .fill({ color })
+        .stroke({ color: INK, width: 2, join: 'round' });
+      const bob = Math.sin(time * 5) * 2;
+      g.circle(cx, cy - 18 + bob, 6.5).fill({ color: accent, alpha: 0.35 });
+      g.poly([cx, cy - 24 + bob, cx - 4, cy - 16 + bob, cx, cy - 12 + bob, cx + 4, cy - 16 + bob])
+        .fill({ color: 0xfff3ad })
+        .stroke({ color: accent, width: 1.5 });
+      return;
+    }
+    if (id === 'tmog_antler_greathelm') {
+      const g = this.behind;
+      for (const side of [-1, 1]) {
+        const bx = cx + side * 12;
+        const by = cy + 6;
+        g.moveTo(bx, by)
+          .quadraticCurveTo(bx + side * 14, by - 10, bx + side * 22, by - 24)
+          .moveTo(bx + side * 12, by - 9)
+          .lineTo(bx + side * 8, by - 22)
+          .moveTo(bx + side * 17, by - 16)
+          .lineTo(bx + side * 27, by - 18)
+          .stroke({ color, width: 4.5, cap: 'round' });
+        g.circle(bx + side * 22, by - 24, 3.2).fill({ color: accent });
+      }
+      return;
+    }
+    if (id === 'tmog_clockmaker_hat') {
+      const g = this.front;
+      g.ellipse(cx, cy + 4, 21, 5.5).fill({ color }).stroke({ color: INK, width: 2 });
+      g.roundRect(cx - 13, cy - 20, 26, 24, 4).fill({ color }).stroke({ color: INK, width: 2 });
+      g.rect(cx - 13, cy - 4, 26, 5).fill({ color: accent });
+      // Brass goggles resting on the brim
+      g.circle(cx - 5.5, cy - 2, 4.5).fill({ color: 0x7ef5e3 }).stroke({ color: accent, width: 2.2 });
+      g.circle(cx + 5.5, cy - 2, 4.5).fill({ color: 0x7ef5e3 }).stroke({ color: accent, width: 2.2 });
+      return;
+    }
+    if (id === 'tmog_choir_halo') {
+      const hover = Math.sin(time * 2.8) * 2.5;
+      this.behind
+        .ellipse(cx, cy - 11 + hover, 22, 7.5)
+        .stroke({ color: accent, width: 4, alpha: 0.92 })
+        .stroke({ color, width: 2, alpha: 0.95 });
+      for (let i = 0; i < 4; i++) {
+        const a = time * 1.6 + (i * Math.PI) / 2;
+        this.front
+          .circle(cx + Math.cos(a) * 24, cy - 11 + hover + Math.sin(a) * 7, 2.2)
+          .fill({ color: i % 2 ? accent : color, alpha: 0.9 });
+      }
     }
   }
 
-  private drawGear([x, y]: Spot, time: number): void {
-    const { color, accent } = EPIC_LOOKS.clockwork_overdrive;
-    const teeth: number[] = [];
-    const n = 12;
-    for (let i = 0; i < n * 4; i++) {
-      const a = time * 0.7 + (i / (n * 4)) * Math.PI * 2;
-      const r = i % 4 < 2 ? 33 : 27;
-      teeth.push(x + Math.cos(a) * r, y + Math.sin(a) * r);
-    }
-    this.behind.poly(teeth).fill({ color }).stroke({ color: INK, width: 2, join: 'round' });
-    this.behind.circle(x, y, 22).stroke({ color: accent, width: 2, alpha: 0.9 });
-  }
+  private drawChest(id: LookId, body: (typeof BODY)[ClassId], time: number): void {
+    const look = ALL_LOOKS[id];
+    if (!look) return;
+    const { color, accent } = look;
+    const sway = Math.sin(time * 3.2) * 5;
 
-  private drawShoulders(id: ChasePassiveId, shoulders: readonly [Spot, Spot]): void {
-    const { color, accent } = EPIC_LOOKS[id];
+    // Flowing Robes, Heavy Armor & Cloaks (back cape + ornate shoulders + chest emblem!)
+    if (id === 'tmog_cinder_robes' || id === 'tmog_bulwark_plate' || id === 'tmog_starlight_cloak') {
+      const topY = body.cloakTopY;
+      // Billowing cape/robe silhouette behind the hero
+      this.behind
+        .moveTo(-20, topY)
+        .quadraticCurveTo(-30 + sway * 0.5, topY + 26, -28 + sway, -5)
+        .quadraticCurveTo(sway * 0.6, 2, 26 + sway * 0.7, -5)
+        .quadraticCurveTo(28 + sway * 0.3, topY + 24, 19, topY)
+        .closePath()
+        .fill({ color, alpha: 0.94 })
+        .stroke({ color: INK, width: 2.2, join: 'round' });
+      // Gold/teal hem trim along the bottom of the robe/cape
+      this.behind
+        .moveTo(-25 + sway * 0.9, -9)
+        .quadraticCurveTo(sway * 0.5, -2, 23 + sway * 0.7, -9)
+        .stroke({ color: accent, width: 3.2, cap: 'round' });
+
+      if (id === 'tmog_starlight_cloak') {
+        for (let s = 0; s < 5; s++) {
+          const sx = -14 + s * 7 + sway * 0.4;
+          const sy = topY + 18 + (s % 2) * 14;
+          this.behind.circle(sx, sy, 1.8).fill({ color: accent, alpha: 0.75 + Math.sin(time * 4 + s) * 0.25 });
+        }
+      }
+
+      // Layered ornate pauldrons / mantle collar
+      const g = this.shoulders;
+      for (const [i, [x, y]] of body.shoulders.entries()) {
+        g.resetTransform().rotateTransform(0.32).scaleTransform(i === 0 ? -0.88 : 0.88, 0.88).translateTransform(x, y);
+        if (id === 'tmog_bulwark_plate') {
+          g.roundRect(-14, -10, 28, 17, 6).fill({ color }).stroke({ color: accent, width: 2.6 });
+          g.poly([-12, -10, 0, -16, 12, -10]).fill({ color: accent }).stroke({ color: INK, width: 1.5 });
+        } else if (id === 'tmog_cinder_robes') {
+          g.poly([-13, 6, -15, -10, 0, -14, 13, -7, 11, 7]).fill({ color }).stroke({ color: accent, width: 2.2, join: 'round' });
+          g.circle(0, -3, 3.2).fill({ color: 0xfff0a8 });
+        } else {
+          g.roundRect(-12, -7, 24, 14, 6).fill({ color }).stroke({ color: accent, width: 2 });
+        }
+      }
+      g.resetTransform();
+
+      // Front chest crest / clasp
+      const [chX, chY] = body.chest;
+      if (id === 'tmog_bulwark_plate') {
+        this.front
+          .poly([chX - 9, chY - 6, chX + 9, chY - 6, chX + 7, chY + 12, chX, chY + 17, chX - 7, chY + 12])
+          .fill({ color })
+          .stroke({ color: accent, width: 2.2 });
+        this.front.circle(chX, chY + 3, 3.5).fill({ color: accent });
+      } else {
+        this.front.circle(chX, chY - 2, 4.5).fill({ color: accent }).stroke({ color: INK, width: 1.5 });
+      }
+      return;
+    }
+
+    // Classic Epic Pauldrons (Boarhide, Sunken Stoneguard, Dredge-King's Carapace)
     const g = this.shoulders;
-    for (const [i, [x, y]] of shoulders.entries()) {
-      // Drawn once for the right shoulder, and mirrored for the left
+    for (const [i, [x, y]] of body.shoulders.entries()) {
       g.resetTransform().rotateTransform(0.38).scaleTransform(i === 0 ? -0.78 : 0.78, 0.78).translateTransform(x, y);
       if (id === 'boarhide_ward') {
         const fur: number[] = [];
@@ -111,28 +307,46 @@ export class EpicLooks {
           fur.push(Math.cos(a) * r, 3 + Math.sin(a) * r * 0.85);
         }
         g.poly([...fur, 8, 7, -8, 7]).fill({ color }).stroke({ color: INK, width: 2, join: 'round' });
-        g.moveTo(5, 4).quadraticCurveTo(15, 3, 14, -8).quadraticCurveTo(9, -1, 3, 0).closePath().fill({ color: accent }).stroke({ color: INK, width: 1.6, join: 'round' });
+        g.moveTo(5, 4)
+          .quadraticCurveTo(15, 3, 14, -8)
+          .quadraticCurveTo(9, -1, 3, 0)
+          .closePath()
+          .fill({ color: accent })
+          .stroke({ color: INK, width: 1.6, join: 'round' });
       } else if (id === 'sunken_ward') {
         g.roundRect(-11, -8, 22, 15, 5).fill({ color }).stroke({ color: INK, width: 2 });
-        g.moveTo(-11, -3).quadraticCurveTo(-6, -13, 0, -9).quadraticCurveTo(6, -14, 11, -3).quadraticCurveTo(4, -5, 1, -1).quadraticCurveTo(-4, -5, -11, -3).fill({ color: accent }).stroke({ color: INK, width: 1.5, join: 'round' });
+        g.moveTo(-11, -3)
+          .quadraticCurveTo(-6, -13, 0, -9)
+          .quadraticCurveTo(6, -14, 11, -3)
+          .quadraticCurveTo(4, -5, 1, -1)
+          .quadraticCurveTo(-4, -5, -11, -3)
+          .fill({ color: accent })
+          .stroke({ color: INK, width: 1.5, join: 'round' });
       } else {
-        // Overlapping plates, like a crab's tail
-        for (const k of [2, 1, 0]) g.moveTo(-9 + k * 7, 7 - k).quadraticCurveTo(-8 + k * 7, -11, 3 + k * 7, -7).quadraticCurveTo(7 + k * 6, 0, 3 + k * 6, 8).closePath().fill({ color }).stroke({ color: INK, width: 1.9, join: 'round' });
+        for (const k of [2, 1, 0]) {
+          g.moveTo(-9 + k * 7, 7 - k)
+            .quadraticCurveTo(-8 + k * 7, -11, 3 + k * 7, -7)
+            .quadraticCurveTo(7 + k * 6, 0, 3 + k * 6, 8)
+            .closePath()
+            .fill({ color })
+            .stroke({ color: INK, width: 1.9, join: 'round' });
+        }
         g.poly([-4, -2, 0, -5, 3, -1, 0, 4]).fill({ color: accent }).stroke({ color: INK, width: 1.2 });
       }
     }
     g.resetTransform();
   }
 
-  private drawTrinket(id: ChasePassiveId, time: number): void {
-    const { color, accent } = EPIC_LOOKS[id];
+  private drawTrinket(id: LookId, time: number): void {
+    const look = ALL_LOOKS[id];
+    if (!look) return;
+    const { color, accent } = look;
     if (id === 'bramble_echo' || id === 'tideglass_haste') {
       const n = id === 'bramble_echo' ? 9 : 6;
       for (let i = 0; i < n; i++) {
         const a = time * (id === 'bramble_echo' ? 0.9 : 1.7) + (i / n) * Math.PI * 2;
         const x = Math.cos(a) * 42;
         const y = -30 + Math.sin(a) * 13 + Math.sin(time * 2 + i) * 2;
-        // The far half of the circle goes behind the hero
         const g = Math.sin(a) < 0 ? this.behind : this.front;
         if (id === 'tideglass_haste') {
           g.moveTo(x, y - 6).quadraticCurveTo(x + 5, y + 1, x, y + 4).quadraticCurveTo(x - 5, y + 1, x, y - 6).fill({ color }).stroke({ color: INK, width: 1.3 });
@@ -151,7 +365,9 @@ export class EpicLooks {
     const y = -72 + Math.sin(time * 1.8) * 4;
     if (id === 'rattle_shockwave') {
       const shake = time % 2.6 < 0.5 ? Math.sin(time * 60) * 2 : 0;
-      for (const [i, r] of [7.5, 6.3, 5, 3.6].entries()) g.ellipse(x + shake * (i + 1) * 0.4, y + 10 - i * 6.5, r, 4.3).fill({ color: i % 2 ? accent : color }).stroke({ color: INK, width: 1.7 });
+      for (const [i, r] of [7.5, 6.3, 5, 3.6].entries()) {
+        g.ellipse(x + shake * (i + 1) * 0.4, y + 10 - i * 6.5, r, 4.3).fill({ color: i % 2 ? accent : color }).stroke({ color: INK, width: 1.7 });
+      }
     } else if (id === 'eclipse_decoy') {
       for (let i = 0; i < 8; i++) {
         const a = time * 0.5 + (i * Math.PI) / 4;

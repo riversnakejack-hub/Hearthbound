@@ -45,7 +45,7 @@ export function TitleScreen({ hud, onStartClass, onContinue, muted, onToggleSoun
         <div className="hb-title-crest">🔥 ACTS 1 &amp; 2 · MISTY PINEWOOD &amp; SUNKEN LANTERN RUINS</div>
         <h1 className="hb-title-logo">Hearthbound</h1>
         <p className="hb-title-sub">
-          Cozy Solo-MMO Action-RPG · Universal Smart Loot · 3 Playable Classes · ☠ Marcus De Rattlesnake
+          Cozy Solo-MMO Action-RPG · 2 Full Acts · Universal Smart Loot · 3 Playable Classes · ☠ Marcus &amp; Bellkeeper Sentinel
         </p>
 
         {hasProgress && (

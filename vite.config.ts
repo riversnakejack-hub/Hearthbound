@@ -5,6 +5,14 @@ export default defineConfig({
   plugins: [react()],
   build: {
     target: 'esnext',
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          pixi: ['pixi.js', 'pixi-filters'],
+          vendor: ['react', 'react-dom', 'zod'],
+        },
+      },
+    },
   },
   server: {
     port: 5173,

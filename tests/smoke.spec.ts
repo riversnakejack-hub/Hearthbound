@@ -34,6 +34,19 @@ test('Hearthbound boots cleanly, enters Act 1, and opens core town drawers with 
   await page.keyboard.press('r');
   await expect(page.getByRole('complementary', { name: /Kettle-Keeper Rowan/i })).toBeVisible();
 
+  // Open Quest Log (J) & Waystone Travel (T)
+  await page.keyboard.press('j');
+  await expect(page.getByRole('complementary', { name: /Quest Log/i })).toBeVisible();
+  await page.keyboard.press('t');
+  await expect(page.getByRole('complementary', { name: /Waystone Travel/i })).toBeVisible();
+
+  // Open Campfire Hub (B) and smoke-check Folk, Bestiary (Foes), and Deeds tabs
+  await page.keyboard.press('b');
+  await expect(page.getByRole('complementary', { name: /Campfire Hub/i })).toBeVisible();
+  await page.getByRole('tab', { name: /Folk/i }).click();
+  await page.getByRole('tab', { name: /Foes/i }).click();
+  await page.getByRole('tab', { name: /Deeds/i }).click();
+
   // Open Sound Settings
   await page.getByRole('button', { name: /Sound Settings/i }).click();
   await expect(page.getByRole('slider', { name: /Music/i })).toBeVisible();
@@ -44,6 +57,7 @@ test('Hearthbound boots cleanly, enters Act 1, and opens core town drawers with 
   await expect(pauseMenu).toBeHidden();
   await page.keyboard.press('Escape');
   await expect(pauseMenu).toBeVisible();
+  await expect(pauseMenu.getByRole('button', { name: /Download Save/i })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(pauseMenu).toBeHidden();
 
@@ -137,6 +151,12 @@ test('Act 2: Sunken Lantern Ruins travel, Tinker-Smith Orin forging & rune socke
   // Trigger 6th Ultimate Ability (Astral Hearthstorm) and verify active banner appears
   await page.keyboard.press('6');
   await expect(page.getByText(/ASTRAL HEARTHSTORM ACTIVE/i)).toBeVisible();
+
+  // Open Character (C) -> Wardrobe tab and apply a cosmetic transmog
+  await page.keyboard.press('c');
+  await page.getByRole('tab', { name: /Wardrobe/i }).click();
+  await page.getByRole('button', { name: /Cinder-Weaver Robes/i }).click();
+  await expect(page.getByRole('button', { name: /✦ Cinder-Weaver Robes/i })).toBeVisible();
 
   expect(errors).toEqual([]);
 });

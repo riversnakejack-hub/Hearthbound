@@ -33,6 +33,23 @@ export type ChasePassiveId =
   | 'dredge_shell'
   | 'tideglass_haste';
 
+export type ExtraTransmogId =
+  | 'tmog_solaris_blade'
+  | 'tmog_astral_edge'
+  | 'tmog_admiral_anchor'
+  | 'tmog_hearth_crown'
+  | 'tmog_antler_greathelm'
+  | 'tmog_clockmaker_hat'
+  | 'tmog_choir_halo'
+  | 'tmog_cinder_robes'
+  | 'tmog_bulwark_plate'
+  | 'tmog_starlight_cloak'
+  | 'tmog_phoenix_stride'
+  | 'tmog_astral_walk';
+
+export type LookId = ChasePassiveId | ExtraTransmogId;
+export type TransmogMap = Partial<Record<GearSlot, LookId | 'none'>>;
+
 export type TeaId = 'pine_classic' | 'misty_mint' | 'spiced_cider' | 'starlight_chamomile';
 
 export type WorldTier = 'cozy' | 'adventurer' | 'heroic';
@@ -774,6 +791,8 @@ export interface PersistentRpgState {
   treasureMaps: Partial<Record<ActId, string>>;
   /** Worn epics change how the hero looks. */
   showEpicLooks: boolean;
+  /** Optional per-slot Wardrobe transmog overrides (purely cosmetic). */
+  transmog?: TransmogMap;
   /** First-time hints: switched on or not, and which were already shown. */
   hints: HintState;
   /** Fish, tonight's meal, the hunt board and Pemberton's stall. */
@@ -841,6 +860,8 @@ export interface HeroHudSnapshot {
   hintsOn: boolean;
   keepsakes: number;
   showEpicLooks: boolean;
+  transmog: TransmogMap;
+  unlockedTransmogs: LookId[];
   residents: ResidentId[];
   camp: CampState;
   hunt: { offers: HuntOffer[]; wanted: HuntOffer | null; done: boolean };
@@ -942,6 +963,15 @@ export interface HeroHudSnapshot {
     remainingSec: number;
     sourceName: string;
   } | null;
+  offBalance: {
+    stacks: number;
+    bonusPct: number;
+    remainingSec: number;
+  } | null;
+  ironbarkWardSec: number;
+  slowRemainingSec: number;
+  hopCooldown: number;
+  hopCooldownMax: number;
   blessing: { id: BlessingId; remainingSec: number } | null;
   bossWarning: {
     title: string;

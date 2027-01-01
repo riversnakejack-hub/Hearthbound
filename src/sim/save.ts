@@ -35,6 +35,7 @@ export function createDefaultSaveState(): PersistentRpgState {
     chestKeys: { brass: 0, royal: 0 },
     hints: createHintState(true),
     showEpicLooks: true,
+    transmog: {},
     camp: createCampState(),
     treasureMaps: {},
     talents: {},

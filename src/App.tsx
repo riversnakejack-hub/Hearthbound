@@ -15,6 +15,7 @@ import type {
   ClassId,
   GearSlot,
   HeroHudSnapshot,
+  LookId,
   MealId,
   RuneId,
   SpellId,
@@ -80,6 +81,8 @@ const INITIAL_HUD: HeroHudSnapshot = {
   hintsSeen: 0,
   keepsakes: 0,
   showEpicLooks: true,
+  transmog: {},
+  unlockedTransmogs: [],
   residents: [],
   camp: createCampState(),
   hunt: { offers: [], wanted: null, done: false },
@@ -135,6 +138,11 @@ const INITIAL_HUD: HeroHudSnapshot = {
   activeBossBar: null,
   lastGambledItem: null,
   poisonDebuff: null,
+  offBalance: null,
+  ironbarkWardSec: 0,
+  slowRemainingSec: 0,
+  hopCooldown: 0,
+  hopCooldownMax: 1.05,
   blessing: null,
   bossWarning: null,
   minimapBlips: [],
@@ -222,8 +230,18 @@ export function App() {
     bridgeRef.current?.resetSave();
     setDrawer(null);
   }, []);
+  const handleExportSave = useCallback(() => bridgeRef.current?.exportSaveJson() ?? null, []);
+  const handleImportSave = useCallback(
+    (rawText: string) => bridgeRef.current?.importSaveJson(rawText) ?? { ok: false, message: 'Game is still loading.' },
+    [],
+  );
 
   const handleSetLooks = useCallback((on: boolean) => bridgeRef.current?.setEpicLooks(on), []);
+  const handleSetTransmog = useCallback(
+    (slot: GearSlot, lookId: LookId | 'none' | null) => bridgeRef.current?.setTransmog(slot, lookId),
+    [],
+  );
+  const handleClearTransmog = useCallback(() => bridgeRef.current?.clearAllTransmog(), []);
   const handleSetHints = useCallback((on: boolean) => bridgeRef.current?.setHints(on), []);
   const handleRestartHints = useCallback(() => bridgeRef.current?.restartHints(), []);
   const handleDismissHint = useCallback(() => bridgeRef.current?.dismissHint(), []);
@@ -317,6 +335,8 @@ export function App() {
               onSalvageDowngrades={handleSalvageDowngrades}
               onToggleLock={handleToggleLock}
               onSetLooks={handleSetLooks}
+              onSetTransmog={handleSetTransmog}
+              onClearTransmog={handleClearTransmog}
               onOpenStash={() => setDrawer('stash')}
               onEnchantSlot={handleEnchant}
             />
@@ -437,6 +457,8 @@ export function App() {
           hintsSeen={hud.hintsSeen}
           onSetHints={handleSetHints}
           onRestartHints={handleRestartHints}
+          onExportSave={handleExportSave}
+          onImportSave={handleImportSave}
         />
       )}
 

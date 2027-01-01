@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { ALL_LOOKS, ALL_LOOK_IDS } from '../data/epicLooks';
 import { SLOT_ICONS, SLOT_LABELS } from '../data/items';
 import { ENCHANT_DUST_COST, getSalvageDustValue } from '../sim/loot';
 import { evaluateItemUpgrade } from '../sim/stats';
 import { getItemLook, getLookClass, getRunePairs, getSetProgress, isCollectible } from '../sim/relics';
-import type { GearItem, GearSlot, HeroHudSnapshot } from '../sim/types';
+import type { GearItem, GearSlot, HeroHudSnapshot, LookId } from '../sim/types';
 import { HelpTip } from './HelpTip';
 import { InspectorFlyout } from './InspectorFlyout';
 import { ItemTooltip } from './ItemTooltip';
@@ -19,6 +20,8 @@ interface CharacterPanelProps {
   onOpenStash: () => void;
   onEnchantSlot: (slot: GearSlot) => void;
   onSetLooks: (on: boolean) => void;
+  onSetTransmog: (slot: GearSlot, lookId: LookId | 'none' | null) => void;
+  onClearTransmog: () => void;
 }
 
 interface HoveredItemState {
@@ -40,10 +43,16 @@ export function CharacterPanel({
   onOpenStash,
   onEnchantSlot,
   onSetLooks,
+  onSetTransmog,
+  onClearTransmog,
 }: CharacterPanelProps) {
+  const [tab, setTab] = useState<'gear' | 'wardrobe'>('gear');
+  const [wardrobeSlot, setWardrobeSlot] = useState<GearSlot>('chest');
   const [hovered, setHovered] = useState<HoveredItemState | null>(null);
   const drawerRef = useRef<HTMLElement | null>(null);
   const lockSet = new Set(hud.lockedItemIds);
+  const unlockedSet = new Set(hud.unlockedTransmogs);
+  const hexCss = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 
   const junkCount = hud.bag.filter(
     (i) => !lockSet.has(i.id) && (i.rarity === 'common' || i.rarity === 'uncommon'),
@@ -90,7 +99,108 @@ export function CharacterPanel({
           </button>
         </div>
 
+        <div className="hb-tab-strip hb-tab-two" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'gear'}
+            className={`hb-tab-btn ${tab === 'gear' ? 'is-active' : ''}`}
+            onClick={() => setTab('gear')}
+          >
+            Gear &amp; Bag
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'wardrobe'}
+            className={`hb-tab-btn ${tab === 'wardrobe' ? 'is-active' : ''}`}
+            onClick={() => {
+              setTab('wardrobe');
+              setHovered(null);
+            }}
+          >
+            ✨ Wardrobe ({hud.unlockedTransmogs.length}/{ALL_LOOK_IDS.length})
+          </button>
+        </div>
+
         <div className="hb-drawer-scroll">
+          {tab === 'wardrobe' ? (
+            <section className="hb-wardrobe" aria-label="Cosmetic Wardrobe Transmogs">
+              <div className="hb-wardrobe-top">
+                <label className="hb-wardrobe-toggle">
+                  <input type="checkbox" role="switch" checked={hud.showEpicLooks} onChange={(e) => onSetLooks(e.target.checked)} />
+                  <span>Show transmogs on hero</span>
+                </label>
+                <button type="button" className="hb-mini-btn" onClick={onClearTransmog} title="Use your equipped Epic looks instead">
+                  Reset All
+                </button>
+              </div>
+
+              <div className="hb-wardrobe-slots" role="tablist" aria-label="Wardrobe Slots">
+                {SLOTS.map((slot) => (
+                  <button
+                    key={slot}
+                    type="button"
+                    role="tab"
+                    aria-selected={wardrobeSlot === slot}
+                    className={`hb-mini-btn ${wardrobeSlot === slot ? 'is-active-slot' : ''}`}
+                    onClick={() => setWardrobeSlot(slot)}
+                  >
+                    {slot === 'chest' ? 'Armor / Robes' : SLOT_LABELS[slot]}
+                  </button>
+                ))}
+              </div>
+
+              <div className="hb-wardrobe-actions">
+                <button
+                  type="button"
+                  className={`hb-mini-btn ${!hud.transmog[wardrobeSlot] ? 'is-active-slot' : ''}`}
+                  onClick={() => onSetTransmog(wardrobeSlot, null)}
+                >
+                  Auto (Equipped)
+                </button>
+                <button
+                  type="button"
+                  className={`hb-mini-btn ${hud.transmog[wardrobeSlot] === 'none' ? 'is-active-slot' : ''}`}
+                  onClick={() => onSetTransmog(wardrobeSlot, 'none')}
+                >
+                  Hide Slot
+                </button>
+              </div>
+
+              <div className="hb-wardrobe-list">
+                {ALL_LOOK_IDS.filter((id) => ALL_LOOKS[id].slot === wardrobeSlot).map((id) => {
+                  const look = ALL_LOOKS[id];
+                  const unlocked = unlockedSet.has(id);
+                  const selected = hud.transmog[wardrobeSlot] === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      disabled={!unlocked}
+                      className={`hb-wardrobe-card ${selected ? 'is-selected' : ''} ${unlocked ? '' : 'is-locked'}`}
+                      onClick={() => unlocked && onSetTransmog(wardrobeSlot, selected ? null : id)}
+                    >
+                      <span
+                        className="hb-wardrobe-swatch"
+                        style={{
+                          background: `linear-gradient(135deg, ${hexCss(look.color)}, ${hexCss(look.accent)})`,
+                        }}
+                      />
+                      <div className="hb-wardrobe-info">
+                        <div className="hb-wardrobe-name">
+                          <strong>{selected ? '✦ ' : ''}{look.name}</strong>
+                          {look.tag && <em>{look.tag}</em>}
+                        </div>
+                        <p>{unlocked ? look.text : `🔒 ${look.unlockHint ?? 'Discover to unlock'}`}</p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          ) : (
+            <>
           <HelpTip topic="gear" />
           <section className="hb-paperdoll">
             {SLOTS.map((slot) => {
@@ -290,6 +400,8 @@ export function CharacterPanel({
               </div>
             )}
           </section>
+            </>
+          )}
         </div>
       </aside>
 

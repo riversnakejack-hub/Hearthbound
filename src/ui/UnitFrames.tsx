@@ -45,11 +45,13 @@ export function UnitFrames({
 }: UnitFramesProps) {
   const campClaims = hud.claimableBounties + countClaimableChapters(hud.codex);
   const hpPct = Math.round((hud.hp / hud.maxHp) * 100);
+  const lowHpDanger = hud.hp > 0 && hpPct <= 28;
   const xpPct = Math.round((hud.xp / hud.xpToNext) * 100);
 
   const waitingMorphs = getWaitingMorphs(hud.classId, hud.level, hud.spellMorphs).length;
   return (
     <>
+      {lowHpDanger && <div className="hb-low-hp-vignette" aria-hidden="true" />}
       <header className="hb-top-hud">
         <div className="hb-left-stack">
           <div className="hb-frame hb-player-frame">
@@ -72,7 +74,7 @@ export function UnitFrames({
                   type="button"
                   className={hud.classId === 'ember_pyromancer' ? 'is-active' : ''}
                   onClick={() => onSwitchClass('ember_pyromancer')}
-                  title="Ember Pyromancer — 5-Spell Ranged Mage (Phoenix Mortar!)"
+                  title="Ember Pyromancer — 6-Spell Ranged Mage (Phoenix Mortar & Supernova!)"
                 >
                   🔥
                 </button>
@@ -181,6 +183,33 @@ export function UnitFrames({
               <span>☠ Venom ×{hud.poisonDebuff.stacks}</span>
               <strong>{hud.poisonDebuff.remainingSec.toFixed(1)}s</strong>
               <span className="hb-debuff-tip">Press 4 to cleanse!</span>
+            </div>
+          )}
+
+          {hud.offBalance && (
+            <div
+              className="hb-debuff-pill is-offbalance"
+              role="status"
+              title="Consecutive boss ground hits stack extra damage — dodge cleanly for 7s to reset!"
+            >
+              <span>⚡ Off-Balance ×{hud.offBalance.stacks}</span>
+              <strong>+{hud.offBalance.bonusPct}%</strong>
+              <span className="hb-debuff-tip">{hud.offBalance.remainingSec.toFixed(1)}s · Dodge!</span>
+            </div>
+          )}
+
+          {hud.slowRemainingSec > 0.1 && (
+            <div className="hb-debuff-pill is-slow" role="status">
+              <span>🕸️ Hobbled</span>
+              <strong>{hud.slowRemainingSec.toFixed(1)}s</strong>
+              <span className="hb-debuff-tip">Space to hop free!</span>
+            </div>
+          )}
+
+          {hud.ironbarkWardSec > 0.1 && (
+            <div className="hb-debuff-pill is-ward" role="status">
+              <span>🛡️ Ward (-30% dmg)</span>
+              <strong>{hud.ironbarkWardSec.toFixed(1)}s</strong>
             </div>
           )}
         </div>

@@ -95,7 +95,7 @@ export function ActionBar({ hud, onCast, onTabTarget, onUseFlask, onInteract }: 
       <div className="hb-action-bar" role="toolbar" aria-label="6-Spell Action Bar">
         <button
           type="button"
-          className={`hb-flask-btn ${hud.flaskCharges === 0 ? 'is-empty' : ''}`}
+          className={`hb-flask-btn ${hud.flaskCharges === 0 ? 'is-empty' : hud.hp / hud.maxHp <= 0.35 ? 'is-urgent' : ''}`}
           onClick={onUseFlask}
           title={`Hearth Flask (Q): Instantly heals 35% Max HP & cleanses 1 Venom stack. Refills every 3 kills (${hud.flaskKillsTowardNext}/3) or at Campfire.`}
         >
@@ -119,8 +119,9 @@ export function ActionBar({ hud, onCast, onTabTarget, onUseFlask, onInteract }: 
           const isUltActive = hud.activeUltimate?.spellId === spell.id;
           const cdMult = morphSlot === 'slot5' && activeChoice === 'a' ? 0.78 : 1;
           const effectiveCd = isUlt ? spec.cooldownSec : applyHasteToCooldown(spec.cooldownSec * cdMult, haste);
-          const cd = Math.max(hud.cooldowns[spell.id] ?? 0, hud.gcdRemaining);
-          const maxCd = Math.max(effectiveCd, hud.gcdTotal);
+          // Ultimates are off-GCD, so never mask [6] with the 0.85s GCD sweep!
+          const cd = isUlt ? (hud.cooldowns[spell.id] ?? 0) : Math.max(hud.cooldowns[spell.id] ?? 0, hud.gcdRemaining);
+          const maxCd = isUlt ? effectiveCd : Math.max(effectiveCd, hud.gcdTotal);
           const cdPct = cd > 0 ? Math.min(100, (cd / maxCd) * 100) : 0;
           const reach = hud.spellReach[spell.id] ?? spell;
           const isFar = reach.range > 0 && hud.target !== null && hud.target.distance > reach.range;
@@ -187,6 +188,21 @@ export function ActionBar({ hud, onCast, onTabTarget, onUseFlask, onInteract }: 
           <span className="hb-hotkey">Tab</span>
           <span>Target</span>
         </button>
+
+        <div
+          className={`hb-hop-pip ${hud.hopCooldown > 0.04 ? 'is-recharging' : 'is-ready'}`}
+          title="Hop / Dodge (Space): Clears slows and leaps over boss shockwaves & telegraphs."
+          aria-label={hud.hopCooldown > 0.04 ? `Hop recharging ${hud.hopCooldown.toFixed(1)}s` : 'Hop ready (Space)'}
+        >
+          <span className="hb-hotkey">Space</span>
+          <span>{hud.hopCooldown > 0.04 ? `${hud.hopCooldown.toFixed(1)}s` : 'Hop'}</span>
+          {hud.hopCooldown > 0.04 && (
+            <span
+              className="hb-hop-fill"
+              style={{ width: `${Math.min(100, (hud.hopCooldown / Math.max(0.1, hud.hopCooldownMax)) * 100)}%` }}
+            />
+          )}
+        </div>
       </div>
     </footer>
   );

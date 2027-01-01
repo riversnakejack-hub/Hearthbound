@@ -3470,3 +3470,210 @@ button.hb-travel-stop:focus-visible {
 .hb-deed-row span { font-size: 0.72rem; line-height: 1.4; color: var(--muted-text); }
 .hb-deed-row em { font-style: normal; font-size: 0.74rem; color: var(--gold-bright); }
 .hb-hero-title { display: block; font-weight: 400; line-height: 1.2; font-family: Georgia, serif; font-style: italic; font-size: 0.76rem; color: #ffe69e; }
+
+/* Combat Feel Polish: Low-HP Vignette, Status Pills, Hop Pip, Save Backup */
+.hb-low-hp-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  box-shadow: inset 0 0 110px 26px rgba(196, 36, 30, 0.42);
+  animation: hb-low-hp-pulse 1.15s ease-in-out infinite alternate;
+}
+
+@keyframes hb-low-hp-pulse {
+  from { opacity: 0.45; }
+  to { opacity: 0.92; }
+}
+
+.hb-flask-btn.is-urgent {
+  border-color: #ff7a6b;
+  box-shadow: 0 0 16px rgba(255, 92, 74, 0.7);
+  animation: hb-flask-urgent 0.75s ease-in-out infinite alternate;
+}
+
+@keyframes hb-flask-urgent {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+
+.hb-debuff-pill.is-offbalance {
+  background: rgba(68, 28, 12, 0.92);
+  border-color: #ffae52;
+  color: #ffe3b8;
+}
+
+.hb-debuff-pill.is-slow {
+  background: rgba(46, 36, 24, 0.92);
+  border-color: #d9b073;
+  color: #f2dfc0;
+}
+
+.hb-debuff-pill.is-ward {
+  background: rgba(20, 48, 34, 0.9);
+  border-color: #79e89c;
+  color: #d2ffe0;
+}
+
+.hb-hop-pip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 54px;
+  height: 54px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(158, 247, 232, 0.5);
+  background: rgba(18, 26, 24, 0.9);
+  color: #dff7f2;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  overflow: hidden;
+  user-select: none;
+}
+
+.hb-hop-pip.is-recharging {
+  border-color: rgba(247, 201, 109, 0.35);
+  color: #cdbb97;
+}
+
+.hb-hop-fill {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #6ff5dd, #ffe27a);
+}
+
+.hb-backup-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hb-backup-note {
+  margin: 6px 0 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.76rem;
+  color: #b8f5c8;
+}
+
+/* Cozy Wardrobe / Transmog Tab */
+.hb-wardrobe {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hb-wardrobe-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hb-wardrobe-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.78rem;
+  color: #e4d6ba;
+  cursor: pointer;
+}
+
+.hb-wardrobe-slots,
+.hb-wardrobe-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.hb-mini-btn.is-active-slot {
+  border-color: var(--gold-bright);
+  color: #ffe8a3;
+  background: rgba(247, 201, 109, 0.2);
+}
+
+.hb-wardrobe-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.hb-wardrobe-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(247, 201, 109, 0.26);
+  background: rgba(18, 15, 13, 0.85);
+  color: var(--cream);
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.hb-wardrobe-card:hover:not(:disabled) {
+  border-color: var(--gold-bright);
+  background: rgba(34, 27, 20, 0.92);
+}
+
+.hb-wardrobe-card.is-selected {
+  border-color: #7ef5e3;
+  background: rgba(24, 52, 50, 0.88);
+  box-shadow: 0 0 12px rgba(126, 245, 227, 0.22);
+}
+
+.hb-wardrobe-card.is-locked {
+  opacity: 0.56;
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.hb-wardrobe-swatch {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1.5px solid rgba(255, 244, 214, 0.6);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+.hb-wardrobe-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.hb-wardrobe-name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.hb-wardrobe-name strong {
+  font-size: 0.82rem;
+  color: #fff0cc;
+}
+
+.hb-wardrobe-name em {
+  font-style: normal;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.66rem;
+  color: #7ef5e3;
+  white-space: nowrap;
+}
+
+.hb-wardrobe-info p {
+  margin: 2px 0 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: #cdbb97;
+}

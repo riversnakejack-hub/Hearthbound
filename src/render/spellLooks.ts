@@ -139,7 +139,7 @@ export class SpellLooks {
   }
 
   /** What the hero's boots leave behind. */
-  footprint(at: Vec2, kind: 'claws' | 'lily', isLeft: boolean, color: number, accent: number): void {
+  footprint(at: Vec2, kind: 'claws' | 'lily' | 'ember' | 'star', isLeft: boolean, color: number, accent: number): void {
     const x = at.x + (isLeft ? -7 : 7);
     const y = at.y + 2;
     this.show(this.ground, 2.2, (g, t) => {
@@ -148,6 +148,15 @@ export class SpellLooks {
         const r = 10 * Math.min(1, t * 9);
         g.moveTo(x, y).arc(x, y, r, 0.5, Math.PI * 2 - 0.1).closePath().fill({ color, alpha: 0.85 * alpha }).stroke({ color: INK, width: 1.5, alpha: 0.6 * alpha });
         g.circle(x - 2, y - 1, r * 0.25).fill({ color: accent, alpha });
+      } else if (kind === 'ember') {
+        const r = 8 * (1 - t * 0.25);
+        g.ellipse(x, y, r * 1.15, r * 0.72).fill({ color, alpha: 0.45 * alpha });
+        g.ellipse(x, y - t * 5, r * 0.55, r * 0.35).fill({ color: accent, alpha: 0.9 * alpha });
+      } else if (kind === 'star') {
+        const r = 8.5 * Math.min(1, t * 8);
+        g.poly([x, y - r, x + r * 0.3, y - r * 0.3, x + r, y, x + r * 0.3, y + r * 0.3, x, y + r, x - r * 0.3, y + r * 0.3, x - r, y, x - r * 0.3, y - r * 0.3])
+          .fill({ color, alpha: 0.85 * alpha })
+          .stroke({ color: accent, width: 1.2, alpha: 0.9 * alpha });
       } else {
         g.ellipse(x, y, 6, 4).fill({ color, alpha: 0.7 * alpha });
         for (const side of [-5, 0, 5]) g.moveTo(x + side, y - 4).lineTo(x + side * 1.3, y - 10).stroke({ color: accent, width: 2, alpha: 0.8 * alpha, cap: 'round' });
