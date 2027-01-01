@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { FINALE_SCRIPTS } from '../data/finale';
+import { isCollectible } from './relics';
 import { ACT1_CHASE_EPICS, SLOT_BASE_NOUNS, SLOT_ICONS } from '../data/items';
 import { createAllAreaStates, getAllRunMobs } from '../render/areaRuntime';
 import { computeBossDamage, getRegularMobHit, rollMysteryRelic, scaleMobForWorldTier, WORLD_TIERS } from './difficulty';
@@ -14,6 +16,7 @@ import {
   isFinaleLocked,
   skipFinaleToCard,
   startFinale,
+  canChooseEnding,
   stepFinale,
 } from './finale';
 import { computeAct1QuestState } from './quest';
@@ -43,7 +46,8 @@ describe("Rowan's gamble", () => {
         expect(item.icon).toBe(SLOT_ICONS[slot]);
         if (chase) expect(chase.slot).toBe(slot);
         else {
-          expect(SLOT_BASE_NOUNS[slot].some((noun) => item.name.endsWith(noun))).toBe(true);
+          // Set pieces and named rares bring their own names
+          if (!isCollectible(item)) expect(SLOT_BASE_NOUNS[slot].some((noun) => item.name.endsWith(noun))).toBe(true);
           expect(item.passiveId).toBeUndefined();
         }
       }
@@ -150,10 +154,10 @@ describe('Run snapshots', () => {
 });
 
 describe('Act 1 finale script', () => {
-  const at = (id: string) => ({ beatIndex: ACT1_FINALE_BEATS.findIndex((b) => b.id === id), elapsedSec: 0 });
+  const at = (id: string) => ({ act: 1 as const, beatIndex: ACT1_FINALE_BEATS.findIndex((b) => b.id === id), elapsedSec: 0 });
 
   it('plays timed beats alone, waits for the player on dialogue, and ends after the card', () => {
-    let state = startFinale();
+    let state = startFinale(1);
     expect(isFinaleLocked(state)).toBe(false);
     for (let i = 0; i < 2000; i++) state = stepFinale(state, 0.05);
     expect(getFinaleBeat(state).id).toBe('rowan_thanks');
@@ -170,8 +174,21 @@ describe('Act 1 finale script', () => {
 
   it('ignores presses before a line can be read and never skips the fight aftermath', () => {
     expect(continueFinale(at('rowan_thanks'))).toEqual(at('rowan_thanks'));
-    expect(skipFinaleToCard(startFinale())).toEqual(startFinale());
+    expect(skipFinaleToCard(startFinale(1))).toEqual(startFinale(1));
     expect(getFinaleBeat(skipFinaleToCard(at('fade'))).id).toBe('card');
+  });
+
+  it.each([1, 2] as const)('goes straight to the choice when the Act %i boss falls again', (act) => {
+    let state = startFinale(act, true);
+    const seen = new Set<string>();
+    for (let i = 0; i < 60 * 10; i++) {
+      state = stepFinale(state, 1 / 60);
+      seen.add(getFinaleBeat(state).id);
+      if (getFinaleBeat(state).id === 'card' && state.elapsedSec < 0.2) expect(canChooseEnding(state)).toBe(false);
+    }
+    expect([...seen]).toEqual(['silenced', 'card']);
+    expect(canChooseEnding(state)).toBe(true);
+    expect(FINALE_SCRIPTS[act].card.again.choices.map((c) => c.id).sort()).toEqual(['farm', 'stay', 'travel']);
   });
 
   it('wakes every lantern on the way home and tolls three times', () => {

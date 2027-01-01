@@ -1,3 +1,10 @@
+import {
+  FRONTIER_CLEARINGS,
+  FRONTIER_HEIGHT,
+  FRONTIER_OBSTACLES,
+  FRONTIER_POOLS,
+  FRONTIER_PORTAL,
+} from './act2Frontier';
 import type {
   ChestNode,
   CollisionCircle,
@@ -9,7 +16,7 @@ import type {
 } from './types';
 
 export const ACT2_WIDTH = 4600;
-export const ACT2_HEIGHT = 3000;
+export const ACT2_HEIGHT = FRONTIER_HEIGHT;
 
 export const DRY_PIER_POS: Vec2 = { x: 460, y: 1500 };
 export const ACT2_SKIFF_POS: Vec2 = { x: 295, y: 1500 };
@@ -41,6 +48,7 @@ export const ACT2_CLEARINGS: readonly Act2ZoneClearing[] = [
   { id: 'amber_mire', name: 'The Amber Mire', levelLabel: 'Zone 2C · Lv 15–17', x: 1850, y: 2180, radius: 520, groundTint: 0x274033 },
   { id: 'sunken_aqueduct', name: 'Sunken Aqueduct', levelLabel: 'Zone 2D · Lv 17–19', x: 3100, y: 1500, radius: 500, groundTint: 0x1f3644 },
   { id: 'belfry_approach', name: 'Belfry Approach', levelLabel: 'Zone 2E · Lv 19–20', x: 4080, y: 1500, radius: 420, groundTint: 0x2d353e },
+  ...FRONTIER_CLEARINGS,
 ];
 
 export interface FloodgateWheelDef {
@@ -70,6 +78,7 @@ export const ACT2_WATER_POOLS: readonly ShallowWaterPool[] = [
   { id: 'pool-mire-w', x: 1660, y: 2060, rx: 195, ry: 115 },
   { id: 'pool-mire-e', x: 2150, y: 2140, rx: 185, ry: 110, drainedBy: 'floodgate-south' },
   { id: 'pool-aqueduct', x: 3060, y: 1670, rx: 205, ry: 105 },
+  ...FRONTIER_POOLS,
 ];
 
 export interface TidalSurgeLane {
@@ -103,6 +112,7 @@ export const ACT2_OBSTACLES: readonly CollisionCircle[] = [
   // Belfry Gate flanking wall pillars
   { x: BELFRY_GATE_X, y: 1240, radius: 74 },
   { x: BELFRY_GATE_X, y: 1760, radius: 74 },
+  ...FRONTIER_OBSTACLES,
 ];
 
 export const ACT2_PORTALS: readonly PortalDef[] = [
@@ -162,6 +172,7 @@ export const ACT2_PORTALS: readonly PortalDef[] = [
     color: 0x6ff5dd,
     requiresGateUnsealed: true,
   },
+  FRONTIER_PORTAL,
 ];
 
 export function isInShallowWater(pos: Vec2, openedFloodgates: ReadonlySet<string>): boolean {
@@ -225,7 +236,7 @@ export function resolveAct2WorldPosition(
   return { x, y, blockedByGate };
 }
 
-function makeAct2Mob(
+export function makeAct2Mob(
   id: string,
   kind: MobEntity['kind'],
   tier: MobEntity['tier'],

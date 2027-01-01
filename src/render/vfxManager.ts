@@ -1,3 +1,4 @@
+import { getReadSec, guessLabelWidth, stackAbove } from './labelSpots';
 import { Container, Graphics, Text, TextStyle } from 'pixi.js';
 import type { Rng } from '../sim/rng';
 
@@ -20,6 +21,7 @@ interface DustPuffVfx {
 }
 
 interface FloatingTextVfx {
+  width: number;
   text: Text;
   age: number;
   duration: number;
@@ -45,11 +47,14 @@ export class VfxManager {
   ) {}
 
   spawnFloatingText(x: number, y: number, textValue: string, color: string, isCrit: boolean): void {
+    const isNumber = /^[+-]?\d+$/.test(textValue);
+    const shown = isCrit && !/[!?.]$/.test(textValue) ? `${textValue}!` : textValue;
+    const fontSize = isCrit ? 24 : 18;
     const text = new Text({
-      text: isCrit ? `${textValue}!` : textValue,
+      text: shown,
       style: new TextStyle({
         fontFamily: 'Georgia, serif',
-        fontSize: isCrit ? 24 : 18,
+        fontSize,
         fontWeight: 'bold',
         fill: color,
         stroke: { color: '#1b120c', width: 4 },
@@ -57,9 +62,12 @@ export class VfxManager {
     });
     text.anchor.set(0.5);
     text.x = x + (this.rng() - 0.5) * 20;
-    text.y = y;
+    const width = guessLabelWidth(shown, fontSize);
+    const others = this.floatTexts.map((f) => ({ x: f.text.x, y: f.text.y, width: f.width }));
+    text.y = stackAbove({ x: text.x, y, width }, others, 22);
     this.vfxLayer.addChild(text);
-    this.floatTexts.push({ text, age: 0, duration: 0.95, vy: isCrit ? -58 : -44 });
+    // One speed for all, or a fast one would climb through the one above it
+    this.floatTexts.push({ text, width, age: 0, duration: isNumber ? 0.95 : getReadSec(shown, 1.1, 2.2), vy: -42 });
   }
 
   spawnRing(x: number, y: number, maxRadius: number, color: number, duration = 0.42): void {

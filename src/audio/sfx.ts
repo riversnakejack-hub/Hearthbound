@@ -7,6 +7,9 @@ import { pickMusic, type MusicScene } from './score';
 // Warm D-major pentatonic scale frequencies
 const PENTATONIC = [293.66, 329.63, 369.99, 440.0, 493.88, 587.33, 659.25, 739.99, 880.0];
 
+/** Closer together than this, two identical tones are heard as one. */
+const SAME_TONE_GAP_SEC = 0.045;
+
 class CozyAudioEngine {
   private ctx: AudioContext | null = null;
   private settings: AudioSettings = loadAudioSettings();
@@ -370,6 +373,70 @@ class CozyAudioEngine {
     this.playTone(212, 0.34, 'sawtooth', 0.08, 120);
   }
 
+  /** A pelican with rank: one long, wobbling honk. */
+  public playHonk(): void {
+    this.playTone(196, 0.16, 'sawtooth', 0.13, 262);
+    setTimeout(() => this.playTone(247, 0.42, 'sawtooth', 0.14, 131), 140);
+    this.playTone(98, 0.5, 'triangle', 0.14, 66);
+  }
+
+  /** A great deal of air going the wrong way. */
+  public playInhale(): void {
+    this.playTone(82, 1.5, 'sawtooth', 0.09, 330);
+    this.playTone(123, 1.5, 'triangle', 0.1, 494);
+  }
+
+  public playHiccup(): void {
+    this.playTone(330, 0.09, 'triangle', 0.17, 880);
+  }
+
+  /** Two low notes over the water. */
+  public playFoghorn(): void {
+    this.playTone(110, 1.5, 'triangle', 0.15, 108);
+    this.playTone(82.41, 1.9, 'sawtooth', 0.045, 81);
+  }
+
+  /** Three quick rising squeaks: a thief pleased with itself. */
+  public playGiggle(): void {
+    this.playTone(620, 0.1, 'triangle', 0.13, 820);
+    setTimeout(() => this.playTone(700, 0.1, 'triangle', 0.12, 930), 110);
+    setTimeout(() => this.playTone(780, 0.14, 'triangle', 0.11, 1080), 220);
+  }
+
+  /** A furious little squeak, twice. */
+  public playSqueak(): void {
+    this.playTone(1320, 0.12, 'triangle', 0.13, 1760);
+    setTimeout(() => this.playTone(1480, 0.2, 'triangle', 0.14, 980), 130);
+  }
+
+  /** A pane of glass coming apart. */
+  public playGlassTinkle(): void {
+    this.playTone(2100, 0.1, 'triangle', 0.07, 2600);
+    setTimeout(() => this.playTone(2780, 0.14, 'triangle', 0.06, 2300), 60);
+  }
+
+  /** A puzzle plate going down: each has its own note, so an order can be learned by ear. */
+  public playPlateNote(plate: number): void {
+    this.playChimeArpeggio([plate * 2], 0.01, 0.1);
+  }
+
+  /** The wrong plate. Nobody minds. */
+  public playPlateFlop(): void {
+    this.playTone(300, 0.16, 'triangle', 0.09, 210);
+    setTimeout(() => this.playTone(220, 0.24, 'triangle', 0.09, 140), 130);
+  }
+
+  /** A ring of keys changing hands. */
+  public playKeyJingle(): void {
+    for (const [i, hz] of [1760, 2350, 1980, 2640].entries()) setTimeout(() => this.playTone(hz, 0.09, 'triangle', 0.06, hz * 1.06), i * 65);
+  }
+
+  /** A heavy anchor meeting stone. */
+  public playAnchorClang(): void {
+    this.playTone(196, 0.3, 'square', 0.07, 150);
+    this.playTone(620, 0.22, 'triangle', 0.1, 480);
+  }
+
   public playPoisonHiss(): void {
     const ctx = this.ensureContext();
     if (!ctx) return;
@@ -400,6 +467,60 @@ class CozyAudioEngine {
 
   public playChestOpen(): void {
     this.playChimeArpeggio([1, 3, 5, 6, 8], 0.055, 0.075);
+  }
+
+  /** Something inside wants out. */
+  public playChestKnock(strength: number): void {
+    this.playTone(150 + strength * 50, 0.07, 'triangle', 0.07 * strength, 90);
+    setTimeout(() => this.playTone(240, 0.04, 'triangle', 0.04 * strength, 170), 34);
+  }
+
+  public playLidPop(royal: boolean): void {
+    this.playTone(210, 0.16, 'triangle', 0.1, 520);
+    setTimeout(() => this.playChimeArpeggio(royal ? [0, 2, 4, 6, 8, 10] : [1, 3, 5], 0.06, 0.08), 90);
+  }
+
+  public playMimicSnap(): void {
+    this.playTone(520, 0.05, 'square', 0.06, 120);
+    setTimeout(() => this.playTone(170, 0.2, 'sawtooth', 0.07, 70), 60);
+  }
+
+  public playDig(): void {
+    this.playTone(130 + Math.random() * 50, 0.09, 'triangle', 0.08, 70);
+  }
+
+  /** A short chord, as sung by people who drowned quite some time ago. */
+  public playChoir(): void {
+    for (const hz of [392, 493.88, 587.33]) this.playTone(hz, 0.7, 'sine', 0.045, hz * 1.005);
+  }
+
+  /** A float landing on the water. */
+  public playWaterPlop(): void {
+    this.playTone(520, 0.1, 'sine', 0.07, 240);
+    setTimeout(() => this.playTone(310, 0.14, 'sine', 0.05, 430), 70);
+  }
+
+  /** The float goes under: two quick tugs, easy to hear with eyes elsewhere. */
+  public playFishBite(): void {
+    this.playTone(660, 0.09, 'triangle', 0.13, 880);
+    setTimeout(() => this.playTone(780, 0.12, 'triangle', 0.13, 1040), 110);
+  }
+
+  public playFishCaught(): void {
+    this.playTone(240, 0.16, 'sine', 0.09, 620);
+    this.playChimeArpeggio([2, 4, 6], 0.07, 0.065);
+  }
+
+  /** A ladle against the pot, and a bowl set down. */
+  public playMealServed(): void {
+    this.playTone(1180, 0.1, 'triangle', 0.06, 1120);
+    setTimeout(() => this.playTone(980, 0.12, 'triangle', 0.06, 930), 130);
+    setTimeout(() => this.playChimeArpeggio([0, 2, 4], 0.09, 0.06), 280);
+  }
+
+  /** Two soft notes: something to read, nothing to worry about. */
+  public playHint(): void {
+    this.playChimeArpeggio([3, 5], 0.09, 0.035);
   }
 
   public playHerbPick(): void {
@@ -550,6 +671,8 @@ class CozyAudioEngine {
     });
   }
 
+  private readonly lastToneAt = new Map<string, number>();
+
   private playTone(
     startFreq: number,
     durationSec: number,
@@ -560,12 +683,18 @@ class CozyAudioEngine {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
+    // One swing through a whole pack asks for the same sound many times over, which is only louder, not richer
+    const sound = `${type}${startFreq}`;
+    if (now - (this.lastToneAt.get(sound) ?? -1) < SAME_TONE_GAP_SEC) return;
+    this.lastToneAt.set(sound, now);
+    // Thuds and snarls come out a little different each time. Sine tones carry tunes and stay true.
+    const drift = type === 'sine' ? 1 : 0.95 + Math.random() * 0.1;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = type;
-    osc.frequency.setValueAtTime(startFreq, now);
+    osc.frequency.setValueAtTime(startFreq * drift, now);
     if (endFreq !== undefined) {
-      osc.frequency.exponentialRampToValueAtTime(endFreq, now + durationSec);
+      osc.frequency.exponentialRampToValueAtTime(endFreq * drift, now + durationSec);
     }
     gain.gain.setValueAtTime(0.0001, now);
     gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);

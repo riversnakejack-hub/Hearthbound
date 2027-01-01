@@ -50,6 +50,7 @@ export const ACTS: readonly ActDefinition[] = [
       '★ Mire-Lantern Frog (Bell Seal 2)',
       '★ Archivist Wraith Veyra (Bell Seal 3)',
       '★ Gilded Dredge-Crab (Secret Floodgate Vault)',
+      '★ Admiral Billowbeak (Belfry Gate)',
     ],
     actBoss: '☠ Bellkeeper Sentinel (Lv 20 — 3-Phase Toll Waves & Chime Pylons)',
     chaseEpics: [

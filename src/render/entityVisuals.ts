@@ -1,6 +1,7 @@
 import { Container, Graphics, Sprite, Text, TextStyle, Texture } from 'pixi.js';
-import { RARITY_META } from '../data/items';
-import type { ChestNode, GroundLootEntity, HerbNode, MobEntity } from '../sim/types';
+import { getItemLook } from '../sim/relics';
+import { ELITE_TRAITS } from '../data/wilds';
+import type { GroundLootEntity, HerbNode, MobEntity } from '../sim/types';
 
 export interface SpriteTextures {
   slimeTex: Texture | null;
@@ -24,6 +25,19 @@ export interface SpriteTextures {
   archivistVeyraTex?: Texture | null;
   dredgeCrabTex?: Texture | null;
   bellkeeperTex?: Texture | null;
+  lanternThiefTex?: Texture | null;
+  puffcapTex: Texture | null;
+  owlTex: Texture | null;
+  hedgehogTex: Texture | null;
+  mouseTex: Texture | null;
+  baronTex: Texture | null;
+  teapotTex: Texture | null;
+  mimicTex: Texture | null;
+  mothTex: Texture | null;
+  diverTex: Texture | null;
+  pumpkinTex: Texture | null;
+  admiralTex: Texture | null;
+  gullTex: Texture | null;
 }
 
 export interface MobVisualEntry {
@@ -36,6 +50,8 @@ export interface MobVisualEntry {
   label: Text;
   barW: number;
   barY: number;
+  /** Whether the health bar has been drawn. After that it is only stretched. */
+  barDrawn?: boolean;
   mound?: Graphics;
 }
 
@@ -73,6 +89,10 @@ export function resolveMobTexture(mob: MobEntity, textures: SpriteTextures): Tex
       return mob.asleep ? textures.bearAsleepTex : textures.bearTex;
     case 'honey_badger':
       return textures.badgerTex;
+    case 'admiral_pelican':
+      return textures.admiralTex ?? textures.owlTex;
+    case 'deck_gull':
+      return textures.gullTex ?? textures.owlTex;
     case 'honey_badger_kit':
       return textures.badgerKitTex;
     case 'pine_viper':
@@ -107,6 +127,28 @@ export function resolveMobTexture(mob: MobEntity, textures: SpriteTextures): Tex
       return textures.bellkeeperTex ?? textures.clockworkMosskeeperTex ?? textures.marcusTex;
     case 'chime_pylon':
       return null;
+    case 'lantern_thief':
+      return textures.lanternThiefTex ?? textures.badgerKitTex;
+    case 'spore_puffcap':
+      return textures.puffcapTex ?? textures.slimeTex;
+    case 'dusk_owl':
+      return textures.owlTex ?? textures.wispTex;
+    case 'thistle_hedgehog':
+      return textures.hedgehogTex ?? textures.boarTex;
+    case 'mill_mouse':
+      return textures.mouseTex ?? textures.badgerKitTex;
+    case 'mouse_baron':
+      return textures.baronTex ?? textures.badgerTex;
+    case 'chest_mimic':
+      return textures.mimicTex ?? textures.slimeTex;
+    case 'snapping_teapot':
+      return textures.teapotTex ?? textures.slimeTex;
+    case 'mirror_moth':
+      return textures.mothTex ?? textures.wispTex;
+    case 'diving_knight':
+      return textures.diverTex ?? textures.boarTex;
+    case 'prize_pumpkin':
+      return textures.pumpkinTex ?? textures.slimeTex;
     default:
       return textures.slimeTex;
   }
@@ -125,46 +167,6 @@ export function createHerbVisual(herb: HerbNode, onClick: () => void): Container
   g.circle(7, -1, 7).fill({ color: 0x62e896 }).stroke({ color: 0x1b3322, width: 2 });
   g.circle(0, -9, 6).fill({ color: 0xffe478 }).stroke({ color: 0x3b2c12, width: 1.8 });
   c.addChild(g);
-  c.on('pointerdown', (ev) => {
-    if (ev.button === 0) onClick();
-  });
-  return c;
-}
-
-export function createChestVisual(chest: ChestNode, onClick: () => void): Container {
-  const c = new Container();
-  c.x = chest.x;
-  c.y = chest.y;
-  c.visible = !chest.opened;
-  c.eventMode = 'static';
-  c.cursor = 'pointer';
-  const g = new Graphics();
-  if (chest.cursed) {
-    g.circle(0, 0, 34).fill({ color: 0xb05cff, alpha: 0.24 });
-  }
-  g.ellipse(0, 10, 22, 9).fill({ color: 0x0b120e, alpha: 0.48 });
-  g.roundRect(-18, -12, 36, 22, 4)
-    .fill({ color: chest.cursed ? 0x4b295e : 0x7c4a26 })
-    .stroke({ color: 0x26170e, width: 2.5 });
-  g.roundRect(-18, -16, 36, 9, 4)
-    .fill({ color: chest.cursed ? 0x6b3a87 : 0x995e31 })
-    .stroke({ color: 0x26170e, width: 2.5 });
-  g.roundRect(-4, -9, 8, 9, 2)
-    .fill({ color: chest.cursed ? 0xd99eff : 0xf7c96d })
-    .stroke({ color: 0x26170e, width: 1.8 });
-  const lbl = new Text({
-    text: chest.cursed ? '☠ Cursed Chest' : 'Cozy Chest',
-    style: new TextStyle({
-      fontFamily: 'system-ui, -apple-system, sans-serif',
-      fontSize: 10,
-      fontWeight: 'bold',
-      fill: chest.cursed ? '#e2b5ff' : '#ffe285',
-      dropShadow: { alpha: 0.85, blur: 2, distance: 1, color: '#000' },
-    }),
-  });
-  lbl.anchor.set(0.5, 1);
-  lbl.y = -21;
-  c.addChild(g, lbl);
   c.on('pointerdown', (ev) => {
     if (ev.button === 0) onClick();
   });
@@ -209,6 +211,16 @@ export function createMobVisualEntry(
   const markRing = new Graphics();
   markRing.visible = false;
 
+  const trait = mob.traits?.[0];
+  if (trait) {
+    // A pool of colour at its feet tells an elite apart from across the clearing
+    const rx = mob.isElite ? 46 : 31;
+    shadow
+      .ellipse(0, 0, rx, rx * 0.42)
+      .fill({ color: ELITE_TRAITS[trait].color, alpha: 0.2 })
+      .stroke({ color: ELITE_TRAITS[trait].color, width: 2.2, alpha: 0.75 });
+  }
+
   const barW = isBoss ? 118 : mob.isElite ? 82 : 58;
   const barY = mob.isDummy ? -96 : isBoss ? -182 : mob.isElite ? -148 : -114;
   const hpBarBg = new Graphics();
@@ -217,7 +229,7 @@ export function createMobVisualEntry(
   }
 
   const hpBarFill = new Graphics();
-  const prefix = mob.isDummy ? '🎯 ' : isBoss ? '☠ ' : mob.isElite ? '★ ' : mob.heroicAffix ? '✦ ' : '';
+  const prefix = mob.isDummy ? '🎯 ' : mob.wanted ? '📌 WANTED: ' : isBoss ? '☠ ' : mob.isElite ? '★ ' : mob.heroicAffix || mob.wildRank === 'champion' ? '✦ ' : '';
   const label = new Text({
     text: `${prefix}${mob.name}`,
     style: new TextStyle({
@@ -230,7 +242,9 @@ export function createMobVisualEntry(
           ? '#ffcf66'
           : mob.isElite
             ? '#f7c96d'
-            : mob.heroicAffix
+            : mob.wildRank === 'champion'
+              ? '#9fd8ff'
+              : mob.heroicAffix
               ? '#ffb87a'
               : '#dfead8',
       dropShadow: { alpha: 0.85, blur: 2, distance: 1, color: '#0b100d' },
@@ -248,7 +262,7 @@ export function createGroundLootVisual(
   onPickup: () => void,
 ): { container: Container; beam: Graphics } {
   const { item } = entity;
-  const rarity = RARITY_META[item.rarity];
+  const rarity = getItemLook(item);
   const container = new Container();
   container.x = entity.x;
   container.y = entity.y;
@@ -263,7 +277,7 @@ export function createGroundLootVisual(
 
   const pillBg = new Graphics();
   const label = new Text({
-    text: item.rarity === 'epic' ? `★ ${item.name}` : item.name,
+    text: item.rarity === 'epic' ? `★ ${item.name}` : item.setId || item.spellPower ? `✦ ${item.name}` : item.name,
     style: new TextStyle({
       fontFamily: 'system-ui, -apple-system, sans-serif',
       fontSize: item.rarity === 'epic' ? 12 : 11,

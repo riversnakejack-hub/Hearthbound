@@ -3,7 +3,7 @@ import { getEncounterHp } from './encounters';
 import type { BridgeRect, ChestNode, CollisionCircle, HerbNode, MobEntity, RoadLantern, TeaId, Vec2 } from './types';
 
 export const WORLD_WIDTH = 3400;
-export const WORLD_HEIGHT = 2200;
+export const WORLD_HEIGHT = 3200;
 
 export interface ClearingZone {
   id: string;
@@ -33,6 +33,8 @@ export const ACT1_BRIDGES: readonly BridgeRect[] = [
   { xMin: 1975, xMax: 2125, yMin: 730, yMax: 870 },
   // Southern mossy stone bridge (Bramblewood -> Serpent's Causeway)
   { xMin: 1975, xMax: 2125, yMin: 1330, yMax: 1470 },
+  // Mill bridge (Moonmoss Hollow -> Old Mill)
+  { xMin: 1965, xMax: 2115, yMin: 2720, yMax: 2860 },
 ];
 
 export const ACT1_CLEARINGS: readonly ClearingZone[] = [
@@ -81,6 +83,24 @@ export const ACT1_CLEARINGS: readonly ClearingZone[] = [
     radius: 340,
     groundTint: 0x353b2b,
   },
+  {
+    id: 'moonmoss_hollow',
+    name: 'Moonmoss Hollow',
+    levelLabel: 'Zone 1D · Lv 4–5',
+    x: 760,
+    y: 2710,
+    radius: 420,
+    groundTint: 0x1d3f45,
+  },
+  {
+    id: 'old_mill',
+    name: 'The Old Mill',
+    levelLabel: 'Zone 1E · Lv 5–6',
+    x: 2490,
+    y: 2740,
+    radius: 395,
+    groundTint: 0x45432a,
+  },
 ];
 
 // Solid mossy boulders & ancient pine trunks shaping real exploration corridors
@@ -107,6 +127,25 @@ export const ACT1_OBSTACLES: readonly CollisionCircle[] = [
   { x: 2565, y: 1400, radius: 68 },
   { x: 2565, y: 1525, radius: 68 },
   { x: 2565, y: 675, radius: 68 },
+  // Moonmoss Hollow: stalks of the tall glowing caps
+  { x: 540, y: 2520, radius: 40 },
+  { x: 960, y: 2740, radius: 42 },
+  { x: 690, y: 2990, radius: 44 },
+  { x: 410, y: 2640, radius: 38 },
+  // Boulders along the trail down from Bramblewood and the road to the mill
+  { x: 1310, y: 2250, radius: 50 },
+  { x: 880, y: 2210, radius: 52 },
+  { x: 1380, y: 2960, radius: 46 },
+  { x: 1780, y: 2660, radius: 48 },
+  // The mill itself, and what its miller left lying about
+  { x: 2190, y: 2570, radius: 62 },
+  { x: 2290, y: 2570, radius: 62 },
+  { x: 2560, y: 2570, radius: 38 },
+  { x: 2460, y: 3020, radius: 38 },
+  // The north road
+  { x: 2520, y: 2040, radius: 50 },
+  { x: 2170, y: 2400, radius: 44 },
+  { x: 2500, y: 1700, radius: 46 },
 ];
 
 export interface CampfireTeaDefinition {
@@ -182,7 +221,7 @@ export function getSubZoneName(pos: Vec2): string {
   return bestDist < 520 ? `${closest.name} Trail` : 'Misty Pinewood Path';
 }
 
-function mobBase(
+export function mobBase(
   id: string,
   kind: MobEntity['kind'],
   tier: MobEntity['tier'],

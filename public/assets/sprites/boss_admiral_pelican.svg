@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">
+  <defs>
+    <linearGradient id="apBody" x1="0%" y1="0%" x2="50%" y2="100%"><stop offset="0%" stop-color="#fbf3e2"/><stop offset="100%" stop-color="#b9a78f"/></linearGradient>
+    <linearGradient id="apWing" x1="0%" y1="0%" x2="40%" y2="100%"><stop offset="0%" stop-color="#d9ccb6"/><stop offset="100%" stop-color="#6f6a6b"/></linearGradient>
+    <linearGradient id="apBeak" x1="0%" y1="0%" x2="100%" y2="40%"><stop offset="0%" stop-color="#ffc35c"/><stop offset="100%" stop-color="#d9762f"/></linearGradient>
+    <linearGradient id="apPouch" x1="0%" y1="0%" x2="30%" y2="100%"><stop offset="0%" stop-color="#f39a53"/><stop offset="100%" stop-color="#b04f35"/></linearGradient>
+    <linearGradient id="apCoat" x1="0%" y1="0%" x2="50%" y2="100%"><stop offset="0%" stop-color="#35577c"/><stop offset="100%" stop-color="#172a45"/></linearGradient>
+    <linearGradient id="apGold" x1="0%" y1="0%" x2="40%" y2="100%"><stop offset="0%" stop-color="#ffe694"/><stop offset="100%" stop-color="#c98a2b"/></linearGradient>
+  </defs>
+  <ellipse cx="140" cy="283" rx="96" ry="13" fill="#0d1412" opacity="0.45"/>
+  <g stroke="#23130f" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Feet -->
+    <path d="M112 244 L108 270 M158 246 L162 270" stroke-width="15"/><path d="M112 244 L108 270 M158 246 L162 270" stroke="#e08a3c" stroke-width="7"/>
+    <path d="M84 282 L106 264 L134 282 L120 284 L108 278 L98 285 Z" fill="#e8963f"/><path d="M140 282 L162 264 L190 282 L176 284 L164 278 L154 285 Z" fill="#e8963f"/>
+    <!-- Tail -->
+    <path d="M58 196 L18 178 L32 200 L12 208 L36 218 L24 234 L66 228 Z" fill="url(#apWing)"/>
+    <!-- Body -->
+    <path d="M64 176 C50 218 74 254 130 256 C186 256 208 222 200 184 C192 152 160 138 126 140 C94 142 72 152 64 176 Z" fill="url(#apBody)"/>
+    <!-- Coat, buttoned with effort -->
+    <path d="M72 168 C58 208 72 244 104 252 L122 206 L120 148 C96 148 80 154 72 168 Z" fill="url(#apCoat)"/>
+    <path d="M196 176 C208 214 194 244 166 252 L146 208 L148 146 C172 150 190 160 196 176 Z" fill="url(#apCoat)"/>
+    <path d="M122 206 L120 148 M146 208 L148 146" stroke="#e9b84c" stroke-width="4"/>
+    <circle cx="106" cy="184" r="5.500" fill="url(#apGold)" stroke-width="3.500"/><circle cx="104" cy="210" r="5.500" fill="url(#apGold)" stroke-width="3.500"/><circle cx="164" cy="184" r="5.500" fill="url(#apGold)" stroke-width="3.500"/><circle cx="168" cy="210" r="5.500" fill="url(#apGold)" stroke-width="3.500"/>
+    <!-- Neck -->
+    <path d="M110 156 C96 124 100 92 124 78 L168 88 C156 110 156 132 168 156 C150 168 126 168 110 156 Z" fill="url(#apBody)"/>
+    <path d="M104 146 C122 162 156 164 172 148 L176 162 C156 180 120 178 100 160 Z" fill="#c93f3c"/>
+    <!-- Wing held on the hip -->
+    <path d="M74 166 C40 176 26 210 44 238 C56 232 60 238 66 232 C72 238 82 232 84 224 C96 214 102 190 96 174 Z" fill="url(#apWing)"/>
+    <path d="M52 206 C60 214 68 216 78 214 M50 224 C58 228 66 226 74 222" fill="none" stroke-width="4"/>
+    <!-- Epaulettes -->
+    <path d="M66 166 C72 150 92 146 102 156 L96 172 C88 178 72 178 66 166 Z" fill="url(#apGold)"/><path d="M68 174 l-3 12 M78 177 l-2 12 M88 176 l0 12" stroke="#e9b84c" stroke-width="5"/>
+    <!-- Pouch: there may be a boot in there -->
+    <path d="M158 104 C164 152 196 180 228 164 C256 150 274 124 284 102 C242 116 200 116 158 104 Z" fill="url(#apPouch)"/>
+    <path d="M186 130 C196 148 212 154 228 148 M238 126 C244 134 250 134 258 128" fill="none" stroke="#8d3c2b" stroke-width="4.500"/>
+    <path d="M206 140 l16 -6 l4 16 l-12 6 Z" fill="#8d3c2b" stroke="none" opacity="0.5"/>
+    <!-- Head -->
+    <path d="M112 86 C108 58 130 40 156 44 C180 48 190 68 182 90 C174 108 156 116 138 112 C122 108 114 100 112 86 Z" fill="url(#apBody)"/>
+    <!-- Upper bill -->
+    <path d="M160 82 C206 82 256 86 290 98 C294 106 288 112 280 108 C240 116 198 114 160 106 C154 98 154 88 160 82 Z" fill="url(#apBeak)"/>
+    <path d="M172 94 C210 96 246 98 276 103" fill="none" stroke="#a9562a" stroke-width="3.500"/>
+    <!-- Hat -->
+    <path d="M88 56 C104 22 134 6 160 10 C188 14 206 32 212 56 C176 40 126 40 88 56 Z" fill="url(#apCoat)"/>
+    <path d="M88 56 C126 40 176 40 212 56 C210 64 204 64 198 62 C168 50 130 50 100 64 C92 66 88 64 88 56 Z" fill="url(#apGold)" stroke-width="4.500"/>
+    <circle cx="152" cy="28" r="12" fill="url(#apGold)" stroke-width="4"/><path d="M152 20 V37 M146 25 H158 M145 31 C147 38 157 38 159 31" fill="none" stroke-width="3"/>
+    <path d="M196 24 C214 8 232 10 236 20 C224 20 216 28 208 36 Z" fill="#c93f3c" stroke-width="4"/>
+  </g>
+  <!-- Unimpressed -->
+  <circle cx="152" cy="76" r="12" fill="#fff6da"/><circle cx="156" cy="78" r="6.500" fill="#23130f"/><circle cx="158.500" cy="75" r="2.300" fill="#fff"/>
+  <path d="M136 66 L168 70" stroke="#23130f" stroke-width="7" stroke-linecap="round"/>
+  <!-- Medal for bravery, awarded by himself -->
+  <path d="M176 220 l-5 14 l14 0 Z" fill="#c93f3c" stroke="#23130f" stroke-width="3"/><circle cx="178" cy="238" r="8" fill="url(#apGold)" stroke="#23130f" stroke-width="3.500"/>
+  <path d="M120 74 C124 60 134 54 146 53" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
+</svg>

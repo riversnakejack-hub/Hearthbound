@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { SPELL_MORPHS_BY_CLASS } from '../data/morphs';
 import { BRANCHES_BY_CLASS, getTalentsForClass } from '../data/talents';
 import { canAllocateTalent, getNextTalentPointLevel, getTalentLockReason } from '../sim/talents';
+import { getWaitingMorphs, isMorphUnlocked } from '../sim/morphs';
+import { HelpTip } from './HelpTip';
 import type { HeroHudSnapshot, SpellMorphChoice, SpellMorphSlot, TalentId } from '../sim/types';
 
 interface TalentPanelProps {
@@ -19,7 +21,9 @@ export function TalentPanel({
   onResetTalents,
   onSelectMorph,
 }: TalentPanelProps) {
-  const [tab, setTab] = useState<'talents' | 'morphs'>('talents');
+  const waiting = getWaitingMorphs(hud.classId, hud.level, hud.spellMorphs);
+  // Straight to what there is to do
+  const [tab, setTab] = useState<'talents' | 'morphs'>(waiting.length > 0 && hud.unspentTalents === 0 ? 'morphs' : 'talents');
   const branches = BRANCHES_BY_CLASS[hud.classId];
   const classTalents = getTalentsForClass(hud.classId);
   const morphGroups = SPELL_MORPHS_BY_CLASS[hud.classId];
@@ -71,9 +75,11 @@ export function TalentPanel({
           className={`hb-tab-btn ${tab === 'morphs' ? 'is-active' : ''}`}
           onClick={() => setTab('morphs')}
         >
-          Spell Morphs {hud.level >= 3 ? '✦' : '(Lv 3)'}
+          Spell Morphs {waiting.length > 0 ? `(${waiting.length} to choose)` : hud.level < morphGroups[0].unlockLevel ? `(Lv ${morphGroups[0].unlockLevel})` : ''}
         </button>
       </div>
+
+      <HelpTip topic={tab} />
 
       {tab === 'talents' ? (
         <div className="hb-talent-columns">
@@ -129,15 +135,15 @@ export function TalentPanel({
       ) : (
         <div className="hb-morph-list">
           {morphGroups.map((group) => {
-            const unlocked = hud.level >= group.unlockLevel;
+            const unlocked = isMorphUnlocked(group, hud.level, hud.spellMorphs);
             const activeChoice = hud.spellMorphs[group.slot];
             return (
-              <div key={group.slot} className={`hb-morph-group ${unlocked ? '' : 'is-locked'}`}>
+              <div key={group.slot} className={`hb-morph-group ${unlocked ? '' : 'is-locked'} ${unlocked && !activeChoice ? 'is-waiting' : ''}`}>
                 <div className="hb-morph-head">
                   <strong>
                     [{group.hotkey}] {group.spellLabel}
                   </strong>
-                  <span>{unlocked ? 'Rank II+ Active · Free Swap' : `Unlocks at Level ${group.unlockLevel}`}</span>
+                  <span>{unlocked ? (activeChoice ? 'Free to swap' : '✦ Choose one') : `Unlocks at Level ${group.unlockLevel}`}</span>
                 </div>
                 <div className="hb-morph-options">
                   {group.options.map((opt) => {

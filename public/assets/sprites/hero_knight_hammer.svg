@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 265" width="240" height="265">
+  <defs>
+    <linearGradient id="oakPlate" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8c6844"/>
+      <stop offset="55%" stop-color="#5e442c"/>
+      <stop offset="100%" stop-color="#3b2819"/>
+    </linearGradient>
+    <linearGradient id="steelTrim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#d8e0d5"/>
+      <stop offset="60%" stop-color="#8c998b"/>
+      <stop offset="100%" stop-color="#4f5950"/>
+    </linearGradient>
+    <linearGradient id="shieldWood" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7c5432"/>
+      <stop offset="100%" stop-color="#452b17"/>
+    </linearGradient>
+  </defs>
+
+  <g stroke="#241710" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Cozy Heavy Ironbark Warhammer (Right Side) -->
+    <line x1="186" y1="226" x2="196" y2="72" stroke="#5a3922" stroke-width="11"/>
+    <rect x="166" y="42" width="60" height="34" rx="8" fill="url(#steelTrim)"/>
+    <rect x="180" y="46" width="32" height="26" rx="4" fill="#d9a13b" stroke-width="3"/>
+    <circle cx="196" cy="59" r="5" fill="#fff2ad" stroke-width="2"/>
+
+    </g>
+</svg>

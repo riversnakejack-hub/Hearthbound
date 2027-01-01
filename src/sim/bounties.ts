@@ -5,7 +5,9 @@ import type {
   CampUpgradeId,
   CampUpgradeRanks,
   CodexState,
+  MobEntity,
   MobKind,
+  WorldTier,
 } from './types';
 
 export interface CampUpgradeDefinition {
@@ -13,8 +15,6 @@ export interface CampUpgradeDefinition {
   name: string;
   icon: string;
   maxRank: number;
-  baseCost: number;
-  costStep: number;
   description: (rank: number) => string;
 }
 
@@ -24,8 +24,6 @@ export const CAMP_UPGRADES: readonly CampUpgradeDefinition[] = [
     name: 'Lantern Owl Companion',
     icon: '🦉',
     maxRank: 3,
-    baseCost: 15,
-    costStep: 20,
     description: (r) =>
       r === 0
         ? 'Summons a cozy glowing Lantern Owl that orbits you, scoops nearby loot, and pecks foes!'
@@ -36,8 +34,6 @@ export const CAMP_UPGRADES: readonly CampUpgradeDefinition[] = [
     name: 'Copper Brew Kettle',
     icon: '🫖',
     maxRank: 3,
-    baseCost: 12,
-    costStep: 18,
     description: (r) => `Permanent +${(r || 1) * 8}% Magic Find & +${(r || 1) * 8}% XP across all classes.`,
   },
   {
@@ -45,8 +41,6 @@ export const CAMP_UPGRADES: readonly CampUpgradeDefinition[] = [
     name: 'Campfire Anvil',
     icon: '⚒️',
     maxRank: 3,
-    baseCost: 12,
-    costStep: 18,
     description: (r) => `Permanent +${(r || 1) * 4} Power & +${(r || 1) * 18} Max HP across all classes.`,
   },
   {
@@ -54,9 +48,42 @@ export const CAMP_UPGRADES: readonly CampUpgradeDefinition[] = [
     name: 'Trailblazer Signposts',
     icon: '🥾',
     maxRank: 3,
-    baseCost: 12,
-    costStep: 18,
     description: (r) => `Permanent +${(r || 1) * 6}% Move Speed & -${(r || 1) * 10}% Dodge Hop cooldown.`,
+  },
+  {
+    id: 'flask_rack',
+    name: 'Flask Rack',
+    icon: '🧪',
+    maxRank: 3,
+    description: (r) => `Hearth Flasks heal ${(r || 1) * 8}% more.`,
+  },
+  {
+    id: 'long_candles',
+    name: 'Beeswax Candles',
+    icon: '🕯️',
+    maxRank: 3,
+    description: (r) => `Blessings from wayside shrines last ${(r || 1) * 25}% longer.`,
+  },
+  {
+    id: 'glow_jar',
+    name: 'Glow Jar',
+    icon: '🫙',
+    maxRank: 3,
+    description: (r) => `Keep up to ${(r || 1) * 2} stacks of Lantern Glow when you fall.`,
+  },
+  {
+    id: 'tackle_box',
+    name: 'Barnaby’s Tackle Box',
+    icon: '🎣',
+    maxRank: 3,
+    description: (r) => `Every fishing spot gives ${r || 1} more bite${(r || 1) > 1 ? 's' : ''} on each run.`,
+  },
+  {
+    id: 'second_shelf',
+    name: 'Pemberton’s Second Shelf',
+    icon: '🧺',
+    maxRank: 2,
+    description: (r) => `The stall shows ${r || 1} more rare piece${(r || 1) > 1 ? 's' : ''} on each run.`,
   },
 ];
 
@@ -70,23 +97,35 @@ export function createDefaultCampUpgrades(): CampUpgradeRanks {
     wider_kettle: 0,
     reforged_anvil: 0,
     swift_trailboots: 0,
+    flask_rack: 0,
+    long_candles: 0,
+    glow_jar: 0,
+    tackle_box: 0,
+    second_shelf: 0,
   };
 }
 
-export function getCampUpgradeCost(id: CampUpgradeId, currentRank: number): number {
-  const def = CAMP_UPGRADE_MAP[id];
-  return def.baseCost + currentRank * def.costStep;
+/** In keepsakes: one, two, then three. */
+export const getCampUpgradeCost = (currentRank: number): number => currentRank + 1;
+
+/** What a beaten foe leaves for the camp. Only real bosses do: no roaming elites, ambushes or quest foes. */
+export function getKeepsakes(mob: Pick<MobEntity, 'tier' | 'wildRank' | 'eventId' | 'isSummon'>, worldTier: WorldTier): number {
+  if (mob.wildRank || mob.eventId || mob.isSummon || (mob.tier !== 'miniboss' && mob.tier !== 'actboss')) return 0;
+  return (mob.tier === 'actboss' ? 3 : 1) + (worldTier === 'heroic' ? 1 : 0);
 }
+
+/** Heroes from before keepsakes existed have earned a few already. */
+export const getWelcomeKeepsakes = (bossKills: number): number => Math.min(6, bossKills);
 
 export function canBuyCampUpgrade(
   id: CampUpgradeId,
   ranks: CampUpgradeRanks,
-  dust: number,
+  keepsakes: number,
 ): boolean {
   const def = CAMP_UPGRADE_MAP[id];
   const current = ranks[id] ?? 0;
   if (current >= def.maxRank) return false;
-  return dust >= getCampUpgradeCost(id, current);
+  return keepsakes >= getCampUpgradeCost(current);
 }
 
 interface BountyTemplate {
@@ -235,6 +274,16 @@ export function recordCodexKill(codex: CodexState, kind: MobKind): CodexState {
   };
 }
 
+export function recordNamedElite(codex: CodexState, eliteId: string): CodexState {
+  const met = codex.namedElites ?? [];
+  return met.includes(eliteId) ? codex : { ...codex, namedElites: [...met, eliteId] };
+}
+
+export function recordRelic(codex: CodexState, name: string): { codex: CodexState; isNew: boolean } {
+  const found = codex.foundRelics ?? [];
+  return found.includes(name) ? { codex, isNew: false } : { codex: { ...codex, foundRelics: [...found, name] }, isNew: true };
+}
+
 export function recordCodexEpic(codex: CodexState, itemName: string): { codex: CodexState; isNew: boolean } {
   if (codex.discoveredEpics.includes(itemName)) return { codex, isNew: false };
   return {
@@ -245,107 +294,3 @@ export function recordCodexEpic(codex: CodexState, itemName: string): { codex: C
     isNew: true,
   };
 }
-
-export const BESTIARY_ENTRIES: ReadonlyArray<{ kind: MobKind; name: string; lore: string }> = [
-  {
-    kind: 'moss_slime',
-    name: 'Mossy & Dewcap Slimes',
-    lore: 'Bouncy woodland jellies that grow tiny lantern-mushrooms on their heads after rain.',
-  },
-  {
-    kind: 'lantern_wisp',
-    name: 'Lantern & Astral Wisps',
-    lore: 'Shy twilight spirits that borrow spare brass lanterns from sleepy travelers.',
-  },
-  {
-    kind: 'bramble_boar',
-    name: 'Bramble & Tuskroot Boars',
-    lore: 'Grumpy berry-loving hogs tangled in mossy vines; surprisingly polite around campfires.',
-  },
-  {
-    kind: 'pine_viper',
-    name: 'Pine & Mossfang Vipers',
-    lore: 'Sly emerald serpents patrolling the Causeway. Keep your slot-4 cleanse ready!',
-  },
-  {
-    kind: 'elder_bramble_slime',
-    name: '★ Elder Bramble Slime',
-    lore: 'A century-old moss jelly guarding the first Hearth Shard. Falls to pieces under pressure, then pulls himself together.',
-  },
-  {
-    kind: 'thornback_matriarch',
-    name: '★ Thornback Matriarch',
-    lore: 'Enormous briar-crowned boar queen guarding the second Hearth Shard to Marcus’s Den.',
-  },
-  {
-    kind: 'grumble_bear',
-    name: '★ Old Grumblepaw',
-    lore: 'Hibernates in the Mossy Burrow, whatever the season. Runs fast, thinks slowly, and loses to pillars.',
-  },
-  {
-    kind: 'honey_badger',
-    name: '★ Honey Badger',
-    lore: 'Sleeps beneath the Serpent Gate with her two cubs. Has never once been sorry about anything.',
-  },
-  {
-    kind: 'hollow_stalker',
-    name: '★ Hollow Lantern Stalker',
-    lore: 'Secret spectral wisp lurking north of the Outskirts; fires triple lantern volleys and guards the Eclipse Band.',
-  },
-  {
-    kind: 'marcus_rattlesnake',
-    name: '☠ Marcus De Rattlesnake',
-    lore: 'Self-proclaimed crowned monarch of Act 1. Rattles at earsplitting volume when offended.',
-  },
-  // Act 2: Sunken Lantern Ruins
-  {
-    kind: 'moss_golem',
-    name: 'Moss & Sunken Golems',
-    lore: 'Ancient masonry guardians roused by the submerged cathedral bell.',
-  },
-  {
-    kind: 'ruin_sprite',
-    name: 'Ruin & Ink-Lantern Sprites',
-    lore: 'Mischievous lantern wisps that blink out of reach when cornered.',
-  },
-  {
-    kind: 'amber_bog_toad',
-    name: 'Amber Bog Toads',
-    lore: 'Glow-bellied swamp hoppers that coat marsh stones in sticky amber sap.',
-  },
-  {
-    kind: 'lantern_leech',
-    name: 'Lantern Leeches',
-    lore: 'Fast bioluminescent marsh swarmers drawn to warm campfire magic.',
-  },
-  {
-    kind: 'tide_clock_automaton',
-    name: 'Tide-Clock Automatons',
-    lore: 'Bronze gear-knights built to patrol the cisterns and aqueduct arches.',
-  },
-  {
-    kind: 'clockwork_mosskeeper',
-    name: '★ Clockwork Mosskeeper',
-    lore: 'Armored brass titan guarding Bell Seal 1. Lure him over erupting steam valves to overheat his plating!',
-  },
-  {
-    kind: 'mire_lantern_frog',
-    name: '★ Mire-Lantern Frog',
-    lore: 'Giant bog monarch guarding Bell Seal 2 with a long snapping tongue and booming croak waves.',
-  },
-  {
-    kind: 'archivist_veyra',
-    name: '★ Archivist Wraith Veyra',
-    lore: 'Keeper of the Drowned Scriptorium. Among her mirror copies, only the real Veyra holds an unlit bronze lantern.',
-  },
-  {
-    kind: 'gilded_dredge_crab',
-    name: '★ Gilded Dredge-Crab',
-    lore: 'Treasure-hoarding leviathan hidden behind the dual Floodgates in the Barnacle Vault.',
-  },
-  {
-    kind: 'bellkeeper_sentinel',
-    name: '☠ Bellkeeper Sentinel',
-    lore: 'Towering bronze cathedral sentinel beneath the Sunken Belfry whose tolls shook all of Misty Pinewood.',
-  },
-];

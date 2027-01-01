@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { getSlamWarnSec, getTollArrivalSec } from './act2Bosses';
 import { ACT2_INTERIOR_AREAS } from './act2Dungeons';
-import { COG, getFrogFlop, getScuttleSpec, planCogBurst, planInkTrails, planScuttle, type GroundSpot } from './act2Moves';
+import { COG, getFrogFlop, getScuttleSpec, planCogBurst, planInkTrails, planPages, planScuttle, type GroundSpot } from './act2Moves';
 import { BEAR_RUSH, isInRushPath } from './bear';
 import { aimCharge, getMobMovement, stepCharge } from './encounters';
 import { getStaggerSec, WORLD_TIERS } from './difficulty';
@@ -58,6 +59,27 @@ describe.each(TIERS)('Act 2 mini-boss second moves on %s', (tier) => {
     }
     const flop = getFrogFlop(tier);
     expect((flop.windupSec + flop.dashSec) * HERO_SPEED).toBeGreaterThan(flop.radius * 1.4);
+  });
+});
+
+describe('Flying Pages', () => {
+  const hero = { x: ORIGIN.x + 250, y: ORIGIN.y };
+  const walk = { x: 0, y: HERO_SPEED };
+  it('aims straight at the hero on Cozy and ahead of a walking one above it', () => {
+    expect(planPages(ORIGIN, hero, walk, 'cozy', 1)[1]).toBeCloseTo(0);
+    const adventurer = planPages(ORIGIN, hero, walk, 'adventurer', 1)[1];
+    expect(adventurer).toBeGreaterThan(0.3);
+    expect(planPages(ORIGIN, hero, walk, 'heroic', 1)[1]).toBeGreaterThan(adventurer);
+    expect(planPages(ORIGIN, hero, { x: 0, y: 0 }, 'heroic', 1)[1]).toBeCloseTo(0);
+  });
+  it('sends every third cast out as a ring that misses a hero who stands still, and never on Cozy', () => {
+    for (const cast of [1, 2, 3]) expect(planPages(ORIGIN, hero, walk, 'cozy', cast)).toHaveLength(3);
+    for (const tier of ['adventurer', 'heroic'] as const) {
+      const ring = planPages(ORIGIN, hero, { x: 0, y: 0 }, tier, 3);
+      expect(ring.length).toBeGreaterThan(8);
+      // A page hits within 24 pixels
+      expect(Math.min(...ring.map((a) => Math.abs(Math.sin(a) * 250)))).toBeGreaterThan(24);
+    }
   });
 });
 
@@ -124,5 +146,19 @@ describe('Staggering a boss', () => {
     expect(WORLD_TIERS.adventurer.bossBraceSec).toBeGreaterThan(bashCooldown);
     // Slowest boss: one full wait, then the move itself
     expect(WORLD_TIERS.heroic.bossBraceSec).toBeGreaterThan(5.6 * WORLD_TIERS.heroic.bossTempo + 1);
+  });
+});
+
+describe('Bell Toll and Clapper Slam together', () => {
+  const hopBackSec = 1.05;
+  const hopSafeSec = 0.28;
+  it.each(TIERS)('can always be cleared on %s: with one hop, or with a second one', (tier) => {
+    for (const rings of [1, 2]) {
+      for (let d = 60; d <= 520; d += 10) {
+        const between = getSlamWarnSec(d, tier, rings) - getTollArrivalSec(d, tier, rings);
+        expect(getSlamWarnSec(d, tier, rings)).toBeGreaterThanOrEqual(1.4);
+        expect(between < hopSafeSec / 2 || between > hopBackSec, `${d} away, ${rings} rings`).toBe(true);
+      }
+    }
   });
 });

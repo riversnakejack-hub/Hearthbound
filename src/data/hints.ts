@@ -1,0 +1,77 @@
+/**
+ * First-time hints. Each shows once, the first time its thing is near ("place") or true ("moment").
+ * Earlier in the list wins when two are due, so what can hurt the hero comes first.
+ */
+export interface HintDef {
+  id: string;
+  icon: string;
+  title: string;
+  text: string;
+  /** How close the hero must be. Only for things that stand somewhere. */
+  range?: number;
+  /** May interrupt a fight. Everything else waits until things are calm. */
+  urgent?: boolean;
+}
+
+export const HINTS = [
+  // In a fight
+  { id: 'ground_mark', icon: '⚠️', title: 'Get out of the circle', text: 'A mark on the ground shows where a hit will land. Walk out of it, or press Space to hop clear.', urgent: true },
+  { id: 'low_health', icon: '🧪', title: 'Running low', text: 'Press Q to drink from your Hearth Flask. Every 3 foes you beat refill one charge, and the campfire refills them all.', urgent: true },
+  { id: 'mimic', icon: '🦷', title: 'That chest has teeth', text: 'Step out of its leap. While its tongue is stuck it cannot move and takes extra damage.', urgent: true },
+  { id: 'first_foe', icon: '⚔️', title: 'Your first fight', text: 'Press 1 to 5 to cast. Your spells go for the nearest foe, and Tab picks the next one.', range: 330, urgent: true },
+
+  // Getting started
+  { id: 'moving', icon: '👣', title: 'Welcome to the wood', text: 'Move with W A S D, or hold the right mouse button. Space hops. The gold box on the right always says what to do next.' },
+  { id: 'rowan', icon: '🫖', title: 'Kettle-Keeper Rowan', text: 'Press E to talk. Rowan hands out quests, sells mystery relics for Dust, and sets how hard the world is.', range: 210 },
+  { id: 'dummy', icon: '🎯', title: 'Training dummy', text: 'It never hits back. Try your spells on it and watch the damage counter on the left.', range: 150 },
+  { id: 'vault', icon: '📦', title: 'Campfire Vault', text: 'Press E to store up to 48 items. What you put here is never salvaged or lost.', range: 130 },
+  { id: 'orin', icon: '⚒️', title: 'Tinker-Smith Orin', text: 'Press E to make the gear you wear stronger, and to set runes into it. It costs Dust and Sunken Brass, and never fails.', range: 190 },
+
+  // Out in the world
+  { id: 'lantern', icon: '🏮', title: 'Road lantern', text: 'Walk past a dark lantern to light it. Lit ones show which paths you have already taken on this run.', range: 250 },
+  { id: 'waystone', icon: '✦', title: 'Waystone', text: 'Walk up to it to light it. Then press T, from anywhere, to travel between lit stones. H always takes you home.', range: 300 },
+  { id: 'shrine_waves', icon: '🔥', title: 'An old shrine', text: 'Step up to it only when you are ready: two waves of foes come at once. Beat them all for a good reward.', range: 330 },
+  { id: 'wayside_shrine', icon: '🙏', title: 'Wayside shrine', text: 'Touch it for a blessing. Most last about a minute, so touch it when there is something to fight.', range: 280 },
+  { id: 'merchant', icon: '🛒', title: 'Somebody needs help', text: 'A merchant is being robbed. Drive the robbers off for a thank-you gift. Afterwards the merchant has relics to sell.', range: 520 },
+  { id: 'thief', icon: '🦝', title: 'Lantern Thief', text: 'It runs, but it stops to giggle. Catch it before it slips away and it drops what it stole.', range: 480 },
+  { id: 'herb', icon: '🌿', title: 'Dewleaf', text: 'Walk over it to pick it. It heals you right away and gives a little Dust.', range: 170 },
+  { id: 'chest', icon: '🧰', title: 'A chest', text: 'Walk up to open it. The light shows the colour of the best thing inside.', range: 220 },
+  { id: 'chest_locked', icon: '🔑', title: 'A locked chest', text: 'Brass chests need a 🔑 from named elites or finished quests. Royal ones need a 👑, which act bosses always have.', range: 240 },
+  { id: 'chest_cursed', icon: '☠️', title: 'Cursed chest', text: 'Always holds something rare or better, but opening it springs an ambush. Fill your flask first.', range: 270 },
+  { id: 'named_elite', icon: '★', title: 'A named elite', text: 'Much tougher than the rest, with tricks listed under its name. It always drops something good, and it is fine to walk around it.', range: 430 },
+  { id: 'champions', icon: '✦', title: 'Champions', text: 'A blue name means a stronger foe that hunts with friends. They drop more than ordinary ones.', range: 380 },
+  { id: 'portal', icon: '🌀', title: 'A way down', text: 'Press E to go in. Dungeons end in a boss. If you leave, the foes you beat stay beaten.', range: 210 },
+  { id: 'locked_portal', icon: '🔒', title: 'Not open yet', text: 'Stand close to see what it is waiting for. The gold box on the right keeps count.', range: 210 },
+  { id: 'gate', icon: '🚪', title: 'The sealed gate', text: 'The act boss is behind it. It opens once you have beaten the dungeon bosses and enough foes on this run.', range: 340 },
+  { id: 'floodgate', icon: '⚙️', title: 'Floodgate', text: 'Press E to turn the wheel. Two of them drain the way to a hidden vault.', range: 240 },
+  { id: 'water', icon: '💧', title: 'Shallow water', text: 'Wading slows you down. Hopping does not, so hop across when something is after you.' },
+  { id: 'trap', icon: '💨', title: 'Watch the floor', text: 'These burst on a steady beat. Wait for the burst, then walk over.', range: 210 },
+  { id: 'door', icon: '🗝️', title: 'A shut door', text: 'One foe down here carries the key, and another door opens with the stone plates. The gold box tells you which is next.', range: 260 },
+  { id: 'plates', icon: '🔔', title: 'Stone plates', text: 'Walk onto a plate to press it. The sign nearby says how this puzzle works, and a wrong step costs nothing.', range: 230 },
+  { id: 'cook', icon: '🍲', title: 'Hattie, the camp cook', text: 'Press E to have fish cooked into a meal. One meal at a time, and its bonus lasts until your next New Run.', range: 170 },
+  { id: 'fishing', icon: '🎣', title: 'A fishing spot', text: 'Press E to cast. Ignore the small dips, and press E again when the float goes under. Every spot gives three bites per run.', range: 200 },
+  { id: 'hunt_board', icon: '📌', title: 'The Hunt Board', text: 'Press E to choose one named elite as Wanted. It gets tougher, and pays Dust and a brass key on top of what it drops.', range: 150 },
+  { id: 'stall', icon: '🧺', title: 'Pemberton’s stall', text: 'Press E to see three rare pieces and a chest key, for Dust. He brings new ones on every New Run.', range: 150 },
+  { id: 'treasure_spot', icon: '⛏️', title: 'X marks the spot', text: 'Stand on the X and press E to dig. Somebody else may have had the same map.', range: 260 },
+
+  // Things that just happened
+  { id: 'loot', icon: '🎁', title: 'Something dropped', text: 'Walk over loot to pick it up. Its colour shows how rare it is: white, green, blue, then purple.', range: 200 },
+  { id: 'upgrade', icon: '▲', title: 'Better gear', text: 'You are carrying something better than what you wear. Press C, then click it to put it on.' },
+  { id: 'talent', icon: '🌟', title: 'A talent point', text: 'Press N to spend it. Every choice can be undone for free.' },
+  { id: 'morph', icon: '✨', title: 'A spell can change', text: 'Press N and look for the ✦. Each morph gives one spell a new form, and swapping is free.' },
+  { id: 'glow', icon: '🏮', title: 'Lantern Glow', text: 'Every foe you beat adds to your Glow, which brings more experience and better drops. Falling in a fight puts it out.' },
+  { id: 'dust', icon: '✨', title: 'Hearth Dust', text: 'You have enough for something nice. Spend it on relics at Rowan’s (R) or on enchanting your gear (C).' },
+  { id: 'keepsake', icon: '🎗️', title: 'A boss’s keepsake', text: 'Press B and open Upgrades to make your camp better, for good and for every class. Only bosses leave these.' },
+  { id: 'bounty', icon: '📜', title: 'Bounty done', text: 'Press B to claim your Dust and experience. A new bounty takes its place.' },
+  { id: 'collectible', icon: '✦', title: 'A special find', text: 'Teal pieces belong to a set and help more the more you wear. Amber ones change how one spell works. Press C to read it.' },
+  { id: 'key', icon: '🔑', title: 'A chest key', text: 'It opens one locked chest of its kind. Keys stay with you between runs.' },
+  { id: 'map', icon: '🗺️', title: 'A treasure map', text: 'A red X is on your map now. Press C to read the clue again.' },
+  { id: 'rune', icon: '🔮', title: 'A rune', text: 'Orin can set it into a weapon, chest piece or trinket. Some runes do more when worn in pairs.' },
+  { id: 'blessing', icon: '🌠', title: 'Blessed', text: 'The timer shows how long it lasts. Go and find something to fight.' },
+  { id: 'kettle', icon: '☕', title: 'The kettle', text: 'The four cups on the left change the weather and give a small bonus. Switch whenever you like.' },
+  { id: 'run_clear', icon: '↻', title: 'A quiet wood', text: 'Most foes are gone. “New Run” under the map brings them all back in new places. You keep everything.' },
+] as const satisfies readonly HintDef[];
+
+export type HintId = (typeof HINTS)[number]['id'];
+
+export const HINT_MAP = Object.fromEntries(HINTS.map((h) => [h.id, h])) as Record<HintId, HintDef>;

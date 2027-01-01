@@ -11,7 +11,7 @@ export interface SpellMorphGroup {
   hotkey: '2' | '3' | '5';
   spellLabel: string;
   unlockLevel: number;
-  options: [SpellMorphOption, SpellMorphOption];
+  options: readonly SpellMorphOption[];
 }
 
 export const SPELL_MORPHS_BY_CLASS: Record<ClassId, readonly SpellMorphGroup[]> = {
@@ -30,20 +30,21 @@ export const SPELL_MORPHS_BY_CLASS: Record<ClassId, readonly SpellMorphGroup[]> 
       slot: 'slot3',
       hotkey: '3',
       spellLabel: 'Briar Nova Morph',
-      unlockLevel: 3,
+      unlockLevel: 5,
       options: [
         { choice: 'a', name: 'Mending Meadow', description: 'Restores 7 warm HP for each enemy hit by Briar Nova.' },
-        { choice: 'b', name: 'Wild Overgrowth', description: '+45px radius and +18% Briar Nova damage.' },
+        { choice: 'b', name: 'Wild Overgrowth', description: 'Reaches 5 paces wider, and +18% Briar Nova damage.' },
       ],
     },
     {
       slot: 'slot5',
       hotkey: '5',
       spellLabel: 'Starlight Lance Morph',
-      unlockLevel: 3,
+      unlockLevel: 8,
       options: [
         { choice: 'a', name: 'Quickened Beam', description: '-22% Starlight Lance cooldown for rapid Lantern Marks.' },
         { choice: 'b', name: 'Prismatic Finale', description: '+30% Starlight Lance damage & wider piercing beam.' },
+        { choice: 'c', name: 'Scattered Stars', description: 'Splits into a fan of three beams. Each foe takes 85% damage, but far fewer get away.' },
       ],
     },
   ],
@@ -62,17 +63,18 @@ export const SPELL_MORPHS_BY_CLASS: Record<ClassId, readonly SpellMorphGroup[]> 
       slot: 'slot3',
       hotkey: '3',
       spellLabel: 'Kindle Ring Morph',
-      unlockLevel: 3,
+      unlockLevel: 5,
       options: [
         { choice: 'a', name: 'Cinder Leech', description: 'Heals 7 HP for every enemy caught in Kindle Ring.' },
-        { choice: 'b', name: 'Wildfire Ring', description: '+45px blast radius and +18% Kindle Ring damage.' },
+        { choice: 'b', name: 'Wildfire Ring', description: 'Burns 5 paces wider, and +18% Kindle Ring damage.' },
+        { choice: 'c', name: 'Hearth Moat', description: 'Burns around you, needs no target, deals +10% damage and shoves ordinary foes back.' },
       ],
     },
     {
       slot: 'slot5',
       hotkey: '5',
       spellLabel: 'Phoenix Mortar Morph',
-      unlockLevel: 3,
+      unlockLevel: 8,
       options: [
         { choice: 'a', name: 'Rapid Barrage', description: '-22% Phoenix Mortar cooldown for frequent meteor storms.' },
         { choice: 'b', name: 'Supernova Patch', description: '+30% impact damage & larger Burning Hearth Patch.' },
@@ -94,20 +96,21 @@ export const SPELL_MORPHS_BY_CLASS: Record<ClassId, readonly SpellMorphGroup[]> 
       slot: 'slot3',
       hotkey: '3',
       spellLabel: 'Thorn Whirlwind Morph',
-      unlockLevel: 3,
+      unlockLevel: 5,
       options: [
         { choice: 'a', name: 'Siphoning Thorns', description: 'Restores 7 HP for every enemy sliced by Thorn Whirlwind.' },
-        { choice: 'b', name: 'Oak Tempest', description: '+45px spin radius and +18% Thorn Whirlwind damage.' },
+        { choice: 'b', name: 'Oak Tempest', description: 'Spins 5 paces wider, and +18% Thorn Whirlwind damage.' },
       ],
     },
     {
       slot: 'slot5',
       hotkey: '5',
       spellLabel: 'Bastion Slam Morph',
-      unlockLevel: 3,
+      unlockLevel: 8,
       options: [
         { choice: 'a', name: 'Relentless Slam', description: '-22% Bastion Slam cooldown.' },
-        { choice: 'b', name: 'Seismic Finale', description: '+30% Bastion Slam damage & +45px shockwave radius.' },
+        { choice: 'b', name: 'Seismic Finale', description: '+30% Bastion Slam damage, and the shockwave goes 5 paces further.' },
+        { choice: 'c', name: 'The Long Crack', description: 'The ground splits in a straight line 39 paces toward your target for +35% damage, but not behind you.' },
       ],
     },
   ],

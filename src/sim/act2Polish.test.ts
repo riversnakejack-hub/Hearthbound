@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createAllAreaStates, getActRunMobs } from '../render/areaRuntime';
+import { createActRun, createAllAreaStates, getActRunMobs } from '../render/areaRuntime';
 import { SPELL_MAP } from '../data/spells';
 import { ACT2_BOSS_DAMAGE, createVeyraIllusions, getBossMelee } from './act2Bosses';
 import { ACT2_INTERIOR_AREAS } from './act2Dungeons';
@@ -13,11 +13,11 @@ import {
 } from './act2World';
 import { createInitialBounties, replaceClaimedBounty } from './bounties';
 import { getKillXp } from './combat';
-import { rollMysteryRelic, scaleMobForWorldTier } from './difficulty';
+import { ACT2_FIRST_LEVEL, getAct2BossPause, rollMysteryRelic, scaleMobForWorldTier } from './difficulty';
 import { INTERIOR_AREAS } from './dungeons';
 import { createRng } from './rng';
 import { applyRunSnapshot, captureRunSnapshot, sanitizeRunSnapshot } from './runSnapshot';
-import type { MobEntity, Vec2 } from './types';
+import type { MobEntity, Vec2, WorldTier } from './types';
 import { getUltimateDamageMult } from './ultimates';
 import { createAct1RoadLanterns } from './world';
 
@@ -38,13 +38,13 @@ describe('Act 2 runs survive a reload', () => {
     const areas = createAllAreaStates(flags.heroLevel, flags.worldTier, createRng(flags.seed));
     const lanterns = createAct2RoadLanterns();
     const act2Areas = Object.values(areas).filter((a) => a.id === 'act2_overworld' || a.id in ACT2_INTERIOR_AREAS);
-    expect(act2Areas).toHaveLength(6);
+    expect(act2Areas).toHaveLength(7);
     for (const area of act2Areas) {
       area.mobs.filter((m) => !m.isDummy).slice(0, 2).forEach((m) => (m.alive = false));
       area.herbs[0].available = false;
       if (area.chests[0]) area.chests[0].opened = true;
     }
-    const slayed = ['clockwork-mosskeeper', 'mire-lantern-frog', 'archivist-veyra'];
+    const slayed = ['clockwork-mosskeeper', 'mire-lantern-frog', 'archivist-veyra', 'admiral-billowbeak'];
     for (const m of getActRunMobs(areas, 2)) if (slayed.includes(m.id)) m.alive = false;
     lanterns[3].lit = true;
     const item = rollMysteryRelic({
@@ -180,5 +180,33 @@ describe('Act 2 leftovers', () => {
     expect(kindsFor(2)).not.toContain('defeat_marcus');
     expect(kindsFor(1)).toContain('defeat_marcus');
     expect(kindsFor(1)).not.toContain('defeat_bellkeeper');
+  });
+});
+
+describe('how sturdy Act 2 is', () => {
+  const TIERS = ['cozy', 'adventurer', 'heroic'] as const;
+
+  it('leaves every Act 1 foe as it was', () => {
+    for (const area of Object.values(createActRun(1, 1, 'cozy', 5).areas))
+      for (const m of area?.mobs ?? []) if (!m.isDummy) expect(m.nativeLevel ?? m.level, m.name).toBeLessThan(ACT2_FIRST_LEVEL);
+  });
+
+  it('gives its regular foes the health to get a turn, and keeps bosses well above them', () => {
+    const golem = createAct2WorldMobs().find((m) => m.id === 'a2-golem-1')!;
+    for (const tier of TIERS) {
+      const at13 = scaleMobForWorldTier(golem, 13, tier, () => 1);
+      expect(at13.maxHp, tier).toBeGreaterThan(golem.maxHp * 2);
+      const boss = scaleMobForWorldTier({ ...golem, isElite: true, tier: 'miniboss', maxHp: 7000 }, 13, tier, () => 1);
+      expect(boss.maxHp / at13.maxHp, tier).toBeGreaterThan(5);
+    }
+  });
+
+  it('hurries bosses on harder tiers, most of all near the end', () => {
+    const pause = (hp: number, tier: WorldTier) => getAct2BossPause({ hp, maxHp: 100 }, 5, tier);
+    expect(pause(10, 'cozy')).toBe(pause(100, 'cozy'));
+    for (const tier of ['adventurer', 'heroic'] as const) expect(pause(10, tier)).toBeLessThan(pause(100, tier));
+    expect(pause(100, 'adventurer')).toBeLessThan(pause(100, 'cozy'));
+    // Never so fast that one warning runs into the next
+    for (const tier of TIERS) expect(pause(10, tier)).toBeGreaterThan(2.2);
   });
 });

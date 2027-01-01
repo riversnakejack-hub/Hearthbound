@@ -1,10 +1,10 @@
 import { HONEY_BADGER_ID } from './badger';
-import type { Act1QuestState, MobEntity } from './types';
+import type { Act1QuestState, ActId, MobEntity } from './types';
 
 export const BRAMBLE_MINIBOSS_IDS = ['elder-moss-slime', 'thornback-matriarch'] as const;
 
 /** Regular foes to defeat each run, anywhere in Act 1, before the Serpent Gate opens (besides both shards). */
-export const GATE_REQUIRED_KILLS = 20;
+export const GATE_REQUIRED_KILLS = 30;
 
 export function computeAct1QuestState(params: {
   waystoneLit: boolean;
@@ -20,8 +20,10 @@ export function computeAct1QuestState(params: {
   const marcusDefeated = marcus ? !marcus.alive : false;
   const slain = mobs.filter((m) => m.tier === 'normal' && !m.isDummy && !m.isSummon && !m.alive).length;
   const gateKills = Math.min(slain, GATE_REQUIRED_KILLS);
-  const gateReady = miniBossesSlain >= BRAMBLE_MINIBOSS_IDS.length && gateKills >= GATE_REQUIRED_KILLS;
   const badger = mobs.find((m) => m.id === HONEY_BADGER_ID);
+  // She only wakes for a hero who has earned passage, so a beaten badger means the gate was already won
+  const gateReady =
+    badger?.alive === false || (miniBossesSlain >= BRAMBLE_MINIBOSS_IDS.length && gateKills >= GATE_REQUIRED_KILLS);
   const gateUnsealed = gateReady && !badger?.alive;
   const gate = { gateReady, gateKills, gateKillsRequired: GATE_REQUIRED_KILLS };
 
@@ -84,13 +86,14 @@ export function computeAct1QuestState(params: {
   };
 }
 
-/** What still holds the Serpent Gate shut, in the player's words. */
+/** What still holds the act's gate shut, in the player's words. */
 export function describeGateNeeds(
   quest: Pick<Act1QuestState, 'miniBossesSlain' | 'miniBossesRequired' | 'gateKills' | 'gateKillsRequired'>,
+  act: ActId = 1,
 ): string {
   const needs: string[] = [];
   if (quest.miniBossesSlain < quest.miniBossesRequired) {
-    needs.push(`claim both Hearth Shards (${quest.miniBossesSlain}/${quest.miniBossesRequired})`);
+    needs.push(`claim ${act === 2 ? 'all three Bell Seals' : 'both Hearth Shards'} (${quest.miniBossesSlain}/${quest.miniBossesRequired})`);
   }
   if (quest.gateKills < quest.gateKillsRequired) {
     needs.push(`defeat more foes (${quest.gateKills}/${quest.gateKillsRequired})`);

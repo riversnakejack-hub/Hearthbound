@@ -1,8 +1,13 @@
 import { useEffect, useRef } from 'react';
+import { HintSwitch } from './HintSwitch';
 import { SoundControls, type SoundControlsProps } from './SoundControls';
 
 interface PauseMenuProps extends SoundControlsProps {
   onResume: () => void;
+  hintsOn: boolean;
+  hintsSeen: number;
+  onSetHints: (on: boolean) => void;
+  onRestartHints: () => void;
 }
 
 const CONTROLS: ReadonlyArray<readonly [string, string]> = [
@@ -19,7 +24,7 @@ const CONTROLS: ReadonlyArray<readonly [string, string]> = [
 ];
 
 /** A native modal dialog, so nothing behind it can be clicked or tabbed to while the game is frozen. */
-export function PauseMenu({ onResume, ...sound }: PauseMenuProps) {
+export function PauseMenu({ onResume, hintsOn, hintsSeen, onSetHints, onRestartHints, ...sound }: PauseMenuProps) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (ref.current && !ref.current.open) ref.current.showModal();
@@ -35,6 +40,10 @@ export function PauseMenu({ onResume, ...sound }: PauseMenuProps) {
       <section aria-label="Sound">
         <h3>Sound</h3>
         <SoundControls {...sound} />
+      </section>
+      <section aria-label="Hints">
+        <h3>Hints</h3>
+        <HintSwitch on={hintsOn} seen={hintsSeen} onChange={onSetHints} onRestart={onRestartHints} />
       </section>
       <section aria-label="Controls">
         <h3>Controls</h3>

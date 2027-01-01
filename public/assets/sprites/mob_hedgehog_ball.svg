@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" width="220" height="220">
+  <defs><radialGradient id="hbQ" cx="38%" cy="32%" r="75%"><stop offset="0%" stop-color="#b98a5a"/><stop offset="100%" stop-color="#452b1e"/></radialGradient></defs>
+  <g stroke="#26160e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M110 24 L124 48 L148 32 L150 60 L180 58 L170 84 L198 94 L178 114 L196 138 L168 142 L172 172 L144 166 L134 194 L112 174 L90 194 L80 166 L50 172 L54 142 L26 138 L42 114 L22 94 L50 84 L40 58 L70 60 L72 32 L96 48 Z" fill="url(#hbQ)"/>
+    <path d="M110 66 L110 84 M142 78 L130 92 M154 112 L136 112 M142 144 L130 130 M110 156 L110 138 M78 144 L90 130 M66 112 L84 112 M78 78 L90 92" fill="none" stroke="#dcb27c" stroke-width="4.500"/>
+    <path d="M96 108 C104 98 122 100 126 112 C124 122 106 126 98 118 Z" fill="#f0d5aa" stroke-width="4"/>
+  </g>
+  <path d="M104 111 C107 107 112 107 115 111" fill="none" stroke="#26160e" stroke-width="3.500" stroke-linecap="round"/>
+  <circle cx="125" cy="113" r="4" fill="#26160e"/>
+  <g stroke="#26160e" stroke-width="3.500"><path d="M62 62 C54 52 60 42 68 40 C77 44 79 55 72 63 Z" fill="#b06ad0"/><path d="M154 158 C146 148 152 138 160 136 C169 140 171 151 164 159 Z" fill="#c987e2"/></g>
+</svg>

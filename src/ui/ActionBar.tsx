@@ -1,7 +1,9 @@
-import { RARITY_META } from '../data/items';
 import { SPELL_MORPHS_BY_CLASS } from '../data/morphs';
+import { getActiveMorph } from '../sim/morphs';
+import { toPaces } from '../sim/twists';
 import { getSpellsForClass } from '../data/spells';
 import { applyHasteToCooldown, getSpellRankSpec } from '../sim/combat';
+import { getItemLook, getLookClass, isCollectible } from '../sim/relics';
 import { evaluateItemUpgrade } from '../sim/stats';
 import type { HeroHudSnapshot, SpellId, SpellMorphSlot } from '../sim/types';
 
@@ -34,16 +36,16 @@ export function ActionBar({ hud, onCast, onTabTarget, onUseFlask, onInteract }: 
       {hud.recentLootBanner && (() => {
         const lootItem = hud.recentLootBanner.item;
         const equipped = hud.equipped[lootItem.slot];
-        const up = equipped?.id !== lootItem.id ? evaluateItemUpgrade(lootItem, equipped, hud.classId) : null;
+        const up = equipped?.id !== lootItem.id ? evaluateItemUpgrade(lootItem, equipped, hud.classId, hud.equipped) : null;
         return (
           <div
-            className={`hb-loot-toast rarity-${lootItem.rarity}`}
-            style={{ borderColor: RARITY_META[lootItem.rarity].color }}
+            className={`hb-loot-toast rarity-${lootItem.rarity} ${getLookClass(lootItem)}`}
+            style={{ borderColor: getItemLook(lootItem).color }}
           >
             <img src={lootItem.icon} alt="" />
             <div>
-              <strong style={{ color: RARITY_META[lootItem.rarity].color }}>
-                {lootItem.rarity === 'epic' ? '★ EPIC DROP: ' : ''}
+              <strong style={{ color: getItemLook(lootItem).color }}>
+                {lootItem.rarity === 'epic' ? '★ EPIC DROP: ' : isCollectible(lootItem) ? `✦ ${getItemLook(lootItem).label.toUpperCase()}: ` : ''}
                 {lootItem.name}
                 {up && up.verdict === 'upgrade' && (
                   <span className="hb-toast-up-tag">
@@ -107,7 +109,7 @@ export function ActionBar({ hud, onCast, onTabTarget, onUseFlask, onInteract }: 
           const spec = getSpellRankSpec(spell, rank);
           const morphSlot: SpellMorphSlot | null =
             spell.hotkey === '2' ? 'slot2' : spell.hotkey === '3' ? 'slot3' : spell.hotkey === '5' ? 'slot5' : null;
-          const activeChoice = morphSlot && hud.level >= 3 ? hud.spellMorphs[morphSlot] : undefined;
+          const activeChoice = morphSlot ? getActiveMorph(hud.classId, morphSlot, hud.level, hud.spellMorphs) : undefined;
           const morphGroup = morphSlot
             ? SPELL_MORPHS_BY_CLASS[hud.classId].find((g) => g.slot === morphSlot)
             : undefined;
@@ -120,13 +122,15 @@ export function ActionBar({ hud, onCast, onTabTarget, onUseFlask, onInteract }: 
           const cd = Math.max(hud.cooldowns[spell.id] ?? 0, hud.gcdRemaining);
           const maxCd = Math.max(effectiveCd, hud.gcdTotal);
           const cdPct = cd > 0 ? Math.min(100, (cd / maxCd) * 100) : 0;
+          const reach = hud.spellReach[spell.id] ?? spell;
+          const isFar = reach.range > 0 && hud.target !== null && hud.target.distance > reach.range;
           const tipId = `spell-tip-${spell.id}`;
 
           return (
             <div key={spell.id} className="hb-slot-wrap">
               <button
                 type="button"
-                className={`hb-spell-slot school-${spell.school} ${isUlt ? 'is-ultimate' : ''} ${isUltActive ? 'is-ult-active' : ''} ${ultLocked ? 'is-ult-locked' : ''}`}
+                className={`hb-spell-slot school-${spell.school} ${isUlt ? 'is-ultimate' : ''} ${isUltActive ? 'is-ult-active' : ''} ${ultLocked ? 'is-ult-locked' : ''} ${isFar ? 'is-far' : ''}`}
                 onClick={() => onCast(spell.id)}
                 aria-label={`${spell.name} Rank ${ROMAN[rank]}`}
                 aria-describedby={tipId}
@@ -154,7 +158,8 @@ export function ActionBar({ hud, onCast, onTabTarget, onUseFlask, onInteract }: 
                 </div>
                 <div className="hb-tip-meta">
                   <span>
-                    {spell.range > 0 ? `${spell.range}px range` : spell.radius > 0 ? `${spell.radius}px AoE` : 'Self'}
+                    {[reach.range > 0 && `Reaches ${toPaces(reach.range)} paces`, reach.radius > 0 && `${reach.range > 0 ? 'hits' : 'Hits'} ${toPaces(reach.radius)} paces around`].filter(Boolean).join(' · ') || 'On yourself'}
+                    {isFar && <em className="hb-tip-far"> · too far</em>}
                   </span>
                   <span>{effectiveCd.toFixed(1)}s cooldown</span>
                 </div>

@@ -1,6 +1,8 @@
 import { ACT2_CLEARINGS, ACT2_HEIGHT, ACT2_WATER_POOLS, ACT2_WIDTH, BELFRY_GATE_X, BELFRY_GATE_Y } from '../sim/act2World';
 import { ACT1_BRIDGES, ACT1_CLEARINGS, CREEK_CENTER_X, SERPENT_GATE_X, SERPENT_GATE_Y, WORLD_HEIGHT, WORLD_WIDTH } from '../sim/world';
 import type { ActId, Act1QuestState, AreaId, MinimapBlip } from '../sim/types';
+import { isSecondFloor, SECOND_FLOORS } from '../sim/secondFloors';
+import type { QuestTrack } from './storyQuestTrack';
 
 interface MinimapProps {
   actNumber: ActId;
@@ -11,14 +13,21 @@ interface MinimapProps {
   blips: readonly MinimapBlip[];
   runProgress: { slain: number; total: number; marcusAlive: boolean; cleared: boolean };
   quest: Act1QuestState;
+  storyQuest: QuestTrack;
+  onOpenQuests: () => void;
   shrineActive: { wave: number; totalWaves: number } | null;
   onHearthstone: () => void;
+  /** Opens the travel list. */
   onTeleportWaystone: () => void;
+  /** Some waystone besides the hub is lit. */
+  canTravel: boolean;
   onNewRun: () => void;
 }
 
 const MAP_W = 204;
-const MAP_H = 132;
+const DEFAULT_MAP_H = 132;
+const ACT1_MAP_H = Math.round((MAP_W * WORLD_HEIGHT) / WORLD_WIDTH);
+const ACT2_MAP_H = Math.round((MAP_W * ACT2_HEIGHT) / ACT2_WIDTH);
 
 const BLIP_STYLE: Record<MinimapBlip['kind'], { fill: string; r: number }> = {
   campfire: { fill: '#ffad42', r: 4.2 },
@@ -27,12 +36,21 @@ const BLIP_STYLE: Record<MinimapBlip['kind'], { fill: string; r: number }> = {
   portal: { fill: '#99f7c8', r: 4.2 },
   hero: { fill: '#ffffff', r: 4 },
   mob: { fill: '#e0665c', r: 2.1 },
+  champion: { fill: '#8fd0ff', r: 2.9 },
   miniboss: { fill: '#f7c96d', r: 3.8 },
+  event: { fill: '#ffe27a', r: 3.6 },
   actboss: { fill: '#ff5252', r: 4.8 },
   loot: { fill: '#c97dff', r: 2.8 },
   herb: { fill: '#6ef096', r: 1.9 },
   chest: { fill: '#ffd966', r: 2.9 },
+  quest: { fill: '#ffd21f', r: 4.6 },
+  door: { fill: '#c98a4a', r: 3.4 },
+  treasure: { fill: '#ff5b4d', r: 5 },
+  fish: { fill: '#7fd4f2', r: 3.2 },
+  wanted: { fill: '#ff8a3d', r: 5 },
 };
+
+const CLEARING_FILL: Record<string, string> = { rattlesnake_den: '#433e2b', moonmoss_hollow: '#1f4f57', old_mill: '#55502c', belfry_approach: '#2c3c45', lily_market: '#235a58', glass_gardens: '#2f5a3e' };
 
 export function Minimap({
   actNumber,
@@ -43,13 +61,17 @@ export function Minimap({
   blips,
   runProgress,
   quest,
+  storyQuest,
+  onOpenQuests,
   shrineActive,
   onHearthstone,
   onTeleportWaystone,
+  canTravel,
   onNewRun,
 }: MinimapProps) {
   const isAct1Overworld = currentArea === 'overworld';
   const isAct2Overworld = currentArea === 'act2_overworld';
+  const MAP_H = isAct1Overworld ? ACT1_MAP_H : isAct2Overworld ? ACT2_MAP_H : DEFAULT_MAP_H;
   const mapW = isAct1Overworld ? WORLD_WIDTH : isAct2Overworld ? ACT2_WIDTH : areaWidth;
   const mapH = isAct1Overworld ? WORLD_HEIGHT : isAct2Overworld ? ACT2_HEIGHT : areaHeight;
   const creekX = (CREEK_CENTER_X / WORLD_WIDTH) * MAP_W;
@@ -64,12 +86,13 @@ export function Minimap({
         <div className="hb-minimap-head">
           <span className="hb-minimap-zone">{subZoneName}</span>
           <div className="hb-minimap-btns">
-            {quest.waystoneLit && (
+            {canTravel && (
               <button
                 type="button"
                 className="hb-hearth-btn"
                 onClick={onTeleportWaystone}
-                title={actNumber === 2 ? 'Fast-travel to Drowned Causeway Waystone' : 'Fast-travel to Outskirts Waystone'}
+                title="Open the travel list (waystones you have lit)"
+                aria-label="Open the travel list"
               >
                 ✦
               </button>
@@ -95,7 +118,7 @@ export function Minimap({
                   cx={(z.x / WORLD_WIDTH) * MAP_W}
                   cy={(z.y / WORLD_HEIGHT) * MAP_H}
                   r={(z.radius / WORLD_WIDTH) * MAP_W}
-                  fill={z.id === 'rattlesnake_den' ? '#433e2b' : '#264231'}
+                  fill={CLEARING_FILL[z.id] ?? '#264231'}
                   stroke={z.id === 'rattlesnake_den' ? '#d49b4b' : '#3a6148'}
                   strokeWidth="0.9"
                   opacity="0.9"
@@ -133,7 +156,7 @@ export function Minimap({
                   cx={(z.x / ACT2_WIDTH) * MAP_W}
                   cy={(z.y / ACT2_HEIGHT) * MAP_H}
                   r={(z.radius / ACT2_WIDTH) * MAP_W}
-                  fill={z.id === 'belfry_approach' ? '#2c3c45' : '#1d3942'}
+                  fill={CLEARING_FILL[z.id] ?? '#1d3942'}
                   stroke={z.id === 'belfry_approach' ? '#6ff5dd' : '#35606e'}
                   strokeWidth="0.9"
                   opacity="0.92"
@@ -170,11 +193,13 @@ export function Minimap({
               height={MAP_H - 20}
               rx="8"
               fill={
-                currentArea === 'mossy_burrow' || currentArea === 'mire_grotto'
+                currentArea === 'mossy_burrow' || currentArea === 'rootway_deep' || currentArea === 'mire_grotto' || currentArea === 'tangled_conservatory'
                   ? '#1c332a'
+                  : currentArea === 'mill_cellar' || currentArea === 'keepers_cellar'
+                    ? '#3a301d'
                   : currentArea === 'sunken_belfry'
                     ? '#1b2c33'
-                    : currentArea === 'drowned_scriptorium'
+                    : currentArea === 'drowned_scriptorium' || currentArea === 'sunken_stacks'
                       ? '#211f36'
                       : '#2e2620'
               }
@@ -183,8 +208,39 @@ export function Minimap({
             />
           )}
 
+          {isSecondFloor(currentArea) &&
+            SECOND_FLOORS[currentArea].rooms!.walls.map((w, i) => (
+              <rect key={`wall-${i}`} x={(w.x / mapW) * MAP_W} y={(w.y / mapH) * MAP_H} width={(w.w / mapW) * MAP_W} height={(w.h / mapH) * MAP_H} fill="#a58a63" />
+            ))}
+
           {blips.map((b, i) => {
             const st = BLIP_STYLE[b.kind];
+            if (b.kind === 'quest') {
+              const x = (b.x / mapW) * MAP_W;
+              const y = (b.y / mapH) * MAP_H;
+              // Somewhere in this ring, or exactly here
+              return b.radius ? (
+                <circle
+                  key={`quest-${i}`}
+                  cx={x}
+                  cy={y}
+                  r={(b.radius / mapW) * MAP_W}
+                  fill={st.fill}
+                  fillOpacity="0.2"
+                  stroke={st.fill}
+                  strokeWidth="1.4"
+                  strokeDasharray="3 2"
+                />
+              ) : (
+                <path
+                  key={`quest-${i}`}
+                  d={`M${x} ${y - st.r} L${x + st.r} ${y} L${x} ${y + st.r} L${x - st.r} ${y} Z`}
+                  fill={st.fill}
+                  stroke="#120d0a"
+                  strokeWidth="1.2"
+                />
+              );
+            }
             return (
               <circle
                 key={`${b.kind}-${i}`}
@@ -207,7 +263,7 @@ export function Minimap({
             type="button"
             className={`hb-hearth-btn ${runProgress.cleared ? 'hb-claim-btn' : ''}`}
             onClick={onNewRun}
-            title={`Start a fresh Act ${actNumber} Expedition (restores overworld & all dungeons)`}
+            title={`Start a fresh Act ${actNumber} Expedition (restores its overworld & dungeons; the other act keeps its progress)`}
           >
             ↻ New Run
           </button>
@@ -225,6 +281,14 @@ export function Minimap({
         </div>
         <div className="hb-quest-obj">{quest.objective}</div>
       </div>
+
+      <button type="button" className={`hb-quest-pill hb-story-pill ${storyQuest.calling ? 'is-calling' : ''}`} onClick={onOpenQuests}>
+        <span className="hb-quest-title">
+          <span>📖 {storyQuest.title}</span>
+          <kbd>J</kbd>
+        </span>
+        <span className="hb-quest-obj">{storyQuest.line}</span>
+      </button>
     </div>
   );
 }

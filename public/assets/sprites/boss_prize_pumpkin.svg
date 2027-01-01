@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">
+  <defs>
+    <radialGradient id="ppSkin" cx="38%" cy="28%" r="85%"><stop offset="0%" stop-color="#ffbf5e"/><stop offset="55%" stop-color="#e37b2c"/><stop offset="100%" stop-color="#8f3d1b"/></radialGradient>
+    <radialGradient id="ppSide" cx="40%" cy="25%" r="90%"><stop offset="0%" stop-color="#f09a3d"/><stop offset="100%" stop-color="#8a3a1a"/></radialGradient>
+    <linearGradient id="ppLeaf" x1="0%" y1="0%" x2="50%" y2="100%"><stop offset="0%" stop-color="#86c25a"/><stop offset="100%" stop-color="#2f6338"/></linearGradient>
+    <linearGradient id="ppSash" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#4f8fd0"/><stop offset="100%" stop-color="#284f8c"/></linearGradient>
+    <linearGradient id="ppGold" x1="0%" y1="0%" x2="40%" y2="100%"><stop offset="0%" stop-color="#ffe694"/><stop offset="100%" stop-color="#c98a2b"/></linearGradient>
+  </defs>
+  <ellipse cx="150" cy="281" rx="122" ry="15" fill="#0d1412" opacity="0.46"/>
+  <g stroke="#23130f" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Vine arms -->
+    <path d="M52 190 C14 186 4 218 22 236 C34 246 46 232 36 224" fill="none" stroke-width="19"/><path d="M52 190 C14 186 4 218 22 236 C34 246 46 232 36 224" fill="none" stroke="#5c9a45" stroke-width="9"/>
+    <path d="M248 184 C284 176 290 140 272 118" fill="none" stroke-width="19"/><path d="M248 184 C284 176 290 140 272 118" fill="none" stroke="#5c9a45" stroke-width="9"/>
+    <path d="M276 166 C292 160 298 170 296 182 C284 184 276 178 276 166 Z" fill="url(#ppLeaf)" stroke-width="4"/><path d="M20 196 C6 190 2 200 2 210 C14 214 20 208 20 196 Z" fill="url(#ppLeaf)" stroke-width="4"/>
+    <!-- Ribs -->
+    <path d="M92 110 C36 104 20 156 30 210 C40 256 74 276 110 274 Z" fill="url(#ppSide)"/>
+    <path d="M208 110 C264 104 280 156 270 210 C260 256 226 276 190 274 Z" fill="url(#ppSide)"/>
+    <path d="M118 98 C64 96 52 156 62 214 C70 258 98 280 134 278 Z" fill="url(#ppSkin)"/>
+    <path d="M182 98 C236 96 248 156 238 214 C230 258 202 280 166 278 Z" fill="url(#ppSkin)"/>
+    <path d="M150 92 C96 92 88 150 94 212 C100 262 124 282 150 282 C176 282 200 262 206 212 C212 150 204 92 150 92 Z" fill="url(#ppSkin)"/>
+    <!-- Stem worn as a top hat -->
+    <path d="M100 106 C96 90 120 82 150 82 C180 82 206 90 200 106 C176 116 124 116 100 106 Z" fill="url(#ppLeaf)"/>
+    <path d="M122 92 C126 68 116 42 124 24 C140 14 166 16 178 28 C172 50 180 72 182 92 C164 100 140 100 122 92 Z" fill="#6f7f3f"/>
+    <path d="M124 78 C142 86 164 86 181 78 L182 92 C164 100 140 100 122 92 Z" fill="#8c2f3d" stroke-width="4"/>
+    <path d="M138 30 C140 46 136 60 140 76 M160 28 C158 46 164 60 162 76" fill="none" stroke="#4b582a" stroke-width="5"/>
+    <path d="M182 88 C196 66 220 66 232 80 C222 98 200 104 184 96 Z" fill="url(#ppLeaf)"/><path d="M188 91 C202 84 214 80 224 81" fill="none" stroke="#2c5a30" stroke-width="3.500"/>
+    <path d="M110 96 C96 92 82 96 84 110 C88 118 98 112 92 106" fill="none" stroke="#3b7340" stroke-width="5"/>
+    <!-- Prize sash -->
+    <path d="M36 196 C96 226 196 246 262 232 L256 254 C192 268 90 246 38 218 Z" fill="url(#ppSash)"/>
+    <!-- Rosette -->
+    <path d="M78 236 L66 276 L82 268 L90 280 L98 242 Z" fill="#4f8fd0" stroke-width="4.500"/>
+    <path d="M88 196 L97 204 L109 202 L112 214 L122 221 L116 232 L118 244 L106 246 L97 254 L87 247 L75 247 L74 235 L66 226 L74 216 L75 204 Z" fill="#4f8fd0" stroke-width="4.500"/>
+    <circle cx="94" cy="225" r="15" fill="url(#ppGold)" stroke-width="4"/>
+  </g>
+  <path d="M94 214 L97 221 L105 222 L99 227 L101 235 L94 231 L87 235 L89 227 L83 222 L91 221 Z" fill="#fff6da" stroke="#23130f" stroke-width="2.500" stroke-linejoin="round"/>
+  <g stroke="#ffe694" stroke-width="3.500" stroke-linecap="round" opacity="0.9"><path d="M134 236 L150 239 M162 241 L180 243 M192 243 L210 243 M224 242 L238 240"/></g>
+  <!-- Face: carved, and offended -->
+  <g stroke="#23130f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="124" cy="146" rx="17" ry="18" fill="#fff6da"/><ellipse cx="184" cy="144" rx="17" ry="18" fill="#fff6da"/>
+    <path d="M104 136 C112 126 134 128 143 140 L143 128 L106 120 Z M204 134 C196 124 174 126 165 138 L165 126 L202 118 Z" fill="#d96f28" stroke-width="4"/>
+    <path d="M98 122 L142 134 M210 118 L166 132" stroke-width="9"/>
+    <path d="M154 150 L146 168 L164 168 Z" fill="#6d2a14" stroke-width="4"/>
+    <!-- Moustache of curling tendrils -->
+    <path d="M155 176 C140 190 116 190 102 178 C92 168 96 156 106 160 M155 176 C170 190 194 190 208 176 C218 166 212 154 203 158" fill="none" stroke-width="13"/>
+    <path d="M155 176 C140 190 116 190 102 178 C92 168 96 156 106 160 M155 176 C170 190 194 190 208 176 C218 166 212 154 203 158" fill="none" stroke="#7fb94f" stroke-width="5.500"/>
+    <path d="M132 196 C146 206 166 206 180 194 C178 210 166 216 156 216 C144 216 134 208 132 196 Z" fill="#5a1d12"/>
+    <path d="M148 203 L148 211 L160 211 L160 203 Z" fill="#fff6da" stroke-width="3"/>
+  </g>
+  <circle cx="129" cy="149" r="7" fill="#23130f"/><circle cx="187" cy="147" r="7" fill="#23130f"/><circle cx="131" cy="146" r="2.500" fill="#fff"/><circle cx="189" cy="144" r="2.500" fill="#fff"/>
+  <path d="M74 158 C74 134 84 120 96 112" fill="none" stroke="#ffe2a8" stroke-width="7" stroke-linecap="round" opacity="0.7"/>
+</svg>

@@ -1,4 +1,4 @@
-import type { BossSeal, MobCharge, MobEntity, MobKind, MobTier, Vec2 } from './types';
+import type { BossSeal, MobCharge, MobEntity, MobKind, MobTier, Vec2, WildRank } from './types';
 
 /** Foes give up once dragged this far from home. */
 export const LEASH_RADIUS = 560;
@@ -30,6 +30,9 @@ const MOVEMENT: Record<MobKind, MobMovement> = {
   thornback_matriarch: { aggroRadius: 280, chaseSpeed: 160, standoff: 74, leashRadius: 1100 },
   // Her chained burrows cover a lot of ground, and she holds a grudge
   honey_badger: { aggroRadius: 380, chaseSpeed: 165, standoff: 74, leashRadius: 1100 },
+  // Two more who belong to a gate, and are in no hurry to give it up
+  admiral_pelican: { aggroRadius: 460, chaseSpeed: 138, standoff: 92, leashRadius: 1400 },
+  deck_gull: { aggroRadius: 460, chaseSpeed: 196, standoff: 62, leashRadius: 1400 },
   honey_badger_kit: { aggroRadius: 400, chaseSpeed: 200, standoff: 62, leashRadius: 1100 },
   grumble_bear: { aggroRadius: 420, chaseSpeed: 145, standoff: 78, leashRadius: 1100 },
   hollow_stalker: { aggroRadius: 300, chaseSpeed: 130, standoff: 210 },
@@ -49,14 +52,48 @@ const MOVEMENT: Record<MobKind, MobMovement> = {
   bellkeeper_sentinel: { aggroRadius: 460, chaseSpeed: 124, standoff: 96, leashRadius: 1200 },
   chime_pylon: { aggroRadius: 0, chaseSpeed: 0, standoff: 0, leashRadius: 1200 },
   chime_wisp: { aggroRadius: 460, chaseSpeed: 175, standoff: 165, leashRadius: 1200 },
+  // Act 1, southern half
+  spore_puffcap: { aggroRadius: 235, chaseSpeed: 122, standoff: 82 },
+  dusk_owl: { aggroRadius: 310, chaseSpeed: 172, standoff: 165 },
+  thistle_hedgehog: { aggroRadius: 260, chaseSpeed: 138, standoff: 76 },
+  mill_mouse: { aggroRadius: 300, chaseSpeed: 205, standoff: 64 },
+  mouse_baron: { aggroRadius: 400, chaseSpeed: 118, standoff: 190, leashRadius: 1300 },
+  // Act 2, southern half
+  snapping_teapot: { aggroRadius: 245, chaseSpeed: 148, standoff: 84 },
+  mirror_moth: { aggroRadius: 305, chaseSpeed: 146, standoff: 215 },
+  diving_knight: { aggroRadius: 250, chaseSpeed: 114, standoff: 84 },
+  prize_pumpkin: { aggroRadius: 400, chaseSpeed: 116, standoff: 104, leashRadius: 1300 },
+  // Never fights: runs, and is steered by its own rules (wilds.ts)
+  lantern_thief: { aggroRadius: 0, chaseSpeed: 205, standoff: 0, leashRadius: 99999 },
+  // A chest with teeth (mimic.ts)
+  chest_mimic: { aggroRadius: 320, chaseSpeed: 150, standoff: 84 },
 };
 
 export function getMobMovement(kind: MobKind): MobMovement {
   return MOVEMENT[kind];
 }
 
-export function getLeashRadius(kind: MobKind): number {
-  return MOVEMENT[kind].leashRadius ?? LEASH_RADIUS;
+/** Backing away in circles is how ranged heroes fight, so it must not send an elite home to heal. */
+const NAMED_LEASH_RADIUS = 1000;
+
+export function getLeashRadius(kind: MobKind, wildRank?: WildRank): number {
+  return MOVEMENT[kind].leashRadius ?? (wildRank === 'named' ? NAMED_LEASH_RADIUS : LEASH_RADIUS);
+}
+
+/**
+ * Too far from home to go on. A named elite's own swoops and blinks can carry a fair fight a long way, so it
+ * stays as long as the hero does, and only heals once it has really been left behind.
+ */
+export function givesUpChase(
+  mob: Pick<MobEntity, 'kind' | 'wildRank' | 'tier'>,
+  distFromHome: number,
+  distToHero: number,
+  isIndoors = false,
+): boolean {
+  // A lair has walls. Backing up to its door is no reason for a boss to walk off and heal.
+  if (isIndoors && mob.tier !== 'normal') return false;
+  if (distFromHome <= getLeashRadius(mob.kind, mob.wildRank)) return false;
+  return mob.wildRank !== 'named' || distToHero > MOVEMENT[mob.kind].aggroRadius * 1.6;
 }
 
 /** Regular foes get sturdier as spell ranks and gear come online; bosses are authored directly. */
@@ -81,6 +118,9 @@ export interface ChargeSpec {
   /** Follows the hero on every tier, stopping this long before it lands. */
   lockSec?: number;
 }
+
+/** Foes whose signature move is planned in southFoes.ts or frontierFoes.ts. They open a fight with it, like any charger. */
+const OPENERS: ReadonlySet<MobKind> = new Set<MobKind>(['dusk_owl', 'thistle_hedgehog', 'snapping_teapot', 'mirror_moth', 'diving_knight']);
 
 const CHARGES: Partial<Record<MobKind, ChargeSpec>> = {
   bramble_boar: {
@@ -111,7 +151,7 @@ const CHARGES: Partial<Record<MobKind, ChargeSpec>> = {
     dashSec: 0.4,
     slowSec: 1.4,
     radius: 86,
-    damage: 44,
+    damage: 38,
     cooldownSec: 4.3,
     label: 'Matriarch Thorn Rush',
     color: 0xff914d,
@@ -134,7 +174,7 @@ export function getOpenerDelays(mob: Pick<MobEntity, 'kind' | 'tier' | 'wanderPh
   const spread = Math.abs(mob.wanderPhase * 1.7) % 1;
   return {
     attackSec: 0.5 + spread * 0.5,
-    specialSec: getChargeSpec(mob.kind) ? 0.15 + spread * 0.9 : Infinity,
+    specialSec: getChargeSpec(mob.kind) || OPENERS.has(mob.kind) ? 0.15 + spread * 0.9 : Infinity,
   };
 }
 

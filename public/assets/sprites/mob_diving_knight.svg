@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" width="220" height="220">
+  <defs>
+    <linearGradient id="dkBrass" x1="10%" y1="0%" x2="70%" y2="100%"><stop offset="0%" stop-color="#f6d27e"/><stop offset="50%" stop-color="#c58d3c"/><stop offset="100%" stop-color="#7c4f22"/></linearGradient>
+    <linearGradient id="dkSuit" x1="0%" y1="0%" x2="50%" y2="100%"><stop offset="0%" stop-color="#5b7f86"/><stop offset="100%" stop-color="#2a444c"/></linearGradient>
+    <linearGradient id="dkGlass" x1="0%" y1="0%" x2="50%" y2="100%"><stop offset="0%" stop-color="#baf5ec"/><stop offset="100%" stop-color="#2f8a8f"/></linearGradient>
+  </defs>
+  <ellipse cx="108" cy="205" rx="76" ry="11" fill="#0d1412" opacity="0.44"/>
+  <g stroke="#26160e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Air hose going nowhere -->
+    <path d="M62 62 C20 50 12 96 32 112 C40 120 28 132 20 126" fill="none" stroke-width="15"/><path d="M62 62 C20 50 12 96 32 112 C40 120 28 132 20 126" fill="none" stroke="#b9664a" stroke-width="6"/>
+    <!-- Anchor over the shoulder -->
+    <path d="M26 196 L58 126" stroke-width="15"/><path d="M26 196 L58 126" stroke="#8f9da0" stroke-width="6"/>
+    <path d="M4 176 C4 200 28 212 52 202 L46 190 C32 196 20 190 18 174 Z" fill="#8f9da0" stroke-width="4"/>
+    <!-- Boots and suit -->
+    <path d="M64 176 L58 202 L96 202 L96 178 Z" fill="url(#dkBrass)"/><path d="M110 178 L110 202 L150 202 L142 176 Z" fill="url(#dkBrass)"/>
+    <path d="M58 124 C46 150 50 180 66 188 L140 188 C154 176 154 146 144 124 Z" fill="url(#dkSuit)"/>
+    <path d="M54 156 L150 156 L150 168 L54 168 Z" fill="#6b4329"/><rect x="88" y="150" width="24" height="23" rx="4" fill="url(#dkBrass)"/>
+    <path d="M60 128 C44 134 42 152 50 160 C60 164 70 156 70 142 Z" fill="url(#dkSuit)"/><circle cx="54" cy="158" r="11" fill="#6b4329"/>
+    <!-- Bell helmet -->
+    <path d="M44 122 C44 54 62 24 102 24 C142 24 160 54 160 122 C130 136 74 136 44 122 Z" fill="url(#dkBrass)"/>
+    <path d="M42 112 C72 126 132 126 162 112 L164 126 C132 141 72 141 40 126 Z" fill="#9a6a2e"/>
+    <path d="M90 26 C90 10 114 10 114 26" fill="none" stroke-width="7"/>
+    <circle cx="116" cy="78" r="31" fill="url(#dkBrass)"/><circle cx="116" cy="78" r="22" fill="url(#dkGlass)" stroke-width="4"/>
+    <circle cx="62" cy="84" r="9" fill="url(#dkGlass)" stroke-width="4"/>
+  </g>
+  <g fill="#fbe3a6" stroke="#26160e" stroke-width="2"><circle cx="116" cy="52" r="3.500"/><circle cx="142" cy="78" r="3.500"/><circle cx="116" cy="104.500" r="3.500"/><circle cx="90" cy="78" r="3.500"/><circle cx="60" cy="124" r="3.500"/><circle cx="82" cy="129" r="3.500"/><circle cx="104" cy="130" r="3.500"/></g>
+  <!-- Someone small and cross is in there -->
+  <circle cx="110" cy="78" r="5" fill="#26160e"/><circle cx="127" cy="78" r="5" fill="#26160e"/><circle cx="112" cy="76" r="1.700" fill="#fff"/><circle cx="129" cy="76" r="1.700" fill="#fff"/>
+  <path d="M102 69 L114 73 M135 69 L124 73" stroke="#26160e" stroke-width="4" stroke-linecap="round"/><path d="M113 90 C117 87 121 87 125 90" fill="none" stroke="#26160e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M102 66 C106 61 112 59 117 60" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+  <!-- Shield: a hatch off a much larger ship -->
+  <g stroke="#26160e" stroke-width="5.500" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="174" cy="142" rx="34" ry="54" fill="url(#dkBrass)"/><ellipse cx="177" cy="142" rx="23" ry="41" fill="#3f7f82" stroke-width="4"/>
+    <path d="M177 104 L177 180 M156 142 L198 142" stroke="#26160e" stroke-width="10"/><path d="M177 104 L177 180 M156 142 L198 142" stroke="#e2b054" stroke-width="4.500"/>
+    <circle cx="177" cy="142" r="12" fill="url(#dkBrass)" stroke-width="4"/>
+  </g>
+  <path d="M150 116 C154 104 162 96 170 95" fill="none" stroke="#fff3c9" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+  <path d="M58 92 C58 62 70 42 86 36" fill="none" stroke="#fff3c9" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
+  <path d="M148 190 C158 196 162 190 158 184" fill="none" stroke="#5f9a74" stroke-width="5" stroke-linecap="round"/>
+</svg>

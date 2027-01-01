@@ -1,8 +1,12 @@
 import { Container, Graphics, Rectangle, Sprite, Text, TextStyle, Texture } from 'pixi.js';
 import { OVERWORLD_PORTALS } from '../sim/dungeons';
 import { createRng } from '../sim/rng';
-import type { PortalDef, RoadLantern } from '../sim/types';
+import { GATE_REQUIRED_KILLS } from '../sim/quest';
+import type { PortalDef, RoadLantern, Vec2 } from '../sim/types';
+import { drawBoulder, drawForestFloor, drawPine, dressBanks, dressForest, wearTrails } from './act1Ground';
 import { createPortalArchway } from './dungeonBuilder';
+import { createMasonry, type RoadCurve } from './scenery';
+import { buildSouthlands, isSouthlandProp, SOUTHLAND_TRAILS, type SouthlandVisuals } from './southlandsBuilder';
 import {
   ACT1_BRIDGES,
   ACT1_CLEARINGS,
@@ -32,7 +36,11 @@ export interface WorldDynamicVisuals {
   serpentGateLabel: Text;
   lanternGlows: Map<string, Graphics>;
   portalRings: Graphics[];
+  southlands: SouthlandVisuals;
 }
+
+/** The woods down to here are scattered exactly as they were before the map grew south. */
+const NORTH_WOODS_HEIGHT = 2200;
 
 export function buildAct1World(
   groundLayer: Container,
@@ -59,11 +67,20 @@ export function buildAct1World(
     clearingsG.circle(zone.x, zone.y, zone.radius * 0.56).fill({ color: 0x33533d, alpha: 0.34 });
   }
   groundLayer.addChild(clearingsG);
+  drawForestFloor(groundLayer);
 
   // Winding dirt trails connecting Sanctuary -> Outskirts -> North Bridge -> Causeway -> Den
   // and Sanctuary -> Bramblewood -> South Bridge -> Causeway
   const trails = new Graphics();
+  const trailPoints: Vec2[] = [];
+  const roads: RoadCurve[] = [];
+  const isOnTrail = (p: Vec2, margin: number) => trailPoints.some((t) => Math.hypot(t.x - p.x, t.y - p.y) < margin);
   const drawTrail = (x1: number, y1: number, cx: number, cy: number, x2: number, y2: number, width = 62) => {
+    roads.push({ from: { x: x1, y: y1 }, bend: { x: cx, y: cy }, to: { x: x2, y: y2 }, width });
+    for (let t = 0; t <= 1; t += 0.04) {
+      const u = 1 - t;
+      trailPoints.push({ x: u * u * x1 + 2 * u * t * cx + t * t * x2, y: u * u * y1 + 2 * u * t * cy + t * t * y2 });
+    }
     trails
       .moveTo(x1, y1)
       .quadraticCurveTo(cx, cy, x2, y2)
@@ -81,7 +98,9 @@ export function buildAct1World(
   drawTrail(1460, 1600, 1820, 1520, 2050, 1400, 58);
   drawTrail(2050, 1400, 2220, 1280, 2330, 1100, 56);
   drawTrail(2330, 1100, 2650, 1100, 2960, 1100, 64);
+  for (const trail of SOUTHLAND_TRAILS) drawTrail(...trail);
   groundLayer.addChild(trails);
+  wearTrails(groundLayer, roads);
 
   // Shimmering Whispering Creek flowing North -> South at x ≈ 2050
   const creek = new Graphics();
@@ -96,6 +115,8 @@ export function buildAct1World(
   buildCreekPath(creek, CREEK_HALF_WIDTH * 2, 0x24556e, 0.96);
   buildCreekPath(creek, CREEK_HALF_WIDTH * 1.15, 0x357894, 0.72);
   groundLayer.addChild(creek);
+  dressBanks(groundLayer);
+  dressForest(groundLayer, roads);
 
   const creekShimmer = new Graphics();
   groundLayer.addChild(creekShimmer);
@@ -166,7 +187,7 @@ export function buildAct1World(
   const flowerColors = [0xf7d87c, 0xf2a7c1, 0xa8e0ff, 0xe8f5cf];
   for (let i = 0; i < 180; i++) {
     const fx = 160 + rng() * (WORLD_WIDTH - 320);
-    const fy = 140 + rng() * (WORLD_HEIGHT - 280);
+    const fy = 140 + rng() * (NORTH_WOODS_HEIGHT - 280);
     if (Math.abs(fx - CREEK_CENTER_X) < 90) continue;
     const col = flowerColors[Math.floor(rng() * flowerColors.length)];
     flora.circle(fx, fy, 2.5 + rng() * 2).fill({ color: col, alpha: 0.62 });
@@ -175,28 +196,12 @@ export function buildAct1World(
 
   // Render Solid Collision Obstacles (boulders, pine walls, and Gate pillars matching ACT1_OBSTACLES!)
   for (const obs of ACT1_OBSTACLES) {
-    const g = new Graphics();
+    if (isSouthlandProp(obs)) continue;
     const isGateWall = Math.abs(obs.x - SERPENT_GATE_X) < 10;
-    if (isGateWall) {
-      g.ellipse(0, 12, obs.radius * 0.9, obs.radius * 0.45).fill({ color: 0x0b120e, alpha: 0.5 });
-      g.roundRect(-obs.radius * 0.72, -obs.radius * 1.15, obs.radius * 1.44, obs.radius * 1.4, 12)
-        .fill({ color: 0x4b4840 })
-        .stroke({ color: 0x221e1a, width: 4 });
-      g.roundRect(-obs.radius * 0.5, -obs.radius * 0.9, obs.radius, obs.radius * 0.4, 6).fill({ color: 0x3b6343, alpha: 0.75 });
-    } else if (obs.y > 1050 && obs.y < 1200 && obs.x < 1600) {
-      // Pine ridge cluster
-      g.ellipse(0, 14, obs.radius * 0.95, obs.radius * 0.45).fill({ color: 0x0b120e, alpha: 0.5 });
-      g.roundRect(-9, -8, 18, 28, 4).fill({ color: 0x4b3527 });
-      g.poly([0, -obs.radius * 1.7, -obs.radius * 0.9, -4, obs.radius * 0.9, -4]).fill({ color: 0x183023 }).stroke({ color: 0x0e1d15, width: 2 });
-      g.poly([0, -obs.radius * 2.15, -obs.radius * 0.68, -obs.radius * 0.75, obs.radius * 0.68, -obs.radius * 0.75]).fill({ color: 0x244734 });
-    } else {
-      // Mossy woodland boulder
-      g.ellipse(0, 10, obs.radius * 0.95, obs.radius * 0.45).fill({ color: 0x0b120e, alpha: 0.48 });
-      g.ellipse(0, -obs.radius * 0.28, obs.radius * 0.92, obs.radius * 0.68)
-        .fill({ color: 0x5c5b53 })
-        .stroke({ color: 0x26231e, width: 3.5 });
-      g.ellipse(-obs.radius * 0.14, -obs.radius * 0.55, obs.radius * 0.65, obs.radius * 0.34).fill({ color: 0x487846, alpha: 0.85 });
-    }
+    const g = isGateWall ? createMasonry(obs, 0x6f6a5c, 0x4f8450) : new Graphics();
+    // The pine ridge south of the camp, woodland boulders everywhere else
+    if (!isGateWall && obs.y > 1050 && obs.y < 1200 && obs.x < 1600) drawPine(g, obs.radius / 42);
+    else if (!isGateWall) drawBoulder(g, obs);
     g.x = obs.x;
     g.y = obs.y;
     g.zIndex = obs.y;
@@ -206,7 +211,7 @@ export function buildAct1World(
   // Decorative background pines outside trails & clearings
   for (let i = 0; i < 150; i++) {
     const tx = 80 + rng() * (WORLD_WIDTH - 160);
-    const ty = 90 + rng() * (WORLD_HEIGHT - 180);
+    const ty = 90 + rng() * (NORTH_WOODS_HEIGHT - 180);
     if (Math.abs(tx - CREEK_CENTER_X) < 110) continue;
     let tooClose = false;
     for (const z of ACT1_CLEARINGS) {
@@ -219,18 +224,20 @@ export function buildAct1World(
     if (tooClose) continue;
 
     const sc = 0.82 + rng() * 0.48;
+    if (Math.abs(tx - SERPENT_GATE_X) < 85) continue;
+    // The crown reaches well above the trunk, so both must clear the trail
+    if (isOnTrail({ x: tx, y: ty }, 62) || isOnTrail({ x: tx, y: ty - 58 * sc }, 58)) continue;
     const tree = new Graphics();
-    tree.ellipse(0, 12, 34 * sc, 13 * sc).fill({ color: 0x0b130f, alpha: 0.46 });
-    tree.roundRect(-7 * sc, -8 * sc, 14 * sc, 24 * sc, 4).fill({ color: 0x4b3527 });
-    tree.poly([0, -68 * sc, -34 * sc, -8 * sc, 34 * sc, -8 * sc]).fill({ color: 0x193124 });
-    tree.poly([0, -92 * sc, -26 * sc, -32 * sc, 26 * sc, -32 * sc]).fill({ color: 0x244634 });
+    drawPine(tree, sc);
     tree.x = tx;
     tree.y = ty;
     tree.zIndex = ty;
     entityLayer.addChild(tree);
   }
 
-  // 12 Ignitable Roadside Stone Lanterns
+  const southlands = buildSouthlands(groundLayer, entityLayer, isOnTrail, NORTH_WOODS_HEIGHT - 100);
+
+  // Ignitable Roadside Stone Lanterns
   const lanternGlows = new Map<string, Graphics>();
   for (const lan of roadLanterns) {
     const glow = new Graphics();
@@ -326,7 +333,7 @@ export function buildAct1World(
   barrierG.circle(0, -48, 14).fill({ color: 0x2c1b12 }).stroke({ color: 0xffcf5c, width: 3 });
   barrierG.circle(0, 48, 14).fill({ color: 0x2c1b12 }).stroke({ color: 0xffcf5c, width: 3 });
   const gateText = new Text({
-    text: '🔒 Sealed Serpent Gate\n(2 Hearth Shards + 20 foes)',
+    text: `🔒 Sealed Serpent Gate\n(2 Hearth Shards + ${GATE_REQUIRED_KILLS} foes)`,
     style: new TextStyle({
       fontFamily: 'system-ui, -apple-system, sans-serif',
       fontSize: 11,
@@ -440,7 +447,7 @@ export function buildAct1World(
   stashContainer.addChild(stashG, stashLabel);
   entityLayer.addChild(stashContainer);
 
-  // 3 Overworld Dungeon / Boss Sanctum Entrance Archways
+  // Overworld Dungeon / Boss Sanctum Entrance Archways
   const portalRings: Graphics[] = [];
   for (const p of OVERWORLD_PORTALS) {
     const { container, ring } = createPortalArchway(p, () => onClickPortal(p));
@@ -460,5 +467,6 @@ export function buildAct1World(
     serpentGateLabel: gateText,
     lanternGlows,
     portalRings,
+    southlands,
   };
 }

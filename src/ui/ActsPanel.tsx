@@ -1,5 +1,6 @@
 import { ACTS } from '../data/acts';
 import { CLASSES } from '../data/classes';
+import { HelpTip } from './HelpTip';
 import type { ActId, ClassId, HeroHudSnapshot } from '../sim/types';
 
 interface ActsPanelProps {
@@ -22,6 +23,8 @@ export function ActsPanel({ hud, onClose, onSwitchClass, onTravelAct, onResetSav
           ✕
         </button>
       </div>
+
+      <HelpTip topic="map" />
 
       <div className="hb-acts-list">
         {ACTS.map((act) => {

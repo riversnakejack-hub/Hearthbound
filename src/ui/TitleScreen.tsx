@@ -1,6 +1,7 @@
 import { ART_MANIFEST } from '../data/art-manifest';
 import { CLASSES } from '../data/classes';
 import type { ClassId, HeroHudSnapshot } from '../sim/types';
+import { HintSwitch } from './HintSwitch';
 
 interface TitleScreenProps {
   hud: HeroHudSnapshot;
@@ -8,6 +9,7 @@ interface TitleScreenProps {
   onContinue: () => void;
   muted: boolean;
   onToggleSound: () => void;
+  onSetHints: (on: boolean) => void;
 }
 
 const CLASS_CARDS: Array<{ id: ClassId; badge: string; sprite: string; role: string }> = [
@@ -31,7 +33,7 @@ const CLASS_CARDS: Array<{ id: ClassId; badge: string; sprite: string; role: str
   },
 ];
 
-export function TitleScreen({ hud, onStartClass, onContinue, muted, onToggleSound }: TitleScreenProps) {
+export function TitleScreen({ hud, onStartClass, onContinue, muted, onToggleSound, onSetHints }: TitleScreenProps) {
   const hasProgress = hud.level > 1 || hud.bagCount > 0 || hud.hearthDust > 15;
 
   return (
@@ -75,6 +77,8 @@ export function TitleScreen({ hud, onStartClass, onContinue, muted, onToggleSoun
             );
           })}
         </div>
+
+        <HintSwitch on={hud.hintsOn} onChange={onSetHints} />
 
         <div className="hb-title-controls">
           <span>WASD / Right-Click Move</span>

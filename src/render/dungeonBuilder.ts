@@ -1,7 +1,9 @@
 import { Container, Graphics, Text, TextStyle } from 'pixi.js';
+import { createPlanter, drawConservatoryDecor } from './act2FrontierBuilder';
+import { createBrazier, createPillar, dressRoom } from './floorDressing';
 import type { InteriorAreaSpec } from '../sim/dungeons';
 import { createRng } from '../sim/rng';
-import type { BossSeal, PortalDef } from '../sim/types';
+import type { AreaId, BossSeal, PortalDef } from '../sim/types';
 
 export interface InteriorVisuals {
   portalRings: Graphics[];
@@ -53,6 +55,71 @@ export function createPortalArchway(
   return { container, ring };
 }
 
+const CELLAR_INK = 0x1c1409;
+
+function drawSack(g: Graphics, x: number, y: number, s: number, tint = 0xdccba4): void {
+  g.ellipse(x, y - 17 * s, 23 * s, 20 * s).fill({ color: tint }).stroke({ color: CELLAR_INK, width: 3 });
+  g.poly([x - 8 * s, y - 35 * s, x + 8 * s, y - 35 * s, x + 13 * s, y - 45 * s, x, y - 42 * s, x - 13 * s, y - 45 * s])
+    .fill({ color: 0xc4ae7f })
+    .stroke({ color: CELLAR_INK, width: 2.5, join: 'round' });
+  g.moveTo(x - 9 * s, y - 34 * s).lineTo(x + 9 * s, y - 34 * s).stroke({ color: 0x8f4634, width: 4 * s });
+}
+
+/** Millstone in the middle of the cellar, heaps of grain sacks elsewhere. */
+function createCellarPillar(radius: number, isMillstone: boolean): Graphics {
+  const g = new Graphics();
+  g.ellipse(0, 14, radius * 1.02, radius * 0.46).fill({ color: 0x090704, alpha: 0.55 });
+  if (isMillstone) {
+    g.roundRect(-radius, -radius * 0.62, radius * 2, radius * 0.94, radius * 0.34).fill({ color: 0x6d675c }).stroke({ color: CELLAR_INK, width: 4 });
+    g.ellipse(0, -radius * 0.52, radius, radius * 0.5).fill({ color: 0x948d7f }).stroke({ color: CELLAR_INK, width: 4 });
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      g.moveTo(Math.cos(a) * radius * 0.3, -radius * 0.52 + Math.sin(a) * radius * 0.15)
+        .lineTo(Math.cos(a + 0.24) * radius * 0.86, -radius * 0.52 + Math.sin(a + 0.24) * radius * 0.42)
+        .stroke({ color: 0x6d675c, width: 3 });
+    }
+    g.ellipse(0, -radius * 0.52, radius * 0.22, radius * 0.12).fill({ color: 0x2a2319 }).stroke({ color: CELLAR_INK, width: 2.5 });
+    g.ellipse(radius * 0.42, -radius * 0.42, radius * 0.3, radius * 0.1).fill({ color: 0xf6ecd4, alpha: 0.75 });
+    return g;
+  }
+  const s = radius / 50;
+  drawSack(g, -25 * s, 4 * s, s, 0xcdb98e);
+  drawSack(g, 25 * s, 4 * s, s);
+  drawSack(g, 0, 14 * s, s * 1.06, 0xe6d8b5);
+  drawSack(g, 0, -26 * s, s * 0.96);
+  return g;
+}
+
+/** Flour on the floor and the Baron's collection along the back wall. */
+function drawCellarDecor(g: Graphics, spec: InteriorAreaSpec, rng: () => number): void {
+  for (let i = 0; i < 30; i++) {
+    const x = 130 + rng() * (spec.width - 260);
+    const y = 150 + rng() * (spec.height - 300);
+    g.ellipse(x, y, 16 + rng() * 42, 7 + rng() * 15).fill({ color: 0xf3e7cc, alpha: 0.05 + rng() * 0.08 });
+  }
+  // Throne rug
+  g.roundRect(1470, 440, 270, 200, 18).fill({ color: 0x5e2233, alpha: 0.72 }).stroke({ color: 0xe0ad4b, width: 5, alpha: 0.7 });
+  g.roundRect(1490, 460, 230, 160, 12).stroke({ color: 0xe0ad4b, width: 2, alpha: 0.5 });
+  for (const x of [330, 600, 1050, 1420]) {
+    g.roundRect(x, 88, 150, 9, 3).fill({ color: 0x7a5432 }).stroke({ color: CELLAR_INK, width: 2.5 });
+    for (let i = 0; i < 3; i++) {
+      const cx = x + 27 + i * 48;
+      if ((i + x) % 4 === 2) g.poly([cx - 18, 87, cx + 18, 87, cx + 18, 72]).fill({ color: 0xf6c552 }).stroke({ color: CELLAR_INK, width: 2.5, join: 'round' });
+      else {
+        g.roundRect(cx - 17, 67, 34, 20, 8).fill({ color: i % 2 === 0 ? 0xb5452f : 0xe3a93f }).stroke({ color: CELLAR_INK, width: 2.5 });
+        g.ellipse(cx, 69, 16, 5).fill({ color: 0xf6c552 }).stroke({ color: CELLAR_INK, width: 2 });
+      }
+    }
+  }
+}
+
+function drawSackWall(g: Graphics, top: number, bottom: number): void {
+  for (let y = top + 22, row = 0; y <= bottom + 8; y += 34, row++) {
+    drawSack(g, row % 2 === 0 ? -15 : -5, y, 0.95, 0xcdb98e);
+    drawSack(g, row % 2 === 0 ? 13 : 21, y + 6, 0.95, row % 3 === 0 ? 0xe6d8b5 : 0xdccba4);
+  }
+}
+
 /** Wall of woven roots across the chamber, with a glowing knot that carries the kill count. */
 function createSealBarrier(spec: InteriorAreaSpec, seal: BossSeal): { container: Container; label: Text } {
   const container = new Container();
@@ -62,7 +129,9 @@ function createSealBarrier(spec: InteriorAreaSpec, seal: BossSeal): { container:
   const top = 74;
   const bottom = spec.height - 74;
   const roots = new Graphics();
-  for (const [phase, width, color] of [
+  const isCellar = isCellarArea(spec.id);
+  if (isCellar) drawSackWall(roots, top, bottom);
+  else for (const [phase, width, color] of [
     [0, 20, 0x211a14],
     [Math.PI, 20, 0x211a14],
     [0, 13, 0x5a4330],
@@ -72,7 +141,7 @@ function createSealBarrier(spec: InteriorAreaSpec, seal: BossSeal): { container:
     for (let y = top; y <= bottom; y += 12) roots.lineTo(Math.sin(y * 0.03 + phase) * 15, y);
     roots.stroke({ color, width, cap: 'round', join: 'round' });
   }
-  for (let y = top + 24; y < bottom; y += 46) {
+  for (let y = top + 24; y < bottom && !isCellar; y += 46) {
     const side = Math.round(y / 46) % 2 === 0 ? 1 : -1;
     const x = Math.sin(y * 0.03) * 15;
     roots.poly([x, y - 7, x + side * 24, y - 3, x, y + 7]).fill({ color: 0x6d523a }).stroke({ color: 0x211a14, width: 2 });
@@ -102,6 +171,9 @@ function createSealBarrier(spec: InteriorAreaSpec, seal: BossSeal): { container:
 }
 
 /** Builds a subterranean Dungeon or Boss Sanctum scene in PixiJS. */
+/** The mill's cellar and the old keeper's share their shelves and pillars. */
+const isCellarArea = (id: AreaId) => id === 'mill_cellar' || id === 'keepers_cellar';
+
 export function buildInteriorArea(
   spec: InteriorAreaSpec,
   groundLayer: Container,
@@ -122,15 +194,16 @@ export function buildInteriorArea(
     .roundRect(96, 96, spec.width - 192, spec.height - 192, 28)
     .stroke({ color: spec.accentColor, width: 2, alpha: 0.25 });
   groundLayer.addChild(walls);
+  const dressed = dressRoom(spec, groundLayer);
 
-  // Floor flagstones / moss patches
+  // Plain patches for rooms without a surface of their own
   const floorDecor = new Graphics();
-  for (let i = 0; i < 65; i++) {
+  for (let i = 0; i < (dressed ? 0 : 65); i++) {
     const fx = 120 + rng() * (spec.width - 240);
     const fy = 120 + rng() * (spec.height - 240);
     floorDecor
       .ellipse(fx, fy, 18 + rng() * 28, 10 + rng() * 14)
-      .fill({ color: spec.id === 'mossy_burrow' ? 0x264736 : 0x38322a, alpha: 0.35 });
+      .fill({ color: 0x38322a, alpha: 0.35 });
   }
 
   // Dramatic Serpent Temple Altar inside Marcus's Sunken Sanctum
@@ -158,6 +231,10 @@ export function buildInteriorArea(
       .circle(1140, 510, 220)
       .fill({ color: 0x383424, alpha: 0.78 })
       .stroke({ color: 0xffd56b, width: 4, alpha: 0.6 });
+  } else if (spec.id === 'tangled_conservatory') {
+    drawConservatoryDecor(floorDecor, spec.width, spec.height);
+  } else if (isCellarArea(spec.id)) {
+    drawCellarDecor(floorDecor, spec, rng);
   }
   groundLayer.addChild(floorDecor);
 
@@ -171,7 +248,10 @@ export function buildInteriorArea(
     [spec.width * 0.5, spec.height - 130],
     [spec.width - 240, spec.height - 130],
   ];
+  const keepClear = spec.puzzle ? [spec.puzzle.signAt, ...spec.puzzle.plates] : [];
   for (const [tx, ty] of torchSpots) {
+    // Nothing may stand on a puzzle or hide its sign
+    if (keepClear.some((p) => Math.hypot(p.x - tx, p.y - ty) < 130)) continue;
     const glow = new Graphics();
     glow.circle(0, 0, 95).fill({ color: spec.accentColor, alpha: 0.14 });
     glow.circle(0, 0, 38).fill({ color: 0xffdc7a, alpha: 0.22 });
@@ -180,9 +260,7 @@ export function buildInteriorArea(
     groundLayer.addChild(glow);
     torchGlows.push(glow);
 
-    const brazier = new Graphics();
-    brazier.circle(0, 0, 14).fill({ color: 0x4b443b }).stroke({ color: 0x1c1814, width: 2.5 });
-    brazier.circle(0, -4, 7).fill({ color: 0xffa83d });
+    const brazier = createBrazier();
     brazier.x = tx;
     brazier.y = ty;
     brazier.zIndex = ty;
@@ -191,12 +269,14 @@ export function buildInteriorArea(
 
   // Interior Stone Pillars / Root Columns matching spec.obstacles
   for (const obs of spec.obstacles) {
-    const g = new Graphics();
-    g.ellipse(0, 14, obs.radius * 0.95, obs.radius * 0.45).fill({ color: 0x090e0b, alpha: 0.55 });
-    g.roundRect(-obs.radius * 0.72, -obs.radius * 1.15, obs.radius * 1.44, obs.radius * 1.38, 14)
-      .fill({ color: spec.id === 'mossy_burrow' ? 0x3b4d3f : 0x524b42 })
-      .stroke({ color: 0x1c1814, width: 4 });
-    g.ellipse(0, -obs.radius * 0.95, obs.radius * 0.6, obs.radius * 0.28).fill({ color: spec.accentColor, alpha: 0.35 });
+    if (isCellarArea(spec.id) || spec.id === 'tangled_conservatory') {
+      const prop = isCellarArea(spec.id) ? createCellarPillar(obs.radius, obs.radius === 60) : createPlanter(obs.radius);
+      prop.position.set(obs.x, obs.y);
+      prop.zIndex = obs.y;
+      entityLayer.addChild(prop);
+      continue;
+    }
+    const g = createPillar(spec, obs.radius);
     g.x = obs.x;
     g.y = obs.y;
     g.zIndex = obs.y;

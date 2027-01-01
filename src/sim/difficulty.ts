@@ -1,6 +1,6 @@
 import { generateSmartLootItem } from './loot';
 import type { Rng } from './rng';
-import type { ClassId, GearItem, GearSlot, MobEntity, WorldTier } from './types';
+import type { ActId, ClassId, GearItem, GearSlot, MobEntity, WorldTier } from './types';
 
 export interface WorldTierConfig {
   id: WorldTier;
@@ -132,6 +132,39 @@ const HEROIC_AFFIXES: ReadonlyArray<{ id: 'swift' | 'venomous' | 'ember_ringed';
   { id: 'ember_ringed', label: 'Ember-Ringed' },
 ];
 
+/** Foes from this native level on belong to Act 2. */
+export const ACT2_FIRST_LEVEL = 11;
+
+interface Act2Toughness {
+  /** Regular foes' health. Heroes arrive with full spell kits, so a pack needs this much to get a turn. */
+  foeHp: number;
+  bossHp: number;
+  /** The Bellkeeper's fight is long already. */
+  actBossHp: number;
+  /** Multiplies the pause between boss moves. Warnings never get shorter. */
+  bossPause: number;
+  /** The same again below LAST_STAND_HP. */
+  lastStandPause: number;
+}
+
+/** Heroes outgrow Act 2 quickly: talents, rare gear and haste multiply each other. */
+export const ACT2_TOUGHNESS: Record<WorldTier, Act2Toughness> = {
+  cozy: { foeHp: 2.4, bossHp: 1.1, actBossHp: 1.1, bossPause: 1, lastStandPause: 1 },
+  adventurer: { foeHp: 4.2, bossHp: 1.7, actBossHp: 1.5, bossPause: 0.78, lastStandPause: 0.8 },
+  heroic: { foeHp: 2.2, bossHp: 1.5, actBossHp: 1.2, bossPause: 1, lastStandPause: 0.9 },
+};
+/** Extra health for Act 1's mini-bosses. Without it they fell before their second move on the harder tiers. */
+export const ACT1_MINI_BOSS_HP: Record<WorldTier, number> = { cozy: 1, adventurer: 1.35, heroic: 1.2 };
+const LAST_STAND_HP = 0.4;
+
+const isAct2Foe = (mob: Pick<MobEntity, 'level' | 'nativeLevel'>) => (mob.nativeLevel ?? mob.level) >= ACT2_FIRST_LEVEL;
+
+/** Seconds an Act 2 boss waits before its next move. */
+export function getAct2BossPause(mob: Pick<MobEntity, 'hp' | 'maxHp'>, sec: number, tier: WorldTier): number {
+  const { bossPause, lastStandPause } = ACT2_TOUGHNESS[tier];
+  return sec * WORLD_TIERS[tier].bossTempo * bossPause * (mob.hp < mob.maxHp * LAST_STAND_HP ? lastStandPause : 1);
+}
+
 /** HP per level above native. Bosses start with far more HP, so they grow slower to keep fight length steady. */
 const NORMAL_HP_GROWTH = 1.13;
 const ELITE_HP_GROWTH = 1.07;
@@ -150,7 +183,11 @@ export function scaleMobForWorldTier(
     : baseLevel;
   const levelDiff = Math.max(0, scaledLevel - baseLevel);
   const levelHpMult = Math.pow(mob.isElite ? ELITE_HP_GROWTH : NORMAL_HP_GROWTH, levelDiff);
-  const scaledHp = Math.round(mob.maxHp * levelHpMult * cfg.hpMult * (mob.isElite ? cfg.bossHpMult : 1));
+  const toughness = ACT2_TOUGHNESS[tier];
+  const act2HpMult = mob.tier === 'actboss' ? toughness.actBossHp : mob.isElite ? toughness.bossHp : toughness.foeHp;
+  // Roaming elites have their own numbers
+  const act1HpMult = mob.tier === 'miniboss' && !mob.wildRank ? ACT1_MINI_BOSS_HP[tier] : 1;
+  const scaledHp = Math.round(mob.maxHp * levelHpMult * cfg.hpMult * (mob.isElite ? cfg.bossHpMult : 1) * (isAct2Foe(mob) ? act2HpMult : act1HpMult));
 
   let heroicAffix = mob.heroicAffix;
   let affix = mob.affix;
@@ -188,8 +225,10 @@ export function rollMysteryRelic(params: {
   worldTier: WorldTier;
   rng: Rng;
   idSeed: string;
+  actNumber?: ActId;
+  owned?: readonly GearItem[];
 }): GearItem {
-  const { slot, heroLevel, classId, magicFind, worldTier, rng, idSeed } = params;
+  const { slot, heroLevel, classId, magicFind, worldTier, rng, idSeed, actNumber, owned } = params;
   const tierCfg = WORLD_TIERS[worldTier];
   const epicChance = Math.min(0.26, 0.08 * tierCfg.epicChanceMult * (1 + magicFind * 0.35));
   const rareChance = 0.44;
@@ -205,6 +244,8 @@ export function rollMysteryRelic(params: {
     idSeed,
     forcedRarity,
     forcedSlot: slot,
+    actNumber,
+    owned,
     sourceLabel: "Rowan's Mystery Relic Gamble",
   });
 }
@@ -214,18 +255,32 @@ export function getRegularMobHit(level: number): number {
   return 8 + level * 3;
 }
 
+/** A Cozy hero is at full risk from this level on. */
+const COZY_FULL_DAMAGE_LEVEL = 8;
+const COZY_FIRST_LEVEL_DAMAGE = 0.58;
+
+/** Share of every hit a new hero takes on Cozy: gentle at level 1, growing to the full hit as levels come in. */
+export function getNewHeroMercy(heroLevel: number, tier: WorldTier): number {
+  if (tier !== 'cozy') return 1;
+  const grown = Math.min(1, Math.max(0, (heroLevel - 1) / (COZY_FULL_DAMAGE_LEVEL - 1)));
+  return COZY_FIRST_LEVEL_DAMAGE + (1 - COZY_FIRST_LEVEL_DAMAGE) * grown;
+}
+
+/** After one foe's plain hit or bolt, the others hold theirs this long, so a second pack cannot land everything at once. */
+export const PLAIN_HIT_GAP_SEC: Record<WorldTier, number> = { cozy: 0.7, adventurer: 0, heroic: 0 };
+
 /** Scaled-up bosses always out-hit a regular foe of their level by at least this much in melee. */
 export const BOSS_MELEE_EDGE = 1.15;
 
-/**
- * Elite & boss damage is authored at the foe's native level, then grows at the same rate as regular foes.
- * At native level (all of Cozy) the authored number is used untouched.
- */
 /** Bosses shake staggers off sooner on harder tiers, or a Knight could hold one still for the whole fight. */
 export function getStaggerSec(mob: Pick<MobEntity, 'isElite'>, sec: number, tier: WorldTier): number {
   return mob.isElite ? sec * WORLD_TIERS[tier].bossStaggerMult : sec;
 }
 
+/**
+ * Elite & boss damage is authored at the foe's native level, then grows at the same rate as regular foes.
+ * At native level (all of Cozy) the authored number is used untouched.
+ */
 export function computeBossDamage(
   mob: Pick<MobEntity, 'level' | 'nativeLevel'>,
   authoredDamage: number,

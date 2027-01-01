@@ -1,3 +1,5 @@
+import { createFrontierChests, createFrontierHerbs, createFrontierMobs } from '../sim/act2Frontier';
+import { createAdmiral } from '../sim/admiral';
 import { ACT2_INTERIOR_AREAS } from '../sim/act2Dungeons';
 import {
   ACT2_HEIGHT,
@@ -9,7 +11,7 @@ import {
 } from '../sim/act2World';
 import { scaleMobForWorldTier } from '../sim/difficulty';
 import { INTERIOR_AREAS, OVERWORLD_PORTALS, type InteriorAreaSpec } from '../sim/dungeons';
-import type { Rng } from '../sim/rng';
+import { createRng, type Rng } from '../sim/rng';
 import type {
   ActId,
   AreaId,
@@ -19,8 +21,13 @@ import type {
   MobEntity,
   PortalDef,
   SporeTrap,
+  WildEvent,
   WorldTier,
 } from '../sim/types';
+import type { DoorState } from '../sim/rooms';
+import { createDeepElite, SECOND_FLOORS } from '../sim/secondFloors';
+import { createSouthlandChests, createSouthlandHerbs, createSouthlandMobs } from '../sim/southlands';
+import { crownChampions, dealWilds } from '../sim/wilds';
 import {
   createAct1Chests,
   createAct1Herbs,
@@ -37,6 +44,8 @@ export interface AreaRuntimeState {
   groundLootEntities: GroundLootEntity[];
   portals: readonly PortalDef[];
   sporeTraps: readonly SporeTrap[];
+  /** Second floors only. */
+  doors?: DoorState[];
 }
 
 export type AreasMap = Record<AreaId, AreaRuntimeState>;
@@ -44,6 +53,7 @@ export type AreasMap = Record<AreaId, AreaRuntimeState>;
 export const ALL_INTERIOR_SPECS: Record<Exclude<AreaId, 'overworld' | 'act2_overworld'>, InteriorAreaSpec> = {
   ...INTERIOR_AREAS,
   ...ACT2_INTERIOR_AREAS,
+  ...SECOND_FLOORS,
 };
 
 export function isAct2Area(areaId: AreaId): boolean {
@@ -53,6 +63,9 @@ export function isAct2Area(areaId: AreaId): boolean {
     areaId === 'mire_grotto' ||
     areaId === 'drowned_scriptorium' ||
     areaId === 'barnacle_vault' ||
+    areaId === 'tangled_conservatory' ||
+    areaId === 'engine_deeps' ||
+    areaId === 'sunken_stacks' ||
     areaId === 'sunken_belfry'
   );
 }
@@ -61,36 +74,83 @@ export function isOverworldArea(areaId: AreaId): boolean {
   return areaId === 'overworld' || areaId === 'act2_overworld';
 }
 
+type Act1AreaId = 'overworld' | 'mossy_burrow' | 'thornback_hollow' | 'mill_cellar' | 'keepers_cellar' | 'rootway_deep' | 'marcus_sanctum';
+
+/** An act's areas and surprises, dealt from its own seed so that one act can start over without the other. */
+export interface ActRun {
+  areas: Partial<AreasMap>;
+  events: WildEvent[];
+}
+
+export function createActRun(act: ActId, heroLevel: number, worldTier: WorldTier, seed: number): ActRun {
+  const areas = createActAreaStates(act, heroLevel, worldTier, createRng(seed), createRng((seed ^ 0x71c5a93) >>> 0));
+  const { mobs, events } = dealWilds(act, heroLevel, worldTier, seed);
+  // A stream of its own, so the wilds never change which foes a saved run was built from
+  const rng = createRng((seed ^ 0x2f6e2b1) >>> 0);
+  for (const area of Object.values(areas)) {
+    const open = isOverworldArea(area.id);
+    if (area.id in SECOND_FLOORS) continue;
+    if (open || rng() < 0.7) crownChampions(area.mobs, open ? 3 : 1, rng, worldTier);
+  }
+  for (const floor of Object.values(SECOND_FLOORS)) {
+    if (floor.act === act) areas[floor.id]!.mobs.push(...createDeepElite(floor.id, heroLevel, worldTier, seed));
+  }
+  (act === 1 ? areas.overworld : areas.act2_overworld)!.mobs.push(...mobs);
+  return { areas, events };
+}
+
 export function createAllAreaStates(heroLevel: number, worldTier: WorldTier, rng: Rng): AreasMap {
-  const scaleList = (list: MobEntity[]) => list.map((m) => scaleMobForWorldTier(m, heroLevel, worldTier, rng));
+  return {
+    ...createActAreaStates(1, heroLevel, worldTier, rng, createRng(1)),
+    ...createActAreaStates(2, heroLevel, worldTier, rng, createRng(2)),
+  } as AreasMap;
+}
+
+function createActAreaStates(act: ActId, heroLevel: number, worldTier: WorldTier, rng: Rng, deepRng: Rng): Partial<AreasMap> {
+  const scaleList = (list: MobEntity[], stream = rng) => list.map((m) => scaleMobForWorldTier(m, heroLevel, worldTier, stream));
+  // The second floors draw from a stream of their own, so they never change what an older run was built from
   const buildInterior = (spec: InteriorAreaSpec): AreaRuntimeState => ({
     id: spec.id,
-    mobs: scaleList(spec.createMobs()),
+    mobs: scaleList(spec.createMobs(), spec.id in SECOND_FLOORS ? deepRng : rng),
     herbs: spec.createHerbs(),
     chests: spec.createChests(),
     groundLootEntities: [],
     portals: spec.portals,
     sporeTraps: spec.sporeTraps,
+    doors: spec.rooms?.doors.map((d) => ({ id: d.id, open: false })),
   });
 
-  return {
-    overworld: {
-      id: 'overworld',
-      mobs: scaleList(createAct1WorldMobs()),
-      herbs: createAct1Herbs(),
-      chests: createAct1Chests(),
-      groundLootEntities: [],
-      portals: OVERWORLD_PORTALS,
-      sporeTraps: [],
-    },
-    mossy_burrow: buildInterior(INTERIOR_AREAS.mossy_burrow),
-    thornback_hollow: buildInterior(INTERIOR_AREAS.thornback_hollow),
-    marcus_sanctum: buildInterior(INTERIOR_AREAS.marcus_sanctum),
+  if (act === 1) {
+    const oldAreas = {
+      overworld: {
+        id: 'overworld' as const,
+        mobs: scaleList(createAct1WorldMobs()),
+        herbs: [...createAct1Herbs(), ...createSouthlandHerbs()],
+        chests: [...createAct1Chests(), ...createSouthlandChests()],
+        groundLootEntities: [],
+        portals: OVERWORLD_PORTALS,
+        sporeTraps: [],
+      },
+      mossy_burrow: buildInterior(INTERIOR_AREAS.mossy_burrow),
+      thornback_hollow: buildInterior(INTERIOR_AREAS.thornback_hollow),
+      marcus_sanctum: buildInterior(INTERIOR_AREAS.marcus_sanctum),
+    };
+    // Dealt last from the shared stream, so runs saved before the south existed keep their other foes unchanged
+    oldAreas.overworld.mobs.push(...scaleList(createSouthlandMobs()));
+    return {
+      ...oldAreas,
+      mill_cellar: buildInterior(INTERIOR_AREAS.mill_cellar),
+      keepers_cellar: buildInterior(INTERIOR_AREAS.keepers_cellar),
+      rootway_deep: buildInterior(SECOND_FLOORS.rootway_deep),
+    } satisfies Pick<AreasMap, Act1AreaId>;
+  }
+
+  const oldAreas = {
     act2_overworld: {
-      id: 'act2_overworld',
+      id: 'act2_overworld' as const,
       mobs: scaleList(createAct2WorldMobs()),
-      herbs: createAct2Herbs(),
-      chests: createAct2Chests(),
+      herbs: [...createAct2Herbs(), ...createFrontierHerbs()],
+      chests: [...createAct2Chests(), ...createFrontierChests()],
       groundLootEntities: [],
       portals: ACT2_PORTALS,
       sporeTraps: [],
@@ -101,6 +161,16 @@ export function createAllAreaStates(heroLevel: number, worldTier: WorldTier, rng
     barnacle_vault: buildInterior(ACT2_INTERIOR_AREAS.barnacle_vault),
     sunken_belfry: buildInterior(ACT2_INTERIOR_AREAS.sunken_belfry),
   };
+  // Dealt last, for the same reason as Act 1's south
+  oldAreas.act2_overworld.mobs.push(...scaleList(createFrontierMobs()));
+  const conservatory = buildInterior(ACT2_INTERIOR_AREAS.tangled_conservatory);
+  oldAreas.act2_overworld.mobs.push(...scaleList([createAdmiral()]));
+  return {
+    ...oldAreas,
+    tangled_conservatory: conservatory,
+    engine_deeps: buildInterior(SECOND_FLOORS.engine_deeps),
+    sunken_stacks: buildInterior(SECOND_FLOORS.sunken_stacks),
+  } satisfies Omit<AreasMap, Act1AreaId>;
 }
 
 /** Returns Act 1 run mobs (preserved for backward compatibility with Act 1 tests & run snapshots). */
@@ -109,6 +179,8 @@ export function getAllRunMobs(areas: AreasMap): MobEntity[] {
     ...areas.overworld.mobs,
     ...areas.mossy_burrow.mobs,
     ...areas.thornback_hollow.mobs,
+    ...areas.mill_cellar.mobs,
+    ...areas.rootway_deep.mobs,
     ...areas.marcus_sanctum.mobs,
   ];
 }
@@ -121,6 +193,9 @@ export function getActRunMobs(areas: AreasMap, act: ActId): MobEntity[] {
     ...areas.mire_grotto.mobs,
     ...areas.drowned_scriptorium.mobs,
     ...areas.barnacle_vault.mobs,
+    ...areas.tangled_conservatory.mobs,
+    ...areas.engine_deeps.mobs,
+    ...areas.sunken_stacks.mobs,
     ...areas.sunken_belfry.mobs,
   ];
 }
@@ -134,10 +209,10 @@ export function getAreaDimensions(areaId: AreaId): { width: number; height: numb
 
 export function getAreaBannerInfo(areaId: AreaId): { title: string; subtitle: string } {
   if (areaId === 'overworld') {
-    return { title: 'Act 1 · Misty Pinewood', subtitle: 'Campfire Sanctuary, Outskirts & Bramblewood' };
+    return { title: 'Act 1 · Misty Pinewood', subtitle: 'Outskirts, Bramblewood, Moonmoss & the Old Mill' };
   }
   if (areaId === 'act2_overworld') {
-    return { title: 'Act 2 · Sunken Lantern Ruins', subtitle: 'The Dry Pier, Drowned Causeway, Amber Mire & Belfry' };
+    return { title: 'Act 2 · Sunken Lantern Ruins', subtitle: 'Causeway, Amber Mire, Lily Market, Glass Gardens & Belfry' };
   }
   const spec = ALL_INTERIOR_SPECS[areaId];
   return { title: spec.name, subtitle: spec.subtitle };

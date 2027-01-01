@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { RARITY_META, SLOT_ICONS, SLOT_LABELS } from '../data/items';
+import { SLOT_ICONS, SLOT_LABELS } from '../data/items';
 import { ENCHANT_DUST_COST, getSalvageDustValue } from '../sim/loot';
 import { evaluateItemUpgrade } from '../sim/stats';
+import { getItemLook, getLookClass, getRunePairs, getSetProgress, isCollectible } from '../sim/relics';
 import type { GearItem, GearSlot, HeroHudSnapshot } from '../sim/types';
+import { HelpTip } from './HelpTip';
+import { InspectorFlyout } from './InspectorFlyout';
 import { ItemTooltip } from './ItemTooltip';
 
 interface CharacterPanelProps {
@@ -15,6 +18,7 @@ interface CharacterPanelProps {
   onToggleLock: (itemId: string) => void;
   onOpenStash: () => void;
   onEnchantSlot: (slot: GearSlot) => void;
+  onSetLooks: (on: boolean) => void;
 }
 
 interface HoveredItemState {
@@ -35,6 +39,7 @@ export function CharacterPanel({
   onToggleLock,
   onOpenStash,
   onEnchantSlot,
+  onSetLooks,
 }: CharacterPanelProps) {
   const [hovered, setHovered] = useState<HoveredItemState | null>(null);
   const drawerRef = useRef<HTMLElement | null>(null);
@@ -44,11 +49,14 @@ export function CharacterPanel({
     (i) => !lockSet.has(i.id) && (i.rarity === 'common' || i.rarity === 'uncommon'),
   ).length;
   const upgradeCount = hud.bag.filter(
-    (item) => evaluateItemUpgrade(item, hud.equipped[item.slot], hud.classId).verdict === 'upgrade',
+    (item) => evaluateItemUpgrade(item, hud.equipped[item.slot], hud.classId, hud.equipped).verdict === 'upgrade',
   ).length;
   const downgradeCount = hud.bag.filter(
-    (item) => !lockSet.has(item.id) && evaluateItemUpgrade(item, hud.equipped[item.slot], hud.classId).verdict !== 'upgrade',
+    (item) => !lockSet.has(item.id) && !isCollectible(item) && evaluateItemUpgrade(item, hud.equipped[item.slot], hud.classId, hud.equipped).verdict !== 'upgrade',
   ).length;
+
+  const sets = getSetProgress(hud.equipped);
+  const pairs = getRunePairs(new Set(Object.values(hud.equipped).flatMap((i) => (i?.runeId ? [i.runeId] : []))));
 
   // Clear hover if the inspected item was equipped/salvaged out of existence
   useEffect(() => {
@@ -83,10 +91,11 @@ export function CharacterPanel({
         </div>
 
         <div className="hb-drawer-scroll">
+          <HelpTip topic="gear" />
           <section className="hb-paperdoll">
             {SLOTS.map((slot) => {
               const item = hud.equipped[slot];
-              const rarityClass = item ? `rarity-${item.rarity}` : 'rarity-empty';
+              const rarityClass = item ? `rarity-${item.rarity} ${getLookClass(item)}` : 'rarity-empty';
               return (
                 <div
                   key={slot}
@@ -102,7 +111,7 @@ export function CharacterPanel({
                     <div className="hb-gear-slot-tag">{SLOT_LABELS[slot]}</div>
                     <div
                       className="hb-gear-name"
-                      style={{ color: item ? RARITY_META[item.rarity].color : '#8d8476' }}
+                      style={{ color: item ? getItemLook(item).color : '#8d8476' }}
                     >
                       {item ? item.name : 'Empty Slot'}
                     </div>
@@ -126,6 +135,17 @@ export function CharacterPanel({
               );
             })}
           </section>
+          {Object.values(hud.equipped).some((i) => i?.rarity === 'epic' && i.passiveId) && (
+            <div className="hb-hint-switch">
+              <label>
+                <input type="checkbox" role="switch" checked={hud.showEpicLooks} onChange={(e) => onSetLooks(e.target.checked)} />
+                <span>
+                  <strong>Show worn epics</strong>
+                  <em>Every Chase Epic changes how you look.</em>
+                </span>
+              </label>
+            </div>
+          )}
 
           <section className="hb-stat-grid">
             <div>
@@ -152,6 +172,37 @@ export function CharacterPanel({
               <span>Magic Find</span>
               <strong className="hb-gold-val">+{hud.stats.magicFindPct}%</strong>
             </div>
+          </section>
+
+          {(sets.length > 0 || pairs.length > 0) && (
+            <section className="hb-powers" aria-label="Active sets and rune pairs">
+              {sets.map(({ set, worn, two, four }) => (
+                <div key={set.id} className={two ? 'is-lit' : ''}>
+                  <strong>
+                    {set.icon} {set.name} {worn.length}/4
+                  </strong>
+                  <span>{four ? set.fourText : two ? `2 more for: ${set.fourText}` : 'Wear 2 pieces for its first bonus.'}</span>
+                </div>
+              ))}
+              {pairs.map((p) => (
+                <div key={p.id} className="is-lit">
+                  <strong>
+                    {p.icon} {p.name}
+                  </strong>
+                  <span>{p.text}</span>
+                </div>
+              ))}
+            </section>
+          )}
+
+          <section className="hb-pouch" aria-label="Keys and maps">
+            <span title="Opens brass chests. Named elites and finished quests give them.">🔑 {hud.chestKeys.brass} Brass</span>
+            <span title="Opens royal chests. Act bosses always have one.">👑 {hud.chestKeys.royal} Royal</span>
+            {hud.treasureHints.map((t) => (
+              <p key={t.act}>
+                🗺️ Act {t.act}: “{t.hint}” Look for the red X on your map.
+              </p>
+            ))}
           </section>
 
           <section className="hb-bag-section">
@@ -185,7 +236,7 @@ export function CharacterPanel({
                 className="hb-mini-btn hb-salvage-down-btn"
                 disabled={downgradeCount === 0}
                 onClick={onSalvageDowngrades}
-                title="Salvage all unlocked non-upgrade items (keeps Upgrades & 🔒 Locked items!)"
+                title="Salvage all unlocked non-upgrade items (keeps upgrades, set pieces, named rares & 🔒 locked items)"
               >
                 Salvage ↓ {downgradeCount > 0 ? `(${downgradeCount})` : ''}
               </button>
@@ -196,14 +247,14 @@ export function CharacterPanel({
             ) : (
               <div className="hb-bag-grid" role="list" aria-label="Backpack Loot Grid">
                 {hud.bag.map((item) => {
-                  const up = evaluateItemUpgrade(item, hud.equipped[item.slot], hud.classId);
+                  const up = evaluateItemUpgrade(item, hud.equipped[item.slot], hud.classId, hud.equipped);
                   const isUp = up.verdict === 'upgrade';
                   const isLocked = lockSet.has(item.id);
                   return (
                     <div
                       key={item.id}
                       role="listitem"
-                      className={`hb-bag-tile rarity-${item.rarity} ${isUp ? 'is-upgrade' : ''} ${isLocked ? 'is-locked' : ''} ${hovered?.item.id === item.id ? 'is-inspected' : ''}`}
+                      className={`hb-bag-tile rarity-${item.rarity} ${getLookClass(item)} ${isUp ? 'is-upgrade' : ''} ${isLocked ? 'is-locked' : ''} ${hovered?.item.id === item.id ? 'is-inspected' : ''}`}
                       onMouseEnter={(e) => inspectItem(item, 'bag', e.currentTarget)}
                       onMouseLeave={() => setHovered(null)}
                       onFocus={(e) => inspectItem(item, 'bag', e.currentTarget)}
@@ -244,15 +295,11 @@ export function CharacterPanel({
 
       {/* Detached Side-Flyout Inspector: never alters drawer scrollHeight or clips at bottom! */}
       {hovered && (
-        <div
-          className="hb-inspector-flyout"
-          style={{ top: `${hovered.anchorTop}px` }}
-          role="region"
-          aria-label="Inspected Item Stats"
-        >
+        <InspectorFlyout anchorTop={hovered.anchorTop} label="Inspected Item Stats">
           <ItemTooltip
             item={hovered.item}
             classId={hud.classId}
+            equipped={hud.equipped}
             equippedInSlot={hovered.source === 'bag' ? hud.equipped[hovered.item.slot] : undefined}
             actionHint={
               hovered.source === 'bag'
@@ -262,7 +309,7 @@ export function CharacterPanel({
                 : 'Currently Equipped'
             }
           />
-        </div>
+        </InspectorFlyout>
       )}
     </>
   );

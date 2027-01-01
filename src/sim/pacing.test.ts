@@ -1,3 +1,4 @@
+import { isTwistId } from './twists';
 import { describe, expect, it } from 'vitest';
 import { getTalentsForClass, TALENT_MAP } from '../data/talents';
 import { xpForLevel } from './combat';
@@ -39,18 +40,18 @@ describe('talent pacing', () => {
     expect(getNextTalentPointLevel(4)).toBe(5);
   });
 
-  it('leaves a finished Act 2 hero with about half the tree, and two of the three capstones at most', () => {
+  it('leaves a finished Act 2 hero with a good third of the tree, and two of the three capstones at most', () => {
     for (const cls of CLASS_IDS) {
       const nodes = getTalentsForClass(cls);
       const size = nodes.reduce((sum, t) => sum + t.maxRank, 0);
       const share = getTotalTalentPoints(FINISHED) / size;
       expect(share, cls).toBeGreaterThan(0.35);
-      expect(share, cls).toBeLessThan(0.55);
+      expect(share, cls).toBeLessThan(0.5);
 
       const capstones = nodes.filter((t) => t.tier === 4);
       expect(new Set(capstones.map((t) => t.branch)).size, cls).toBe(3);
       // Needs both capstones' branches filled first, so start from one branch and finish with the next
-      const [a, b] = capstones.map((c) => nodes.filter((t) => t.branch === c.branch).map((t) => t.id));
+      const [a, b] = capstones.map((c) => nodes.filter((t) => t.branch === c.branch && !isTwistId(t.id)).map((t) => t.id));
       let tree: TalentAllocations = {};
       for (const branch of [a, b]) {
         const byTier = [...branch].sort((x, y) => TALENT_MAP[x].tier - TALENT_MAP[y].tier);
@@ -126,7 +127,7 @@ describe('levels and loot', () => {
     expect(xpForLevel(26) / xpForLevel(20)).toBeGreaterThan(4);
   });
 
-  it('drops gear from about a fifth of regular foes, mostly uncommon or better', () => {
+  it('drops gear from fewer than one in five regular foes, mostly uncommon or better', () => {
     const rng = createRng(5);
     let drops = 0;
     let good = 0;
@@ -136,8 +137,8 @@ describe('levels and loot', () => {
       const item = generateSmartLootItem({ itemLevel: 5, classId: 'hearth_warden', tier: 'normal', magicFind: 0, rng, idSeed: `${i}` });
       if (item.rarity !== 'common') good++;
     }
-    expect(drops / 4000).toBeGreaterThan(0.18);
-    expect(drops / 4000).toBeLessThan(0.26);
+    expect(drops / 4000).toBeGreaterThan(0.15);
+    expect(drops / 4000).toBeLessThan(0.21);
     expect(good / drops).toBeGreaterThan(0.6);
   });
 });

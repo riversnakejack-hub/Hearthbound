@@ -1,29 +1,37 @@
 import { ART_MANIFEST } from '../data/art-manifest';
-import { FINALE_CAPTIONS, FINALE_CARD, FINALE_ROWAN_LINES } from '../data/finale';
-import { BELL_TOLL_TIMES } from '../sim/finale';
-import type { Act1Ending, HeroHudSnapshot } from '../sim/types';
+import { FINALE_SCRIPTS, type FinaleLine } from '../data/finale';
+import { BELL_TOLL_TIMES, LIGHT_SWEEP_TIMES } from '../sim/finale';
+import type { ActEnding, HeroHudSnapshot } from '../sim/types';
 
 interface FinaleOverlayProps {
   hud: HeroHudSnapshot;
   onContinue: () => void;
   onSkip: () => void;
-  onChoose: (next: Act1Ending) => void;
+  onChoose: (next: ActEnding) => void;
 }
 
-/** Act 1 ending overlay: letterbox, captions, Rowan's dialogue and the closing card. */
+const SPEAKERS: Record<FinaleLine['speaker'], { name: string; art: string }> = {
+  rowan: { name: 'Kettle-Keeper Rowan', art: ART_MANIFEST.sprites.npcCampfireElder },
+  orin: { name: 'Tinker-Smith Orin', art: ART_MANIFEST.sprites.npcTinkerOrin },
+};
+
+/** An act's ending: letterbox, captions, a talk by the fire and the closing card. */
 export function FinaleOverlay({ hud, onContinue, onSkip, onChoose }: FinaleOverlayProps) {
   const { finale } = hud;
   if (!finale?.locked) return null;
   const { beat } = finale;
-  const line = FINALE_ROWAN_LINES[beat];
-  const caption = FINALE_CAPTIONS[beat];
+  const { lines, captions, card: firstCard } = FINALE_SCRIPTS[finale.act];
+  const card = finale.again ? { ...firstCard, ...firstCard.again } : firstCard;
+  const line = lines[beat];
+  const caption = captions[beat];
+  const [mainChoice, ...otherChoices] = card.choices;
 
   return (
     <div
       className="hb-finale"
       role="dialog"
       aria-modal="true"
-      aria-label="Act 1 ending"
+      aria-label={`Act ${finale.act} ending`}
       onClick={beat === 'card' ? undefined : onContinue}
       onContextMenu={(e) => e.preventDefault()}
     >
@@ -33,6 +41,9 @@ export function FinaleOverlay({ hud, onContinue, onSkip, onChoose }: FinaleOverl
         BELL_TOLL_TIMES.map((t) => (
           <div key={t} className="hb-finale-toll" style={{ animationDelay: `${t}s` }} />
         ))}
+
+      {beat === 'lighthouse' &&
+        LIGHT_SWEEP_TIMES.map((t) => <div key={t} className="hb-finale-beam" style={{ animationDelay: `${t}s` }} />)}
 
       {beat !== 'card' && (
         <>
@@ -59,11 +70,11 @@ export function FinaleOverlay({ hud, onContinue, onSkip, onChoose }: FinaleOverl
 
       {line && (
         <div className="hb-finale-dialogue">
-          <img src={ART_MANIFEST.sprites.npcCampfireElder} alt="" />
+          <img src={SPEAKERS[line.speaker].art} alt="" />
           <div>
-            <strong>Kettle-Keeper Rowan</strong>
+            <strong>{SPEAKERS[line.speaker].name}</strong>
             <p key={beat} aria-live="polite">
-              {line}
+              {line.text}
             </p>
             <span className="hb-finale-hint">
               Continue <kbd>Space</kbd>
@@ -75,8 +86,8 @@ export function FinaleOverlay({ hud, onContinue, onSkip, onChoose }: FinaleOverl
       {beat === 'card' && (
         <div className="hb-finale-card-wrap">
           <div className="hb-title-panel hb-finale-card">
-            <div className="hb-title-crest">{FINALE_CARD.crest}</div>
-            <h1 className="hb-title-logo">{FINALE_CARD.title}</h1>
+            <div className="hb-title-crest">{card.crest}</div>
+            <h1 className="hb-title-logo">{card.title}</h1>
             <dl className="hb-finale-stats">
               <div>
                 <dt>{hud.name}</dt>
@@ -93,20 +104,24 @@ export function FinaleOverlay({ hud, onContinue, onSkip, onChoose }: FinaleOverl
                 </dd>
               </div>
             </dl>
-            <p className="hb-finale-next">
-              <span>{FINALE_CARD.nextLabel}</span>
-              <strong>{FINALE_CARD.nextTitle}</strong>
-            </p>
+            {!finale.again && (
+              <p className="hb-finale-next">
+                <span>{card.nextLabel}</span>
+                <strong>{card.nextTitle}</strong>
+              </p>
+            )}
             <div className="hb-finale-choice">
-              <button type="button" className="hb-continue-btn" autoFocus onClick={() => onChoose('act2')}>
-                {FINALE_CARD.continueButton}
+              <button type="button" className="hb-continue-btn" autoFocus onClick={() => onChoose(mainChoice.id)}>
+                {mainChoice.label}
               </button>
-              <button type="button" className="hb-finale-farm" onClick={() => onChoose('farm')}>
-                {FINALE_CARD.farmButton}
-              </button>
+              {otherChoices.map((c) => (
+                <button key={c.id} type="button" className="hb-finale-farm" onClick={() => onChoose(c.id)}>
+                  {c.label}
+                </button>
+              ))}
             </div>
-            {hud.level < FINALE_CARD.act2ReadyLevel && <p className="hb-finale-farm-hint">{FINALE_CARD.notReadyHint}</p>}
-            <p className="hb-finale-farm-hint">{FINALE_CARD.farmHint}</p>
+            {card.notReady && hud.level < card.notReady.level && <p className="hb-finale-farm-hint">{card.notReady.hint}</p>}
+            <p className="hb-finale-farm-hint">{card.hint}</p>
           </div>
         </div>
       )}

@@ -78,7 +78,7 @@ export const ACT1_CHASE_EPICS: readonly ChaseEpicTemplate[] = [
     minLevel: 4,
     stats: { vitality: 14, power: 8, moveSpeed: 0.08 },
     passiveId: 'boarhide_ward',
-    passiveText: 'Unique: Taking boss damage grants a brief +15% warmth shield.',
+    passiveText: 'Unique: You take 15% less damage.',
     sourceLabel: 'Act 1 Chase Epic · Bramble Boars',
   },
   {
@@ -141,7 +141,7 @@ export const ACT2_CHASE_EPICS: readonly ChaseEpicTemplate[] = [
     minLevel: 14,
     stats: { power: 34, critChance: 0.1, haste: 0.09 },
     passiveId: 'chimebell_echo',
-    passiveText: 'Unique: Critical hits ring a resonant chime dealing 30% bonus AoE damage.',
+    passiveText: 'Unique: Every spell you cast takes 0.6 seconds off the others’ recharge.',
     sourceLabel: 'Act 2 Chase Epic · Sunken Lantern Ruins',
   },
   {
@@ -151,7 +151,7 @@ export const ACT2_CHASE_EPICS: readonly ChaseEpicTemplate[] = [
     minLevel: 15,
     stats: { vitality: 28, power: 18, haste: 0.06 },
     passiveId: 'sunken_ward',
-    passiveText: 'Unique: Permanently reduces incoming damage by 12% while in ruins & dungeons.',
+    passiveText: 'Unique: You take 12% less damage.',
     sourceLabel: 'Act 2 Chase Epic · Bellkeeper Sentinel',
   },
   {
@@ -161,7 +161,7 @@ export const ACT2_CHASE_EPICS: readonly ChaseEpicTemplate[] = [
     minLevel: 14,
     stats: { power: 24, haste: 0.11, critChance: 0.08 },
     passiveId: 'clockwork_overdrive',
-    passiveText: 'Unique: Casting Slot 3 triggers 3s of Overdrive (+12% bonus spell damage).',
+    passiveText: 'Unique: Critical hits start 4 seconds of Overdrive: 15% more damage and speed.',
     sourceLabel: 'Act 2 Chase Epic · Clockwork Mosskeeper',
   },
   {
@@ -171,7 +171,7 @@ export const ACT2_CHASE_EPICS: readonly ChaseEpicTemplate[] = [
     minLevel: 16,
     stats: { power: 22, moveSpeed: 0.14, vitality: 14 },
     passiveId: 'mirehopper_leap',
-    passiveText: 'Unique: Immune to Shallow Water slow; Space Hop unleashes a toxic bog splash.',
+    passiveText: 'Unique: Shallow water never slows you, and hopping splashes toxic bog on foes around you.',
     sourceLabel: 'Act 2 Chase Epic · Mire-Lantern Frog',
   },
   {
@@ -181,7 +181,7 @@ export const ACT2_CHASE_EPICS: readonly ChaseEpicTemplate[] = [
     minLevel: 18,
     stats: { power: 26, critChance: 0.11, magicFind: 0.18 },
     passiveId: 'veyra_mirror',
-    passiveText: 'Unique: Slot 2 casts fire an arcane mirror bolt at a second nearby foe.',
+    passiveText: 'Unique: One hit in four is mirrored, striking the same foe again for 38% of the damage.',
     sourceLabel: 'Act 2 Chase Epic · Archivist Wraith Veyra',
   },
   {
@@ -191,7 +191,7 @@ export const ACT2_CHASE_EPICS: readonly ChaseEpicTemplate[] = [
     minLevel: 19,
     stats: { vitality: 32, power: 24, magicFind: 0.16 },
     passiveId: 'dredge_shell',
-    passiveText: 'Unique: Taking heavy damage bursts sea-glass shards back at nearby attackers.',
+    passiveText: 'Unique: Foes you beat burst into sea-glass, cutting everything around them.',
     sourceLabel: 'Act 2 Secret Vault Epic · Gilded Dredge-Crab',
   },
   {
@@ -201,7 +201,7 @@ export const ACT2_CHASE_EPICS: readonly ChaseEpicTemplate[] = [
     minLevel: 20,
     stats: { power: 44, critChance: 0.12, vitality: 18 },
     passiveId: 'bellkeeper_toll',
-    passiveText: 'Unique: Every 4th spell cast unleashes a massive golden Bell Toll AoE shockwave!',
+    passiveText: 'Unique: Critical hits toll like a bell, striking other foes around your target for 32% of the damage.',
     sourceLabel: 'Act 2 Boss Chase Epic · Bellkeeper Sentinel',
   },
   {
@@ -211,7 +211,7 @@ export const ACT2_CHASE_EPICS: readonly ChaseEpicTemplate[] = [
     minLevel: 18,
     stats: { power: 24, haste: 0.12, moveSpeed: 0.1 },
     passiveId: 'tideglass_haste',
-    passiveText: 'Unique: Haste cap increases and Slot 5 cooldown ticks 15% faster.',
+    passiveText: 'Unique: Your Haste can go up to 62% instead of 50%, and spell 5 recharges 15% faster.',
     sourceLabel: 'Act 2 Chase Epic · Sunken Belfry',
   },
 ];
@@ -230,3 +230,6 @@ export function createStarterWeapon(): GearItem {
     sourceLabel: 'Starter Camp Gear',
   };
 }
+
+/** What an epic does, looked up by its passive so items found long ago read right too. */
+export const PASSIVE_TEXTS = Object.fromEntries(ALL_CHASE_EPICS.map((e) => [e.passiveId, e.passiveText])) as Partial<Record<string, string>>;

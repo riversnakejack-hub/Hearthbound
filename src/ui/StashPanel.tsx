@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { SLOT_LABELS } from '../data/items';
+import { getLookClass } from '../sim/relics';
 import { evaluateItemUpgrade } from '../sim/stats';
 import type { GearItem, GearSlot, HeroHudSnapshot } from '../sim/types';
+import { InspectorFlyout } from './InspectorFlyout';
 import { ItemTooltip } from './ItemTooltip';
 
 interface StashPanelProps {
@@ -119,14 +121,14 @@ export function StashPanel({
             ) : (
               <div className="hb-bag-grid" role="list" aria-label="Campfire Vault Grid">
                 {visibleStash.map((item) => {
-                  const up = evaluateItemUpgrade(item, hud.equipped[item.slot], hud.classId);
+                  const up = evaluateItemUpgrade(item, hud.equipped[item.slot], hud.classId, hud.equipped);
                   const isUp = up.verdict === 'upgrade';
                   const isLocked = lockSet.has(item.id);
                   return (
                     <div
                       key={item.id}
                       role="listitem"
-                      className={`hb-bag-tile rarity-${item.rarity} ${isUp ? 'is-upgrade' : ''} ${hovered?.item.id === item.id ? 'is-inspected' : ''}`}
+                      className={`hb-bag-tile rarity-${item.rarity} ${getLookClass(item)} ${isUp ? 'is-upgrade' : ''} ${hovered?.item.id === item.id ? 'is-inspected' : ''}`}
                       onMouseEnter={(e) => inspect(item, 'stash', e.currentTarget)}
                       onMouseLeave={() => setHovered(null)}
                       onClick={(e) => {
@@ -164,14 +166,14 @@ export function StashPanel({
             ) : (
               <div className="hb-bag-grid" role="list" aria-label="Backpack Deposit Grid">
                 {hud.bag.map((item) => {
-                  const up = evaluateItemUpgrade(item, hud.equipped[item.slot], hud.classId);
+                  const up = evaluateItemUpgrade(item, hud.equipped[item.slot], hud.classId, hud.equipped);
                   const isUp = up.verdict === 'upgrade';
                   const isLocked = lockSet.has(item.id);
                   return (
                     <div
                       key={item.id}
                       role="listitem"
-                      className={`hb-bag-tile rarity-${item.rarity} ${isUp ? 'is-upgrade' : ''} ${hovered?.item.id === item.id ? 'is-inspected' : ''}`}
+                      className={`hb-bag-tile rarity-${item.rarity} ${getLookClass(item)} ${isUp ? 'is-upgrade' : ''} ${hovered?.item.id === item.id ? 'is-inspected' : ''}`}
                       onMouseEnter={(e) => inspect(item, 'bag', e.currentTarget)}
                       onMouseLeave={() => setHovered(null)}
                       onClick={(e) => {
@@ -199,15 +201,11 @@ export function StashPanel({
       </aside>
 
       {hovered && (
-        <div
-          className="hb-inspector-flyout"
-          style={{ top: `${hovered.anchorTop}px` }}
-          role="region"
-          aria-label="Inspected Vault Item"
-        >
+        <InspectorFlyout anchorTop={hovered.anchorTop} label="Inspected Vault Item">
           <ItemTooltip
             item={hovered.item}
             classId={hud.classId}
+            equipped={hud.equipped}
             equippedInSlot={hud.equipped[hovered.item.slot]}
             actionHint={
               hovered.zone === 'stash'
@@ -215,7 +213,7 @@ export function StashPanel({
                 : 'Left-Click to Deposit in Campfire Vault · Shift+Click to Lock/Unlock'
             }
           />
-        </div>
+        </InspectorFlyout>
       )}
     </>
   );

@@ -1,4 +1,5 @@
 import type { Shockwave } from './bear';
+import { MARROWBY_DAMAGE } from './marrowby';
 import type { MobEntity, MobKind, SporeTrap, Vec2, WorldTier } from './types';
 
 /**
@@ -8,9 +9,13 @@ import type { MobEntity, MobKind, SporeTrap, Vec2, WorldTier } from './types';
 export const ACT2_BOSS_DAMAGE = {
   clockwork_mosskeeper: { melee: 42, special: 62 },
   mire_lantern_frog: { melee: 44, special: 58 },
-  archivist_veyra: { melee: 38, special: 38 },
+  archivist_veyra: { melee: 38, special: 52 },
   veyra_illusion: { melee: 26, special: 26 },
   gilded_dredge_crab: { melee: 58, special: 46 },
+  /** His ground attacks are in MARROWBY_DAMAGE (marrowby.ts). */
+  /** Barrels and the snap are in ADMIRAL_DAMAGE (admiral.ts). */
+  admiral_pelican: { melee: 46, special: 54 },
+  prize_pumpkin: { melee: MARROWBY_DAMAGE.melee, special: MARROWBY_DAMAGE.vine },
   /** `special` is each toll ring, `slam` the clapper that lands on the hero. */
   bellkeeper_sentinel: { melee: 55, special: 60, slam: 66 },
 } as const satisfies Partial<Record<MobKind, { melee: number; special: number; slam?: number }>>;
@@ -206,6 +211,29 @@ export function createBellChimeWisps(center: Vec2, level: number): MobEntity[] {
   }));
 }
 
+const TOLL_DELAY_SEC = 0.75;
+const TOLL_START_RADIUS = 96;
+const getTollPace = (tier: WorldTier) => ({ speed: tier === 'heroic' ? 320 : tier === 'adventurer' ? 265 : 215, gap: tier === 'heroic' ? 1.15 : 1.3 });
+/** Shortest warning the slam ever gives. */
+const SLAM_WARN_SEC = 1.4;
+/** A little more than a hop takes to come back. */
+const SECOND_HOP_SEC = 1.3;
+
+/** When the last ring of a toll gets to a hero this far away. */
+export function getTollArrivalSec(distance: number, tier: WorldTier, ringCount: number): number {
+  const { speed, gap } = getTollPace(tier);
+  return TOLL_DELAY_SEC + (ringCount - 1) * gap + Math.max(0, distance - TOLL_START_RADIUS) / speed;
+}
+
+/**
+ * How long the slam that comes with a toll warns for. It lands right with the last ring, so one hop clears both, or
+ * late enough for the next hop. Anything between the two could not be dodged at all.
+ */
+export function getSlamWarnSec(distance: number, tier: WorldTier, ringCount: number): number {
+  const arrival = getTollArrivalSec(distance, tier, ringCount);
+  return arrival + 0.1 >= SLAM_WARN_SEC ? arrival + 0.1 : arrival + SECOND_HOP_SEC;
+}
+
 export function createBellTollWaves(
   mobId: string,
   center: Vec2,
@@ -214,14 +242,13 @@ export function createBellTollWaves(
   damage: number,
   label: string,
 ): Shockwave[] {
-  const speed = tier === 'heroic' ? 320 : tier === 'adventurer' ? 265 : 215;
-  const gap = tier === 'heroic' ? 1.15 : 1.3;
+  const { speed, gap } = getTollPace(tier);
   return Array.from({ length: ringCount }, (_, i) => ({
     mobId,
     x: center.x,
     y: center.y,
-    delaySec: 0.75 + i * gap,
-    radius: 96,
+    delaySec: TOLL_DELAY_SEC + i * gap,
+    radius: TOLL_START_RADIUS,
     speed,
     damage,
     label,

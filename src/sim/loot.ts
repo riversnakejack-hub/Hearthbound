@@ -8,6 +8,7 @@ import {
   SLOT_ICONS,
   type ChaseEpicTemplate,
 } from '../data/items';
+import { rollSpecial } from './relics';
 import type { Rng } from './rng';
 import type {
   ActId,
@@ -26,7 +27,7 @@ const ALL_STATS: readonly StatKey[] = ['power', 'vitality', 'critChance', 'haste
 
 export const RARITY_DROP_CHANCES: Record<MobTier, { dropChance: number; epic: number; rare: number; uncommon: number }> = {
   // Regular foes drop seldom but well, so a drop is worth reading. Epics: ~0.5% regular, ~6% mini-boss, ~18% act boss
-  normal: { dropChance: 0.22, epic: 0.005, rare: 0.16, uncommon: 0.5 },
+  normal: { dropChance: 0.18, epic: 0.005, rare: 0.16, uncommon: 0.5 },
   miniboss: { dropChance: 1.0, epic: 0.06, rare: 0.34, uncommon: 0.45 },
   actboss: { dropChance: 1.0, epic: 0.18, rare: 0.52, uncommon: 0.3 },
 };
@@ -119,6 +120,10 @@ export function generateSmartLootItem(params: {
   actNumber?: ActId;
   sourceLabel?: string;
   epicChanceMult?: number;
+  /** Everything the hero has, so set pieces still missing turn up first. */
+  owned?: readonly GearItem[];
+  /** Keeps a rare plain: no set piece, no named rare. */
+  plain?: boolean;
 }): GearItem {
   const {
     itemLevel,
@@ -133,6 +138,8 @@ export function generateSmartLootItem(params: {
     actNumber = 1,
     sourceLabel,
     epicChanceMult = 1,
+    owned = [],
+    plain = false,
   } = params;
   const rarity = forcedRarity ?? rollItemRarity(tier, magicFind, rng, epicChanceMult);
 
@@ -165,7 +172,8 @@ export function generateSmartLootItem(params: {
     if (chasePool.length > 0) return buildChaseEpic(pickOne(chasePool, rng), itemLevel, idSeed, sourceLabel);
   }
 
-  const slot = forcedSlot ?? pickOne(ALL_SLOTS, rng);
+  const special = rarity === 'rare' && !plain ? rollSpecial({ tier, act: actNumber, classId, itemLevel, forcedSlot, owned, rng }) : null;
+  const slot = special?.slot ?? forcedSlot ?? pickOne(ALL_SLOTS, rng);
   const cls = CLASSES[classId];
   const statCount = RARITY_STAT_COUNT[rarity];
   const chosenStats: StatKey[] = [];
@@ -202,6 +210,7 @@ export function generateSmartLootItem(params: {
     icon: SLOT_ICONS[slot],
     stats,
     sourceLabel: sourceLabel ?? 'Act 1 · Misty Pinewood',
+    ...special,
   };
 }
 

@@ -1,3 +1,5 @@
+import type { DeedId } from '../data/deeds';
+import type { TwistId } from '../data/twists';
 export interface Vec2 {
   x: number;
   y: number;
@@ -45,17 +47,47 @@ export type RuneId =
   | 'lantern_eye'
   | 'cinderheart';
 
+/** Four pieces each. Two worn give stats, four give a power. */
+export type SetId = 'night_watch' | 'honey_thief' | 'sunday_best' | 'drowned_choir';
+
+/** The twelve named rares, each changing one spell of one class. */
+export type SpellPowerId =
+  | 'warden_twice_told'
+  | 'warden_thorn_garden'
+  | 'warden_slow_kettle'
+  | 'warden_long_goodbye'
+  | 'pyro_matches'
+  | 'pyro_singed_nightcap'
+  | 'pyro_egg_cosy'
+  | 'pyro_sensible_retreat'
+  | 'knight_skillet'
+  | 'knight_spinning_top'
+  | 'knight_welcome_mat'
+  | 'knight_breadbasket';
+
+export type RunePairId = 'tidal_chime' | 'still_water' | 'hot_stones' | 'kindling' | 'hunters_eye' | 'lucky_chime';
+
+/** Chests that need a key, and the keys that open them. */
+export type ChestKey = 'brass' | 'royal';
+export type ChestKind = 'wooden' | ChestKey | 'treasure';
+
 export type AreaId =
   | 'overworld'
   | 'mossy_burrow'
   | 'thornback_hollow'
+  | 'mill_cellar'
+  | 'keepers_cellar'
   | 'marcus_sanctum'
   | 'act2_overworld'
   | 'clockwork_cistern'
   | 'mire_grotto'
   | 'drowned_scriptorium'
   | 'barnacle_vault'
-  | 'sunken_belfry';
+  | 'tangled_conservatory'
+  | 'sunken_belfry'
+  | 'rootway_deep'
+  | 'engine_deeps'
+  | 'sunken_stacks';
 
 export interface PortalDef {
   id: string;
@@ -68,6 +100,8 @@ export interface PortalDef {
   targetY: number;
   color: number;
   requiresGateUnsealed?: boolean;
+  /** Stays shut until this foe has fallen. */
+  requiresSlain?: string;
 }
 
 export interface SporeTrap {
@@ -97,6 +131,8 @@ export interface GearItem {
   passiveId?: ChasePassiveId;
   passiveText?: string;
   sourceLabel?: string;
+  setId?: SetId;
+  spellPower?: SpellPowerId;
 }
 
 export type EquipmentMap = Record<GearSlot, GearItem | null>;
@@ -121,7 +157,7 @@ export type SpellId =
   | 'worldtree_titan';
 
 export type SpellMorphSlot = 'slot2' | 'slot3' | 'slot5';
-export type SpellMorphChoice = 'a' | 'b';
+export type SpellMorphChoice = 'a' | 'b' | 'c';
 export type SpellMorphSelections = Partial<Record<SpellMorphSlot, SpellMorphChoice>>;
 
 export type SpellRank = 1 | 2 | 3 | 4;
@@ -209,7 +245,8 @@ export type TalentId =
   | 'knight_dragging_briars'
   | 'knight_guarded_stance'
   | 'knight_capstone_endless_whirl'
-  | 'knight_capstone_unbroken_oath';
+  | 'knight_capstone_unbroken_oath'
+  | TwistId;
 
 /** Ways a talent changes how a spell plays. Each is a plain number per rank; 0 means the hero lacks it. */
 export type TalentEffectKey =
@@ -256,7 +293,7 @@ export interface TalentDefinition {
 
 export type TalentAllocations = Partial<Record<TalentId, number>>;
 
-export type CampUpgradeId = 'lantern_owl' | 'wider_kettle' | 'reforged_anvil' | 'swift_trailboots';
+export type CampUpgradeId = 'lantern_owl' | 'wider_kettle' | 'reforged_anvil' | 'swift_trailboots' | 'flask_rack' | 'long_candles' | 'glow_jar' | 'tackle_box' | 'second_shelf';
 export type CampUpgradeRanks = Record<CampUpgradeId, number>;
 
 export type BountyKind =
@@ -283,6 +320,16 @@ export interface BountyEntry {
 export interface CodexState {
   killsByKind: Partial<Record<MobKind, number>>;
   discoveredEpics: string[];
+  /** Ids of named elites beaten at least once. */
+  namedElites?: string[];
+  /** Names of set pieces and named rares found so far. */
+  foundRelics?: string[];
+  /** Foes fought at least once, by bestiary page. */
+  metFoes?: string[];
+  /** Foes that beat the hero and so gave their tip away. */
+  lessons?: string[];
+  /** Bestiary chapters already paid out. */
+  chaptersClaimed?: string[];
 }
 
 export interface HeroComputedStats {
@@ -304,6 +351,13 @@ export interface HeroComputedStats {
   talentEffects: TalentEffects;
   passives: Set<ChasePassiveId>;
   runes: Set<RuneId>;
+  /** Sets worn with all four pieces. */
+  setPowers: Set<SetId>;
+  /** Named rares worn by the class they are for. */
+  spellPowers: Set<SpellPowerId>;
+  /** Learned talents that change how a spell plays. */
+  twists: Set<TwistId>;
+  runePairs: Set<RunePairId>;
 }
 
 export type MobKind =
@@ -317,6 +371,8 @@ export type MobKind =
   | 'hollow_stalker'
   | 'honey_badger'
   | 'honey_badger_kit'
+  | 'admiral_pelican'
+  | 'deck_gull'
   | 'grumble_bear'
   | 'slimeling'
   | 'marcus_rattlesnake'
@@ -333,9 +389,55 @@ export type MobKind =
   | 'gilded_dredge_crab'
   | 'bellkeeper_sentinel'
   | 'chime_pylon'
-  | 'chime_wisp';
+  | 'chime_wisp'
+  | 'lantern_thief'
+  | 'spore_puffcap'
+  | 'dusk_owl'
+  | 'thistle_hedgehog'
+  | 'mill_mouse'
+  | 'mouse_baron'
+  | 'snapping_teapot'
+  | 'mirror_moth'
+  | 'diving_knight'
+  | 'prize_pumpkin'
+  | 'chest_mimic';
 
 export type MobTier = 'normal' | 'miniboss' | 'actboss';
+
+export type EliteTrait =
+  | 'swift'
+  | 'venomous'
+  | 'ember_ringed'
+  | 'stoneskin'
+  | 'frostbitten'
+  | 'stormkissed'
+  | 'lanternfed'
+  | 'warded'
+  | 'moonstep';
+
+/** Champions are sturdier pack foes, named elites lead helpers of their own. */
+export type WildRank = 'champion' | 'named' | 'helper';
+
+export type BlessingId = 'ember' | 'gale' | 'fortune' | 'insight' | 'mending';
+
+export type WildEventKind = 'merchant' | 'thief' | 'burrow' | 'wanderer' | 'shrine';
+
+/** A surprise waiting somewhere in an act's overworld. Rebuilt from the run's seed; only `done` is saved. */
+export interface WildEvent {
+  id: string;
+  kind: WildEventKind;
+  act: ActId;
+  x: number;
+  y: number;
+  /** Level and health of the regular foes around it, which its own foes are built from. */
+  level: number;
+  foeHp: number;
+  stage: 'waiting' | 'active' | 'done';
+  mobIds: string[];
+  blessing?: BlessingId;
+  /** Mystery relics a rescued merchant still has to sell. */
+  wares?: number;
+}
 
 export interface MobEntity {
   id: string;
@@ -347,6 +449,8 @@ export interface MobEntity {
   /** Level before World Tier scaling; boss damage is authored at this level. */
   nativeLevel?: number;
   isElite: boolean;
+  /** Picked at the hunt board: tougher, and pays extra. */
+  wanted?: boolean;
   x: number;
   y: number;
   homeX: number;
@@ -389,14 +493,33 @@ export interface MobEntity {
   dazed?: boolean;
   /** Alternates a boss between its two special moves: true when the second one is next. */
   rushNext?: boolean;
+  /** Baron von Crumb: how often he has called his guards. */
+  guardCalls?: number;
+  /** Diving-bell knights: the way the shield points, in radians. */
+  shieldFacing?: number;
+  /** Lord Marrowby: how many times he has swollen up this fight. */
+  swells?: number;
   /** Act 2 boss mechanics */
   plated?: boolean;
   overheatedTimer?: number;
   shellTimer?: number;
   veyraSplits?: number;
+  /** Veyra's casts so far. */
+  pageCasts?: number;
   bellPeals?: number;
   shieldHp?: number;
   heroicAffix?: 'swift' | 'venomous' | 'ember_ringed';
+  wildRank?: WildRank;
+  /** Traits on top of any heroicAffix. */
+  traits?: EliteTrait[];
+  traitCooldown?: number;
+  /** Helpers follow this foe's home around at `homeOffset`. */
+  leaderId?: string;
+  homeOffset?: Vec2;
+  /** Strolls between these points while nobody bothers it. */
+  patrol?: { points: Vec2[]; next: number };
+  /** Belongs to a surprise event: never counts toward clearing the act. */
+  eventId?: string;
   lanternMarkTimer?: number;
   poisonBurnTimer?: number;
   poisonBurnTick?: number;
@@ -453,6 +576,8 @@ export interface ChestNode {
   opened: boolean;
   respawnTimer: number;
   cursed?: boolean;
+  /** A plain wooden chest unless it says otherwise. */
+  kind?: ChestKind;
 }
 
 export interface GroundLootEntity {
@@ -460,7 +585,10 @@ export interface GroundLootEntity {
   item: GearItem;
   x: number;
   y: number;
+  /** Seconds since it landed. Below zero it is still inside the chest. */
   age: number;
+  /** The chest it hops out of. */
+  from?: Vec2;
 }
 
 export interface BossTelegraph {
@@ -520,10 +648,20 @@ export interface Act1QuestState {
   objective: string;
 }
 
+/** A place on the travel list. */
+export interface TravelStop {
+  id: string;
+  name: string;
+  levelLabel: string;
+  lit: boolean;
+}
+
 export interface MinimapBlip {
   x: number;
   y: number;
-  kind: 'hero' | 'campfire' | 'waystone' | 'shrine' | 'portal' | 'mob' | 'miniboss' | 'actboss' | 'loot' | 'herb' | 'chest';
+  kind: 'hero' | 'campfire' | 'waystone' | 'shrine' | 'portal' | 'mob' | 'champion' | 'miniboss' | 'actboss' | 'event' | 'loot' | 'herb' | 'chest' | 'quest' | 'door' | 'treasure' | 'fish' | 'wanted';
+  /** Somewhere in this circle, in world units. */
+  radius?: number;
 }
 
 /** Compact record of an Expedition in progress. Foes are rebuilt from `seed`, so only changes are stored. */
@@ -542,6 +680,12 @@ export interface RunSnapshot {
   groundLoot: Array<{ areaId: AreaId; item: GearItem; x: number; y: number }>;
   /** Missing on runs saved before Act 2 progress was stored. */
   act2?: Act2RunProgress;
+  /** Surprises already played out, in either act. */
+  doneEventIds?: string[];
+  /** Doors opened on the second floors. */
+  openedDoorIds?: string[];
+  /** Where the hero was, so coming back resumes at that dungeon's entrance. */
+  areaId?: AreaId;
 }
 
 export interface Act2RunProgress {
@@ -549,10 +693,49 @@ export interface Act2RunProgress {
   shrineCleared: boolean;
   clearRewarded: boolean;
   openedFloodgateIds: string[];
+  /** Act 2's own run. Missing on older runs, whose two acts shared one seed. */
+  seed?: number;
+  heroLevel?: number;
 }
 
-/** What the player picks on the card that closes Act 1. */
-export type Act1Ending = 'act2' | 'farm';
+export type StoryQuestId =
+  | 'a1_round'
+  | 'a1_flames'
+  | 'a1_pip'
+  | 'a1_owl'
+  | 'a1_cellar'
+  | 'a1_last'
+  | 'a2_beacons'
+  | 'a2_tools'
+  | 'a2_pages'
+  | 'a2_toll'
+  | 'a2_wren'
+  | 'a2_watch';
+
+export interface ActiveStoryQuest {
+  id: StoryQuestId;
+  /** Equal to the number of steps once everything is done and only the thanks are left. */
+  step: number;
+  /** Spots of the current step already done, or ambushes beaten on a walk home. */
+  marks: number[];
+}
+
+/** Each act tells its own story, one quest at a time. Kept across runs. */
+export interface DeedState {
+  done: DeedId[];
+  /** The title worn under the hero's name. */
+  title: DeedId | null;
+}
+
+export interface StoryQuestState {
+  active: Partial<Record<ActId, ActiveStoryQuest>>;
+  done: StoryQuestId[];
+  /** Who was given the lantern at the end of each story. */
+  gifts: Partial<Record<StoryQuestId, string>>;
+}
+
+/** What the player picks on the card that closes an act: the other act, a fresh run, or this run as it stands. */
+export type ActEnding = 'travel' | 'farm' | 'stay';
 
 export type FinaleBeatId =
   | 'silenced'
@@ -562,6 +745,10 @@ export type FinaleBeatId =
   | 'rowan_worry'
   | 'bell'
   | 'rowan_bell'
+  | 'orin_quiet'
+  | 'rowan_clock'
+  | 'lighthouse'
+  | 'orin_light'
   | 'card';
 
 export interface PersistentRpgState {
@@ -573,12 +760,24 @@ export interface PersistentRpgState {
   xp: number;
   hearthDust: number;
   sunkenBrass: number;
+  /** Left behind by mini-bosses and act bosses. Pays for camp upgrades and nothing else. */
+  keepsakes: number;
   runesOwned: Partial<Record<RuneId, number>>;
   activeTea: TeaId;
   equipped: EquipmentMap;
   bag: GearItem[];
   stash: GearItem[];
   lockedItemIds: string[];
+  /** For brass and royal chests. Kept across runs. */
+  chestKeys: Record<ChestKey, number>;
+  /** One map per act at a time, naming the spot it leads to. */
+  treasureMaps: Partial<Record<ActId, string>>;
+  /** Worn epics change how the hero looks. */
+  showEpicLooks: boolean;
+  /** First-time hints: switched on or not, and which were already shown. */
+  hints: HintState;
+  /** Fish, tonight's meal, the hunt board and Pemberton's stall. */
+  camp: CampState;
   talents: TalentAllocations;
   talentsByClass?: Partial<Record<ClassId, TalentAllocations>>;
   spellMorphs: SpellMorphSelections;
@@ -586,12 +785,16 @@ export interface PersistentRpgState {
   bounties: BountyEntry[];
   bountyCycleSeq: number;
   codex: CodexState;
+  deeds: DeedState;
   totalKills: number;
   bossKills: number;
   runsCleared: number;
   act1Completed: boolean;
   act1FinaleSeen: boolean;
   act2Completed: boolean;
+  /** Act 1 and 2 waystones that stay lit across runs. */
+  foundWaystones: string[];
+  storyQuests: StoryQuestState;
   act2FinaleSeen: boolean;
   /** Set on load when an old talent tree was handed back; the game tells the player once and clears it. */
   talentsRefunded?: boolean;
@@ -599,7 +802,51 @@ export interface PersistentRpgState {
   run?: RunSnapshot;
 }
 
+export type ResidentId = 'cook' | 'fisher' | 'peddler' | 'board';
+export type FishId = 'puddle_minnow' | 'speckled_trout' | 'moonback_carp' | 'lantern_perch' | 'clockwork_bream' | 'glass_eel';
+export type MealId = 'minnow_soup' | 'trout_supper' | 'moonback_pie' | 'perch_skewers' | 'bream_stew' | 'eel_noodles';
+
+export interface CampState {
+  /** Residents whose arrival was already announced. */
+  met: ResidentId[];
+  fish: Partial<Record<FishId, number>>;
+  bestCm: Partial<Record<FishId, number>>;
+  /** Lasts until the next New Run. */
+  meal: MealId | null;
+  /** Bites used up at each fishing spot on this run. */
+  fished: Record<string, number>;
+  hunts: Partial<Record<ActId, { mobId: string; done: boolean }>>;
+  /** What was already bought at the stall on this run. */
+  bought: string[];
+}
+
+export interface HuntOffer {
+  id: string;
+  name: string;
+  level: number;
+  tricks: string;
+  where: string;
+}
+
+export interface HintState {
+  on: boolean;
+  seen: string[];
+}
+
 export interface HeroHudSnapshot {
+  /** How far and how wide each spell reaches right now. */
+  spellReach: Partial<Record<SpellId, { range: number; radius: number }>>;
+  /** The first-time hint on screen, if any. */
+  hint: { id: string; icon: string; title: string; text: string } | null;
+  hintsOn: boolean;
+  keepsakes: number;
+  showEpicLooks: boolean;
+  residents: ResidentId[];
+  camp: CampState;
+  hunt: { offers: HuntOffer[]; wanted: HuntOffer | null; done: boolean };
+  /** Empty until Pemberton has his stall. */
+  stall: GearItem[];
+  hintsSeen: number;
   name: string;
   classId: ClassId;
   worldTier: WorldTier;
@@ -627,6 +874,9 @@ export interface HeroHudSnapshot {
   magicFindPct: number;
   unspentTalents: number;
   claimableBounties: number;
+  chestKeys: Record<ChestKey, number>;
+  /** Where the maps in the hero's pocket lead. */
+  treasureHints: Array<{ act: ActId; hint: string }>;
   bagCount: number;
   bagMax: number;
   equipped: EquipmentMap;
@@ -645,6 +895,9 @@ export interface HeroHudSnapshot {
   campUpgrades: CampUpgradeRanks;
   bounties: BountyEntry[];
   codex: CodexState;
+  totalKills: number;
+  runsCleared: number;
+  deeds: DeedState;
   runProgress: {
     slain: number;
     total: number;
@@ -655,12 +908,18 @@ export interface HeroHudSnapshot {
   shrineActive: { wave: number; totalWaves: number } | null;
   act1Completed: boolean;
   act2Completed: boolean;
+  travelStops: TravelStop[];
+  storyQuests: StoryQuestState;
+  /** How the current step is going, such as the wave and the light left. */
+  storyQuestNote: string | null;
+  /** Standing close enough to this act's quest giver to take or hand in a quest. */
+  atQuestGiver: boolean;
   act2FinaleSeen: boolean;
   interactPrompt: {
     keyLabel: string;
     title: string;
     subtitle: string;
-    kind: 'rowan' | 'portal' | 'stash' | 'gate' | 'orin' | 'floodgate' | 'skiff' | 'bell_shrine';
+    kind: 'rowan' | 'portal' | 'stash' | 'gate' | 'orin' | 'floodgate' | 'skiff' | 'bell_shrine' | 'merchant' | 'waystone' | 'hatch' | 'dig' | 'fish' | 'resident';
     portalId?: string;
     targetId?: string;
   } | null;
@@ -683,6 +942,7 @@ export interface HeroHudSnapshot {
     remainingSec: number;
     sourceName: string;
   } | null;
+  blessing: { id: BlessingId; remainingSec: number } | null;
   bossWarning: {
     title: string;
     subtitle: string;
@@ -726,9 +986,12 @@ export interface HeroHudSnapshot {
     timestamp: number;
   } | null;
   finale: {
+    act: ActId;
     beat: FinaleBeatId;
     /** True once the scene takes over the screen and the normal HUD hides. */
     locked: boolean;
+    /** A later win, which shows the closing card alone. */
+    again: boolean;
     totalKills: number;
     epicsFound: number;
     epicsTotal: number;

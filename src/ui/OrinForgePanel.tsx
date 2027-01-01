@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { RARITY_META, SLOT_ICONS, SLOT_LABELS } from '../data/items';
+import { SLOT_ICONS, SLOT_LABELS } from '../data/items';
 import {
   canForgeItem,
   getForgeCost,
@@ -9,9 +9,13 @@ import {
   MAX_FORGE_RANK,
 } from '../sim/forging';
 import type { GearSlot, HeroHudSnapshot, RuneId } from '../sim/types';
+import { HelpTip } from './HelpTip';
+import { RUNE_PAIRS } from '../data/relics';
+import { getItemLook, getRunePairs } from '../sim/relics';
 import { ItemTooltip } from './ItemTooltip';
+import { StoryQuestCard, type StoryQuestActions } from './StoryQuestCard';
 
-interface OrinForgePanelProps {
+interface OrinForgePanelProps extends StoryQuestActions {
   hud: HeroHudSnapshot;
   onClose: () => void;
   onForgeSlot: (slot: GearSlot) => void;
@@ -20,12 +24,14 @@ interface OrinForgePanelProps {
 
 const SLOTS: readonly GearSlot[] = ['weapon', 'helm', 'chest', 'boots', 'trinket'];
 
-export function OrinForgePanel({ hud, onClose, onForgeSlot, onSocketRune }: OrinForgePanelProps) {
+export function OrinForgePanel({ hud, onClose, onForgeSlot, onSocketRune, ...questActions }: OrinForgePanelProps) {
   const [selectedSlot, setSelectedSlot] = useState<GearSlot>('weapon');
   const selectedItem = hud.equipped[selectedSlot];
   const rank = selectedItem?.forgeRank ?? 0;
   const cost = getForgeCost(rank);
   const canForge = canForgeItem(selectedItem, hud.hearthDust, hud.sunkenBrass);
+
+  const activePairs = new Set(getRunePairs(new Set(Object.values(hud.equipped).flatMap((i) => (i?.runeId ? [i.runeId] : [])))).map((p) => p.id));
 
   return (
     <aside className="hb-drawer hb-drawer-right hb-orin-drawer" aria-label="Tinker-Smith Orin Forge">
@@ -45,6 +51,11 @@ export function OrinForgePanel({ hud, onClose, onForgeSlot, onSocketRune }: Orin
       <blockquote className="hb-rowan-quote">
         “Bring me Sunken Brass from the ruins and I’ll temper your gear to +5—100% guaranteed, never breaks, with a 15% Masterwork Crit for an extra bonus stat!”
       </blockquote>
+
+      {hud.actNumber === 2 && <StoryQuestCard hud={hud} {...questActions} />}
+
+      <HelpTip topic="forge" />
+      <HelpTip topic="runes" />
 
       <div className="hb-orin-slots" role="tablist" aria-label="Select Equipped Slot to Forge">
         {SLOTS.map((slot) => {
@@ -69,7 +80,7 @@ export function OrinForgePanel({ hud, onClose, onForgeSlot, onSocketRune }: Orin
 
       {selectedItem ? (
         <>
-          <ItemTooltip item={selectedItem} classId={hud.classId} />
+          <ItemTooltip item={selectedItem} classId={hud.classId} equipped={hud.equipped} />
 
           <section className="hb-rowan-section">
             <div className="hb-orin-forge-row">
@@ -123,6 +134,17 @@ export function OrinForgePanel({ hud, onClose, onForgeSlot, onSocketRune }: Orin
                 })}
               </div>
             )}
+            <div className="hb-pair-list">
+              <strong>Rune pairs: wear both runes, in any two pieces</strong>
+              {RUNE_PAIRS.map((p) => (
+                <div key={p.id} className={activePairs.has(p.id) ? 'is-lit' : ''}>
+                  <span>
+                    {p.runes.map((r) => HEARTH_RUNE_MAP[r].name.replace(/ Rune$/, '')).join(' + ')}
+                  </span>
+                  <em>{p.text}</em>
+                </div>
+              ))}
+            </div>
             {selectedItem.runeId && HEARTH_RUNE_MAP[selectedItem.runeId] && (
               <div className="hb-rowan-hint">
                 Active Rune: <strong>{HEARTH_RUNE_MAP[selectedItem.runeId].name}</strong> — swapping returns the previous Rune to your pouch.
@@ -139,7 +161,7 @@ export function OrinForgePanel({ hud, onClose, onForgeSlot, onSocketRune }: Orin
       {selectedItem && (
         <div className="hb-rowan-hint">
           Currently inspecting{' '}
-          <strong style={{ color: RARITY_META[selectedItem.rarity].color }}>{selectedItem.name}</strong>
+          <strong style={{ color: getItemLook(selectedItem).color }}>{selectedItem.name}</strong>
         </div>
       )}
     </aside>

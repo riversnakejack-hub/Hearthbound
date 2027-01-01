@@ -33,8 +33,8 @@ describe('World Tiers, Enterable Dungeons & Rowan Mystery Gambling', () => {
     expect(item.itemLevel).toBeGreaterThanOrEqual(10);
   });
 
-  it('connects all 3 Act 1 interior dungeons and resolves interior collision cleanly', () => {
-    expect(OVERWORLD_PORTALS).toHaveLength(3);
+  it('connects all 4 Act 1 interior dungeons and resolves interior collision cleanly', () => {
+    expect(OVERWORLD_PORTALS).toHaveLength(4);
     const burrow = INTERIOR_AREAS.mossy_burrow;
     const clamped = resolveInteriorPosition({ x: 10, y: 10 }, burrow);
     expect(clamped.x).toBeGreaterThanOrEqual(86);

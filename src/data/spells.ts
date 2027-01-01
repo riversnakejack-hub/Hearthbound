@@ -50,7 +50,7 @@ export const WARDEN_SPELLS: readonly SpellDefinition[] = [
     icon: ART_MANIFEST.icons.briar_nova,
     summary: 'Unleashes a ring of glowing woodland briars, damaging all nearby foes.',
     ranks: {
-      1: { rank: 1, unlockLevel: 1, minValue: 17, maxValue: 24, cooldownSec: 4.8, bonusText: 'Hits all foes within 175px.' },
+      1: { rank: 1, unlockLevel: 1, minValue: 17, maxValue: 24, cooldownSec: 4.8, bonusText: 'Hits all foes within 18 paces.' },
       2: { rank: 2, unlockLevel: 3, minValue: 29, maxValue: 40, cooldownSec: 4.4, bonusText: 'Wider emerald pulse.' },
       3: { rank: 3, unlockLevel: 6, minValue: 46, maxValue: 60, cooldownSec: 4.0, bonusText: 'Overgrown ancient nova.' },
       4: { rank: 4, unlockLevel: 12, minValue: 70, maxValue: 92, cooldownSec: 3.8, bonusText: 'Sunken-root tidal nova.' },
@@ -106,7 +106,7 @@ export const WARDEN_SPELLS: readonly SpellDefinition[] = [
     unlockLevel: 5,
     icon: ART_MANIFEST.icons.astral_hearthstorm,
     summary:
-      'ULTIMATE (2m CD): Unleashes a 260px Starlight Shockwave marking all foes, then ascends for 10s with +35% Haste, +25% Crit, +20% Move Speed, and automatic Starlight Meteors raining onto nearby enemies! Its own hits are softer on bosses. Kills shave CD (-3s / -15s boss).',
+      'ULTIMATE (2m CD): Unleashes a wide Starlight Shockwave marking all foes, then ascends for 10s with +35% Haste, +25% Crit, +20% Move Speed, and automatic Starlight Meteors raining onto nearby enemies! Its own hits are softer on bosses. Kills shave CD (-3s / -15s boss).',
     ranks: {
       1: { rank: 1, unlockLevel: 5, minValue: 68, maxValue: 88, cooldownSec: 120, bonusText: '10s Astral Ascension + Starfall.' },
       2: { rank: 2, unlockLevel: 5, minValue: 68, maxValue: 88, cooldownSec: 120, bonusText: '10s Astral Ascension + Starfall.' },
@@ -165,7 +165,7 @@ export const PYROMANCER_SPELLS: readonly SpellDefinition[] = [
     icon: ART_MANIFEST.icons.kindle_ring,
     summary: 'Ignites a blazing ring of embers directly beneath your target and nearby enemies.',
     ranks: {
-      1: { rank: 1, unlockLevel: 1, minValue: 20, maxValue: 28, cooldownSec: 5.0, bonusText: 'Ranged 135px ember blast.' },
+      1: { rank: 1, unlockLevel: 1, minValue: 20, maxValue: 28, cooldownSec: 5.0, bonusText: 'A ranged ember blast, 14 paces wide each way.' },
       2: { rank: 2, unlockLevel: 3, minValue: 34, maxValue: 45, cooldownSec: 4.5, bonusText: 'Wider cinder detonation.' },
       3: { rank: 3, unlockLevel: 6, minValue: 50, maxValue: 66, cooldownSec: 4.0, bonusText: 'Wildfire ring burst.' },
       4: { rank: 4, unlockLevel: 12, minValue: 76, maxValue: 98, cooldownSec: 3.8, bonusText: 'Cataclysmic hearth ring.' },
@@ -280,7 +280,7 @@ export const KNIGHT_SPELLS: readonly SpellDefinition[] = [
     icon: ART_MANIFEST.icons.thorn_whirlwind,
     summary: 'Spins in a briar-steel whirlwind slicing every enemy around you.',
     ranks: {
-      1: { rank: 1, unlockLevel: 1, minValue: 18, maxValue: 26, cooldownSec: 4.2, bonusText: 'Hits all foes within 170px.' },
+      1: { rank: 1, unlockLevel: 1, minValue: 18, maxValue: 26, cooldownSec: 4.2, bonusText: 'Hits all foes within 17 paces.' },
       2: { rank: 2, unlockLevel: 3, minValue: 31, maxValue: 43, cooldownSec: 3.9, bonusText: 'Fiercer briar spin.' },
       3: { rank: 3, unlockLevel: 6, minValue: 48, maxValue: 64, cooldownSec: 3.6, bonusText: 'Ironbark tempest.' },
       4: { rank: 4, unlockLevel: 12, minValue: 74, maxValue: 96, cooldownSec: 3.4, bonusText: 'Maelstrom briar cyclone.' },
@@ -314,9 +314,9 @@ export const KNIGHT_SPELLS: readonly SpellDefinition[] = [
     radius: 220,
     castTimeSec: 0,
     icon: ART_MANIFEST.icons.bastion_slam,
-    summary: 'Crashes your warhammer into the earth in a 220px golden shockwave, applying Lantern Mark (+20% damage taken for 4.5s).',
+    summary: 'Crashes your warhammer into the earth in a wide golden shockwave, applying Lantern Mark (+20% damage taken for 4.5s).',
     ranks: {
-      1: { rank: 1, unlockLevel: 1, minValue: 30, maxValue: 42, cooldownSec: 7.4, bonusText: '220px slam + Lantern Mark.' },
+      1: { rank: 1, unlockLevel: 1, minValue: 30, maxValue: 42, cooldownSec: 7.4, bonusText: 'A slam 22 paces around you + Lantern Mark.' },
       2: { rank: 2, unlockLevel: 3, minValue: 48, maxValue: 64, cooldownSec: 6.8, bonusText: 'Seismic oak shockwave.' },
       3: { rank: 3, unlockLevel: 6, minValue: 72, maxValue: 94, cooldownSec: 6.2, bonusText: 'Sovereign earthshatter.' },
       4: { rank: 4, unlockLevel: 12, minValue: 110, maxValue: 142, cooldownSec: 5.8, bonusText: 'Cathedral bell-shatter slam.' },
@@ -354,12 +354,18 @@ export function getSpellsForClass(classId: ClassId): readonly SpellDefinition[] 
   return WARDEN_SPELLS;
 }
 
+/** The spell as this class casts it. Two classes share the Hearthbolt, each with its own reach and damage. */
+export function getClassSpell(classId: ClassId, id: SpellId): SpellDefinition | undefined {
+  return getSpellsForClass(classId).find((s) => s.id === id);
+}
+
 const spellById = new Map<SpellId, SpellDefinition>();
 for (const s of [...WARDEN_SPELLS, ...PYROMANCER_SPELLS, ...KNIGHT_SPELLS]) {
   if (!spellById.has(s.id)) spellById.set(s.id, s);
 }
 export const ALL_SPELLS: readonly SpellDefinition[] = Array.from(spellById.values());
 
+/** By id alone, for what is the same in every class. Use getClassSpell for reach and damage. */
 export const SPELL_MAP: Record<SpellId, SpellDefinition> = Object.fromEntries(
   ALL_SPELLS.map((s) => [s.id, s]),
 ) as Record<SpellId, SpellDefinition>;

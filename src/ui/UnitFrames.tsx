@@ -1,9 +1,16 @@
+import { countClaimableChapters } from '../sim/bestiary';
+import { DEED_MAP } from '../sim/deeds';
+import { toPaces } from '../sim/twists';
+import { MEAL_MAP } from '../data/camp';
+import { BLESSINGS } from '../data/wilds';
 import { WORLD_TIERS } from '../sim/difficulty';
 import { CAMPFIRE_TEAS } from '../sim/world';
-import type { ClassId, HeroHudSnapshot, TeaId, WorldTier } from '../sim/types';
+import type { ClassId, HeroHudSnapshot, ResidentId, TeaId, WorldTier } from '../sim/types';
 import { Minimap } from './Minimap';
+import { getWaitingMorphs } from '../sim/morphs';
+import { getQuestTrack } from './storyQuestTrack';
 
-export type ActiveDrawer = 'character' | 'talents' | 'acts' | 'camp' | 'rowan' | 'stash' | 'orin' | 'sound' | null;
+export type ActiveDrawer = 'character' | 'talents' | 'acts' | 'camp' | 'rowan' | 'stash' | 'orin' | 'travel' | 'quests' | 'sound' | ResidentId | null;
 
 interface UnitFramesProps {
   hud: HeroHudSnapshot;
@@ -36,9 +43,11 @@ export function UnitFrames({
   onTeleportWaystone,
   onNewRun,
 }: UnitFramesProps) {
+  const campClaims = hud.claimableBounties + countClaimableChapters(hud.codex);
   const hpPct = Math.round((hud.hp / hud.maxHp) * 100);
   const xpPct = Math.round((hud.xp / hud.xpToNext) * 100);
 
+  const waitingMorphs = getWaitingMorphs(hud.classId, hud.level, hud.spellMorphs).length;
   return (
     <>
       <header className="hb-top-hud">
@@ -46,7 +55,10 @@ export function UnitFrames({
           <div className="hb-frame hb-player-frame">
             <div className="hb-frame-head">
               <span className="hb-level-badge">{hud.level}</span>
-              <span className="hb-unit-name">{hud.name}</span>
+              <span className="hb-unit-name">
+                {hud.name}
+                {hud.deeds.title && <i className="hb-hero-title">{DEED_MAP[hud.deeds.title].title}</i>}
+              </span>
               <div className="hb-class-toggle" role="group" aria-label="Switch Class">
                 <button
                   type="button"
@@ -91,6 +103,16 @@ export function UnitFrames({
                 🏮 Glow ×{hud.lanternGlowStacks} (+{hud.magicFindPct}% MF)
               </span>
               <span className="hb-pill-badge">✨ {hud.hearthDust} Dust</span>
+              {hud.blessing && (
+                <span className="hb-pill-badge hb-blessing-badge" title={BLESSINGS[hud.blessing.id].text}>
+                  {BLESSINGS[hud.blessing.id].icon} {BLESSINGS[hud.blessing.id].text} · {hud.blessing.remainingSec}s
+                </span>
+              )}
+              {hud.camp.meal && (
+                <span className="hb-pill-badge" title={`${MEAL_MAP[hud.camp.meal].name}, until your next New Run`}>
+                  {MEAL_MAP[hud.camp.meal].icon} {MEAL_MAP[hud.camp.meal].effect}
+                </span>
+              )}
               {(hud.actNumber === 2 || hud.sunkenBrass > 0) && (
                 <span className="hb-pill-badge hb-brass-badge" title="Sunken Brass Shards — used at Tinker-Smith Orin (O) for +0→+5 Hearth-Forging">
                   ⚙️ {hud.sunkenBrass} Brass
@@ -173,7 +195,7 @@ export function UnitFrames({
                 {hud.target.tier === 'actboss' ? '☠ ' : hud.target.isElite ? '★ ' : ''}
                 {hud.target.name}
               </span>
-              <span className="hb-distance">{hud.target.distance}px</span>
+              <span className="hb-distance">{toPaces(hud.target.distance)} paces</span>
             </div>
             {(hud.target.affix || hud.target.marked) && (
               <div className="hb-affix-tag">
@@ -193,12 +215,8 @@ export function UnitFrames({
               </span>
             </div>
           </div>
-        ) : !hud.activeBossBar && !hud.areaBanner ? (
-          <div className="hb-frame hb-target-empty">
-            {hud.runProgress.cleared
-              ? `★ Act ${hud.actNumber} Cleared! Click ↻ New Run for fresh loot & bosses`
-              : 'Explore Trails · Tab to Target · 1–6 to Cast'}
-          </div>
+        ) : !hud.activeBossBar && !hud.areaBanner && hud.runProgress.cleared ? (
+          <div className="hb-frame hb-target-empty">{`★ Act ${hud.actNumber} Cleared! Click ↻ New Run for fresh loot & bosses`}</div>
         ) : (
           <div />
         )}
@@ -236,7 +254,7 @@ export function UnitFrames({
               onClick={() => onToggleDrawer('camp')}
             >
               Camp <kbd>B</kbd>
-              {hud.claimableBounties > 0 && <span className="hb-badge-dot is-gold">{hud.claimableBounties}</span>}
+              {campClaims > 0 && <span className="hb-badge-dot is-gold">{campClaims}</span>}
             </button>
             <button
               type="button"
@@ -253,6 +271,11 @@ export function UnitFrames({
             >
               Talents <kbd>N</kbd>
               {hud.unspentTalents > 0 && <span className="hb-badge-dot is-gold">{hud.unspentTalents}</span>}
+              {waitingMorphs > 0 && (
+                <span className="hb-badge-dot is-morph" title={`${waitingMorphs} Spell Morph${waitingMorphs > 1 ? 's' : ''} to choose`}>
+                  ✦
+                </span>
+              )}
             </button>
             <button
               type="button"
@@ -284,9 +307,13 @@ export function UnitFrames({
             blips={hud.minimapBlips}
             runProgress={hud.runProgress}
             quest={hud.quest}
+            storyQuest={getQuestTrack(hud)}
+            onOpenQuests={() => onToggleDrawer('quests')}
             shrineActive={hud.shrineActive}
             onHearthstone={onHearthstone}
             onTeleportWaystone={onTeleportWaystone}
+            // Home is always lit, so a second lit stone means there is somewhere to go
+            canTravel={hud.travelStops.filter((s) => s.lit).length > 1}
             onNewRun={onNewRun}
           />
         </div>
@@ -300,8 +327,8 @@ export function UnitFrames({
         </div>
       )}
 
-      {/* Dramatic Boss Health Bar during Dungeon Boss / Marcus encounters */}
-      {hud.activeBossBar && !hud.bossWarning && !hud.areaBanner?.slam && (
+      {/* Dramatic Boss Health Bar during boss encounters. Banners share its place, so it waits for them. */}
+      {hud.activeBossBar && !hud.bossWarning && !hud.areaBanner && (
         <div className={`hb-cinematic-bossbar ${hud.activeBossBar.phase > 1 ? 'is-phase2' : ''}`}>
           <div className="hb-cinematic-boss-head">
             <strong>{hud.activeBossBar.name}</strong>

@@ -1,7 +1,15 @@
+import { sanitizeDeeds } from './deeds';
+import { getWelcomeKeepsakes } from './bounties';
+import { sanitizeCamp } from './campLife';
+import { sanitizeHints } from './hints';
 import { z } from 'zod';
+import { getWelcomeKeys, sanitizeKeys } from './chests';
 import { xpForLevel } from './combat';
 import { sanitizeRunSnapshot } from './runSnapshot';
+import { sanitizeStoryQuests } from './storyQuests';
 import { refundTalentsIfOutdated } from './talents';
+import { sanitizeTreasureMaps } from './treasure';
+import { sanitizeWaystones } from './waystones';
 import type {
   ActId,
   ClassId,
@@ -44,9 +52,16 @@ const RawSaveSchema = z
     bag: z.unknown().optional(),
     stash: z.unknown().optional(),
     lockedItemIds: z.unknown().optional(),
+    chestKeys: z.unknown().optional(),
+    hints: z.unknown().optional(),
+    deeds: z.unknown().optional(),
+    showEpicLooks: z.unknown().optional(),
+    keepsakes: z.unknown().optional(),
+    camp: z.unknown().optional(),
+    treasureMaps: z.unknown().optional(),
     talents: z.record(z.string(), z.number().finite()).optional(),
     talentsByClass: z.record(z.string(), z.record(z.string(), z.number().finite())).optional(),
-    spellMorphs: z.record(z.string(), z.enum(['a', 'b'])).optional(),
+    spellMorphs: z.record(z.string(), z.enum(['a', 'b', 'c'])).optional(),
     campUpgrades: z.record(z.string(), z.number().finite()).optional(),
     bounties: z.unknown().optional(),
     bountyCycleSeq: z.unknown().optional(),
@@ -54,6 +69,11 @@ const RawSaveSchema = z
       .object({
         killsByKind: z.record(z.string(), z.number().finite()).optional(),
         discoveredEpics: z.unknown().optional(),
+        namedElites: z.unknown().optional(),
+        foundRelics: z.unknown().optional(),
+        metFoes: z.unknown().optional(),
+        lessons: z.unknown().optional(),
+        chaptersClaimed: z.unknown().optional(),
       })
       .passthrough()
       .optional(),
@@ -64,6 +84,8 @@ const RawSaveSchema = z
     act1FinaleSeen: z.unknown().optional(),
     act2Completed: z.unknown().optional(),
     act2FinaleSeen: z.unknown().optional(),
+    foundWaystones: z.unknown().optional(),
+    storyQuests: z.unknown().optional(),
     run: z.unknown().optional(),
   })
   .passthrough();
@@ -94,6 +116,10 @@ const VALID_TEAS = new Set<TeaId>(['pine_classic', 'misty_mint', 'spiced_cider',
  * Validates and migrates raw JSON save data using Zod without ever wiping valid hero progress.
  * Returns null if the blob is structurally invalid (version mismatch or missing equipped map).
  */
+function cleanStrings(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
+}
+
 export function parseRpgSaveWithZod(rawJson: unknown, defaults: PersistentRpgState): PersistentRpgState | null {
   const result = RawSaveSchema.safeParse(rawJson);
   if (!result.success) return null;
@@ -141,9 +167,9 @@ export function parseRpgSaveWithZod(rawJson: unknown, defaults: PersistentRpgSta
     ? parsed.lockedItemIds.filter((id): id is string => typeof id === 'string')
     : [];
 
-  const discoveredEpics = Array.isArray(parsed.codex?.discoveredEpics)
-    ? parsed.codex.discoveredEpics.filter((name): name is string => typeof name === 'string')
-    : [];
+  const discoveredEpics = cleanStrings(parsed.codex?.discoveredEpics);
+
+  const storyQuests = sanitizeStoryQuests(parsed.storyQuests);
 
   return {
     ...defaults,
@@ -155,12 +181,22 @@ export function parseRpgSaveWithZod(rawJson: unknown, defaults: PersistentRpgSta
     xp: Math.min(cleanNonNegInt(parsed.xp, defaults.xp, 0), xpForLevel(level) - 1),
     hearthDust: cleanNonNegInt(parsed.hearthDust, defaults.hearthDust, 0),
     sunkenBrass: cleanNonNegInt(parsed.sunkenBrass, defaults.sunkenBrass, 0),
+    keepsakes:
+      parsed.keepsakes === undefined
+        ? getWelcomeKeepsakes(cleanNonNegInt(parsed.bossKills, 0, 0))
+        : cleanNonNegInt(parsed.keepsakes as number, 0, 0),
     runesOwned: parsed.runesOwned ?? {},
     activeTea,
     equipped,
     bag: cleanGearArray(parsed.bag),
     stash: cleanGearArray(parsed.stash),
     lockedItemIds,
+    hints: sanitizeHints(parsed.hints),
+    deeds: sanitizeDeeds(parsed.deeds),
+    showEpicLooks: parsed.showEpicLooks !== false,
+    camp: sanitizeCamp(parsed.camp),
+    chestKeys: sanitizeKeys(parsed.chestKeys, getWelcomeKeys(progress, storyQuests.done.length)),
+    treasureMaps: sanitizeTreasureMaps(parsed.treasureMaps),
     talents: migratedByClass[classId] ?? {},
     talentsByClass: migratedByClass,
     ...(talentsRefunded ? { talentsRefunded } : {}),
@@ -171,6 +207,11 @@ export function parseRpgSaveWithZod(rawJson: unknown, defaults: PersistentRpgSta
     codex: {
       killsByKind: parsed.codex?.killsByKind ?? {},
       discoveredEpics,
+      namedElites: cleanStrings(parsed.codex?.namedElites),
+      foundRelics: cleanStrings(parsed.codex?.foundRelics),
+      metFoes: cleanStrings(parsed.codex?.metFoes),
+      lessons: cleanStrings(parsed.codex?.lessons),
+      chaptersClaimed: cleanStrings(parsed.codex?.chaptersClaimed),
     },
     totalKills: cleanNonNegInt(parsed.totalKills, defaults.totalKills, 0),
     bossKills: cleanNonNegInt(parsed.bossKills, defaults.bossKills, 0),
@@ -179,6 +220,8 @@ export function parseRpgSaveWithZod(rawJson: unknown, defaults: PersistentRpgSta
     act1FinaleSeen: Boolean(parsed.act1FinaleSeen),
     act2Completed: progress.act2Completed,
     act2FinaleSeen: Boolean(parsed.act2FinaleSeen),
+    foundWaystones: sanitizeWaystones(parsed.foundWaystones),
+    storyQuests,
     run: sanitizeRunSnapshot(parsed.run, worldTier),
   };
 }

@@ -1,18 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { loadAudioSettings, saveAudioSettings, type AudioSettings } from './audio/audioSettings';
 import { cozyAudio } from './audio/sfx';
-import { ACT2_FINALE_CARD } from './data/act2Finale';
 import { createStarterWeapon } from './data/items';
+import type { BestiaryChapterId } from './data/bestiary';
+import type { DeedId } from './data/deeds';
+import { createDeedState } from './sim/deeds';
 import { createDefaultCampUpgrades, createDefaultCodex, createInitialBounties } from './sim/bounties';
 import { GLOBAL_COOLDOWN_SEC, xpForLevel } from './sim/combat';
 import { BAG_MAX_SLOTS, STASH_MAX_SLOTS } from './sim/inventory';
 import type {
-  Act1Ending,
+  ActEnding,
   ActId,
   CampUpgradeId,
   ClassId,
   GearSlot,
   HeroHudSnapshot,
+  MealId,
   RuneId,
   SpellId,
   SpellMorphChoice,
@@ -21,6 +24,9 @@ import type {
   TeaId,
   WorldTier,
 } from './sim/types';
+import { GATE_REQUIRED_KILLS } from './sim/quest';
+import { createCampState } from './sim/campLife';
+import { createStoryQuestState } from './sim/storyQuests';
 import { WORLD_HEIGHT, WORLD_WIDTH } from './sim/world';
 import { HearthboundCanvas, type GameBridge } from './render/HearthboundCanvas';
 import { ActionBar } from './ui/ActionBar';
@@ -29,12 +35,16 @@ import { CampfireHubPanel } from './ui/CampfireHubPanel';
 import { CharacterPanel } from './ui/CharacterPanel';
 import { FinaleOverlay } from './ui/FinaleOverlay';
 import { OrinForgePanel } from './ui/OrinForgePanel';
+import { HintCard } from './ui/HintCard';
 import { PauseMenu } from './ui/PauseMenu';
+import { QuestLogPanel } from './ui/QuestLogPanel';
+import { ResidentPanel } from './ui/ResidentPanel';
 import { RowanDialog } from './ui/RowanDialog';
 import { SoundPanel } from './ui/SoundPanel';
 import { StashPanel } from './ui/StashPanel';
 import { TalentPanel } from './ui/TalentPanel';
 import { TitleScreen } from './ui/TitleScreen';
+import { TravelPanel } from './ui/TravelPanel';
 import { UnitFrames, type ActiveDrawer } from './ui/UnitFrames';
 
 const INITIAL_HUD: HeroHudSnapshot = {
@@ -65,6 +75,17 @@ const INITIAL_HUD: HeroHudSnapshot = {
   magicFindPct: 0,
   unspentTalents: 1,
   claimableBounties: 0,
+  hint: null,
+  hintsOn: true,
+  hintsSeen: 0,
+  keepsakes: 0,
+  showEpicLooks: true,
+  residents: [],
+  camp: createCampState(),
+  hunt: { offers: [], wanted: null, done: false },
+  stall: [],
+  chestKeys: { brass: 0, royal: 0 },
+  treasureHints: [],
   bagCount: 0,
   bagMax: BAG_MAX_SLOTS,
   equipped: {
@@ -84,6 +105,9 @@ const INITIAL_HUD: HeroHudSnapshot = {
   campUpgrades: createDefaultCampUpgrades(),
   bounties: createInitialBounties(),
   codex: createDefaultCodex(),
+  deeds: createDeedState(),
+  totalKills: 0,
+  runsCleared: 0,
   runProgress: { slain: 0, total: 36, marcusAlive: true, cleared: false },
   quest: {
     step: 1,
@@ -93,22 +117,28 @@ const INITIAL_HUD: HeroHudSnapshot = {
     gateUnsealed: false,
     gateReady: false,
     gateKills: 0,
-    gateKillsRequired: 20,
+    gateKillsRequired: GATE_REQUIRED_KILLS,
     marcusDefeated: false,
     title: 'Act 1 · Step 1 / 3',
     objective: 'Light the Outskirts Waystone (NE in Lantern Outskirts)',
   },
+  storyQuests: createStoryQuestState(),
+  storyQuestNote: null,
+  atQuestGiver: false,
   shrineActive: null,
   act1Completed: false,
   act2Completed: false,
   act2FinaleSeen: false,
+  travelStops: [],
   interactPrompt: null,
   areaBanner: null,
   activeBossBar: null,
   lastGambledItem: null,
   poisonDebuff: null,
+  blessing: null,
   bossWarning: null,
   minimapBlips: [],
+  spellReach: {},
   stats: {
     power: 14,
     vitality: 6,
@@ -134,8 +164,7 @@ export function App() {
   const [drawer, setDrawer] = useState<ActiveDrawer>(null);
   const [showTitle, setShowTitle] = useState(true);
   const [pauseOpen, setPauseOpen] = useState(false);
-  const act2FinaleModalOpen = !showTitle && hud.act2Completed && !hud.act2FinaleSeen && hud.actNumber === 2;
-  const canPause = !showTitle && !hud.finale?.locked && !act2FinaleModalOpen;
+  const canPause = !showTitle && !hud.finale?.locked;
   const paused = pauseOpen && canPause;
   const bridgeRef = useRef<GameBridge | null>(null);
 
@@ -152,10 +181,21 @@ export function App() {
   const handleSetWorldTier = useCallback((tier: WorldTier) => bridgeRef.current?.setWorldTier(tier), []);
   const handleGambleSlot = useCallback((slot: GearSlot) => bridgeRef.current?.gambleSlot(slot), []);
   const handleHearthstone = useCallback(() => bridgeRef.current?.hearthstone(), []);
-  const handleTeleportWaystone = useCallback(() => bridgeRef.current?.teleportWaystone(), []);
+  const handleOpenTravel = useCallback(() => handleToggleDrawer('travel'), [handleToggleDrawer]);
+  const handleTravelTo = useCallback((stopId: string) => {
+    bridgeRef.current?.teleportWaystone(stopId);
+    setDrawer(null);
+  }, []);
   const handleNewRun = useCallback(() => bridgeRef.current?.resetRun(), []);
   const handleClaimBounty = useCallback((id: string) => bridgeRef.current?.claimBounty(id), []);
+  const handleAcceptQuest = useCallback(() => bridgeRef.current?.acceptStoryQuest(), []);
+  const handleFinishQuest = useCallback((reward: number, giftId?: string) => bridgeRef.current?.finishStoryQuest(reward, giftId), []);
+  const handleClaimChapter = useCallback((id: BestiaryChapterId) => bridgeRef.current?.claimBestiaryChapter(id), []);
+  const handleWearTitle = useCallback((id: DeedId) => bridgeRef.current?.wearTitle(id), []);
   const handleBuyUpgrade = useCallback((id: CampUpgradeId) => bridgeRef.current?.buyCampUpgrade(id), []);
+  const handleCook = useCallback((id: MealId) => bridgeRef.current?.cookMeal(id), []);
+  const handleTakeHunt = useCallback((id: string) => bridgeRef.current?.takeHunt(id), []);
+  const handleBuyFromStall = useCallback((pick: number | 'key') => bridgeRef.current?.buyFromStall(pick), []);
   const handleEquip = useCallback((id: string) => bridgeRef.current?.equipFromBag(id), []);
   const handleSalvage = useCallback((id: string) => bridgeRef.current?.salvageItem(id), []);
   const handleSalvageJunk = useCallback(() => bridgeRef.current?.salvageJunk(), []);
@@ -183,9 +223,14 @@ export function App() {
     setDrawer(null);
   }, []);
 
+  const handleSetLooks = useCallback((on: boolean) => bridgeRef.current?.setEpicLooks(on), []);
+  const handleSetHints = useCallback((on: boolean) => bridgeRef.current?.setHints(on), []);
+  const handleRestartHints = useCallback(() => bridgeRef.current?.restartHints(), []);
+  const handleDismissHint = useCallback(() => bridgeRef.current?.dismissHint(), []);
+
   const handleContinueFinale = useCallback(() => bridgeRef.current?.continueFinale(), []);
   const handleSkipFinale = useCallback(() => bridgeRef.current?.skipFinale(), []);
-  const handleChooseEnding = useCallback((next: Act1Ending) => bridgeRef.current?.chooseAct1Ending(next), []);
+  const handleChooseEnding = useCallback((next: ActEnding) => bridgeRef.current?.chooseEnding(next), []);
 
   const handleStartWithClass = useCallback((classId: ClassId) => {
     bridgeRef.current?.switchClass(classId);
@@ -238,6 +283,7 @@ export function App() {
         onHudUpdate={setHud}
         bridgeRef={bridgeRef}
         paused={paused}
+        onTitle={showTitle}
         onEscape={handleEscape}
         onToggleDrawer={handleToggleDrawer}
       />
@@ -257,7 +303,7 @@ export function App() {
             onSetWorldTier={handleSetWorldTier}
             onResetDpsMeter={handleResetDpsMeter}
             onHearthstone={handleHearthstone}
-            onTeleportWaystone={handleTeleportWaystone}
+            onTeleportWaystone={handleOpenTravel}
             onNewRun={handleNewRun}
           />
 
@@ -270,6 +316,7 @@ export function App() {
               onSalvageJunk={handleSalvageJunk}
               onSalvageDowngrades={handleSalvageDowngrades}
               onToggleLock={handleToggleLock}
+              onSetLooks={handleSetLooks}
               onOpenStash={() => setDrawer('stash')}
               onEnchantSlot={handleEnchant}
             />
@@ -302,6 +349,8 @@ export function App() {
               onClose={() => setDrawer(null)}
               onClaimBounty={handleClaimBounty}
               onBuyUpgrade={handleBuyUpgrade}
+              onClaimChapter={handleClaimChapter}
+              onWearTitle={handleWearTitle}
             />
           )}
 
@@ -311,6 +360,8 @@ export function App() {
               onClose={() => setDrawer(null)}
               onGambleSlot={handleGambleSlot}
               onSetWorldTier={handleSetWorldTier}
+              onAcceptQuest={handleAcceptQuest}
+              onFinishQuest={handleFinishQuest}
             />
           )}
 
@@ -320,8 +371,25 @@ export function App() {
               onClose={() => setDrawer(null)}
               onForgeSlot={handleForgeSlot}
               onSocketRune={handleSocketRune}
+              onAcceptQuest={handleAcceptQuest}
+              onFinishQuest={handleFinishQuest}
             />
           )}
+
+          {(drawer === 'cook' || drawer === 'fisher' || drawer === 'board' || drawer === 'peddler') && (
+            <ResidentPanel
+              id={drawer}
+              hud={hud}
+              onClose={() => setDrawer(null)}
+              onCook={handleCook}
+              onTakeHunt={handleTakeHunt}
+              onBuyFromStall={handleBuyFromStall}
+            />
+          )}
+
+          {drawer === 'quests' && <QuestLogPanel hud={hud} onClose={() => setDrawer(null)} />}
+
+          {drawer === 'travel' && <TravelPanel hud={hud} onClose={() => setDrawer(null)} onTravel={handleTravelTo} />}
 
           {drawer === 'acts' && (
             <ActsPanel
@@ -332,6 +400,8 @@ export function App() {
               onResetSave={handleResetSave}
             />
           )}
+
+          {hud.hint && !drawer && <HintCard hint={hud.hint} onDismiss={handleDismissHint} onTurnOff={() => handleSetHints(false)} />}
 
           <ActionBar
             hud={hud}
@@ -352,6 +422,7 @@ export function App() {
             setDrawer(null);
           }}
           muted={sound.muted}
+          onSetHints={handleSetHints}
           onToggleSound={() => handleToggleDrawer('sound')}
         />
       )}
@@ -362,6 +433,10 @@ export function App() {
           onChange={handleSoundChange}
           onPreviewEffects={() => cozyAudio.playChestOpen()}
           onResume={handleResume}
+          hintsOn={hud.hintsOn}
+          hintsSeen={hud.hintsSeen}
+          onSetHints={handleSetHints}
+          onRestartHints={handleRestartHints}
         />
       )}
 
@@ -372,27 +447,6 @@ export function App() {
           onPreviewEffects={() => cozyAudio.playChestOpen()}
           onClose={() => setDrawer(null)}
         />
-      )}
-
-      {act2FinaleModalOpen && (
-        <div className="hb-act2-finale-backdrop" role="dialog" aria-label="Act 2 Complete">
-          <div className="hb-act2-finale-card">
-            <div className="hb-act2-finale-crest">{ACT2_FINALE_CARD.crest}</div>
-            <h2>{ACT2_FINALE_CARD.title}</h2>
-            <blockquote>{ACT2_FINALE_CARD.quote}</blockquote>
-            <div className="hb-act2-finale-next">
-              <span>{ACT2_FINALE_CARD.nextLabel}</span>
-              <strong>{ACT2_FINALE_CARD.nextTitle}</strong>
-            </div>
-            <button
-              type="button"
-              className="hb-nav-btn hb-claim-btn"
-              onClick={() => bridgeRef.current?.finishAct2()}
-            >
-              {ACT2_FINALE_CARD.button}
-            </button>
-          </div>
-        </div>
       )}
     </main>
   );

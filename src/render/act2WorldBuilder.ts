@@ -1,4 +1,4 @@
-import { Container, Graphics, Sprite, Text, TextStyle, Texture } from 'pixi.js';
+import { Container, Graphics, Rectangle, Sprite, Text, TextStyle, Texture } from 'pixi.js';
 import { GodrayFilter } from 'pixi-filters';
 import {
   ACT2_CLEARINGS,
@@ -20,9 +20,15 @@ import {
   DRY_PIER_POS,
   ORIN_NPC_POS,
 } from '../sim/act2World';
+import { FRONTIER_ROADS } from '../sim/act2Frontier';
 import { createRng } from '../sim/rng';
 import type { PortalDef, RoadLantern } from '../sim/types';
+import { LASTING_WAYSTONES } from '../sim/waystones';
+import { buildAct2Frontier, isFrontierProp, isOnFrontierRoad, NORTH_HEIGHT } from './act2FrontierBuilder';
+import { createNorthRuin, dressNorth, pave } from './act2Ground';
 import { createPortalArchway } from './dungeonBuilder';
+import { createMasonry, type RoadCurve } from './scenery';
+import { createWaystone, type WaystoneVisual } from './southlandsBuilder';
 
 export interface Act2WorldVisuals {
   campfireGlow: Graphics;
@@ -33,11 +39,13 @@ export interface Act2WorldVisuals {
   shrineFlame: Graphics;
   shrineLabel: Text;
   belfryGateBarrier: Container;
+  belfryGateLabel: Text;
   lanternGlows: Map<string, Graphics>;
   poolGraphics: Map<string, Graphics>;
   floodgateLabels: Map<string, Text>;
   tidalGraphics: Map<string, Graphics>;
   portalRings: Graphics[];
+  waystones: WaystoneVisual[];
   godray: GodrayFilter | null;
 }
 
@@ -54,6 +62,7 @@ export function buildAct2World(
     onClickSkiff: () => void;
     onClickFloodgate: (id: string) => void;
     onClickPortal: (portal: PortalDef) => void;
+    onClickGate: () => void;
   },
 ): Act2WorldVisuals {
   const rng = createRng(26005);
@@ -89,7 +98,9 @@ export function buildAct2World(
 
   // Cracked marble causeways connecting all 5 zones
   const trails = new Graphics();
+  const roads: RoadCurve[] = [];
   const drawRoad = (x1: number, y1: number, cx: number, cy: number, x2: number, y2: number, w = 68) => {
+    roads.push({ from: { x: x1, y: y1 }, bend: { x: cx, y: cy }, to: { x: x2, y: y2 }, width: w });
     trails
       .moveTo(x1, y1)
       .quadraticCurveTo(cx, cy, x2, y2)
@@ -107,7 +118,10 @@ export function buildAct2World(
   drawRoad(3100, 1500, 3600, 1500, 4160, 1500, 76);
   // Side spur to Barnacle Vault
   drawRoad(1850, 2180, 2320, 2280, 2740, 2290, 56);
+  for (const r of FRONTIER_ROADS) drawRoad(r.from.x, r.from.y, r.bend.x, r.bend.y, r.to.x, r.to.y, r.width);
   groundLayer.addChild(trails);
+  pave(groundLayer, roads);
+  dressNorth(groundLayer, roads, NORTH_HEIGHT);
 
   // Shallow Water Pools (slow hero unless drained by Floodgates or Tideglass Rune!)
   const poolGraphics = new Map<string, Graphics>();
@@ -126,6 +140,8 @@ export function buildAct2World(
     groundLayer.addChild(pg);
     poolGraphics.set(pool.id, pg);
   }
+
+  buildAct2Frontier(groundLayer, entityLayer);
 
   // Dynamic Tidal Surge Lane overlays (Zone 2D Sunken Aqueduct)
   const tidalGraphics = new Map<string, Graphics>();
@@ -180,7 +196,7 @@ export function buildAct2World(
   const glowCols = [0x6ff5dd, 0x85d7ff, 0xffe27a, 0x9b8cff];
   for (let i = 0; i < 210; i++) {
     const fx = 180 + rng() * (ACT2_WIDTH - 360);
-    const fy = 160 + rng() * (ACT2_HEIGHT - 320);
+    const fy = 160 + rng() * (NORTH_HEIGHT - 320);
     const col = glowCols[Math.floor(rng() * glowCols.length)];
     flora.circle(fx, fy, 2.5 + rng() * 2.5).fill({ color: col, alpha: 0.52 });
   }
@@ -188,12 +204,8 @@ export function buildAct2World(
 
   // Solid marble ruin columns & Belfry wall pillars
   for (const obs of ACT2_OBSTACLES) {
-    const g = new Graphics();
-    g.ellipse(0, 14, obs.radius * 0.96, obs.radius * 0.46).fill({ color: 0x071012, alpha: 0.55 });
-    g.roundRect(-obs.radius * 0.72, -obs.radius * 1.25, obs.radius * 1.44, obs.radius * 1.48, 12)
-      .fill({ color: 0x526469 })
-      .stroke({ color: 0x1d2629, width: 4 });
-    g.roundRect(-obs.radius * 0.55, -obs.radius * 1.05, obs.radius * 1.1, obs.radius * 0.36, 5).fill({ color: 0x3b7a60, alpha: 0.8 });
+    if (isFrontierProp(obs)) continue;
+    const g = createMasonry(obs);
     g.x = obs.x;
     g.y = obs.y;
     g.zIndex = obs.y;
@@ -201,13 +213,16 @@ export function buildAct2World(
   }
 
   // Ruined Belfry wall: one block per row so the hero passes in front of and behind it correctly
+  const southWallRng = createRng(26006);
   for (let y = 70; y < ACT2_HEIGHT; y += 74) {
+    // The southern stretch draws from its own stream, so the scatter below stays where it was
+    const wallRng = y < NORTH_HEIGHT ? rng : southWallRng;
     if (Math.abs(y - BELFRY_GATE_Y) < BELFRY_GATE_HALF_OPENING + 120) continue;
-    const h = 96 + rng() * 34;
+    const h = 96 + wallRng() * 34;
     const block = new Graphics();
     block.ellipse(0, 10, 46, 18).fill({ color: 0x071012, alpha: 0.5 });
     block.roundRect(-34, -h, 68, h + 12, 9).fill({ color: 0x4a5c61 }).stroke({ color: 0x1d2629, width: 4 });
-    block.moveTo(-30, -h * 0.45).lineTo(30, -h * 0.45).moveTo(rng() * 30 - 15, -h * 0.45).lineTo(rng() * 30 - 15, 4);
+    block.moveTo(-30, -h * 0.45).lineTo(30, -h * 0.45).moveTo(wallRng() * 30 - 15, -h * 0.45).lineTo(wallRng() * 30 - 15, 4);
     block.stroke({ color: 0x2b3a3e, width: 3, alpha: 0.8 });
     block.roundRect(-32, -h - 3, 64, 15, 7).fill({ color: 0x3b7a60, alpha: 0.85 });
     block.position.set(BELFRY_GATE_X, y);
@@ -216,9 +231,10 @@ export function buildAct2World(
   }
 
   // Decorative background ruin arches & cypresses
+  const ruinRng = createRng(26012);
   for (let i = 0; i < 110; i++) {
     const tx = 110 + rng() * (ACT2_WIDTH - 220);
-    const ty = 110 + rng() * (ACT2_HEIGHT - 220);
+    const ty = 110 + rng() * (NORTH_HEIGHT - 220);
     let tooClose = false;
     for (const z of ACT2_CLEARINGS) {
       if (Math.hypot(tx - z.x, ty - z.y) < z.radius - 10) {
@@ -226,12 +242,10 @@ export function buildAct2World(
         break;
       }
     }
-    if (tooClose) continue;
+    if (tooClose || isOnFrontierRoad({ x: tx, y: ty }, 60)) continue;
     const sc = 0.85 + rng() * 0.45;
-    const col = new Graphics();
-    col.ellipse(0, 12, 26 * sc, 11 * sc).fill({ color: 0x071012, alpha: 0.45 });
-    col.roundRect(-14 * sc, -66 * sc, 28 * sc, 74 * sc, 5).fill({ color: 0x3d4f54 }).stroke({ color: 0x192326, width: 3 });
-    col.ellipse(0, -64 * sc, 18 * sc, 8 * sc).fill({ color: 0x386e58 });
+    const col = createNorthRuin({ x: tx, y: ty }, sc, ruinRng(), roads);
+    if (!col) continue;
     col.x = tx;
     col.y = ty;
     col.zIndex = ty;
@@ -326,6 +340,8 @@ export function buildAct2World(
   waystone.addChild(wsG, waystoneLabel);
   entityLayer.addChild(waystone);
 
+  const waystones = LASTING_WAYSTONES.filter((w) => w.act === 2).map((w) => createWaystone(w, groundLayer, entityLayer));
+
   // 3-Bell Resonance Shrine (Moss-Choked Cloister)
   const shrine = new Container();
   shrine.x = BELL_SHRINE_POS.x;
@@ -357,13 +373,19 @@ export function buildAct2World(
   belfryGateBarrier.x = BELFRY_GATE_X;
   belfryGateBarrier.y = BELFRY_GATE_Y;
   belfryGateBarrier.zIndex = BELFRY_GATE_Y;
+  belfryGateBarrier.eventMode = 'static';
+  belfryGateBarrier.cursor = 'pointer';
+  belfryGateBarrier.hitArea = new Rectangle(-46, -230, 92, 415);
+  belfryGateBarrier.on('pointerdown', (ev) => {
+    if (ev.button === 0) callbacks.onClickGate();
+  });
   const bg = new Graphics();
   bg.roundRect(-12, -180, 24, 360, 8).fill({ color: 0x5cf2d6, alpha: 0.3 }).stroke({ color: 0xffe27a, width: 3.5, alpha: 0.9 });
   bg.circle(0, -70, 14).fill({ color: 0x182b30 }).stroke({ color: 0xffe27a, width: 3 });
   bg.circle(0, 0, 14).fill({ color: 0x182b30 }).stroke({ color: 0xffe27a, width: 3 });
   bg.circle(0, 70, 14).fill({ color: 0x182b30 }).stroke({ color: 0xffe27a, width: 3 });
   const gateText = new Text({
-    text: '🔒 Sealed Belfry Gate\n(Claim 3 Bell Seals: Cistern, Grotto & Scriptorium)',
+    text: '🔒 Sealed Belfry Gate',
     style: new TextStyle({
       fontFamily: 'system-ui, -apple-system, sans-serif',
       fontSize: 11,
@@ -544,11 +566,13 @@ export function buildAct2World(
     shrineFlame,
     shrineLabel,
     belfryGateBarrier,
+    belfryGateLabel: gateText,
     lanternGlows,
     poolGraphics,
     floodgateLabels,
     tidalGraphics,
     portalRings,
+    waystones,
     godray,
   };
 }

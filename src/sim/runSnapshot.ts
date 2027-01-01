@@ -1,4 +1,6 @@
+import { ADMIRAL_ID } from './admiral';
 import { HONEY_BADGER_ID } from './badger';
+import type { DoorState } from './rooms';
 import type {
   Act2RunProgress,
   AreaId,
@@ -17,13 +19,19 @@ const AREA_ID_SET: Record<AreaId, true> = {
   overworld: true,
   mossy_burrow: true,
   thornback_hollow: true,
+  mill_cellar: true,
+  keepers_cellar: true,
   marcus_sanctum: true,
   act2_overworld: true,
   clockwork_cistern: true,
   mire_grotto: true,
   drowned_scriptorium: true,
   barnacle_vault: true,
+  tangled_conservatory: true,
   sunken_belfry: true,
+  rootway_deep: true,
+  engine_deeps: true,
+  sunken_stacks: true,
 };
 const AREA_IDS = Object.keys(AREA_ID_SET) as AreaId[];
 const SLOTS: readonly string[] = ['weapon', 'helm', 'chest', 'boots', 'trinket'];
@@ -34,6 +42,7 @@ interface RunArea {
   herbs: HerbNode[];
   chests: ChestNode[];
   groundLootEntities: GroundLootEntity[];
+  doors?: DoorState[];
 }
 
 type RunAreas = Record<AreaId, RunArea>;
@@ -46,6 +55,8 @@ export interface RunFlags {
   shrineCleared: boolean;
   clearRewarded: boolean;
   act2?: Act2RunProgress;
+  doneEventIds?: string[];
+  areaId?: AreaId;
 }
 
 export function captureRunSnapshot(
@@ -61,6 +72,7 @@ export function captureRunSnapshot(
     slainMobIds: all.flatMap((a) => a.mobs.filter((m) => !m.alive).map((m) => m.id)),
     openedChestIds: all.flatMap((a) => a.chests.filter((c) => c.opened).map((c) => c.id)),
     gatheredHerbIds: all.flatMap((a) => a.herbs.filter((h) => !h.available).map((h) => h.id)),
+    openedDoorIds: all.flatMap((a) => (a.doors ?? []).filter((d) => d.open).map((d) => d.id)),
     groundLoot: AREA_IDS.flatMap((areaId) =>
       areas[areaId].groundLootEntities.map(({ item, x, y }) => ({ areaId, item, x, y })),
     ),
@@ -72,8 +84,10 @@ export function applyRunSnapshot(areas: RunAreas, lanterns: readonly RoadLantern
   const slain = new Set(run.slainMobIds);
   // Runs saved before the gate ambush existed: nobody reaches Marcus without getting past her
   if (slain.has('marcus-de-rattlesnake')) slain.add(HONEY_BADGER_ID);
+  if (slain.has('bellkeeper-sentinel')) slain.add(ADMIRAL_ID);
   const opened = new Set(run.openedChestIds);
   const gathered = new Set(run.gatheredHerbIds);
+  const openDoors = new Set(run.openedDoorIds);
   const lit = new Set(run.litLanternIds);
 
   for (const id of AREA_IDS) {
@@ -84,6 +98,7 @@ export function applyRunSnapshot(areas: RunAreas, lanterns: readonly RoadLantern
       mob.dormant = false;
     }
     for (const chest of areas[id].chests) if (opened.has(chest.id)) chest.opened = true;
+    for (const door of areas[id].doors ?? []) if (openDoors.has(door.id)) door.open = true;
     for (const herb of areas[id].herbs) if (gathered.has(herb.id)) herb.available = false;
   }
   for (const lantern of lanterns) if (lit.has(lantern.id)) lantern.lit = true;
@@ -96,6 +111,9 @@ export function applyRunSnapshot(areas: RunAreas, lanterns: readonly RoadLantern
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
+
+const isSeed = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
+const isLevel = (value: unknown): value is number => isSeed(value) && value >= 1;
 
 function stringList(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
@@ -118,8 +136,7 @@ function isGearItem(value: unknown): value is GearItem {
 export function sanitizeRunSnapshot(raw: unknown, worldTier: WorldTier): RunSnapshot | undefined {
   if (!isRecord(raw) || raw.version !== 1 || raw.worldTier !== worldTier) return undefined;
   const { seed, heroLevel } = raw;
-  if (typeof seed !== 'number' || !Number.isFinite(seed)) return undefined;
-  if (typeof heroLevel !== 'number' || !Number.isFinite(heroLevel) || heroLevel < 1) return undefined;
+  if (!isSeed(seed) || !isLevel(heroLevel)) return undefined;
 
   const groundLoot: RunSnapshot['groundLoot'] = [];
   for (const entry of Array.isArray(raw.groundLoot) ? raw.groundLoot : []) {
@@ -148,7 +165,13 @@ export function sanitizeRunSnapshot(raw: unknown, worldTier: WorldTier): RunSnap
           shrineCleared: raw.act2.shrineCleared === true,
           clearRewarded: raw.act2.clearRewarded === true,
           openedFloodgateIds: stringList(raw.act2.openedFloodgateIds),
+          ...(isSeed(raw.act2.seed) && isLevel(raw.act2.heroLevel)
+            ? { seed: raw.act2.seed, heroLevel: Math.floor(raw.act2.heroLevel) }
+            : {}),
         }
       : undefined,
+    doneEventIds: stringList(raw.doneEventIds),
+    openedDoorIds: stringList(raw.openedDoorIds),
+    ...(AREA_IDS.includes(raw.areaId as AreaId) ? { areaId: raw.areaId as AreaId } : {}),
   };
 }

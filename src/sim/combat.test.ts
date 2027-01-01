@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SPELL_MAP } from '../data/spells';
-import { awardExperience, isWithinSpellRange, rollSpellEffect, selectNextTabTarget } from './combat';
+import { awardExperience, isWithinSpellRange, rollSpellEffect, selectNextTabTarget, xpForLevel } from './combat';
 import { createRng } from './rng';
 import type { MobEntity } from './types';
 
@@ -68,7 +68,7 @@ describe('Hearthbound combat sim', () => {
   });
 
   it('awards experience and handles multi-level rollovers cleanly', () => {
-    const result = awardExperience(1, 0, 250);
+    const result = awardExperience(1, 0, xpForLevel(1) + xpForLevel(2) + 5);
     expect(result.leveledUp).toBe(true);
     expect(result.level).toBe(3);
     expect(result.xp).toBeGreaterThanOrEqual(0);

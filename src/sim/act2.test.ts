@@ -10,6 +10,7 @@ import {
   isMobOverActiveValve,
 } from './act2Bosses';
 import { ACT2_INTERIOR_AREAS } from './act2Dungeons';
+import { createFrontierMobs } from './act2Frontier';
 import { computeAct2QuestState } from './act2Quest';
 import {
   ACT2_FLOODGATES,
@@ -84,6 +85,7 @@ describe('Act 2: Sunken Lantern Ruins — World, Dungeons, Bosses & Quest', () =
   it('tracks Act 2 3-Seal Quest progression and routes Act 2 boss Chase Epics', () => {
     const allMobs = [
       ...createAct2WorldMobs(),
+      ...createFrontierMobs(),
       ...ACT2_INTERIOR_AREAS.clockwork_cistern.createMobs(),
       ...ACT2_INTERIOR_AREAS.mire_grotto.createMobs(),
       ...ACT2_INTERIOR_AREAS.drowned_scriptorium.createMobs(),
@@ -100,6 +102,7 @@ describe('Act 2: Sunken Lantern Ruins — World, Dungeons, Bosses & Quest', () =
     for (const id of ['clockwork-mosskeeper', 'mire-lantern-frog', 'archivist-veyra']) {
       allMobs.find((m) => m.id === id)!.alive = false;
     }
+    allMobs.filter((m) => m.tier === 'normal' && !m.isDummy).slice(0, 45).forEach((m) => (m.alive = false));
     const q3 = computeAct2QuestState({ waystoneLit: true, mobs: allMobs, act2AlreadyCompleted: false, floodgatesOpened: 2 });
     expect(q3.step).toBe(3);
     expect(q3.gateUnsealed).toBe(true);

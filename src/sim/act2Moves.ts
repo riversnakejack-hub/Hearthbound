@@ -68,6 +68,26 @@ export function planInkTrails(from: Vec2, hero: Vec2, tier: WorldTier): GroundSp
   );
 }
 
+// ===== Archivist Wraith Veyra: Flying Pages =====
+export const PAGE_SPEED = 290;
+/** Every this many casts, pages fly out all around her in place of the fan. */
+const PAGE_RING_EVERY = 3;
+const PAGES: Record<WorldTier, { lead: number; ring: number }> = {
+  cozy: { lead: 0, ring: 0 },
+  // She aims part of the way to where the hero is heading, so walking in a circle is no longer enough
+  adventurer: { lead: 0.75, ring: 12 },
+  heroic: { lead: 1, ring: 16 },
+};
+
+/** The way each page of one cast flies. `cast` counts from 1. */
+export function planPages(from: Vec2, hero: Vec2, heroVelocity: Vec2, tier: WorldTier, cast: number): number[] {
+  const { lead, ring } = PAGES[tier];
+  const flightSec = (Math.hypot(hero.x - from.x, hero.y - from.y) / PAGE_SPEED) * lead;
+  const aim = Math.atan2(hero.y + heroVelocity.y * flightSec - from.y, hero.x + heroVelocity.x * flightSec - from.x);
+  if (ring > 0 && cast % PAGE_RING_EVERY === 0) return Array.from({ length: ring }, (_, i) => aim + ((i + 0.5) / ring) * Math.PI * 2);
+  return [aim - 0.24, aim, aim + 0.24];
+}
+
 // ===== Clockwork Mosskeeper: Cogwheel Burst =====
 export const COG = { innerRadius: 150, teeth: 8, toothDist: 240, toothRadius: 92 };
 const COG_PACE: Record<WorldTier, { innerSec: number; outerSec: number }> = {

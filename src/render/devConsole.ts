@@ -64,12 +64,18 @@ export function createDevConsoleController(actions: DevConsoleActions): {
     tp.addButton({ title: 'Act 1 · Campfire' }).on('click', () => actions.teleportArea('overworld'));
     tp.addButton({ title: 'Act 1 · Mossy Burrow' }).on('click', () => actions.teleportArea('mossy_burrow'));
     tp.addButton({ title: 'Act 1 · Thornback Hollow' }).on('click', () => actions.teleportArea('thornback_hollow'));
+    tp.addButton({ title: 'Act 1 · Miller’s Cellar' }).on('click', () => actions.teleportArea('mill_cellar'));
+    tp.addButton({ title: 'Act 1 · Keeper’s Cellar' }).on('click', () => actions.teleportArea('keepers_cellar'));
+    tp.addButton({ title: 'Act 1 · Rootway Below' }).on('click', () => actions.teleportArea('rootway_deep'));
+    tp.addButton({ title: 'Act 2 · Engine Deeps' }).on('click', () => actions.teleportArea('engine_deeps'));
+    tp.addButton({ title: 'Act 2 · Sunken Stacks' }).on('click', () => actions.teleportArea('sunken_stacks'));
     tp.addButton({ title: 'Act 1 · Marcus Sanctum' }).on('click', () => actions.teleportArea('marcus_sanctum'));
     tp.addButton({ title: 'Act 2 · Dry Pier' }).on('click', () => actions.teleportArea('act2_overworld'));
     tp.addButton({ title: 'Act 2 · Clockwork Cistern' }).on('click', () => actions.teleportArea('clockwork_cistern'));
     tp.addButton({ title: 'Act 2 · Mire Grotto' }).on('click', () => actions.teleportArea('mire_grotto'));
     tp.addButton({ title: 'Act 2 · Drowned Scriptorium' }).on('click', () => actions.teleportArea('drowned_scriptorium'));
     tp.addButton({ title: 'Act 2 · Barnacle Vault' }).on('click', () => actions.teleportArea('barnacle_vault'));
+    tp.addButton({ title: 'Act 2 · Tangled Conservatory' }).on('click', () => actions.teleportArea('tangled_conservatory'));
     tp.addButton({ title: 'Act 2 · Sunken Belfry' }).on('click', () => actions.teleportArea('sunken_belfry'));
 
     pane = created;

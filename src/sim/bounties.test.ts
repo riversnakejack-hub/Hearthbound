@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { getSpellsForClass } from '../data/spells';
+import { createActRun } from '../render/areaRuntime';
 import {
   advanceBounties,
+  CAMP_UPGRADES,
   canBuyCampUpgrade,
   createDefaultCampUpgrades,
   createDefaultCodex,
   createInitialBounties,
+  getCampUpgradeCost,
+  getKeepsakes,
   recordCodexEpic,
   replaceClaimedBounty,
 } from './bounties';
@@ -43,9 +47,25 @@ describe('Hearthbound Milestone 4: 5-Spell Kits, Bounties, Camp Upgrades & Codex
     expect(next.some((b) => b.id === slay.id)).toBe(false);
   });
 
+  it('only real bosses leave keepsakes, and buying everything takes several runs of them', () => {
+    const boss = { tier: 'miniboss' } as const;
+    expect(getKeepsakes(boss, 'cozy')).toBe(1);
+    expect(getKeepsakes({ tier: 'actboss' }, 'heroic')).toBe(4);
+    for (const other of [{ tier: 'normal' } as const, { ...boss, wildRank: 'named' as const }, { ...boss, eventId: 'x' }, { ...boss, isSummon: true }]) expect(getKeepsakes(other, 'cozy')).toBe(0);
+    const all = CAMP_UPGRADES.reduce((sum, u) => sum + Array.from({ length: u.maxRank }, (_, r) => getCampUpgradeCost(r)).reduce((a, b) => a + b, 0), 0);
+    for (const act of [1, 2] as const) {
+      const { areas } = createActRun(act, 10, 'cozy', 5);
+      const perRun = Object.values(areas).flatMap((a) => a!.mobs).reduce((sum, m) => sum + getKeepsakes(m, 'cozy'), 0);
+      expect(perRun, `act ${act}`).toBeGreaterThanOrEqual(7);
+      expect(all / perRun, `act ${act}`).toBeGreaterThan(4);
+    }
+  });
+
   it('applies permanent Camp Upgrades and Codex Chase Epic Magic Find to hero stats', () => {
     const upgrades = { ...createDefaultCampUpgrades(), lantern_owl: 2, wider_kettle: 1, reforged_anvil: 1 };
-    expect(canBuyCampUpgrade('lantern_owl', upgrades, 100)).toBe(true);
+    expect(canBuyCampUpgrade('lantern_owl', upgrades, 3)).toBe(true);
+    expect(canBuyCampUpgrade('lantern_owl', upgrades, 2)).toBe(false);
+    expect(canBuyCampUpgrade('lantern_owl', { ...upgrades, lantern_owl: 3 }, 99)).toBe(false);
 
     const { codex } = recordCodexEpic(createDefaultCodex(), "Marcus's Golden Rattle");
     const base = computeHeroStats(3, 'ember_pyromancer', emptyGear(), {}, 0, 'pine_classic');

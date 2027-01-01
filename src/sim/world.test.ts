@@ -3,6 +3,7 @@ import { HONEY_BADGER_ID } from './badger';
 import { isInCreekWater, isOnBridge, resolveWorldPosition } from './collision';
 import { INTERIOR_AREAS } from './dungeons';
 import { computeAct1QuestState, describeGateNeeds, GATE_REQUIRED_KILLS } from './quest';
+import { createSouthlandMobs } from './southlands';
 import { ACT1_BRIDGES, createAct1WorldMobs, CREEK_CENTER_X, SERPENT_GATE_X, SERPENT_GATE_Y } from './world';
 
 describe('Act 1 Expanded World, Collision & Quest Chain', () => {
@@ -42,6 +43,8 @@ describe('Act 1 Expanded World, Collision & Quest Chain', () => {
       ...createAct1WorldMobs(),
       ...INTERIOR_AREAS.mossy_burrow.createMobs(),
       ...INTERIOR_AREAS.thornback_hollow.createMobs(),
+      ...INTERIOR_AREAS.mill_cellar.createMobs(),
+      ...createSouthlandMobs(),
       ...INTERIOR_AREAS.marcus_sanctum.createMobs(),
     ];
     expect(mobs.length).toBeGreaterThanOrEqual(30);
@@ -59,7 +62,7 @@ describe('Act 1 Expanded World, Collision & Quest Chain', () => {
 
     const shardsOnly = computeAct1QuestState({ waystoneLit: true, mobs, act1AlreadyCompleted: true });
     expect(shardsOnly.gateUnsealed).toBe(false); // repeat runs must earn it too
-    expect(describeGateNeeds(shardsOnly)).toBe('defeat more foes (0/20)');
+    expect(describeGateNeeds(shardsOnly)).toBe('defeat more foes (0/30)');
 
     const regulars = mobs.filter((m) => m.tier === 'normal' && !m.isDummy);
     expect(regulars.length).toBeGreaterThan(GATE_REQUIRED_KILLS + 8);

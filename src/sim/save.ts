@@ -1,6 +1,10 @@
+import { createCampState } from './campLife';
+import { createDeedState } from './deeds';
+import { createHintState } from './hints';
 import { createStarterWeapon } from '../data/items';
 import { createDefaultCampUpgrades, createDefaultCodex, createInitialBounties } from './bounties';
 import { parseRpgSaveWithZod } from './saveSchema';
+import { createStoryQuestState } from './storyQuests';
 import type { PersistentRpgState } from './types';
 
 const STORAGE_KEY = 'hearthbound.save.v2';
@@ -15,6 +19,7 @@ export function createDefaultSaveState(): PersistentRpgState {
     xp: 0,
     hearthDust: 15,
     sunkenBrass: 0,
+    keepsakes: 0,
     runesOwned: {},
     activeTea: 'pine_classic',
     equipped: {
@@ -27,6 +32,11 @@ export function createDefaultSaveState(): PersistentRpgState {
     bag: [],
     stash: [],
     lockedItemIds: [],
+    chestKeys: { brass: 0, royal: 0 },
+    hints: createHintState(true),
+    showEpicLooks: true,
+    camp: createCampState(),
+    treasureMaps: {},
     talents: {},
     talentsByClass: {
       hearth_warden: {},
@@ -38,6 +48,7 @@ export function createDefaultSaveState(): PersistentRpgState {
     bounties: createInitialBounties(),
     bountyCycleSeq: 1,
     codex: createDefaultCodex(),
+    deeds: createDeedState(),
     totalKills: 0,
     bossKills: 0,
     runsCleared: 0,
@@ -45,6 +56,8 @@ export function createDefaultSaveState(): PersistentRpgState {
     act1FinaleSeen: false,
     act2Completed: false,
     act2FinaleSeen: false,
+    foundWaystones: [],
+    storyQuests: createStoryQuestState(),
   };
 }
 

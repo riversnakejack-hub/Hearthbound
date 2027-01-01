@@ -1,4 +1,4 @@
-import type { MobEntity, SpellDefinition, SpellRank, SpellRankSpec, SpellRollResult, Vec2 } from './types';
+import type { MobEntity, SpellDefinition, SpellRank, SpellRankSpec, SpellRollResult, Vec2, WildRank } from './types';
 import type { Rng } from './rng';
 
 export const GLOBAL_COOLDOWN_SEC = 0.85;
@@ -94,19 +94,30 @@ export function selectNextTabTarget(
  * A boss is always worth more than a regular foe of its level, but not by much: one full clear of an act already
  * gives most of its levels.
  */
-export function getKillXp(mob: Pick<MobEntity, 'tier' | 'isElite' | 'level'>): number {
+/** Relative to a regular foe of the same level. */
+const WILD_XP: Record<WildRank, number> = { named: 1.6, helper: 0.35, champion: 1.15 };
+
+export function getKillXp(mob: Pick<MobEntity, 'tier' | 'isElite' | 'level' | 'wildRank'>): number {
   const regular = mob.level * 18 + 10;
+  if (mob.wildRank) return Math.round(regular * WILD_XP[mob.wildRank]);
   if (mob.tier === 'actboss') return Math.round(regular * 2.5);
   return mob.isElite ? Math.round(regular * 1.25) : regular;
 }
 
 /** Act 2 ends here. Past it, levels slow down sharply, so endless farming does not outgrow the game. */
 const LAST_STORY_LEVEL = 20;
+/** Both acts grew a southern half, six quests and second floors, and their levels ask for more to match. */
+const ACT1_EXTRA_XP = 50;
+const ACT2_EXTRA_XP = 120;
 
-/** One Act 1 clear reaches about level 7, a few reach 10, and about five Act 2 clears go from there to 20. */
+function getLongActXp(level: number): number {
+  return (level <= 10 ? ACT1_EXTRA_XP : ACT2_EXTRA_XP) * level * level;
+}
+
+/** On Cozy, one full Act 1 clear with its quests reaches level 9 and three reach 12. About five Act 2 clears go from there to 20. */
 export function xpForLevel(level: number): number {
   const storyLevel = Math.min(LAST_STORY_LEVEL, Math.max(1, level));
-  const needed = 30 + 30 * storyLevel * storyLevel;
+  const needed = 34 + 34 * storyLevel * storyLevel + getLongActXp(storyLevel);
   return Math.round(needed * Math.pow(1.5, Math.max(0, level - LAST_STORY_LEVEL)));
 }
 
@@ -131,4 +142,14 @@ export function awardExperience(
     xpToNext: xpForLevel(nextLevel),
     leveledUp,
   };
+}
+
+/** How far a point is from the nearest part of a line, for beams and dashes. */
+export function pointToSegmentDistance(px: number, py: number, ax: number, ay: number, bx: number, by: number): number {
+  const abx = bx - ax;
+  const aby = by - ay;
+  const lenSq = abx * abx + aby * aby;
+  if (lenSq < 0.0001) return Math.hypot(px - ax, py - ay);
+  const t = Math.max(0, Math.min(1, ((px - ax) * abx + (py - ay) * aby) / lenSq));
+  return Math.hypot(px - (ax + t * abx), py - (ay + t * aby));
 }

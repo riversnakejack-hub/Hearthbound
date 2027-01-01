@@ -1,9 +1,11 @@
 import { SLOT_ICONS, SLOT_LABELS } from '../data/items';
 import { GAMBLE_SLOT_COSTS, WORLD_TIERS } from '../sim/difficulty';
 import type { GearSlot, HeroHudSnapshot, WorldTier } from '../sim/types';
+import { HelpTip } from './HelpTip';
 import { ItemTooltip } from './ItemTooltip';
+import { StoryQuestCard, type StoryQuestActions } from './StoryQuestCard';
 
-interface RowanDialogProps {
+interface RowanDialogProps extends StoryQuestActions {
   hud: HeroHudSnapshot;
   onClose: () => void;
   onGambleSlot: (slot: GearSlot) => void;
@@ -33,7 +35,9 @@ function getRuinsLine(quest: Quest): string {
     case 1:
       return '“Mind the planks, traveler, they’re older than my kettle. Light the Causeway Waystone to the northeast, and we’ll have a way back to dry feet.”';
     case 2:
-      return `“Three Bell Seals hold the Belfry shut: one in the Clockwork Cistern, one in the Mire-Lantern Grotto, one in the Drowned Scriptorium. That’s ${quest.miniBossesSlain} of ${quest.miniBossesRequired}. Orin will temper your gear between dives.”`;
+      return quest.gateReady
+        ? '“That’s the seals and the road both seen to. Go and try the Belfry Gate, out east. …You might salute first. I’ve heard honking.”'
+        : `“Three Bell Seals hold the Belfry shut: one in the Clockwork Cistern, one in the Mire-Lantern Grotto, one in the Drowned Scriptorium. That’s ${quest.miniBossesSlain} of ${quest.miniBossesRequired}. The road wants quieting too: ${quest.gateKills} of ${quest.gateKillsRequired} foes so far.”`;
     case 3:
       return '“Hear that? The Belfry’s open. Hop the Bellkeeper’s rings as they reach you, and break his chime pylons before you waste your strength on him.”';
     default:
@@ -41,7 +45,7 @@ function getRuinsLine(quest: Quest): string {
   }
 }
 
-export function RowanDialog({ hud, onClose, onGambleSlot, onSetWorldTier }: RowanDialogProps) {
+export function RowanDialog({ hud, onClose, onGambleSlot, onSetWorldTier, ...questActions }: RowanDialogProps) {
   const loreLine = hud.actNumber === 2 ? getRuinsLine(hud.quest) : getPinewoodLine(hud.quest);
 
   return (
@@ -60,8 +64,11 @@ export function RowanDialog({ hud, onClose, onGambleSlot, onSetWorldTier }: Rowa
 
       <blockquote className="hb-rowan-quote">{loreLine}</blockquote>
 
+      {hud.actNumber === 1 && <StoryQuestCard hud={hud} {...questActions} />}
+
       <section className="hb-rowan-section">
         <h3>World Tier (Starts a Fresh Expedition)</h3>
+        <HelpTip topic="tiers" />
         <div className="hb-tier-grid">
           {TIERS.map((tierId) => {
             const t = WORLD_TIERS[tierId];
@@ -83,6 +90,7 @@ export function RowanDialog({ hud, onClose, onGambleSlot, onSetWorldTier }: Rowa
 
       <section className="hb-rowan-section">
         <h3>🎲 Mystery Relic Gamble (Smart-Loot + High Epic Odds)</h3>
+        <HelpTip topic="relics" />
         <p className="hb-rowan-hint">
           Pick a slot to roll level-scaled gear ({hud.worldTier === 'heroic' ? 'Heroic 2× Epic odds!' : 'Boosted Rare & Chase Epic odds'}).
         </p>
@@ -112,6 +120,7 @@ export function RowanDialog({ hud, onClose, onGambleSlot, onSetWorldTier }: Rowa
             <ItemTooltip
               item={hud.lastGambledItem}
               classId={hud.classId}
+              equipped={hud.equipped}
               equippedInSlot={hud.equipped[hud.lastGambledItem.slot]}
               actionHint="Press C to equip or salvage from your Backpack."
             />

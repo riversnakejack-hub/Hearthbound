@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" width="220" height="220">
+  <defs>
+    <linearGradient id="thQuill" x1="20%" y1="0%" x2="50%" y2="100%"><stop offset="0%" stop-color="#a47a4f"/><stop offset="100%" stop-color="#4b3022"/></linearGradient>
+    <linearGradient id="thFace" x1="0%" y1="0%" x2="60%" y2="100%"><stop offset="0%" stop-color="#f6dfb9"/><stop offset="100%" stop-color="#c99f6e"/></linearGradient>
+  </defs>
+  <ellipse cx="108" cy="204" rx="74" ry="11" fill="#0d1412" opacity="0.42"/>
+  <g stroke="#26160e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M150 176 C168 160 160 130 146 114 L154 92 L134 98 L134 66 L112 82 L102 50 L84 76 L64 54 L58 84 L30 74 L38 102 L10 106 L28 126 L6 144 L30 152 L16 174 L44 176 L50 192 L150 192 Z" fill="url(#thQuill)"/>
+    <path d="M58 104 L68 124 M84 92 L90 114 M112 96 L112 118 M40 130 L58 140 M76 136 L86 152 M104 132 L108 150 M50 160 L66 164" fill="none" stroke="#dcb27c" stroke-width="4.500"/>
+    <path d="M66 186 C60 196 62 205 80 204 L92 188 Z" fill="#8a6241"/>
+    <path d="M128 188 C124 198 130 206 148 203 L148 186 Z" fill="#8a6241"/>
+    <path d="M114 128 C132 110 158 110 174 128 C184 138 200 146 208 156 C206 168 190 174 176 174 C166 188 142 194 122 190 C106 178 102 146 114 128 Z" fill="url(#thFace)"/>
+    <path d="M122 122 C114 104 128 96 140 106 C144 112 142 120 138 124 Z" fill="#b98555"/>
+  </g>
+  <ellipse cx="206" cy="156" rx="9" ry="7.5" fill="#26160e"/><circle cx="203" cy="153" r="2.4" fill="#fff" opacity="0.8"/>
+  <circle cx="164" cy="140" r="8" fill="#26160e"/><circle cx="167" cy="137" r="2.800" fill="#fff"/>
+  <path d="M148 126 L170 130" stroke="#26160e" stroke-width="5" stroke-linecap="round"/>
+  <path d="M176 168 C170 172 164 171 160 167" fill="none" stroke="#26160e" stroke-width="3.500" stroke-linecap="round"/>
+  <ellipse cx="150" cy="158" rx="9" ry="6" fill="#ec8f76" opacity="0.6"/>
+  <!-- Thistles caught in the quills -->
+  <g stroke="#26160e" stroke-width="3.500" stroke-linejoin="round">
+    <path d="M52 84 C44 72 50 62 58 58 C68 62 72 74 64 84 Z" fill="#b06ad0"/><path d="M50 86 C56 94 64 92 67 84 C61 81 55 81 50 86 Z" fill="#6c9a50"/>
+    <path d="M104 70 C96 58 102 48 110 44 C120 48 124 60 116 70 Z" fill="#c987e2"/><path d="M102 72 C108 80 116 78 119 70 C113 67 107 67 102 72 Z" fill="#6c9a50"/>
+  </g>
+  <path d="M30 106 L40 110 M66 66 L72 80" stroke="#f3d6a3" stroke-width="4.500" stroke-linecap="round" opacity="0.7"/>
+</svg>

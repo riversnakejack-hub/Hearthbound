@@ -1,9 +1,10 @@
 import type { InteriorAreaSpec } from './dungeons';
+import { CONSERVATORY } from './marrowby';
 import type { AreaId, MobEntity } from './types';
 
 export type Act2InteriorId = Extract<
   AreaId,
-  'clockwork_cistern' | 'mire_grotto' | 'drowned_scriptorium' | 'barnacle_vault' | 'sunken_belfry'
+  'clockwork_cistern' | 'mire_grotto' | 'drowned_scriptorium' | 'barnacle_vault' | 'tangled_conservatory' | 'sunken_belfry'
 >;
 
 function makeDungeonMob(
@@ -69,6 +70,18 @@ export const ACT2_INTERIOR_AREAS: Record<Act2InteriorId, InteriorAreaSpec> = {
         targetY: 665,
         color: 0xf2b857,
       },
+      {
+        id: 'portal-cistern-down',
+        label: 'The Engine Deeps',
+        subtitle: 'Second Floor · Lv 14–15',
+        x: 1600,
+        y: 820,
+        targetArea: 'engine_deeps',
+        targetX: 240,
+        targetY: 700,
+        color: 0xff9d4f,
+        requiresSlain: 'clockwork-mosskeeper',
+      },
     ],
     obstacles: [
       { x: 540, y: 340, radius: 58 },
@@ -99,7 +112,7 @@ export const ACT2_INTERIOR_AREAS: Record<Act2InteriorId, InteriorAreaSpec> = {
       { id: 'cistern-herb-2', x: 1190, y: 560, available: true, respawnTimer: 0 },
     ],
     createChests: () => [
-      { id: 'chest-cistern-vault', x: 1620, y: 340, opened: false, respawnTimer: 0 },
+      { id: 'chest-cistern-vault', x: 1620, y: 340, opened: false, respawnTimer: 0, kind: 'brass' },
     ],
   },
 
@@ -177,6 +190,18 @@ export const ACT2_INTERIOR_AREAS: Record<Act2InteriorId, InteriorAreaSpec> = {
         targetY: 660,
         color: 0x9b8cff,
       },
+      {
+        id: 'portal-scriptorium-down',
+        label: 'The Sunken Stacks',
+        subtitle: 'Second Floor · Lv 17–18',
+        x: 1600,
+        y: 820,
+        targetArea: 'sunken_stacks',
+        targetX: 240,
+        targetY: 800,
+        color: 0xc4a4ff,
+        requiresSlain: 'archivist-veyra',
+      },
     ],
     obstacles: [
       { x: 540, y: 320, radius: 54 },
@@ -206,6 +231,7 @@ export const ACT2_INTERIOR_AREAS: Record<Act2InteriorId, InteriorAreaSpec> = {
     ],
   },
 
+  tangled_conservatory: CONSERVATORY,
   barnacle_vault: {
     id: 'barnacle_vault',
     name: 'The Barnacle Vault',
@@ -248,7 +274,7 @@ export const ACT2_INTERIOR_AREAS: Record<Act2InteriorId, InteriorAreaSpec> = {
       { id: 'vault-herb-1', x: 780, y: 510, available: true, respawnTimer: 0 },
     ],
     createChests: () => [
-      { id: 'chest-barnacle-gold-1', x: 1340, y: 340, opened: false, respawnTimer: 0 },
+      { id: 'chest-barnacle-gold-1', x: 1340, y: 340, opened: false, respawnTimer: 0, kind: 'royal' },
       { id: 'chest-barnacle-gold-2', x: 1340, y: 680, opened: false, respawnTimer: 0, cursed: true },
     ],
   },

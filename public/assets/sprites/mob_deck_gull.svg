@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">
+  <defs>
+    <linearGradient id="dgBody" x1="0%" y1="0%" x2="50%" y2="100%"><stop offset="0%" stop-color="#fffaf0"/><stop offset="100%" stop-color="#c3b9ac"/></linearGradient>
+    <linearGradient id="dgWing" x1="0%" y1="0%" x2="40%" y2="100%"><stop offset="0%" stop-color="#a7b6c2"/><stop offset="100%" stop-color="#566471"/></linearGradient>
+  </defs>
+  <ellipse cx="146" cy="280" rx="80" ry="12" fill="#0d1412" opacity="0.45"/>
+  <g stroke="#23130f" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M124 234 L120 270 M166 236 L170 270" stroke-width="17"/><path d="M124 234 L120 270 M166 236 L170 270" stroke="#eda23f" stroke-width="8"/>
+    <path d="M98 278 L120 262 L142 278 Z M148 278 L170 262 L194 278 Z" fill="#eda23f"/>
+    <path d="M72 190 L20 176 L44 204 L28 222 L84 222 Z" fill="url(#dgWing)"/>
+    <path d="M66 180 C58 222 94 246 142 246 C196 246 220 214 210 172 C200 138 176 124 144 126 C104 128 74 144 66 180 Z" fill="url(#dgBody)"/>
+    <!-- Sailor's stripes -->
+    <path d="M118 148 C134 158 172 158 196 144 M112 174 C136 186 182 184 208 168 M114 202 C140 214 184 212 210 194" fill="none" stroke="#3a6ea5" stroke-width="11"/>
+    <path d="M78 164 C52 172 40 204 58 228 C72 222 78 228 86 220 C104 212 114 188 106 168 Z" fill="url(#dgWing)"/>
+    <path d="M62 222 C66 212 72 206 82 204" fill="none" stroke-width="5"/>
+    <!-- Head -->
+    <path d="M110 98 C106 62 134 40 166 44 C200 48 216 76 206 108 C196 138 168 148 144 142 C122 136 112 120 110 98 Z" fill="url(#dgBody)"/>
+    <path d="M194 88 C226 84 256 92 268 106 C266 120 252 122 246 114 C230 120 208 120 192 114 C188 104 188 94 194 88 Z" fill="#f7b548"/>
+    <path d="M200 104 C222 106 240 106 254 108" fill="none" stroke="#b5682a" stroke-width="4"/>
+    <!-- A chip, held very firmly -->
+    <path d="M232 110 L262 142 L250 152 L222 118 Z" fill="#ffd877" stroke-width="5"/>
+    <!-- Bandana -->
+    <path d="M110 88 C114 50 142 32 170 38 C192 42 206 56 210 76 C180 62 142 66 110 88 Z" fill="#c93f3c"/>
+    <path d="M114 84 C96 82 82 90 74 104 C90 104 102 102 112 96 Z M112 92 C102 98 96 110 98 122 C108 116 114 108 118 98 Z" fill="#c93f3c" stroke-width="6"/>
+    <circle cx="142" cy="60" r="4" fill="#fff2d8" stroke="none"/><circle cx="166" cy="52" r="4" fill="#fff2d8" stroke="none"/><circle cx="188" cy="60" r="4" fill="#fff2d8" stroke="none"/>
+  </g>
+  <circle cx="172" cy="92" r="15" fill="#fff6da"/><circle cx="178" cy="93" r="7.500" fill="#23130f"/><circle cx="181" cy="90" r="2.800" fill="#fff"/>
+  <path d="M152 82 L188 74" stroke="#23130f" stroke-width="8" stroke-linecap="round"/>
+</svg>

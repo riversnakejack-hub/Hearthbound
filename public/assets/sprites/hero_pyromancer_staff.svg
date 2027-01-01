@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 265" width="230" height="265">
+  <defs>
+    <linearGradient id="mageRobe" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a83b36"/>
+      <stop offset="55%" stop-color="#7c2728"/>
+      <stop offset="100%" stop-color="#4d181b"/>
+    </linearGradient>
+    <linearGradient id="mageTrim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffe085"/>
+      <stop offset="100%" stop-color="#c9882b"/>
+    </linearGradient>
+    <radialGradient id="orbFlame" cx="45%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#fffbe0"/>
+      <stop offset="48%" stop-color="#ffb83d"/>
+      <stop offset="100%" stop-color="#e34d1c"/>
+    </radialGradient>
+    <linearGradient id="skinWarm" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fce0c5"/>
+      <stop offset="100%" stop-color="#e3b690"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Floating Ember Staff (Right Hand) -->
+  <g stroke="#2a1b12" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 182 238 L 172 78" fill="none" stroke="#5c3822" stroke-width="11"/>
+    <path d="M 182 238 L 172 78" fill="none" stroke="#2a1b12" stroke-width="16" opacity="0.22"/>
+    <path d="M 155 78 C 155 44 190 44 188 78" fill="none" stroke="url(#mageTrim)" stroke-width="7"/>
+    <circle cx="172" cy="54" r="22" fill="url(#orbFlame)" stroke="#2a1b12" stroke-width="4"/>
+    <circle cx="166" cy="48" r="7" fill="#fffdf0" stroke="none" opacity="0.85"/>
+  </g>
+
+  </svg>

@@ -1,4 +1,5 @@
 import { getSalvageDustValue } from './loot';
+import { isCollectible } from './relics';
 import { computeItemDpsScore, evaluateItemUpgrade } from './stats';
 import type { ClassId, EquipmentMap, GearItem, GearSlot, ItemRarity } from './types';
 
@@ -71,11 +72,11 @@ export function salvageNonUpgrades(
   let gainedDust = 0;
 
   for (const item of bag) {
-    if (lockSet.has(item.id)) {
+    if (lockSet.has(item.id) || isCollectible(item)) {
       kept.push(item);
       continue;
     }
-    const evalUp = evaluateItemUpgrade(item, equipped[item.slot], classId);
+    const evalUp = evaluateItemUpgrade(item, equipped[item.slot], classId, equipped);
     if (evalUp.verdict === 'upgrade') {
       kept.push(item);
     } else {

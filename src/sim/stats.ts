@@ -1,3 +1,5 @@
+import type { TwistId } from '../data/twists';
+import { isTwistId } from './twists';
 import { CLASSES } from '../data/classes';
 import { TALENT_MAP } from '../data/talents';
 import type {
@@ -9,6 +11,7 @@ import type {
   GearItem,
   HeroComputedStats,
   RuneId,
+  SpellPowerId,
   StatKey,
   TalentAllocations,
   TalentEffectKey,
@@ -20,6 +23,7 @@ import { createDefaultCampUpgrades, createDefaultCodex } from './bounties';
 import { BASE_CRIT_CHANCE } from './combat';
 import { WORLD_TIERS } from './difficulty';
 import { getEffectiveItemStats } from './forging';
+import { getActiveSetPowers, getRunePairs, getSetProgress, getSpellPower, NAMED_RARE_MAP, SET_FOUR_SCORE, SPELL_POWER_SCORE } from './relics';
 import { CAMPFIRE_TEAS } from './world';
 import type { WorldTier } from './types';
 
@@ -89,6 +93,8 @@ export function computeHeroStats(
   const talentEffects = { ...NO_TALENT_EFFECTS };
   const passives = new Set<ChasePassiveId>();
   const runes = new Set<RuneId>();
+  const spellPowers = new Set<SpellPowerId>();
+  const twists = new Set<TwistId>();
 
   const applyBlock = (stats?: Partial<Record<StatKey, number>>, mult = 1) => {
     if (!stats) return;
@@ -105,13 +111,19 @@ export function computeHeroStats(
     applyBlock(getEffectiveItemStats(item), 1);
     if (item.passiveId) passives.add(item.passiveId);
     if (item.runeId) runes.add(item.runeId);
+    const spellPower = getSpellPower(item, classId);
+    if (spellPower) spellPowers.add(spellPower);
   }
+  for (const progress of getSetProgress(equipped)) if (progress.two) applyBlock(progress.set.twoStats);
+  const pairs = getRunePairs(runes);
+  for (const pair of pairs) applyBlock(pair.stats);
   if (passives.has('sunken_ward')) damageTakenMult *= 0.88;
 
   for (const [id, rank] of Object.entries(talents) as Array<[TalentId, number | undefined]>) {
     if (!rank || rank <= 0) continue;
     const def = TALENT_MAP[id];
     if (!def || def.classId !== classId) continue;
+    if (isTwistId(id)) twists.add(id);
     applyBlock(def.perRankStats, rank);
     for (const [key, perRank] of Object.entries(def.perRankEffects ?? {}) as Array<[TalentEffectKey, number]>) {
       talentEffects[key] += perRank * rank;
@@ -148,6 +160,10 @@ export function computeHeroStats(
     talentEffects,
     passives,
     runes,
+    setPowers: new Set(getActiveSetPowers(equipped)),
+    spellPowers,
+    twists,
+    runePairs: new Set(pairs.map((p) => p.id)),
   };
 }
 
@@ -273,7 +289,18 @@ export function computeItemDpsScore(item: GearItem, classId: ClassId): number {
   if (item.passiveId) {
     score += CHASE_PASSIVE_DPS_BONUS[item.passiveId] ?? 0;
   }
+  const spellPower = getSpellPower(item, classId);
+  if (spellPower) score += SPELL_POWER_SCORE[NAMED_RARE_MAP[spellPower]!.act];
   return Number(score.toFixed(1));
+}
+
+/** What the sets worn add on top of the pieces themselves. */
+export function computeSetScore(equipped: EquipmentMap, classId: ClassId): number {
+  const weights = CLASS_DPS_WEIGHTS[classId];
+  return getSetProgress(equipped).reduce((sum, p) => {
+    const two = p.two ? (Object.entries(p.set.twoStats) as Array<[StatKey, number]>).reduce((s, [k, v]) => s + v * weights[k], 0) : 0;
+    return sum + two + (p.four ? SET_FOUR_SCORE[p.set.act] : 0);
+  }, 0);
 }
 
 export interface ItemUpgradeEvaluation {
@@ -289,8 +316,11 @@ export function evaluateItemUpgrade(
   candidate: GearItem,
   currentlyEquipped: GearItem | null,
   classId: ClassId,
+  /** Everything worn, so a set bonus won or lost by the swap counts too. */
+  equipped?: EquipmentMap,
 ): ItemUpgradeEvaluation {
-  const candidateScore = computeItemDpsScore(candidate, classId);
+  const setGain = equipped ? computeSetScore({ ...equipped, [candidate.slot]: candidate }, classId) - computeSetScore(equipped, classId) : 0;
+  const candidateScore = Number((computeItemDpsScore(candidate, classId) + setGain).toFixed(1));
   const priorityLabel = CLASS_STAT_PRIORITY_LABEL[classId];
 
   if (!currentlyEquipped) {

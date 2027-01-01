@@ -1,11 +1,19 @@
 import { useState } from 'react';
-import { ACT1_CHASE_EPICS, ACT2_CHASE_EPICS, ALL_CHASE_EPICS } from '../data/items';
+import { ACT1_CHASE_EPICS, ACT2_CHASE_EPICS } from '../data/items';
+import { CLASSES } from '../data/classes';
+import { RESIDENTS } from '../data/camp';
+import { GEAR_SETS, NAMED_RARES } from '../data/relics';
+import type { BestiaryChapterId } from '../data/bestiary';
+import type { DeedId } from '../data/deeds';
 import {
-  BESTIARY_ENTRIES,
   CAMP_UPGRADES,
   canBuyCampUpgrade,
   getCampUpgradeCost,
 } from '../sim/bounties';
+import { countClaimableChapters } from '../sim/bestiary';
+import { BestiaryPages } from './BestiaryPages';
+import { DeedsList } from './DeedsList';
+import { HelpTip } from './HelpTip';
 import type { CampUpgradeId, HeroHudSnapshot } from '../sim/types';
 
 interface CampfireHubPanelProps {
@@ -13,17 +21,22 @@ interface CampfireHubPanelProps {
   onClose: () => void;
   onClaimBounty: (bountyId: string) => void;
   onBuyUpgrade: (upgradeId: CampUpgradeId) => void;
+  onClaimChapter: (id: BestiaryChapterId) => void;
+  onWearTitle: (id: DeedId) => void;
 }
 
-type HubTab = 'bounties' | 'upgrades' | 'codex';
+type HubTab = 'bounties' | 'upgrades' | 'folk' | 'foes' | 'deeds' | 'codex';
 
 export function CampfireHubPanel({
   hud,
   onClose,
   onClaimBounty,
   onBuyUpgrade,
+  onClaimChapter,
+  onWearTitle,
 }: CampfireHubPanelProps) {
   const [tab, setTab] = useState<HubTab>('bounties');
+  const fullChapters = countClaimableChapters(hud.codex);
 
   return (
     <aside className="hb-drawer hb-drawer-right" aria-label="Campfire Hub">
@@ -31,7 +44,7 @@ export function CampfireHubPanel({
         <div>
           <h2>Campfire Hub</h2>
           <p className="hb-drawer-sub">
-            ✨ <strong>{hud.hearthDust} Hearth Dust</strong> · Codex MF Bonus:{' '}
+            🎗️ <strong>{hud.keepsakes} Keepsake{hud.keepsakes === 1 ? '' : 's'}</strong> · ✨ {hud.hearthDust} Dust · Codex MF:{' '}
             <strong className="hb-gold-val">+{hud.codex.discoveredEpics.length * 5}%</strong>
           </p>
         </div>
@@ -39,6 +52,8 @@ export function CampfireHubPanel({
           ✕
         </button>
       </div>
+
+      <HelpTip topic="camp" />
 
       <div className="hb-tab-strip" role="tablist">
         <button
@@ -57,7 +72,34 @@ export function CampfireHubPanel({
           className={`hb-tab-btn ${tab === 'upgrades' ? 'is-active' : ''}`}
           onClick={() => setTab('upgrades')}
         >
-          Camp Upgrades
+          Upgrades
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'folk'}
+          className={`hb-tab-btn ${tab === 'folk' ? 'is-active' : ''}`}
+          onClick={() => setTab('folk')}
+        >
+          Folk ({hud.residents.length}/{RESIDENTS.length})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'foes'}
+          className={`hb-tab-btn ${tab === 'foes' ? 'is-active' : ''}`}
+          onClick={() => setTab('foes')}
+        >
+          Foes {fullChapters > 0 ? `(${fullChapters})` : ''}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'deeds'}
+          className={`hb-tab-btn ${tab === 'deeds' ? 'is-active' : ''}`}
+          onClick={() => setTab('deeds')}
+        >
+          Deeds ({hud.deeds.done.length})
         </button>
         <button
           type="button"
@@ -66,7 +108,7 @@ export function CampfireHubPanel({
           className={`hb-tab-btn ${tab === 'codex' ? 'is-active' : ''}`}
           onClick={() => setTab('codex')}
         >
-          Codex ({hud.codex.discoveredEpics.length}/{ALL_CHASE_EPICS.length})
+          Relics
         </button>
       </div>
 
@@ -106,13 +148,29 @@ export function CampfireHubPanel({
         </div>
       )}
 
+      {tab === 'folk' && (
+        <div className="hb-hub-list">
+          {RESIDENTS.map((r) => {
+            const here = hud.residents.includes(r.id);
+            return (
+              <div key={r.id} className={`hb-camp-row ${here ? '' : 'is-unknown'}`}>
+                <strong>{here ? `${r.icon} ${r.name}` : '???'}</strong>
+                <span>{here ? r.title : `${r.missing}.`}</span>
+                {here && <em>{r.prompt}</em>}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       {tab === 'upgrades' && (
         <div className="hb-hub-list">
+          <p className="hb-camp-note">Paid with 🎗️ Keepsakes. Mini-bosses leave one, act bosses three, and on Heroic one more each.</p>
           {CAMP_UPGRADES.map((u) => {
             const rank = hud.campUpgrades[u.id] ?? 0;
             const maxed = rank >= u.maxRank;
-            const cost = getCampUpgradeCost(u.id, rank);
-            const affordable = canBuyCampUpgrade(u.id, hud.campUpgrades, hud.hearthDust);
+            const cost = getCampUpgradeCost(rank);
+            const affordable = canBuyCampUpgrade(u.id, hud.campUpgrades, hud.keepsakes);
             return (
               <div key={u.id} className={`hb-upgrade-card ${maxed ? 'is-maxed' : ''}`}>
                 <div className="hb-upgrade-head">
@@ -129,7 +187,7 @@ export function CampfireHubPanel({
                     disabled={maxed || !affordable}
                     onClick={() => onBuyUpgrade(u.id)}
                   >
-                    {maxed ? 'Maxed' : `✨ ${cost}`}
+                    {maxed ? 'Maxed' : `🎗️ ${cost}`}
                   </button>
                 </div>
                 <p className="hb-upgrade-desc">{u.description(rank)}</p>
@@ -138,6 +196,10 @@ export function CampfireHubPanel({
           })}
         </div>
       )}
+
+      {tab === 'foes' && <BestiaryPages codex={hud.codex} onClaimChapter={onClaimChapter} />}
+
+      {tab === 'deeds' && <DeedsList hud={hud} onWearTitle={onWearTitle} />}
 
       {tab === 'codex' && (
         <div className="hb-hub-list">
@@ -159,19 +221,36 @@ export function CampfireHubPanel({
           ))}
 
           <div className="hb-codex-section">
-            <h3>Bestiary</h3>
-            {BESTIARY_ENTRIES.map((entry) => {
-              const kills = hud.codex.killsByKind[entry.kind] ?? 0;
-              return (
-                <div key={entry.kind} className="hb-bestiary-row">
-                  <div className="hb-bestiary-head">
-                    <strong>{entry.name}</strong>
-                    <span>{kills} slain</span>
+            <h3>Sets</h3>
+            <div className="hb-epic-shelf">
+              {GEAR_SETS.map((set) => {
+                const names = Object.values(set.pieces);
+                const found = names.filter((n) => hud.codex.foundRelics?.includes(n));
+                return (
+                  <div key={set.id} className={`hb-codex-epic is-set ${found.length > 0 ? 'is-found' : 'is-hidden'}`}>
+                    <strong>
+                      {set.icon} {set.name} ({found.length}/4) · Act {set.act}
+                    </strong>
+                    <span>{names.map((n) => (found.includes(n) ? `✓ ${n}` : '???')).join(' · ')}</span>
+                    {found.length > 0 && <span>{set.fourText}</span>}
                   </div>
-                  <p>{kills > 0 ? entry.lore : 'Defeat this creature to log field notes.'}</p>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
+            <h3>
+              Named Rares ({NAMED_RARES.filter((n) => hud.codex.foundRelics?.includes(n.name)).length}/{NAMED_RARES.length})
+            </h3>
+            <div className="hb-epic-shelf">
+              {NAMED_RARES.map((n) => {
+                const found = hud.codex.foundRelics?.includes(n.name);
+                return (
+                  <div key={n.id} className={`hb-codex-epic is-named ${found ? 'is-found' : 'is-hidden'}`}>
+                    <strong>{found ? `✦ ${n.name}` : `??? Changes ${n.spell}`}</strong>
+                    <span>{found ? n.text : `${CLASSES[n.classId].name} · Act ${n.act}`}</span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}
