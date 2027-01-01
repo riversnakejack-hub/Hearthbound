@@ -125,13 +125,14 @@ export function ActionBar({ hud, onCast, onTabTarget, onUseFlask, onInteract }: 
           const cdPct = cd > 0 ? Math.min(100, (cd / maxCd) * 100) : 0;
           const reach = hud.spellReach[spell.id] ?? spell;
           const isFar = reach.range > 0 && hud.target !== null && hud.target.distance > reach.range;
+          const isProcEmpowered = hud.classProc.readySec > 0 && hud.classProc.empoweredSpells.includes(spell.id);
           const tipId = `spell-tip-${spell.id}`;
 
           return (
             <div key={spell.id} className="hb-slot-wrap">
               <button
                 type="button"
-                className={`hb-spell-slot school-${spell.school} ${isUlt ? 'is-ultimate' : ''} ${isUltActive ? 'is-ult-active' : ''} ${ultLocked ? 'is-ult-locked' : ''} ${isFar ? 'is-far' : ''}`}
+                className={`hb-spell-slot school-${spell.school} ${isUlt ? 'is-ultimate' : ''} ${isUltActive ? 'is-ult-active' : ''} ${ultLocked ? 'is-ult-locked' : ''} ${isFar ? 'is-far' : ''} ${isProcEmpowered ? 'is-proc-ready' : ''}`}
                 onClick={() => onCast(spell.id)}
                 aria-label={`${spell.name} Rank ${ROMAN[rank]}`}
                 aria-describedby={tipId}

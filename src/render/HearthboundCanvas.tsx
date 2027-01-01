@@ -408,6 +408,27 @@ import { VfxManager } from './vfxManager';
 import { findFreeRow, getReadSec, guessLabelWidth } from './labelSpots';
 import { CozyWeatherOverlay } from './weather';
 import { NightfallOverlay } from './nightfallOverlay';
+import {
+  advanceClassProc,
+  CLASS_PROC_META,
+  consumeClassProc,
+  createClassProcState,
+  isSpellEmpoweredByProc,
+  stepClassProc,
+  type ClassProcState,
+} from '../sim/classProcs';
+import {
+  createMomentumState,
+  isPerfectHopTiming,
+  MOMENTUM_SPEED_BONUS,
+  PERFECT_HOP_INTERNAL_CD_SEC,
+  PERFECT_HOP_SLOT5_REFUND_SEC,
+  recordMomentumKill,
+  stepMomentum,
+} from '../sim/perfectHop';
+import { drawClassProcAura } from './procVisuals';
+import { CombatJuiceLayer, computeHitRecoilScale } from './combatJuice';
+import { drawLootRarityBeam } from './lootBeams';
 import { buildAct1World, type WorldDynamicVisuals } from './worldBuilder';
 import { buildKettleStairs, type KettleInteriorControls } from './kettleVisuals';
 
@@ -819,6 +840,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
       const tidalBursted = new Map<string, number>();
       let overdriveTimer = 0;
       let crumbBuffTimer = 0;
+      let classProc: ClassProcState = createClassProcState(rpg.classId);
+      let momentum = createMomentumState();
+      let perfectHopCd = 0;
+      const combatJuice = new CombatJuiceLayer();
       let kettleFloor = 0;
       let kettleSeed = createRunSeed();
       let kettleMutator: KettleMutator = KETTLE_MUTATORS[0];
@@ -1007,6 +1032,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
 
       const ultimateAuraG = new Graphics();
       ultimateAuraG.visible = false;
+
+      const procAuraG = new Graphics();
 
       const heroShadow = new Graphics();
       heroShadow.ellipse(0, 0, 26, 11).fill({ color: 0x0b120e, alpha: 0.5 });
@@ -1280,6 +1307,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         delayedPulses.length = 0;
         groundLoots.length = 0;
         fleeingMobs.length = 0;
+        combatJuice.clear();
         mobVisuals.clear();
         herbVisuals.clear();
         gearPowers.clear();
@@ -1290,7 +1318,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         tidalBursted.clear();
 
         // Preserve persistent hero graphics while wiping scene layers cleanly
-        const keepSet = new Set<Container>([heroContainer, heroShadow, targetRing, ultimateAuraG, moveMarker, owlContainer]);
+        const keepSet = new Set<Container>([heroContainer, heroShadow, targetRing, ultimateAuraG, procAuraG, moveMarker, owlContainer]);
         clearLayerExcept(groundLayer, keepSet);
         clearLayerExcept(hazardLayer, keepSet);
         clearLayerExcept(telegraphLayer, keepSet);
@@ -1303,7 +1331,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         // Re-attach persistent hero visuals
         shadowLayer.addChild(targetRing, ultimateAuraG, heroShadow);
         entityLayer.addChild(heroContainer);
-        vfxLayer.addChild(moveMarker, owlContainer);
+        vfxLayer.addChild(moveMarker, owlContainer, procAuraG);
 
         quests.clearScene();
         restoreBosses(activeArea);
@@ -1598,8 +1626,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         clearLootLabel(entity);
         activeArea.groundLootEntities.push(entity);
         attachGroundLootVisual(entity);
-        cozyAudio.playLootDrop(item.rarity);
-        spawnRing(entity.x, entity.y, item.rarity === 'epic' ? 78 : 44, look.hex, 0.45);
+        if (item.rarity === 'epic') cozyAudio.playEpicDropGong();
+        else cozyAudio.playLootDrop(item.rarity);
+        spawnRing(entity.x, entity.y, item.rarity === 'epic' ? 92 : 44, look.hex, 0.52);
       }
 
       function receiveItem(item: GearItem, x: number, y: number) {
@@ -1682,6 +1711,14 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           cozyAudio.playHeroHurt();
           gearPowers.onHurt();
           spellTwists.onHurt(amount);
+          if (heroState.ironbarkWardTimer > 0 && rpg.classId === 'ironbark_knight') {
+            const pRes = advanceClassProc(classProc, { kind: 'ward_absorb' });
+            classProc = pRes.next;
+            if (pRes.justIgnited) {
+              cozyAudio.playProcIgnite();
+              spawnFloatingText(heroState.x, heroState.y - 122, CLASS_PROC_META[rpg.classId].readyBanner, '#ffe48a', true);
+            }
+          }
         }
         spawnFloatingText(
           heroState.x,
@@ -2672,6 +2709,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
 
       function onMarcusPhase(mob: MobEntity) {
         const phase = MARCUS_PHASES[mob.bossPhase ?? 1];
+        hitStopSec = Math.max(hitStopSec, 0.055);
+        heroState.screenShake = Math.max(heroState.screenShake, 12);
         mob.specialCooldown = Math.max(mob.specialCooldown, 3.5);
         mob.phaseMoveCooldown = 1.6;
         if (mob.bossPhase === 2) {
@@ -3093,6 +3132,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
       }
 
       function onBellkeeperPhase(boss: MobEntity, phase: 2 | 3) {
+        hitStopSec = Math.max(hitStopSec, 0.055);
         boss.specialCooldown = Math.max(boss.specialCooldown, 2.4);
         cozyAudio.playDistantBell();
         heroState.screenShake = Math.max(heroState.screenShake, 14);
@@ -3332,6 +3372,14 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
             }
           }
           if (isCrit) gearPowers.onCrit();
+          if (spellId) {
+            const pRes = advanceClassProc(classProc, { kind: 'spell_hit', spellId, isCrit });
+            classProc = pRes.next;
+            if (pRes.justIgnited) {
+              cozyAudio.playProcIgnite();
+              spawnFloatingText(heroState.x, heroState.y - 124, CLASS_PROC_META[rpg.classId].readyBanner, '#ffe48a', true);
+            }
+          }
           if (isCrit && stats.passives.has('admiral_tricorne')) {
             heroState.hopCooldown = Math.max(0, heroState.hopCooldown - 0.4);
           }
@@ -3389,7 +3437,14 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           mob.aggroTimer = 0;
           mob.lanternMarkTimer = 0;
           mob.charge = undefined;
-          if (mob.isElite) hitStopSec = Math.max(hitStopSec, HIT_STOP_BOSS_DEFEAT_SEC);
+          if (mob.isElite) hitStopSec = Math.max(hitStopSec, mob.tier === 'actboss' ? 0.085 : HIT_STOP_BOSS_DEFEAT_SEC);
+          combatJuice.spawnDeathPop(vfxLayer, groundLayer, mob.x, mob.y, mob.kind, mob.isElite);
+          const momRes = recordMomentumKill(momentum, elapsed);
+          momentum = momRes.next;
+          if (momRes.triggeredStreak) {
+            cozyAudio.playMomentumChord(momRes.triggeredStreak);
+            spawnFloatingText(heroState.x, heroState.y - 134, `⚡ MOMENTUM ×${momRes.triggeredStreak}!`, '#6ff5dd', true);
+          }
           removeTelegraphsFrom(mob.id);
           if (mob.kind === 'marcus_rattlesnake') {
             mob.rattlingTimer = 0;
@@ -4094,8 +4149,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           if (!spell.isUltimate && heroState.gcdRemaining <= 0.3) queuedSpell = queueSpellInput(spellId);
           return;
         }
+        const procFreeCast = isSpellEmpoweredByProc(classProc, spellId) && rpg.classId === 'ember_pyromancer';
         const spellCdLeft = heroState.cooldowns[spellId] ?? 0;
-        if (!isLanding && spellCdLeft > 0.01) {
+        if (!isLanding && !procFreeCast && spellCdLeft > 0.01) {
           if (!spell.isUltimate && spellCdLeft <= 0.25) {
             queuedSpell = queueSpellInput(spellId);
             return;
@@ -4105,6 +4161,16 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           return;
         }
         queuedSpell = null;
+        const procSpend = consumeClassProc(classProc, spellId);
+        if (procSpend.consumed) {
+          classProc = procSpend.next;
+          if (procSpend.healPctMaxHp > 0) {
+            const pHeal = Math.round(getStats().maxHp * procSpend.healPctMaxHp);
+            heroState.hp = Math.min(getStats().maxHp, heroState.hp + pHeal);
+            spawnFloatingText(heroState.x, heroState.y - 104, `🛡️ +${pHeal} Retaliate`, '#85f2a6', true);
+          }
+          spawnRing(heroState.x, heroState.y - 20, 88, CLASS_PROC_META[rpg.classId].accent, 0.42);
+        }
 
         const stats = getStats();
         const rank = getUnlockedSpellRank(rpg.level);
@@ -4130,11 +4196,16 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         const m5 = getActiveMorph(rpg.classId, 'slot5', rpg.level, rpg.spellMorphs);
         const cdMorphMult = spell.hotkey === '5' && m5 === 'a' ? 0.78 : 1;
         // Ultimates keep their iconic 120s base CD (reduced by slaying foes / bosses)
-        const effectiveCd = spell.isUltimate ? spec.cooldownSec : applyHasteToCooldown(spec.cooldownSec * cdMorphMult, effectiveHaste);
+        const effectiveCd = spell.isUltimate
+          ? spec.cooldownSec
+          : procSpend.skipCooldown
+            ? 0
+            : applyHasteToCooldown(spec.cooldownSec * cdMorphMult, effectiveHaste);
         const effectiveGcd = applyHasteToCooldown(GLOBAL_COOLDOWN_SEC, effectiveHaste);
         const activeMobs = activeArea.mobs.filter(isTargetable);
-        const castMult = spellTwists.getCastMult(spell);
-        const reach = getReach(spell, stats);
+        const castMult = spellTwists.getCastMult(spell) * procSpend.damageMult;
+        const baseReach = getReach(spell, stats);
+        const reach = procSpend.radiusMult > 1 ? { ...baseReach, radius: Math.round(baseReach.radius * procSpend.radiusMult) } : baseReach;
         const inRange = (mob: MobEntity) => isWithinSpellRange(heroState, mob, { ...spell, range: reach.range });
         const report: CastReport = { target: null, targetId: null, amount: 0, radius: spell.radius };
 
@@ -4260,8 +4331,17 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           heroState.cooldowns[spellId] = effectiveCd;
 
           const emberMult = (spell.school === 'ember' ? 1 + stats.emberBonusPct : 1) * castMult;
-          const critBonus = spellTwists.isSureCrit(spell) ? 1 : spell.hotkey === '2' && m2 === 'b' ? 0.22 : 0;
+          const critBonus = procSpend.guaranteedCrit || spellTwists.isSureCrit(spell) ? 1 : spell.hotkey === '2' && m2 === 'b' ? 0.22 : 0;
           const roll = rollSpellEffect(spell, rank, stats.power, rng, Math.min(1.0, ultCritOverride + critBonus), emberMult);
+          if (procSpend.shockwaveRadius > 0) {
+            spawnRing(targetMob.x, targetMob.y - 18, procSpend.shockwaveRadius, 0x63f2d6, 0.48);
+            const waveDmg = Math.max(8, Math.round(roll.amount * 0.42));
+            for (const other of activeMobs) {
+              if (other.alive && other.id !== targetMob.id && distance(targetMob, other) <= procSpend.shockwaveRadius) {
+                applyDamageToMob(other, waveDmg, true, undefined, true);
+              }
+            }
+          }
           Object.assign(report, { target: targetMob, targetId: targetMob.id, amount: roll.amount });
           cozyAudio.playSpell(spellId, roll.isCrit);
 
@@ -4373,13 +4453,16 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
             if (!mob.alive) continue;
             const dLine = Math.min(...ends.map((end) => pointToSegmentDistance(mob.x, mob.y - 26, startX, startY, end.x, end.y)));
             if (dLine <= halfWidth + (mob.tier === 'actboss' ? 28 : 16)) {
-              const roll = rollSpellEffect(spell, rank, stats.power, rng, ultCritOverride, dmgMult);
+              const roll = rollSpellEffect(spell, rank, stats.power, rng, procSpend.guaranteedCrit ? 1 : ultCritOverride, dmgMult);
               report.amount = Math.max(report.amount, Math.round(roll.amount / (roll.isCrit ? CRIT_MULTIPLIER : 1)));
               report.struck += 1;
               mob.lanternMarkTimer = 4.5 + stats.talentEffects.markExtendSec;
               applyDamageToMob(mob, roll.amount, roll.isCrit, spellId);
               if (mob.alive) spawnFloatingText(mob.x, mob.y - 94, 'Lantern Marked!', '#7ef5e3', false);
             }
+          }
+          if (procSpend.shockwaveRadius > 0) {
+            spawnRing(targetMob.x, targetMob.y - 18, procSpend.shockwaveRadius, 0x63f2d6, 0.5);
           }
         } else if (spell.targetMode === 'aoe_target') {
           const isMoat = spellId === 'kindle_ring' && m3 === 'c';
@@ -4455,6 +4538,19 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
                 applyDamageToMob(mob, r.amount, r.isCrit, spellId);
                 hitCount += 1;
               }
+            }
+            if (procSpend.doubleBurnPatch) {
+              const patchG = new Graphics();
+              hazardLayer.addChild(patchG);
+              groundHazards.push({
+                graphic: patchG,
+                x: targetMob.x,
+                y: targetMob.y,
+                radius: Math.round(effectiveRadius * 0.95),
+                remainingSec: 4.0,
+                tickAccum: 0.3,
+                tickDamage: Math.max(6, Math.round(stats.power * 0.55)),
+              });
             }
             if (isMoat) pushAway(heroState, activeMobs, effectiveRadius, THIRD_FORMS.hearthMoat.push);
             if (spell.hotkey === '3' && m3 === 'a' && hitCount > 0) {
@@ -5520,6 +5616,25 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
             heroState.hopCooldown = 1.05 * st.hopCooldownMult;
             cozyAudio.playHop();
             spawnRing(heroState.x, heroState.y, 34, 0xdff2d8, 0.25);
+            if (perfectHopCd <= 0) {
+              const activeDangers = telegraphs.map((t) => ({
+                x: t.data.x,
+                y: t.data.y,
+                radius: t.data.radius,
+                remainingSec: t.data.duration - t.data.elapsed,
+              }));
+              if (isPerfectHopTiming(heroState, activeDangers)) {
+                perfectHopCd = PERFECT_HOP_INTERNAL_CD_SEC;
+                hitStopSec = Math.max(hitStopSec, 0.022);
+                cozyAudio.playPerfectHop();
+                combatJuice.spawnPerfectHopGhost(vfxLayer, heroState.x, heroState.y);
+                shaveCooldown('5', PERFECT_HOP_SLOT5_REFUND_SEC);
+                const pRes = advanceClassProc(classProc, { kind: 'perfect_hop' });
+                classProc = pRes.next;
+                if (pRes.justIgnited) cozyAudio.playProcIgnite();
+                spawnFloatingText(heroState.x, heroState.y - 122, '⚡ PERFECT HOP!', '#ffe48a', true);
+              }
+            }
             gearPowers.onHop();
             spellTwists.onHop();
             if (st.talentEffects.hopBurnPct > 0) {
@@ -5940,6 +6055,19 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
             inLanternLight: isNightfallHere() && isHeroInLanternLight(heroState, getActiveNightLights().slice(1)),
             canToggleHere: canToggleNightfall(currentArea, heroState),
             nightfallKills: rpg.nightfallKills ?? 0,
+          },
+          classProc: {
+            name: CLASS_PROC_META[rpg.classId].name,
+            icon: CLASS_PROC_META[rpg.classId].icon,
+            stacks: classProc.stacks,
+            maxStacks: classProc.maxStacks,
+            readySec: classProc.readySec,
+            empoweredSpells: CLASS_PROC_META[rpg.classId].empoweredSpells,
+            shortTip: CLASS_PROC_META[rpg.classId].shortTip,
+          },
+          momentum: {
+            activeSec: momentum.activeSec,
+            streakCount: momentum.streakCount,
           },
           finale: finale
             ? {
@@ -6393,6 +6521,11 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         // Timers
         overdriveTimer = Math.max(0, overdriveTimer - dt);
         crumbBuffTimer = Math.max(0, crumbBuffTimer - dt);
+        perfectHopCd = Math.max(0, perfectHopCd - dt);
+        if (classProc.classId !== rpg.classId) classProc = createClassProcState(rpg.classId);
+        classProc = stepClassProc(classProc, dt);
+        momentum = stepMomentum(momentum, dt);
+        combatJuice.step(dt);
         if (ultimateState) {
           ultimateState.remainingSec = Math.max(0, ultimateState.remainingSec - dt);
           ultimateState.pulseAccum -= dt;
@@ -6536,6 +6669,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           devTuning.speedMult *
           (overdriveTimer > 0 ? 1.15 : 1) *
           (crumbBuffTimer > 0 ? 1.18 : 1) *
+          (momentum.activeSec > 0 ? 1 + MOMENTUM_SPEED_BONUS : 1) *
           (ultimateState?.spellId === 'astral_hearthstorm' ? 1.2 : 1);
         heroState.slowTimer = Math.max(0, heroState.slowTimer - dt);
         const wadingWater =
@@ -6661,7 +6795,11 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           const g = groundLoots[i];
           g.entity.age += dt;
           const landed = chests.stepLoot(g.entity, g.container);
-          g.beam.alpha = 0.8 + 0.25 * Math.sin(elapsed * 5 + i);
+          if (g.entity.item.rarity === 'epic' || g.entity.item.rarity === 'rare' || g.entity.item.setId || g.entity.item.spellPower) {
+            drawLootRarityBeam(g.beam, g.entity.item, elapsed);
+          } else {
+            g.beam.alpha = 0.8 + 0.25 * Math.sin(elapsed * 5 + i);
+          }
           if (!isSceneLocked() && landed && distance(heroState, g.entity) < lootPickupRadius) {
             pickupGroundLoot(g.entity.id);
           }
@@ -7741,6 +7879,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
               vis.sprite.tint = 0xffe485;
             } else if (mob.hitFlash > 0) {
               mob.hitFlash -= dt;
+              const recoil = computeHitRecoilScale(mob.hitFlash);
+              vis.sprite.scale.x *= recoil.sx;
+              vis.sprite.scale.y *= recoil.sy;
               vis.sprite.tint = 0xffc6a8;
             } else {
               vis.sprite.tint =
@@ -7882,6 +8023,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
 
         vfx.update(dt);
         spellLooks.step(dt);
+        drawClassProcAura(procAuraG, classProc, heroState.x, heroState.y, elapsed);
 
         if (isOverworldArea(currentArea)) weather.update(dt, elapsed);
         const nfOn = isNightfallHere();

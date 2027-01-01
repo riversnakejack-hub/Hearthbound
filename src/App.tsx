@@ -193,6 +193,19 @@ const INITIAL_HUD: HeroHudSnapshot = {
     canToggleHere: true,
     nightfallKills: 0,
   },
+  classProc: {
+    name: 'Lantern Resonance',
+    icon: '✦',
+    stacks: 0,
+    maxStacks: 3,
+    readySec: 0,
+    empoweredSpells: ['hearthbolt', 'starlight_lance'],
+    shortTip: '',
+  },
+  momentum: {
+    activeSec: 0,
+    streakCount: 0,
+  },
   finale: null,
   statusMessage: 'Loading Act 1: Misty Pinewood...',
 };

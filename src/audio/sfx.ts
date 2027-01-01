@@ -242,6 +242,31 @@ class CozyAudioEngine {
     this.playChimeArpeggio([1, 3, 5, 7], 0.05, 0.075);
   }
 
+  /** Crisp golden chime for Perfect Hop (Space dodge inside a boss telegraph's final 0.48s). */
+  public playPerfectHop(): void {
+    this.playTone(620, 0.12, 'triangle', 0.095, 1180);
+    this.playChimeArpeggio([5, 7, 9], 0.04, 0.075);
+  }
+
+  /** Reactive class proc ignite cue (Lantern Resonance / Pyre Surge / Briar Retaliate). */
+  public playProcIgnite(): void {
+    this.playTone(440, 0.14, 'sine', 0.085, 740);
+    this.playChimeArpeggio([4, 7, 11], 0.045, 0.07);
+  }
+
+  /** Escalating warm chord on 3+ rapid multi-kill Momentum streak. */
+  public playMomentumChord(streak: number): void {
+    const shift = Math.min(4, Math.max(0, streak - 3));
+    this.playChimeArpeggio([0 + shift, 2 + shift, 4 + shift, 7 + shift], 0.04, 0.065);
+  }
+
+  /** Deep resonant forge-gong when a Chase Epic drops on the ground! */
+  public playEpicDropGong(): void {
+    this.playTone(138, 0.65, 'triangle', 0.16, 118);
+    this.playTone(276, 0.48, 'sine', 0.11, 268);
+    this.playChimeArpeggio([4, 7, 11, 14], 0.055, 0.09);
+  }
+
   public stopMarcusRattle(): void {
     if (this.activeRattleStop) {
       this.activeRattleStop();

@@ -1077,6 +1077,19 @@ export interface HeroHudSnapshot {
     canToggleHere: boolean;
     nightfallKills: number;
   };
+  classProc: {
+    name: string;
+    icon: string;
+    stacks: number;
+    maxStacks: number;
+    readySec: number;
+    empoweredSpells: readonly SpellId[];
+    shortTip: string;
+  };
+  momentum: {
+    activeSec: number;
+    streakCount: number;
+  };
   statusMessage: string | null;
 }
 

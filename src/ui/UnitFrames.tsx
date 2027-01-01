@@ -189,6 +189,24 @@ export function UnitFrames({
             </div>
           )}
 
+          {hud.classProc.readySec > 0.05 && (
+            <div className="hb-debuff-pill is-proc-lit" role="status" title={hud.classProc.shortTip}>
+              <span>
+                {hud.classProc.icon} {hud.classProc.name}
+              </span>
+              <strong>{hud.classProc.readySec.toFixed(1)}s</strong>
+              <span className="hb-debuff-tip">Empowered spell ready!</span>
+            </div>
+          )}
+
+          {hud.momentum.activeSec > 0.05 && (
+            <div className="hb-debuff-pill is-momentum" role="status">
+              <span>⚡ Momentum ×{hud.momentum.streakCount}</span>
+              <strong>+12% Spd</strong>
+              <span className="hb-debuff-tip">{hud.momentum.activeSec.toFixed(1)}s</span>
+            </div>
+          )}
+
           {hud.dpsMeter && (
             <div className="hb-frame hb-dps-meter" aria-label="Live DPS Meter">
               <div className="hb-dps-main">
