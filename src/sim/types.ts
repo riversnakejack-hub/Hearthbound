@@ -115,7 +115,10 @@ export type SpellId =
   | 'shield_bash'
   | 'thorn_whirlwind'
   | 'hearth_rally'
-  | 'bastion_slam';
+  | 'bastion_slam'
+  | 'astral_hearthstorm'
+  | 'supernova_cataclysm'
+  | 'worldtree_titan';
 
 export type SpellMorphSlot = 'slot2' | 'slot3' | 'slot5';
 export type SpellMorphChoice = 'a' | 'b';
@@ -135,7 +138,7 @@ export interface SpellRankSpec {
 
 export interface SpellDefinition {
   id: SpellId;
-  hotkey: '1' | '2' | '3' | '4' | '5';
+  hotkey: '1' | '2' | '3' | '4' | '5' | '6';
   name: string;
   school: 'ember' | 'nature' | 'hearth';
   targetMode: SpellTargetMode;
@@ -144,6 +147,9 @@ export interface SpellDefinition {
   castTimeSec: number;
   icon: string;
   summary: string;
+  isUltimate?: boolean;
+  durationSec?: number;
+  unlockLevel?: number;
   ranks: Record<SpellRank, SpellRankSpec>;
 }
 
@@ -631,6 +637,13 @@ export interface HeroHudSnapshot {
   gcdRemaining: number;
   gcdTotal: number;
   cooldowns: Partial<Record<SpellId, number>>;
+  activeUltimate: {
+    spellId: SpellId;
+    name: string;
+    remainingSec: number;
+    totalSec: number;
+    color: string;
+  } | null;
   target: {
     id: string;
     name: string;

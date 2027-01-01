@@ -119,6 +119,7 @@ const INITIAL_HUD: HeroHudSnapshot = {
   gcdRemaining: 0,
   gcdTotal: GLOBAL_COOLDOWN_SEC,
   cooldowns: {},
+  activeUltimate: null,
   target: null,
   recentLootBanner: null,
   finale: null,

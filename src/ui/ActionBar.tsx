@@ -15,6 +15,15 @@ interface ActionBarProps {
 
 const ROMAN = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' } as const;
 
+function formatCooldown(sec: number): string {
+  if (sec >= 60) {
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${s < 10 ? '0' : ''}${s}`;
+  }
+  return sec >= 10 ? `${Math.ceil(sec)}` : sec >= 1 ? sec.toFixed(1) : '';
+}
+
 export function ActionBar({ hud, onCast, onTabTarget, onUseFlask, onInteract }: ActionBarProps) {
   const rank = hud.unlockedSpellRank;
   const haste = hud.stats.hastePct / 100;
@@ -56,9 +65,32 @@ export function ActionBar({ hud, onCast, onTabTarget, onUseFlask, onInteract }: 
         </button>
       )}
 
+      {hud.activeUltimate && (
+        <div
+          className="hb-ultimate-banner"
+          style={{ borderColor: hud.activeUltimate.color }}
+          role="status"
+          aria-live="polite"
+        >
+          <span className="hb-ult-banner-title" style={{ color: hud.activeUltimate.color }}>
+            ✦ {hud.activeUltimate.name.toUpperCase()} ACTIVE
+          </span>
+          <strong>{hud.activeUltimate.remainingSec.toFixed(1)}s</strong>
+          <div className="hb-ult-banner-bar">
+            <div
+              className="hb-ult-banner-fill"
+              style={{
+                width: `${Math.max(0, Math.min(100, (hud.activeUltimate.remainingSec / hud.activeUltimate.totalSec) * 100))}%`,
+                background: hud.activeUltimate.color,
+              }}
+            />
+          </div>
+        </div>
+      )}
+
       {hud.statusMessage && <div className="hb-status-toast">{hud.statusMessage}</div>}
 
-      <div className="hb-action-bar" role="toolbar" aria-label="5-Spell Action Bar">
+      <div className="hb-action-bar" role="toolbar" aria-label="6-Spell Action Bar">
         <button
           type="button"
           className={`hb-flask-btn ${hud.flaskCharges === 0 ? 'is-empty' : ''}`}
@@ -80,8 +112,11 @@ export function ActionBar({ hud, onCast, onTabTarget, onUseFlask, onInteract }: 
             ? SPELL_MORPHS_BY_CLASS[hud.classId].find((g) => g.slot === morphSlot)
             : undefined;
           const activeMorph = activeChoice ? morphGroup?.options.find((o) => o.choice === activeChoice) : undefined;
+          const isUlt = Boolean(spell.isUltimate);
+          const ultLocked = isUlt && hud.level < (spell.unlockLevel ?? 5);
+          const isUltActive = hud.activeUltimate?.spellId === spell.id;
           const cdMult = morphSlot === 'slot5' && activeChoice === 'a' ? 0.78 : 1;
-          const effectiveCd = applyHasteToCooldown(spec.cooldownSec * cdMult, haste);
+          const effectiveCd = isUlt ? spec.cooldownSec : applyHasteToCooldown(spec.cooldownSec * cdMult, haste);
           const cd = Math.max(hud.cooldowns[spell.id] ?? 0, hud.gcdRemaining);
           const maxCd = Math.max(effectiveCd, hud.gcdTotal);
           const cdPct = cd > 0 ? Math.min(100, (cd / maxCd) * 100) : 0;
@@ -91,7 +126,7 @@ export function ActionBar({ hud, onCast, onTabTarget, onUseFlask, onInteract }: 
             <div key={spell.id} className="hb-slot-wrap">
               <button
                 type="button"
-                className={`hb-spell-slot school-${spell.school}`}
+                className={`hb-spell-slot school-${spell.school} ${isUlt ? 'is-ultimate' : ''} ${isUltActive ? 'is-ult-active' : ''} ${ultLocked ? 'is-ult-locked' : ''}`}
                 onClick={() => onCast(spell.id)}
                 aria-label={`${spell.name} Rank ${ROMAN[rank]}`}
                 aria-describedby={tipId}
@@ -99,10 +134,10 @@ export function ActionBar({ hud, onCast, onTabTarget, onUseFlask, onInteract }: 
               >
                 <img src={spell.icon} alt="" className="hb-spell-icon" draggable={false} />
                 <span className="hb-hotkey">{spell.hotkey}</span>
-                <span className="hb-rank-pip">{ROMAN[rank]}</span>
+                <span className="hb-rank-pip">{isUlt ? (ultLocked ? '🔒5' : 'ULT') : ROMAN[rank]}</span>
                 {cd > 0.04 && (
                   <span className="hb-cd-overlay" style={{ height: `${cdPct}%` }}>
-                    {cd >= 1 ? cd.toFixed(1) : ''}
+                    {formatCooldown(cd)}
                   </span>
                 )}
               </button>

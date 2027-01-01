@@ -197,7 +197,7 @@ export function UnitFrames({
           <div className="hb-frame hb-target-empty">
             {hud.runProgress.cleared
               ? `★ Act ${hud.actNumber} Cleared! Click ↻ New Run for fresh loot & bosses`
-              : 'Explore Trails · Tab to Target · 1–5 to Cast'}
+              : 'Explore Trails · Tab to Target · 1–6 to Cast'}
           </div>
         ) : (
           <div />

@@ -19,7 +19,7 @@ test('Hearthbound boots cleanly, enters Act 1, and opens core town drawers with 
   }
 
   // Verify core HUD mounted cleanly
-  await expect(page.getByRole('toolbar', { name: /5-Spell Action Bar/i })).toBeVisible();
+  await expect(page.getByRole('toolbar', { name: /Spell Action Bar/i })).toBeVisible();
   await expect(page.getByRole('group', { name: /World Tier Difficulty/i })).toBeVisible();
 
   // Open Character & Gear (C)
@@ -132,6 +132,11 @@ test('Act 2: Sunken Lantern Ruins travel, Tinker-Smith Orin forging & rune socke
   // Open Talents (N) and verify Rank IV Spells & Lv 15 Capstone visible
   await page.keyboard.press('n');
   await expect(page.getByText(/Rank IV Spells/i)).toBeVisible();
+  await page.keyboard.press('n');
+
+  // Trigger 6th Ultimate Ability (Astral Hearthstorm) and verify active banner appears
+  await page.keyboard.press('6');
+  await expect(page.getByText(/ASTRAL HEARTHSTORM ACTIVE/i)).toBeVisible();
 
   expect(errors).toEqual([]);
 });

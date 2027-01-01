@@ -497,6 +497,28 @@ class CozyAudioEngine {
       case 'hearth_rally':
         this.playChimeArpeggio([0, 2, 4, 5], 0.07, 0.06);
         break;
+      case 'astral_hearthstorm':
+      case 'supernova_cataclysm':
+      case 'worldtree_titan':
+        this.playUltimate(spellId);
+        break;
+    }
+  }
+
+  public playUltimate(spellId: 'astral_hearthstorm' | 'supernova_cataclysm' | 'worldtree_titan'): void {
+    this.duckMusic(2.2);
+    if (spellId === 'astral_hearthstorm') {
+      this.playTone(146.83, 0.65, 'triangle', 0.14, 73.42);
+      this.playChimeArpeggio([0, 2, 4, 6, 7, 8], 0.065, 0.11);
+      this.playDistantBell();
+    } else if (spellId === 'supernova_cataclysm') {
+      this.playTone(120, 0.72, 'sawtooth', 0.14, 55);
+      this.playTone(329.63, 0.45, 'sawtooth', 0.09, 659.25);
+      this.playChimeArpeggio([1, 3, 5, 7, 8], 0.06, 0.1);
+    } else {
+      this.playTone(98, 0.75, 'triangle', 0.16, 65.41);
+      this.playTone(196, 0.55, 'sawtooth', 0.08, 293.66);
+      this.playChimeArpeggio([0, 2, 4, 5, 7], 0.07, 0.1);
     }
   }
 

@@ -558,6 +558,14 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
       const openedFloodgates = new Set<string>();
       const tidalBursted = new Map<string, number>();
       let overdriveTimer = 0;
+      let ultimateState: {
+        spellId: 'astral_hearthstorm' | 'supernova_cataclysm' | 'worldtree_titan';
+        name: string;
+        remainingSec: number;
+        totalSec: number;
+        pulseAccum: number;
+        color: string;
+      } | null = null;
       let frogPullTimer = 0;
       let frogPullMobId: string | null = null;
       let activeShockwaveFilter: ShockwaveFilter | null = null;
@@ -645,6 +653,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
 
       const targetRing = new Graphics();
       targetRing.visible = false;
+
+      const ultimateAuraG = new Graphics();
+      ultimateAuraG.visible = false;
 
       const heroShadow = new Graphics();
       heroShadow.ellipse(0, 0, 26, 11).fill({ color: 0x0b120e, alpha: 0.5 });
@@ -911,7 +922,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         tidalBursted.clear();
 
         // Preserve persistent hero graphics while wiping scene layers cleanly
-        const keepSet = new Set<Container>([heroContainer, heroShadow, targetRing, moveMarker, owlContainer]);
+        const keepSet = new Set<Container>([heroContainer, heroShadow, targetRing, ultimateAuraG, moveMarker, owlContainer]);
         clearLayerExcept(groundLayer, keepSet);
         clearLayerExcept(hazardLayer, keepSet);
         clearLayerExcept(telegraphLayer, keepSet);
@@ -922,7 +933,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         clearLayerExcept(vfxLayer, keepSet);
 
         // Re-attach persistent hero visuals
-        shadowLayer.addChild(targetRing, heroShadow);
+        shadowLayer.addChild(targetRing, ultimateAuraG, heroShadow);
         entityLayer.addChild(heroContainer);
         vfxLayer.addChild(moveMarker, owlContainer);
 
@@ -1200,7 +1211,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         const boarMult = !opts?.bypassWard && stats.passives.has('boarhide_ward') ? 0.85 : 1.0;
         const classMit = !opts?.bypassWard ? stats.damageTakenMult : 1.0;
         const rallyMult = !opts?.bypassWard && heroState.ironbarkWardTimer > 0 ? 0.7 : 1.0;
-        const amount = Math.max(2, Math.round(rawAmount * boarMult * classMit * rallyMult));
+        const titanMult =
+          !opts?.bypassWard && ultimateState?.spellId === 'worldtree_titan' ? 0.4 : 1.0;
+        const amount = Math.max(2, Math.round(rawAmount * boarMult * classMit * rallyMult * titanMult));
         heroState.hp = Math.max(0, heroState.hp - amount);
         heroState.hurtFlash = 0.2;
         if (!opts?.isPoison) cozyAudio.playHeroHurt();
@@ -1221,6 +1234,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
           heroState.poisonDebuff = null;
           heroState.slowTimer = 0;
           heroState.lanternGlowStacks = 0;
+          ultimateState = null;
+          heroState.cooldowns.astral_hearthstorm = 0;
+          heroState.cooldowns.supernova_cataclysm = 0;
+          heroState.cooldowns.worldtree_titan = 0;
           for (const m of getActRunMobs(areas, activeAct)) {
             m.aggroTimer = 0;
             m.rattlingTimer = 0;
@@ -1735,6 +1752,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         heroState.flaskCharges = FLASK_MAX_CHARGES;
         heroState.flaskKillsTowardNext = 0;
         heroState.poisonDebuff = null;
+        ultimateState = null;
+        heroState.cooldowns.astral_hearthstorm = 0;
+        heroState.cooldowns.supernova_cataclysm = 0;
+        heroState.cooldowns.worldtree_titan = 0;
         heroState.areaBanner = null;
         enterArea('overworld', FINALE_HERO_POS.x, FINALE_HERO_POS.y, { silent: true });
         heroState.facing = -1;
@@ -1924,6 +1945,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
             ? 1.18
             : 1;
         const overdriveMult = overdriveTimer > 0 ? 1.15 : 1;
+        const titanPowerMult = ultimateState?.spellId === 'worldtree_titan' ? 1.45 : 1;
         const amount = Math.max(
           1,
           Math.round(
@@ -1937,6 +1959,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
               grumbleMult *
               amberRuneMult *
               overdriveMult *
+              titanPowerMult *
               devTuning.damageMult,
           ),
         );
@@ -2173,6 +2196,13 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
 
           rpg.totalKills += 1;
           rpg.codex = recordCodexKill(rpg.codex, mob.kind);
+          // Slaying foes shaves time off your 2-minute Ultimate cooldown! (-3s mob / -15s boss)
+          const ultShave = mob.isElite ? 15 : 3;
+          for (const ultId of ['astral_hearthstorm', 'supernova_cataclysm', 'worldtree_titan'] as const) {
+            if ((heroState.cooldowns[ultId] ?? 0) > 0) {
+              heroState.cooldowns[ultId] = Math.max(0, (heroState.cooldowns[ultId] ?? 0) - ultShave);
+            }
+          }
           rpg.bounties = advanceBounties(rpg.bounties, 'slay_mobs', 1);
           if (mob.tier === 'miniboss') rpg.bounties = advanceBounties(rpg.bounties, 'defeat_miniboss', 1);
           if (mob.kind === 'marcus_rattlesnake') rpg.bounties = advanceBounties(rpg.bounties, 'defeat_marcus', 1);
@@ -2583,14 +2613,122 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         const stats = getStats();
         const rank = getUnlockedSpellRank(rpg.level);
         const spec = getSpellRankSpec(spell, rank);
+        if (spell.isUltimate && rpg.level < (spell.unlockLevel ?? 5)) {
+          setStatus(`🔒 ${spell.name} unlocks at Level ${spell.unlockLevel ?? 5}!`);
+          pushHud();
+          return;
+        }
+        const ultHasteBonus =
+          ultimateState?.spellId === 'supernova_cataclysm'
+            ? 0.4
+            : ultimateState?.spellId === 'astral_hearthstorm'
+              ? 0.35
+              : 0;
+        const ultCritOverride =
+          ultimateState?.spellId === 'supernova_cataclysm'
+            ? 1.0
+            : Math.min(0.96, stats.critChance + (ultimateState?.spellId === 'astral_hearthstorm' ? 0.25 : 0));
+        const effectiveHaste = Math.min(0.75, stats.haste + ultHasteBonus);
         const morphsActive = rpg.level >= 3;
         const m2 = morphsActive ? rpg.spellMorphs.slot2 : undefined;
         const m3 = morphsActive ? rpg.spellMorphs.slot3 : undefined;
         const m5 = morphsActive ? rpg.spellMorphs.slot5 : undefined;
         const cdMorphMult = spell.hotkey === '5' && m5 === 'a' ? 0.78 : 1;
-        const effectiveCd = applyHasteToCooldown(spec.cooldownSec * cdMorphMult, stats.haste);
-        const effectiveGcd = applyHasteToCooldown(GLOBAL_COOLDOWN_SEC, stats.haste);
+        // Ultimates keep their iconic 120s base CD (reduced by slaying foes / bosses)
+        const effectiveCd = spell.isUltimate ? spec.cooldownSec : applyHasteToCooldown(spec.cooldownSec * cdMorphMult, effectiveHaste);
+        const effectiveGcd = applyHasteToCooldown(GLOBAL_COOLDOWN_SEC, effectiveHaste);
         const activeMobs = activeArea.mobs.filter(isTargetable);
+
+        if (spell.isUltimate) {
+          heroState.castLunge = 0.28;
+          heroState.gcdRemaining = effectiveGcd;
+          heroState.gcdTotal = effectiveGcd;
+          heroState.cooldowns[spellId] = effectiveCd;
+          heroState.screenShake = Math.max(heroState.screenShake, 15);
+          triggerBellkeeperShockwave(heroState.x, heroState.y);
+          cozyAudio.playSpell(spellId, true);
+
+          if (spellId === 'astral_hearthstorm') {
+            ultimateState = {
+              spellId,
+              name: spell.name,
+              remainingSec: spell.durationSec ?? 10,
+              totalSec: spell.durationSec ?? 10,
+              pulseAccum: 0.25,
+              color: '#6ff5dd',
+            };
+            spawnRing(heroState.x, heroState.y - 16, 260, 0x6ff5dd, 0.65);
+            spawnRing(heroState.x, heroState.y - 16, 200, 0xffe27a, 0.52);
+            spawnFloatingText(heroState.x, heroState.y - 130, '✦ ASTRAL HEARTHSTORM!!', '#6ff5dd', true);
+            for (const mob of activeMobs) {
+              if (mob.alive && distance(heroState, mob) <= 260) {
+                const roll = rollSpellEffect(spell, rank, stats.power, rng, Math.min(0.95, stats.critChance + 0.25), 1.15);
+                mob.lanternMarkTimer = 6.0;
+                applyDamageToMob(mob, roll.amount, roll.isCrit, spellId);
+              }
+            }
+            setStatus('✦ ASTRAL HEARTHSTORM! 10s of Starfall Meteors, +35% Haste & +25% Crit!');
+          } else if (spellId === 'supernova_cataclysm') {
+            ultimateState = {
+              spellId,
+              name: spell.name,
+              remainingSec: spell.durationSec ?? 10,
+              totalSec: spell.durationSec ?? 10,
+              pulseAccum: 0,
+              color: '#ff9642',
+            };
+            const targetMob = activeMobs.find((m) => m.id === heroState.selectedMobId && m.alive) ?? activeMobs[0] ?? null;
+            const center = targetMob ? { x: targetMob.x, y: targetMob.y } : { x: heroState.x + heroState.facing * 140, y: heroState.y };
+            const offsets = [
+              { x: 0, y: 0, dur: 0.36 },
+              { x: -85, y: -45, dur: 0.54 },
+              { x: 85, y: 45, dur: 0.72 },
+            ];
+            for (const off of offsets) {
+              const roll = rollSpellEffect(spell, rank, stats.power, rng, 1.0, 1 + stats.emberBonusPct);
+              const meteor = new Graphics();
+              meteor.circle(0, 0, 18).fill({ color: 0xfff3ad, alpha: 0.98 });
+              meteor.circle(0, 0, 32).fill({ color: 0xff5a26, alpha: 0.5 });
+              vfxLayer.addChild(meteor);
+              mortarArcs.push({
+                graphic: meteor,
+                startX: heroState.x,
+                startY: heroState.y - 68,
+                targetX: center.x + off.x,
+                targetY: center.y + off.y,
+                age: 0,
+                duration: off.dur,
+                radius: 175,
+                amount: roll.amount,
+                isCrit: true,
+              });
+            }
+            spawnRing(heroState.x, heroState.y - 16, 180, 0xff8c2b, 0.6);
+            spawnFloatingText(heroState.x, heroState.y - 130, '🔥 SUPERNOVA CATACLYSM!!', '#ffcf5c', true);
+            setStatus('🔥 SUPERNOVA CATACLYSM! 3-Meteor Barrage + 10s of 100% Crit & +40% Haste!');
+          } else if (spellId === 'worldtree_titan') {
+            ultimateState = {
+              spellId,
+              name: spell.name,
+              remainingSec: spell.durationSec ?? 12,
+              totalSec: spell.durationSec ?? 12,
+              pulseAccum: 0.1,
+              color: '#85f2a6',
+            };
+            const heal = Math.round(stats.maxHp * 0.5);
+            heroState.hp = Math.min(stats.maxHp, heroState.hp + heal);
+            heroState.poisonDebuff = null;
+            heroState.slowTimer = 0;
+            frogPullTimer = 0;
+            spawnRing(heroState.x, heroState.y - 18, 240, 0x85f2a6, 0.65);
+            spawnRing(heroState.x, heroState.y - 18, 175, 0xffe27a, 0.52);
+            spawnFloatingText(heroState.x, heroState.y - 138, '🛡️ TITAN OF THE WORLDTREE!!', '#9cf7a8', true);
+            spawnFloatingText(heroState.x, heroState.y - 98, `+${heal} HP · UNSTOPPABLE`, '#ffe27a', true);
+            setStatus('🛡️ TITAN OF THE WORLDTREE! 12s Giant Avatar: -60% dmg, +45% Power & Briar Tempest!');
+          }
+          pushHud();
+          return;
+        }
 
         const resolveTargetMob = (): MobEntity | null => {
           let targetMob = activeMobs.find((m) => m.id === heroState.selectedMobId && m.alive) ?? null;
@@ -2623,7 +2761,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
 
           const emberMult = spell.school === 'ember' ? 1 + stats.emberBonusPct : 1;
           const critBonus = spell.hotkey === '2' && m2 === 'b' ? 0.22 : 0;
-          const roll = rollSpellEffect(spell, rank, stats.power, rng, Math.min(0.92, stats.critChance + critBonus), emberMult);
+          const roll = rollSpellEffect(spell, rank, stats.power, rng, Math.min(1.0, ultCritOverride + critBonus), emberMult);
           cozyAudio.playSpell(spellId, roll.isCrit);
 
           if (spellId === 'ember_strike' || spellId === 'oak_cleave' || spellId === 'shield_bash') {
@@ -2712,7 +2850,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
             if (!mob.alive) continue;
             const dLine = pointToSegmentDistance(mob.x, mob.y - 26, startX, startY, endX, endY);
             if (dLine <= spell.radius + (m5 === 'b' ? 18 : 0) + (mob.tier === 'actboss' ? 28 : 16)) {
-              const roll = rollSpellEffect(spell, rank, stats.power, rng, stats.critChance, dmgMult);
+              const roll = rollSpellEffect(spell, rank, stats.power, rng, ultCritOverride, dmgMult);
               mob.lanternMarkTimer = 4.5;
               applyDamageToMob(mob, roll.amount, roll.isCrit, spellId);
               if (mob.alive) spawnFloatingText(mob.x, mob.y - 94, 'Lantern Marked!', '#7ef5e3', false);
@@ -2741,7 +2879,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
             (spell.hotkey === '5' && m5 === 'b' ? 1.3 : spell.hotkey === '3' && m3 === 'b' ? 1.18 : 1);
           const extraRad = stats.briarRadiusBonus + (spell.hotkey === '3' && m3 === 'b' ? 45 : spell.hotkey === '5' && m5 === 'b' ? 35 : 0);
           const effectiveRadius = spell.radius + extraRad;
-          const roll = rollSpellEffect(spell, rank, stats.power, rng, stats.critChance, emberMult);
+          const roll = rollSpellEffect(spell, rank, stats.power, rng, ultCritOverride, emberMult);
           cozyAudio.playSpell(spellId, roll.isCrit);
 
           if (spellId === 'phoenix_mortar') {
@@ -2766,7 +2904,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
             let hitCount = 0;
             for (const mob of activeMobs) {
               if (mob.alive && distance(targetMob, mob) <= effectiveRadius) {
-                const r = rollSpellEffect(spell, rank, stats.power, rng, stats.critChance, emberMult);
+                const r = rollSpellEffect(spell, rank, stats.power, rng, ultCritOverride, emberMult);
                 applyDamageToMob(mob, r.amount, r.isCrit, spellId);
                 hitCount += 1;
               }
@@ -2797,7 +2935,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
           let hitCount = 0;
           for (const mob of activeMobs) {
             if (mob.alive && distance(heroState, mob) <= effectiveRadius) {
-              const roll = rollSpellEffect(spell, rank, stats.power, rng, stats.critChance, morphDmgMult);
+              const roll = rollSpellEffect(spell, rank, stats.power, rng, ultCritOverride, morphDmgMult);
               if (isBastion) mob.lanternMarkTimer = 4.5;
               applyDamageToMob(mob, roll.amount, roll.isCrit, spellId);
               hitCount += 1;
@@ -2857,8 +2995,19 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         }
         if (stats.passives.has('chimebell_echo')) {
           for (const id of Object.keys(heroState.cooldowns) as SpellId[]) {
-            if (id !== spellId && (heroState.cooldowns[id] ?? 0) > 0) {
+            if (id !== spellId && !SPELL_MAP[id]?.isUltimate && (heroState.cooldowns[id] ?? 0) > 0) {
               heroState.cooldowns[id] = Math.max(0, (heroState.cooldowns[id] ?? 0) - 0.6);
+            }
+          }
+        }
+        // Supernova Cataclysm Solar Overcharge: every spell cast chains an Ember Nova!
+        if (ultimateState?.spellId === 'supernova_cataclysm') {
+          const anchor = activeMobs.find((m) => m.id === heroState.selectedMobId && m.alive) ?? heroState;
+          spawnRing(anchor.x, anchor.y - 16, 130, 0xff8c2b, 0.34);
+          const novaDmg = Math.round(24 + stats.power * 0.95);
+          for (const mob of activeMobs) {
+            if (mob.alive && distance(anchor, mob) <= 130) {
+              applyDamageToMob(mob, novaDmg, true, undefined, true);
             }
           }
         }
@@ -2949,6 +3098,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         heroState.flaskCharges = FLASK_MAX_CHARGES;
         heroState.flaskKillsTowardNext = 0;
         heroState.poisonDebuff = null;
+        ultimateState = null;
+        heroState.cooldowns.astral_hearthstorm = 0;
+        heroState.cooldowns.supernova_cataclysm = 0;
+        heroState.cooldowns.worldtree_titan = 0;
 
         const homeArea: AreaId = activeAct === 2 ? 'act2_overworld' : 'overworld';
         const homePos = activeAct === 2 ? DRY_PIER_POS : CAMPFIRE_POS;
@@ -3692,6 +3845,15 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
           gcdRemaining: heroState.gcdRemaining,
           gcdTotal: heroState.gcdTotal,
           cooldowns: { ...heroState.cooldowns },
+          activeUltimate: ultimateState
+            ? {
+                spellId: ultimateState.spellId,
+                name: ultimateState.name,
+                remainingSec: ultimateState.remainingSec,
+                totalSec: ultimateState.totalSec,
+                color: ultimateState.color,
+              }
+            : null,
           target: targetMob
             ? {
                 id: targetMob.id,
@@ -4125,6 +4287,59 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
 
         // Timers
         overdriveTimer = Math.max(0, overdriveTimer - dt);
+        if (ultimateState) {
+          ultimateState.remainingSec = Math.max(0, ultimateState.remainingSec - dt);
+          ultimateState.pulseAccum -= dt;
+          if (ultimateState.spellId === 'worldtree_titan') {
+            heroState.slowTimer = 0;
+            frogPullTimer = 0;
+          }
+          if (ultimateState.pulseAccum <= 0) {
+            const rank = getUnlockedSpellRank(rpg.level);
+            const activeMobsNow = activeArea.mobs.filter(isTargetable);
+            if (ultimateState.spellId === 'astral_hearthstorm') {
+              ultimateState.pulseAccum = 0.8;
+              const candidates = activeMobsNow.filter((m) => m.alive && !m.isDummy && distance(heroState, m) <= 440);
+              const fallback = activeMobsNow.find((m) => m.alive && distance(heroState, m) <= 440);
+              const chosen = candidates.length > 0 ? candidates[Math.floor(rng() * candidates.length)] : fallback;
+              if (chosen) {
+                const meteor = new Graphics();
+                meteor.circle(0, 0, 12).fill({ color: 0x6ff5dd, alpha: 0.96 });
+                meteor.circle(0, 0, 22).fill({ color: 0xffe27a, alpha: 0.42 });
+                vfxLayer.addChild(meteor);
+                const dmg = Math.round((46 + stats.power * 1.45) * (1 + (rank - 1) * 0.25));
+                mortarArcs.push({
+                  graphic: meteor,
+                  startX: chosen.x + (rng() - 0.5) * 90,
+                  startY: chosen.y - 240,
+                  targetX: chosen.x,
+                  targetY: chosen.y,
+                  age: 0,
+                  duration: 0.28,
+                  radius: 120,
+                  amount: dmg,
+                  isCrit: rng() < Math.min(0.95, stats.critChance + 0.25),
+                });
+              }
+            } else if (ultimateState.spellId === 'worldtree_titan') {
+              ultimateState.pulseAccum = 0.7;
+              spawnRing(heroState.x, heroState.y - 16, 230, 0x85f2a6, 0.36);
+              const pulseDmg = Math.round((42 + stats.power * 1.25) * (1 + (rank - 1) * 0.25));
+              for (const mob of activeMobsNow) {
+                if (mob.alive && distance(heroState, mob) <= 230) {
+                  applyDamageToMob(mob, pulseDmg, rng() < stats.critChance, undefined, true);
+                  if (mob.alive && !isUnshakeable(mob) && mob.tier !== 'actboss') {
+                    mob.staggerTimer = Math.max(mob.staggerTimer ?? 0, 0.55);
+                  }
+                }
+              }
+            }
+          }
+          if (ultimateState.remainingSec <= 0) {
+            setStatus(`${ultimateState.name} faded.`);
+            ultimateState = null;
+          }
+        }
         heroState.gcdRemaining = Math.max(0, heroState.gcdRemaining - dt);
         heroState.hopCooldown = Math.max(0, heroState.hopCooldown - dt);
         heroState.hopTimer = Math.max(0, heroState.hopTimer - dt);
@@ -4165,7 +4380,11 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         if (pressedKeys.has('a') || pressedKeys.has('arrowleft')) ix -= 1;
         if (pressedKeys.has('d') || pressedKeys.has('arrowright')) ix += 1;
 
-        const speedMult = (1 + stats.moveSpeedBonus) * devTuning.speedMult * (overdriveTimer > 0 ? 1.15 : 1);
+        const speedMult =
+          (1 + stats.moveSpeedBonus) *
+          devTuning.speedMult *
+          (overdriveTimer > 0 ? 1.15 : 1) *
+          (ultimateState?.spellId === 'astral_hearthstorm' ? 1.2 : 1);
         heroState.slowTimer = Math.max(0, heroState.slowTimer - dt);
         const wadingWater =
           currentArea === 'act2_overworld' &&
@@ -4335,18 +4554,56 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
 
         heroShadow.x = heroState.x;
         heroShadow.y = heroState.y + 4;
-        heroShadow.scale.set(1 - hopLift * 0.008);
+        const titanScale = ultimateState?.spellId === 'worldtree_titan' ? 1.38 : 1;
+        heroShadow.scale.set((1 - hopLift * 0.008) * titanScale);
+
+        if (ultimateState) {
+          ultimateAuraG.visible = true;
+          ultimateAuraG.clear();
+          const auraCol =
+            ultimateState.spellId === 'astral_hearthstorm'
+              ? 0x6ff5dd
+              : ultimateState.spellId === 'supernova_cataclysm'
+                ? 0xff8c2b
+                : 0x85f2a6;
+          const rPulse = 1 + Math.sin(elapsed * 8) * 0.09;
+          ultimateAuraG
+            .ellipse(heroState.x, heroState.y + 2, 54 * titanScale * rPulse, 24 * titanScale * rPulse)
+            .fill({ color: auraCol, alpha: 0.22 })
+            .stroke({ color: 0xffe27a, width: 3.2, alpha: 0.92 });
+          for (let orb = 0; orb < 4; orb++) {
+            const a = elapsed * 4.2 + (orb * Math.PI) / 2;
+            ultimateAuraG
+              .circle(heroState.x + Math.cos(a) * 58 * titanScale, heroState.y - 26 + Math.sin(a) * 20, 5.5)
+              .fill({ color: orb % 2 === 0 ? 0xffe27a : auraCol, alpha: 0.92 });
+          }
+        } else {
+          ultimateAuraG.visible = false;
+        }
 
         heroContainer.x = heroState.x;
         heroContainer.y = heroState.y - hopLift - walkLift;
         heroContainer.scale.set(
-          heroState.facing * (1 - idleBreath + lungeScale),
-          1 + idleBreath + lungeScale * 0.6,
+          heroState.facing * titanScale * (1 - idleBreath + lungeScale),
+          titanScale * (1 + idleBreath + lungeScale * 0.6),
         );
         heroContainer.rotation = moving ? Math.sin(heroState.walkBob) * 0.05 : 0;
         heroContainer.zIndex = heroState.y;
         if (heroSprite instanceof Sprite) {
-          heroSprite.tint = heroState.hurtFlash > 0 ? 0xff9d94 : heroState.poisonDebuff ? 0xc2ffbe : heroState.slowTimer > 0 ? 0xc9b48f : 0xffffff;
+          heroSprite.tint =
+            heroState.hurtFlash > 0
+              ? 0xff9d94
+              : heroState.poisonDebuff
+                ? 0xc2ffbe
+                : ultimateState?.spellId === 'supernova_cataclysm'
+                  ? 0xffdf99
+                  : ultimateState?.spellId === 'astral_hearthstorm'
+                    ? 0xb8fff4
+                    : ultimateState?.spellId === 'worldtree_titan'
+                      ? 0xc8ffbe
+                      : heroState.slowTimer > 0
+                        ? 0xc9b48f
+                        : 0xffffff;
         }
 
         // Smooth camera follow clamped cleanly to active area dimensions

@@ -24,7 +24,7 @@ import { getSpellRankSpec, getUnlockedSpellRank } from './combat';
 import { generateSmartLootItem } from './loot';
 import { createRng } from './rng';
 import { canAllocateTalent } from './talents';
-import { SPELL_MAP } from '../data/spells';
+import { getSpellsForClass, SPELL_MAP } from '../data/spells';
 
 describe('Act 2: Sunken Lantern Ruins — World, Dungeons, Bosses & Quest', () => {
   it('drains floodgate-linked Shallow Water pools and enforces Belfry Gate collision', () => {
@@ -133,5 +133,15 @@ describe('Act 2: Sunken Lantern Ruins — World, Dungeons, Bosses & Quest', () =
     const preReq = { ember_kindling: 1, ember_searing_edge: 1, ember_hearthfire_fury: 1 };
     expect(canAllocateTalent('warden_capstone_hearthlord', 14, preReq)).toBe(false);
     expect(canAllocateTalent('warden_capstone_hearthlord', 15, preReq)).toBe(true);
+  });
+
+  it('gives every class a distinct 6th Ultimate ability on a 120s cooldown', () => {
+    for (const cid of ['hearth_warden', 'ember_pyromancer', 'ironbark_knight'] as const) {
+      const ult = getSpellsForClass(cid).find((s) => s.hotkey === '6');
+      expect(ult).toBeDefined();
+      expect(ult?.isUltimate).toBe(true);
+      expect(ult?.ranks[4].cooldownSec).toBe(120);
+      expect(ult?.durationSec).toBeGreaterThanOrEqual(10);
+    }
   });
 });

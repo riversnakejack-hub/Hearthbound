@@ -17,16 +17,18 @@ function emptyGear(): EquipmentMap {
 }
 
 describe('Hearthbound Milestone 4: 5-Spell Kits, Bounties, Camp Upgrades & Codex', () => {
-  it('provides 5 distinct spells with hotkeys 1-5 for both Warden and Ember Pyromancer', () => {
+  it('provides 6 distinct spells with hotkeys 1-6 (incl. 2m Ultimate) for both Warden and Ember Pyromancer', () => {
     const warden = getSpellsForClass('hearth_warden');
     const pyro = getSpellsForClass('ember_pyromancer');
 
-    expect(warden).toHaveLength(5);
-    expect(pyro).toHaveLength(5);
-    expect(warden.map((s) => s.hotkey)).toEqual(['1', '2', '3', '4', '5']);
-    expect(pyro.map((s) => s.hotkey)).toEqual(['1', '2', '3', '4', '5']);
+    expect(warden).toHaveLength(6);
+    expect(pyro).toHaveLength(6);
+    expect(warden.map((s) => s.hotkey)).toEqual(['1', '2', '3', '4', '5', '6']);
+    expect(pyro.map((s) => s.hotkey)).toEqual(['1', '2', '3', '4', '5', '6']);
     expect(pyro[4].id).toBe('phoenix_mortar');
     expect(warden[4].id).toBe('starlight_lance');
+    expect(pyro[5].id).toBe('supernova_cataclysm');
+    expect(warden[5].id).toBe('astral_hearthstorm');
   });
 
   it('tracks bounty progress and cycles in a fresh bounty when claimed', () => {

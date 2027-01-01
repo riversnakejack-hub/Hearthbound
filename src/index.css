@@ -2983,3 +2983,68 @@ body,
   font-size: 1.05rem;
   color: #f2b857;
 }
+
+/* 6th Ability — 2-Minute Class Ultimate Slot & Active Banner */
+.hb-spell-slot.is-ultimate {
+  border-color: #ffd56b;
+  box-shadow: 0 0 14px rgba(255, 213, 107, 0.36), inset 0 0 10px rgba(255, 213, 107, 0.2);
+}
+
+.hb-spell-slot.is-ultimate .hb-rank-pip {
+  background: rgba(255, 213, 107, 0.92);
+  color: #1f1408;
+  font-weight: 900;
+}
+
+.hb-spell-slot.is-ult-active {
+  animation: hb-ult-glow 0.7s infinite alternate;
+}
+
+.hb-spell-slot.is-ult-locked {
+  opacity: 0.52;
+  filter: grayscale(0.65);
+}
+
+@keyframes hb-ult-glow {
+  from {
+    box-shadow: 0 0 12px rgba(255, 213, 107, 0.55), 0 0 24px rgba(111, 245, 221, 0.35);
+    transform: translateY(0);
+  }
+  to {
+    box-shadow: 0 0 22px rgba(255, 226, 122, 0.95), 0 0 38px rgba(111, 245, 221, 0.6);
+    transform: translateY(-2px);
+  }
+}
+
+.hb-ultimate-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(16, 14, 12, 0.92);
+  border: 1.5px solid #ffd56b;
+  box-shadow: 0 0 22px rgba(255, 213, 107, 0.35);
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.78rem;
+  color: #fff3d6;
+  pointer-events: none;
+}
+
+.hb-ult-banner-title {
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.hb-ult-banner-bar {
+  width: 96px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.hb-ult-banner-fill {
+  height: 100%;
+  transition: width 0.08s linear;
+}

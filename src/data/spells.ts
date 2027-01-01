@@ -92,6 +92,28 @@ export const WARDEN_SPELLS: readonly SpellDefinition[] = [
       4: { rank: 4, unlockLevel: 12, minValue: 96, maxValue: 124, cooldownSec: 5.6, bonusText: 'Sovereign lantern beam.' },
     },
   },
+  {
+    id: 'astral_hearthstorm',
+    hotkey: '6',
+    name: 'Astral Hearthstorm',
+    school: 'hearth',
+    targetMode: 'aoe_self',
+    range: 0,
+    radius: 260,
+    castTimeSec: 0,
+    isUltimate: true,
+    durationSec: 10,
+    unlockLevel: 5,
+    icon: ART_MANIFEST.icons.astral_hearthstorm,
+    summary:
+      'ULTIMATE (2m CD): Unleashes a 260px Starlight Shockwave marking all foes, then ascends for 10s with +35% Haste, +25% Crit, +20% Move Speed, and automatic Starlight Meteors raining onto nearby enemies! Kills shave CD (-3s / -15s boss).',
+    ranks: {
+      1: { rank: 1, unlockLevel: 5, minValue: 68, maxValue: 88, cooldownSec: 120, bonusText: '10s Astral Ascension + Starfall.' },
+      2: { rank: 2, unlockLevel: 5, minValue: 68, maxValue: 88, cooldownSec: 120, bonusText: '10s Astral Ascension + Starfall.' },
+      3: { rank: 3, unlockLevel: 6, minValue: 98, maxValue: 128, cooldownSec: 120, bonusText: 'Celestial Starlight Tempest.' },
+      4: { rank: 4, unlockLevel: 12, minValue: 145, maxValue: 190, cooldownSec: 120, bonusText: 'Sovereign Astral Cataclysm.' },
+    },
+  },
 ];
 
 export const PYROMANCER_SPELLS: readonly SpellDefinition[] = [
@@ -185,6 +207,28 @@ export const PYROMANCER_SPELLS: readonly SpellDefinition[] = [
       4: { rank: 4, unlockLevel: 12, minValue: 104, maxValue: 134, cooldownSec: 6.4, bonusText: 'Sunfall Hearth Meteor.' },
     },
   },
+  {
+    id: 'supernova_cataclysm',
+    hotkey: '6',
+    name: 'Supernova Cataclysm',
+    school: 'ember',
+    targetMode: 'aoe_self',
+    range: 460,
+    radius: 175,
+    castTimeSec: 0,
+    isUltimate: true,
+    durationSec: 10,
+    unlockLevel: 5,
+    icon: ART_MANIFEST.icons.supernova_cataclysm,
+    summary:
+      'ULTIMATE (2m CD): Calls down a 3-Meteor Supernova Barrage leaving giant Burning Hearth Patches, then ignites Solar Overcharge for 10s: 100% Crit Chance, +40% Haste, and every spell triggers a fiery Ember Nova! Kills shave CD (-3s / -15s boss).',
+    ranks: {
+      1: { rank: 1, unlockLevel: 5, minValue: 74, maxValue: 98, cooldownSec: 120, bonusText: '3 Meteors + 10s 100% Crit.' },
+      2: { rank: 2, unlockLevel: 5, minValue: 74, maxValue: 98, cooldownSec: 120, bonusText: '3 Meteors + 10s 100% Crit.' },
+      3: { rank: 3, unlockLevel: 6, minValue: 108, maxValue: 142, cooldownSec: 120, bonusText: 'Blazing Solar Overcharge.' },
+      4: { rank: 4, unlockLevel: 12, minValue: 160, maxValue: 210, cooldownSec: 120, bonusText: 'Bell-Forged Starfire Barrage.' },
+    },
+  },
 ];
 
 export const KNIGHT_SPELLS: readonly SpellDefinition[] = [
@@ -276,6 +320,28 @@ export const KNIGHT_SPELLS: readonly SpellDefinition[] = [
       2: { rank: 2, unlockLevel: 3, minValue: 48, maxValue: 64, cooldownSec: 6.8, bonusText: 'Seismic oak shockwave.' },
       3: { rank: 3, unlockLevel: 6, minValue: 72, maxValue: 94, cooldownSec: 6.2, bonusText: 'Sovereign earthshatter.' },
       4: { rank: 4, unlockLevel: 12, minValue: 110, maxValue: 142, cooldownSec: 5.8, bonusText: 'Cathedral bell-shatter slam.' },
+    },
+  },
+  {
+    id: 'worldtree_titan',
+    hotkey: '6',
+    name: 'Titan of the Worldtree',
+    school: 'nature',
+    targetMode: 'aoe_self',
+    range: 0,
+    radius: 230,
+    castTimeSec: 0,
+    isUltimate: true,
+    durationSec: 12,
+    unlockLevel: 5,
+    icon: ART_MANIFEST.icons.worldtree_titan,
+    summary:
+      'ULTIMATE (2m CD): Grow 1.38× larger, heal 50% Max HP & cleanse Venom! For 12s gain -60% Damage Taken, +45% Power, Unstoppable (immune to slows & pulls), and pulse a whirling Golden Briar Tempest every 0.7s! Kills shave CD (-3s / -15s boss).',
+    ranks: {
+      1: { rank: 1, unlockLevel: 5, minValue: 56, maxValue: 76, cooldownSec: 120, bonusText: '12s Giant Avatar + Tempest.' },
+      2: { rank: 2, unlockLevel: 5, minValue: 56, maxValue: 76, cooldownSec: 120, bonusText: '12s Giant Avatar + Tempest.' },
+      3: { rank: 3, unlockLevel: 6, minValue: 84, maxValue: 110, cooldownSec: 120, bonusText: 'Ancient Ironbark Colossus.' },
+      4: { rank: 4, unlockLevel: 12, minValue: 126, maxValue: 164, cooldownSec: 120, bonusText: 'Unbreakable Worldtree Titan.' },
     },
   },
 ];
