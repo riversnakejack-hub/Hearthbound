@@ -140,6 +140,24 @@ export function buildInteriorArea(
       .fill({ color: 0x313426, alpha: 0.85 })
       .stroke({ color: 0xc99444, width: 4, alpha: 0.65 });
     floorDecor.circle(940, 490, 160).stroke({ color: 0xff6b42, width: 2.5, alpha: 0.45 });
+  } else if (spec.id === 'sunken_belfry') {
+    // Cathedral Bell Floor Resonance Rings
+    floorDecor
+      .circle(1020, 520, 280)
+      .fill({ color: 0x1a3038, alpha: 0.85 })
+      .stroke({ color: 0x7ef5e3, width: 4, alpha: 0.65 });
+    floorDecor.circle(1020, 520, 185).stroke({ color: 0xffe27a, width: 3, alpha: 0.55 });
+    floorDecor.circle(1020, 520, 96).stroke({ color: 0x7ef5e3, width: 2, alpha: 0.45 });
+  } else if (spec.id === 'clockwork_cistern') {
+    // Giant embedded brass gear rings
+    floorDecor.circle(1420, 560, 190).stroke({ color: 0xd9a84e, width: 8, alpha: 0.35 });
+    floorDecor.circle(760, 560, 120).stroke({ color: 0xd9a84e, width: 6, alpha: 0.28 });
+  } else if (spec.id === 'barnacle_vault') {
+    // Sunken treasure mosaic
+    floorDecor
+      .circle(1140, 510, 220)
+      .fill({ color: 0x383424, alpha: 0.78 })
+      .stroke({ color: 0xffd56b, width: 4, alpha: 0.6 });
   }
   groundLayer.addChild(floorDecor);
 

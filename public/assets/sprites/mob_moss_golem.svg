@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" width="200" height="220">
+  <ellipse cx="100" cy="204" rx="58" ry="14" fill="#091210" opacity="0.5"/>
+  <!-- Stone Legs -->
+  <rect x="64" y="156" width="28" height="44" rx="8" fill="#5b6661" stroke="#1e2421" stroke-width="5"/>
+  <rect x="108" y="156" width="28" height="44" rx="8" fill="#5b6661" stroke="#1e2421" stroke-width="5"/>
+  <!-- Boulder Torso -->
+  <path d="M46 96 C44 58 72 44 100 44 C128 44 156 58 154 96 L144 166 L56 166 Z" fill="#6b7770" stroke="#1e2421" stroke-width="5.5"/>
+  <!-- Moss Drape -->
+  <path d="M52 72 C70 50 130 50 148 72 C136 86 122 78 106 88 C90 76 70 86 52 72 Z" fill="#46855c" stroke="#1e2421" stroke-width="4"/>
+  <!-- Glowing Teal Rune Core -->
+  <polygon points="100,92 118,116 100,140 82,116" fill="#5cf2d6" stroke="#183834" stroke-width="4"/>
+  <polygon points="100,102 109,116 100,130 91,116" fill="#d4fff7"/>
+  <!-- Heavy Arms -->
+  <path d="M46 94 L24 148 L44 158 L60 112 Z" fill="#5b6661" stroke="#1e2421" stroke-width="5"/>
+  <path d="M154 94 L176 148 L156 158 L140 112 Z" fill="#5b6661" stroke="#1e2421" stroke-width="5"/>
+  <!-- Glowing Eyes -->
+  <circle cx="84" cy="78" r="5" fill="#7ef5e3"/>
+  <circle cx="116" cy="78" r="5" fill="#7ef5e3"/>
+</svg>

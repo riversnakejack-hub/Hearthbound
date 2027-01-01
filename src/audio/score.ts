@@ -44,18 +44,19 @@ export interface MusicScene {
   inDungeon: boolean;
   bossFight: boolean;
   finaleBeat: FinaleBeatId | null;
+  actNumber?: 1 | 2;
 }
 
 const CAMP_ENTER = 480;
 const CAMP_LEAVE = 640;
 
 /** What should be playing. `null` is silence. */
-export function pickMusic({ playing, distToCampfire, inDungeon, bossFight, finaleBeat }: MusicScene): MusicCue | null {
+export function pickMusic({ playing, distToCampfire, inDungeon, bossFight, finaleBeat, actNumber = 1 }: MusicScene): MusicCue | null {
   // The wood has gone quiet and a bell tolls: nothing may play over that until the chapter card
   if (finaleBeat) return finaleBeat === 'card' ? { track: 'campfire', muffled: false } : null;
-  if (bossFight) return { track: 'boss', muffled: false };
-  if (inDungeon) return { track: 'trail', muffled: true };
+  if (bossFight) return { track: actNumber === 2 ? 'bellkeeper' : 'boss', muffled: false };
+  if (inDungeon) return { track: actNumber === 2 ? 'ruins' : 'trail', muffled: true };
   // Leaving takes longer than arriving, so pacing the edge of camp never flips the tune back and forth
   const atCamp = distToCampfire < (playing === 'campfire' ? CAMP_LEAVE : CAMP_ENTER);
-  return { track: atCamp ? 'campfire' : 'trail', muffled: false };
+  return { track: atCamp ? 'campfire' : actNumber === 2 ? 'ruins' : 'trail', muffled: false };
 }

@@ -34,6 +34,20 @@ const MOVEMENT: Record<MobKind, MobMovement> = {
   hollow_stalker: { aggroRadius: 300, chaseSpeed: 130, standoff: 210 },
   marcus_rattlesnake: { aggroRadius: 420, chaseSpeed: 120, standoff: 74 },
   target_dummy: { aggroRadius: 0, chaseSpeed: 0, standoff: 0 },
+  // Act 2: Sunken Lantern Ruins
+  moss_golem: { aggroRadius: 240, chaseSpeed: 118, standoff: 80 },
+  ruin_sprite: { aggroRadius: 310, chaseSpeed: 148, standoff: 215 },
+  amber_bog_toad: { aggroRadius: 260, chaseSpeed: 152, standoff: 84 },
+  lantern_leech: { aggroRadius: 255, chaseSpeed: 192, standoff: 64 },
+  tide_clock_automaton: { aggroRadius: 260, chaseSpeed: 142, standoff: 78 },
+  clockwork_mosskeeper: { aggroRadius: 360, chaseSpeed: 132, standoff: 88, leashRadius: 1100 },
+  mire_lantern_frog: { aggroRadius: 380, chaseSpeed: 126, standoff: 110, leashRadius: 1100 },
+  archivist_veyra: { aggroRadius: 400, chaseSpeed: 144, standoff: 220, leashRadius: 1100 },
+  veyra_illusion: { aggroRadius: 400, chaseSpeed: 138, standoff: 220, leashRadius: 1100 },
+  gilded_dredge_crab: { aggroRadius: 360, chaseSpeed: 155, standoff: 82, leashRadius: 1100 },
+  bellkeeper_sentinel: { aggroRadius: 460, chaseSpeed: 124, standoff: 96, leashRadius: 1200 },
+  chime_pylon: { aggroRadius: 0, chaseSpeed: 0, standoff: 0, leashRadius: 1200 },
+  chime_wisp: { aggroRadius: 460, chaseSpeed: 175, standoff: 165, leashRadius: 1200 },
 };
 
 export function getMobMovement(kind: MobKind): MobMovement {

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 220" width="240" height="220">
+  <ellipse cx="120" cy="202" rx="84" ry="17" fill="#08120d" opacity="0.52"/>
+  <!-- Giant Lilypad Crown -->
+  <ellipse cx="120" cy="60" rx="56" ry="18" fill="#3a8052" stroke="#162b1c" stroke-width="4.5"/>
+  <polygon points="120,60 162,48 168,66" fill="#182b24"/>
+  <!-- Dangling Brass Lantern Lure -->
+  <path d="M148 56 Q194 42 198 86" fill="none" stroke="#4f3920" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="198" cy="100" r="24" fill="#ffe066" opacity="0.28"/>
+  <rect x="188" y="86" width="20" height="24" rx="5" fill="#ffe478" stroke="#4f3514" stroke-width="3.5"/>
+  <!-- Legs -->
+  <ellipse cx="54" cy="176" rx="34" ry="20" fill="#335e43" stroke="#142419" stroke-width="5"/>
+  <ellipse cx="186" cy="176" rx="34" ry="20" fill="#335e43" stroke="#142419" stroke-width="5"/>
+  <!-- Colossal Toad Body -->
+  <ellipse cx="120" cy="144" rx="74" ry="54" fill="#437a55" stroke="#142419" stroke-width="6"/>
+  <ellipse cx="120" cy="160" rx="50" ry="28" fill="#f2b852" stroke="#422a10" stroke-width="4"/>
+  <!-- Glowing Amber Spots -->
+  <circle cx="72" cy="126" r="11" fill="#ffd966" stroke="#33220c" stroke-width="3"/>
+  <circle cx="168" cy="126" r="11" fill="#ffd966" stroke="#33220c" stroke-width="3"/>
+  <!-- Big Boss Eyes -->
+  <circle cx="84" cy="92" r="20" fill="#437a55" stroke="#142419" stroke-width="5"/>
+  <circle cx="156" cy="92" r="20" fill="#437a55" stroke="#142419" stroke-width="5"/>
+  <circle cx="84" cy="90" r="11" fill="#ffdf66"/>
+  <circle cx="156" cy="90" r="11" fill="#ffdf66"/>
+  <ellipse cx="84" cy="90" rx="3.5" ry="7" fill="#1b140e"/>
+  <ellipse cx="156" cy="90" rx="3.5" ry="7" fill="#1b140e"/>
+  <!-- Wide Grin + Pink Tongue Tip -->
+  <path d="M76 134 Q120 148 164 134" fill="none" stroke="#142419" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="120" cy="144" rx="14" ry="7" fill="#e86f8c" stroke="#4a1a28" stroke-width="2.5"/>
+</svg>

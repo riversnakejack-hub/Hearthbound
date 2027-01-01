@@ -1,6 +1,8 @@
 import { CLASSES } from '../data/classes';
 import {
   ACT1_CHASE_EPICS,
+  ACT2_CHASE_EPICS,
+  ALL_CHASE_EPICS,
   ITEM_PREFIXES,
   SLOT_BASE_NOUNS,
   SLOT_ICONS,
@@ -8,6 +10,7 @@ import {
 } from '../data/items';
 import type { Rng } from './rng';
 import type {
+  ActId,
   ClassId,
   GearItem,
   GearSlot,
@@ -113,10 +116,24 @@ export function generateSmartLootItem(params: {
   /** Rolls gear for exactly this slot, so its name, icon, stats and passive all belong together. */
   forcedSlot?: GearSlot;
   bossKind?: MobKind;
+  actNumber?: ActId;
   sourceLabel?: string;
   epicChanceMult?: number;
 }): GearItem {
-  const { itemLevel, classId, tier, magicFind, rng, idSeed, forcedRarity, forcedSlot, bossKind, sourceLabel, epicChanceMult = 1 } = params;
+  const {
+    itemLevel,
+    classId,
+    tier,
+    magicFind,
+    rng,
+    idSeed,
+    forcedRarity,
+    forcedSlot,
+    bossKind,
+    actNumber = 1,
+    sourceLabel,
+    epicChanceMult = 1,
+  } = params;
   const rarity = forcedRarity ?? rollItemRarity(tier, magicFind, rng, epicChanceMult);
 
   // If Epic rolled on a Mini-Boss/Act Boss (or lucky 50% chance on world epic), roll a Named Chase Epic!
@@ -126,16 +143,24 @@ export function generateSmartLootItem(params: {
       honey_badger: 'badger_burrow_boots',
       hollow_stalker: 'eclipse_lantern_band',
       elder_bramble_slime: 'bramblecrown_signet',
+      clockwork_mosskeeper: 'clockwork_gear_helm',
+      mire_lantern_frog: 'mirehopper_treads',
+      archivist_veyra: 'veyra_mirror_lantern',
+      gilded_dredge_crab: 'dredge_king_carapace',
     };
     const specificKey = bossKind ? bossKeyMap[bossKind] : undefined;
-    const specificPool = specificKey ? ACT1_CHASE_EPICS.filter((e) => e.key === specificKey) : [];
-    const marcusPool = ACT1_CHASE_EPICS.filter((e) => e.key.startsWith('marcus_'));
+    const specificPool = specificKey ? ALL_CHASE_EPICS.filter((e) => e.key === specificKey) : [];
+    const baseActPool = actNumber === 2 ? ACT2_CHASE_EPICS : ACT1_CHASE_EPICS;
+    const actBossPool =
+      actNumber === 2
+        ? ACT2_CHASE_EPICS.filter((e) => e.key === 'bellkeeper_clapper' || e.key === 'sunken_stoneguard' || e.key === 'tideglass_band')
+        : ACT1_CHASE_EPICS.filter((e) => e.key.startsWith('marcus_'));
     const tierPool =
       specificPool.length > 0
         ? specificPool
-        : tier === 'actboss' && marcusPool.length > 0
-          ? marcusPool
-          : ACT1_CHASE_EPICS;
+        : tier === 'actboss' && actBossPool.length > 0
+          ? actBossPool
+          : baseActPool;
     const chasePool = forcedSlot ? tierPool.filter((e) => e.slot === forcedSlot) : tierPool;
     if (chasePool.length > 0) return buildChaseEpic(pickOne(chasePool, rng), itemLevel, idSeed, sourceLabel);
   }

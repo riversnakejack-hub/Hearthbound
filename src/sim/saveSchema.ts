@@ -1,0 +1,170 @@
+import { z } from 'zod';
+import { sanitizeRunSnapshot } from './runSnapshot';
+import type {
+  ActId,
+  ClassId,
+  EquipmentMap,
+  GearItem,
+  PersistentRpgState,
+  TeaId,
+  WorldTier,
+} from './types';
+
+const GearSlotSchema = z.enum(['weapon', 'helm', 'chest', 'boots', 'trinket']);
+const RaritySchema = z.enum(['common', 'uncommon', 'rare', 'epic']);
+
+const GearItemSchema = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    slot: GearSlotSchema,
+    rarity: RaritySchema,
+    itemLevel: z.number().finite().min(1),
+    icon: z.string(),
+    stats: z.record(z.string(), z.number().finite()),
+  })
+  .passthrough();
+
+const RawSaveSchema = z
+  .object({
+    version: z.literal(2),
+    activeAct: z.union([z.literal(1), z.literal(2)]).optional(),
+    classId: z.string().optional(),
+    worldTier: z.string().optional(),
+    level: z.unknown().optional(),
+    xp: z.unknown().optional(),
+    hearthDust: z.unknown().optional(),
+    sunkenBrass: z.unknown().optional(),
+    runesOwned: z.record(z.string(), z.number().finite()).optional(),
+    activeTea: z.string().optional(),
+    equipped: z.record(z.string(), z.unknown()),
+    bag: z.unknown().optional(),
+    stash: z.unknown().optional(),
+    lockedItemIds: z.unknown().optional(),
+    talents: z.record(z.string(), z.number().finite()).optional(),
+    talentsByClass: z.record(z.string(), z.record(z.string(), z.number().finite())).optional(),
+    spellMorphs: z.record(z.string(), z.enum(['a', 'b'])).optional(),
+    campUpgrades: z.record(z.string(), z.number().finite()).optional(),
+    bounties: z.unknown().optional(),
+    bountyCycleSeq: z.unknown().optional(),
+    codex: z
+      .object({
+        killsByKind: z.record(z.string(), z.number().finite()).optional(),
+        discoveredEpics: z.unknown().optional(),
+      })
+      .passthrough()
+      .optional(),
+    totalKills: z.unknown().optional(),
+    bossKills: z.unknown().optional(),
+    runsCleared: z.unknown().optional(),
+    act1Completed: z.unknown().optional(),
+    act1FinaleSeen: z.unknown().optional(),
+    act2Completed: z.unknown().optional(),
+    act2FinaleSeen: z.unknown().optional(),
+    run: z.unknown().optional(),
+  })
+  .passthrough();
+
+function cleanNonNegInt(val: unknown, fallback: number, min = 0): number {
+  return typeof val === 'number' && Number.isFinite(val) && val >= min ? Math.floor(val) : fallback;
+}
+
+function cleanGearArray(raw: unknown): GearItem[] {
+  if (!Array.isArray(raw)) return [];
+  const out: GearItem[] = [];
+  for (const entry of raw) {
+    const parsed = GearItemSchema.safeParse(entry);
+    if (parsed.success) out.push(parsed.data as GearItem);
+  }
+  return out;
+}
+
+function cleanGearOrNull(raw: unknown): GearItem | null {
+  if (!raw) return null;
+  const parsed = GearItemSchema.safeParse(raw);
+  return parsed.success ? (parsed.data as GearItem) : null;
+}
+
+const VALID_TEAS = new Set<TeaId>(['pine_classic', 'misty_mint', 'spiced_cider', 'starlight_chamomile']);
+
+/**
+ * Validates and migrates raw JSON save data using Zod without ever wiping valid hero progress.
+ * Returns null if the blob is structurally invalid (version mismatch or missing equipped map).
+ */
+export function parseRpgSaveWithZod(rawJson: unknown, defaults: PersistentRpgState): PersistentRpgState | null {
+  const result = RawSaveSchema.safeParse(rawJson);
+  if (!result.success) return null;
+
+  const parsed = result.data;
+  const classId: ClassId =
+    parsed.classId === 'ember_pyromancer' || parsed.classId === 'ironbark_knight'
+      ? parsed.classId
+      : 'hearth_warden';
+
+  const worldTier: WorldTier =
+    parsed.worldTier === 'adventurer' || parsed.worldTier === 'heroic' ? parsed.worldTier : 'cozy';
+
+  const activeAct: ActId = parsed.activeAct === 2 ? 2 : 1;
+
+  const migratedByClass = {
+    hearth_warden: parsed.talentsByClass?.hearth_warden ?? parsed.talents ?? {},
+    ember_pyromancer: parsed.talentsByClass?.ember_pyromancer ?? {},
+    ironbark_knight: parsed.talentsByClass?.ironbark_knight ?? {},
+  };
+
+  const activeTea: TeaId =
+    typeof parsed.activeTea === 'string' && VALID_TEAS.has(parsed.activeTea as TeaId)
+      ? (parsed.activeTea as TeaId)
+      : defaults.activeTea;
+
+  const equipped: EquipmentMap = {
+    weapon: cleanGearOrNull(parsed.equipped.weapon),
+    helm: cleanGearOrNull(parsed.equipped.helm),
+    chest: cleanGearOrNull(parsed.equipped.chest),
+    boots: cleanGearOrNull(parsed.equipped.boots),
+    trinket: cleanGearOrNull(parsed.equipped.trinket),
+  };
+
+  const lockedItemIds = Array.isArray(parsed.lockedItemIds)
+    ? parsed.lockedItemIds.filter((id): id is string => typeof id === 'string')
+    : [];
+
+  const discoveredEpics = Array.isArray(parsed.codex?.discoveredEpics)
+    ? parsed.codex.discoveredEpics.filter((name): name is string => typeof name === 'string')
+    : [];
+
+  return {
+    ...defaults,
+    activeAct,
+    classId,
+    worldTier,
+    level: cleanNonNegInt(parsed.level, defaults.level, 1),
+    xp: cleanNonNegInt(parsed.xp, defaults.xp, 0),
+    hearthDust: cleanNonNegInt(parsed.hearthDust, defaults.hearthDust, 0),
+    sunkenBrass: cleanNonNegInt(parsed.sunkenBrass, defaults.sunkenBrass, 0),
+    runesOwned: parsed.runesOwned ?? {},
+    activeTea,
+    equipped,
+    bag: cleanGearArray(parsed.bag),
+    stash: cleanGearArray(parsed.stash),
+    lockedItemIds,
+    talents: migratedByClass[classId] ?? {},
+    talentsByClass: migratedByClass,
+    spellMorphs: parsed.spellMorphs ?? {},
+    campUpgrades: { ...defaults.campUpgrades, ...(parsed.campUpgrades ?? {}) },
+    bounties: Array.isArray(parsed.bounties) && parsed.bounties.length > 0 ? parsed.bounties : defaults.bounties,
+    bountyCycleSeq: cleanNonNegInt(parsed.bountyCycleSeq, defaults.bountyCycleSeq, 1),
+    codex: {
+      killsByKind: parsed.codex?.killsByKind ?? {},
+      discoveredEpics,
+    },
+    totalKills: cleanNonNegInt(parsed.totalKills, defaults.totalKills, 0),
+    bossKills: cleanNonNegInt(parsed.bossKills, defaults.bossKills, 0),
+    runsCleared: cleanNonNegInt(parsed.runsCleared, defaults.runsCleared, 0),
+    act1Completed: Boolean(parsed.act1Completed),
+    act1FinaleSeen: Boolean(parsed.act1FinaleSeen),
+    act2Completed: Boolean(parsed.act2Completed),
+    act2FinaleSeen: Boolean(parsed.act2FinaleSeen),
+    run: sanitizeRunSnapshot(parsed.run, worldTier),
+  };
+}

@@ -1,7 +1,9 @@
+import { ACT2_CLEARINGS, ACT2_HEIGHT, ACT2_WATER_POOLS, ACT2_WIDTH, BELFRY_GATE_X, BELFRY_GATE_Y } from '../sim/act2World';
 import { ACT1_BRIDGES, ACT1_CLEARINGS, CREEK_CENTER_X, SERPENT_GATE_X, SERPENT_GATE_Y, WORLD_HEIGHT, WORLD_WIDTH } from '../sim/world';
-import type { Act1QuestState, AreaId, MinimapBlip } from '../sim/types';
+import type { ActId, Act1QuestState, AreaId, MinimapBlip } from '../sim/types';
 
 interface MinimapProps {
+  actNumber: ActId;
   currentArea: AreaId;
   areaWidth: number;
   areaHeight: number;
@@ -33,6 +35,7 @@ const BLIP_STYLE: Record<MinimapBlip['kind'], { fill: string; r: number }> = {
 };
 
 export function Minimap({
+  actNumber,
   currentArea,
   areaWidth,
   areaHeight,
@@ -45,16 +48,19 @@ export function Minimap({
   onTeleportWaystone,
   onNewRun,
 }: MinimapProps) {
-  const isOverworld = currentArea === 'overworld';
-  const mapW = isOverworld ? WORLD_WIDTH : areaWidth;
-  const mapH = isOverworld ? WORLD_HEIGHT : areaHeight;
+  const isAct1Overworld = currentArea === 'overworld';
+  const isAct2Overworld = currentArea === 'act2_overworld';
+  const mapW = isAct1Overworld ? WORLD_WIDTH : isAct2Overworld ? ACT2_WIDTH : areaWidth;
+  const mapH = isAct1Overworld ? WORLD_HEIGHT : isAct2Overworld ? ACT2_HEIGHT : areaHeight;
   const creekX = (CREEK_CENTER_X / WORLD_WIDTH) * MAP_W;
   const gateX = (SERPENT_GATE_X / WORLD_WIDTH) * MAP_W;
   const gateY = (SERPENT_GATE_Y / WORLD_HEIGHT) * MAP_H;
+  const belfryGateX = (BELFRY_GATE_X / ACT2_WIDTH) * MAP_W;
+  const belfryGateY = (BELFRY_GATE_Y / ACT2_HEIGHT) * MAP_H;
 
   return (
     <div className="hb-minimap-wrap">
-      <div className="hb-minimap-box" aria-label="Act 1 Minimap">
+      <div className="hb-minimap-box" aria-label={`Act ${actNumber} Minimap`}>
         <div className="hb-minimap-head">
           <span className="hb-minimap-zone">{subZoneName}</span>
           <div className="hb-minimap-btns">
@@ -63,7 +69,7 @@ export function Minimap({
                 type="button"
                 className="hb-hearth-btn"
                 onClick={onTeleportWaystone}
-                title="Fast-travel to Outskirts Waystone"
+                title={actNumber === 2 ? 'Fast-travel to Drowned Causeway Waystone' : 'Fast-travel to Outskirts Waystone'}
               >
                 ✦
               </button>
@@ -72,7 +78,7 @@ export function Minimap({
               type="button"
               className="hb-hearth-btn"
               onClick={onHearthstone}
-              title="Hearthstone back to Campfire Sanctuary (H)"
+              title={actNumber === 2 ? 'Hearthstone back to The Dry Pier (H)' : 'Hearthstone back to Campfire Sanctuary (H)'}
             >
               🔥 <kbd>H</kbd>
             </button>
@@ -80,8 +86,8 @@ export function Minimap({
         </div>
 
         <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} className="hb-minimap-svg">
-          <rect x="0" y="0" width={MAP_W} height={MAP_H} rx="6" fill={isOverworld ? '#121d18' : '#181513'} />
-          {isOverworld ? (
+          <rect x="0" y="0" width={MAP_W} height={MAP_H} rx="6" fill={isAct1Overworld ? '#121d18' : isAct2Overworld ? '#0f2026' : '#181513'} />
+          {isAct1Overworld ? (
             <>
               {ACT1_CLEARINGS.map((z) => (
                 <circle
@@ -119,6 +125,43 @@ export function Minimap({
                 />
               )}
             </>
+          ) : isAct2Overworld ? (
+            <>
+              {ACT2_CLEARINGS.map((z) => (
+                <circle
+                  key={z.id}
+                  cx={(z.x / ACT2_WIDTH) * MAP_W}
+                  cy={(z.y / ACT2_HEIGHT) * MAP_H}
+                  r={(z.radius / ACT2_WIDTH) * MAP_W}
+                  fill={z.id === 'belfry_approach' ? '#2c3c45' : '#1d3942'}
+                  stroke={z.id === 'belfry_approach' ? '#6ff5dd' : '#35606e'}
+                  strokeWidth="0.9"
+                  opacity="0.92"
+                />
+              ))}
+              {ACT2_WATER_POOLS.map((p) => (
+                <ellipse
+                  key={p.id}
+                  cx={(p.x / ACT2_WIDTH) * MAP_W}
+                  cy={(p.y / ACT2_HEIGHT) * MAP_H}
+                  rx={(p.rx / ACT2_WIDTH) * MAP_W}
+                  ry={(p.ry / ACT2_HEIGHT) * MAP_H}
+                  fill="#246e82"
+                  opacity="0.72"
+                />
+              ))}
+              {!quest.gateUnsealed && (
+                <line
+                  x1={belfryGateX}
+                  y1={belfryGateY - 14}
+                  x2={belfryGateX}
+                  y2={belfryGateY + 14}
+                  stroke="#6ff5dd"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+              )}
+            </>
           ) : (
             <rect
               x="10"
@@ -126,7 +169,15 @@ export function Minimap({
               width={MAP_W - 20}
               height={MAP_H - 20}
               rx="8"
-              fill={currentArea === 'mossy_burrow' ? '#1c332a' : currentArea === 'marcus_sanctum' ? '#2e3022' : '#2e2620'}
+              fill={
+                currentArea === 'mossy_burrow' || currentArea === 'mire_grotto'
+                  ? '#1c332a'
+                  : currentArea === 'sunken_belfry'
+                    ? '#1b2c33'
+                    : currentArea === 'drowned_scriptorium'
+                      ? '#211f36'
+                      : '#2e2620'
+              }
               stroke="#6b5c45"
               strokeWidth="1.5"
             />
@@ -150,13 +201,13 @@ export function Minimap({
 
         <div className="hb-minimap-runbar">
           <span className={runProgress.cleared ? 'is-cleared' : ''}>
-            {runProgress.cleared ? '★ Act 1 Cleared!' : `Act 1: ${runProgress.slain} / ${runProgress.total}`}
+            {runProgress.cleared ? `★ Act ${actNumber} Cleared!` : `Act ${actNumber}: ${runProgress.slain} / ${runProgress.total}`}
           </span>
           <button
             type="button"
             className={`hb-hearth-btn ${runProgress.cleared ? 'hb-claim-btn' : ''}`}
             onClick={onNewRun}
-            title="Start a fresh Act 1 Expedition (restores overworld & all 3 dungeons)"
+            title={`Start a fresh Act ${actNumber} Expedition (restores overworld & all dungeons)`}
           >
             ↻ New Run
           </button>

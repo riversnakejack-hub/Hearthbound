@@ -1,15 +1,16 @@
 import { ACTS } from '../data/acts';
 import { CLASSES } from '../data/classes';
-import type { ClassId, HeroHudSnapshot } from '../sim/types';
+import type { ActId, ClassId, HeroHudSnapshot } from '../sim/types';
 
 interface ActsPanelProps {
   hud: HeroHudSnapshot;
   onClose: () => void;
   onSwitchClass: (classId: ClassId) => void;
+  onTravelAct: (act: ActId) => void;
   onResetSave: () => void;
 }
 
-export function ActsPanel({ hud, onClose, onSwitchClass, onResetSave }: ActsPanelProps) {
+export function ActsPanel({ hud, onClose, onSwitchClass, onTravelAct, onResetSave }: ActsPanelProps) {
   return (
     <aside className="hb-drawer hb-drawer-right" aria-label="Acts & World Codex">
       <div className="hb-drawer-head">
@@ -24,18 +25,21 @@ export function ActsPanel({ hud, onClose, onSwitchClass, onResetSave }: ActsPane
 
       <div className="hb-acts-list">
         {ACTS.map((act) => {
-          const act2Ready = act.actNumber === 2 && hud.act1Completed;
+          const isPlayableAct = act.actNumber === 1 || act.actNumber === 2;
+          const isCurrent = hud.actNumber === act.actNumber;
+          const act2Ready = act.actNumber === 2 && (hud.act1Completed || hud.level >= 10);
+          const canTravel = act.actNumber === 1 || act2Ready;
           return (
             <div
               key={act.actNumber}
-              className={`hb-act-card ${act.unlocked || act2Ready ? 'is-unlocked' : 'is-locked'}`}
+              className={`hb-act-card ${isPlayableAct && canTravel ? 'is-unlocked' : 'is-locked'} ${isCurrent ? 'is-current-act' : ''}`}
             >
               <div className="hb-act-head">
                 <strong style={{ color: act.paletteAccent }}>
                   Act {act.actNumber}: {act.name}
                 </strong>
                 <span className="hb-act-lvl">
-                  {act2Ready ? '★ Unlocked (Next Build)' : act.levelRange}
+                  {isCurrent ? '★ Active' : act.levelRange}
                 </span>
               </div>
               <p className="hb-act-desc">{act.description}</p>
@@ -50,6 +54,20 @@ export function ActsPanel({ hud, onClose, onSwitchClass, onResetSave }: ActsPane
                   <strong>Chase Epics:</strong> {act.chaseEpics.join(' · ')}
                 </span>
               </div>
+              {isPlayableAct && !isCurrent && (
+                <div className="hb-act-travel-row">
+                  <button
+                    type="button"
+                    className="hb-mini-btn hb-claim-btn"
+                    disabled={!canTravel}
+                    onClick={() => onTravelAct(act.actNumber as ActId)}
+                  >
+                    {canTravel
+                      ? `⛵ Travel to Act ${act.actNumber}: ${act.name}`
+                      : '🔒 Silence Marcus or reach Lv 10 to unlock Act 2'}
+                  </button>
+                </div>
+              )}
             </div>
           );
         })}

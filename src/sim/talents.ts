@@ -28,6 +28,7 @@ export function canAllocateTalent(
   if (!def) return false;
   const currentRank = allocations[talentId] ?? 0;
   if (currentRank >= def.maxRank) return false;
+  if (def.tier === 4 && level < 15) return false;
   if (def.requires) {
     const reqRank = allocations[def.requires] ?? 0;
     if (reqRank <= 0) return false;

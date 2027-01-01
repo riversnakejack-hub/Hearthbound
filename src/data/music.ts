@@ -1,5 +1,5 @@
-export type MusicTrackId = 'campfire' | 'trail' | 'boss';
-export type MusicVoice = 'musicbox' | 'guitar' | 'pad' | 'flute' | 'bass' | 'cello' | 'horn' | 'drum' | 'shaker';
+export type MusicTrackId = 'campfire' | 'trail' | 'boss' | 'ruins' | 'bellkeeper';
+export type MusicVoice = 'musicbox' | 'guitar' | 'pad' | 'flute' | 'bass' | 'cello' | 'horn' | 'drum' | 'shaker' | 'bell';
 
 /**
  * One instrument's line. Notes are `pitch:eighths`, chords join pitches with `+`, `-` is a rest and
@@ -70,6 +70,25 @@ const BOSS_TUNE = `
   G5:4 F#5:2 D5:2 | E5:6 C#5:2 | D5:4 F#5:4 | B4:6 -:2 |
   E5:4 G5:2 B5:2 | B5:4 G5:4 | A#4:2 C#5:2 F#5:4 | F#5:4 E5:2 C#5:2`;
 
+const RUINS_CHORDS = [
+  'B2+F#3+B3+D4', 'G2+D3+G3+B3', 'A2+E3+A3+C#4', 'F#2+C#3+F#3+A3',
+  'G2+D3+G3+B3', 'E2+B2+E3+G3', 'F#2+C#3+F#3+A3', 'B2+F#3+B3+D4',
+  'E2+B2+E3+G3', 'B2+F#3+B3+D4', 'G2+D3+G3+B3', 'A2+E3+A3+C#4',
+  'G2+D3+G3+B3', 'F#2+C#3+F#3+A3', 'E2+B2+E3+G3', 'B2+F#3+B3+D4',
+];
+
+const RUINS_TUNE = `
+  F#5:4 D5:2 B4:2 | G5:4 F#5:2 D5:2 | E5:4 C#5:2 A4:2 | F#5:6 -:2 |
+  B4:2 D5:2 G5:2 F#5:2 | E5:4 B4:4 | C#5:4 F#5:4 | D5:6 -:2 |
+  G5:4 E5:2 B4:2 | F#5:4 D5:2 B4:2 | B5:3 A5:1 G5:2 D5:2 | E5:6 -:2 |
+  G5:4 F#5:2 D5:2 | C#5:4 A4:4 | B4:2 E5:2 G5:2 F#5:2 | B4:6 -:2`;
+
+const BELLKEEPER_TUNE = `
+  B4:4 F#5:4 | D5:4 B4:4 | G5:4 D5:4 | A5:4 E5:4 |
+  B5:6 A5:2 | F#5:4 D5:4 | E5:4 G5:4 | F#5:6 -:2 |
+  G5:4 B5:4 | A5:4 E5:4 | F#5:4 D5:4 | B4:6 -:2 |
+  E5:4 G5:4 | B5:4 G5:4 | F#5:4 C#5:4 | B4:6 -:2`;
+
 /** Everything is in D major or its relative minor, so loot and spell chimes always fit on top. */
 export const MUSIC_TRACKS: Record<MusicTrackId, MusicTrack> = {
   // A slow fireside waltz
@@ -113,6 +132,34 @@ export const MUSIC_TRACKS: Record<MusicTrackId, MusicTrack> = {
       { voice: 'pad', level: 0.13, notes: sustain(BOSS_CHORDS, 8) },
       { voice: 'horn', level: 0.3, notes: BOSS_TUNE },
       { voice: 'musicbox', level: 0.28, notes: BOSS_TUNE, onPasses: [1] },
+    ],
+  },
+  // Hauntingly cozy Act 2 Sunken Lantern Ruins exploration
+  ruins: {
+    bpm: 86,
+    eighthsPerBar: 8,
+    bars: 16,
+    passes: 3,
+    parts: [
+      { voice: 'pad', level: 0.16, notes: sustain(RUINS_CHORDS, 8) },
+      { voice: 'guitar', level: 0.32, notes: arpeggiate(RUINS_CHORDS, [[0, 2], [1, 2], [2, 2], [3, 2]]) },
+      { voice: 'bell', level: 0.24, notes: 'B3:8 | -:8 | A3:8 | -:8 | G3:8 | -:8 | F#3:8 | -:8' },
+      { voice: 'musicbox', level: 0.44, notes: RUINS_TUNE, onPasses: [0, 2] },
+      { voice: 'flute', level: 0.22, notes: RUINS_TUNE, onPasses: [1] },
+    ],
+  },
+  // Grand cathedral bell boss fight (Bellkeeper Sentinel)
+  bellkeeper: {
+    bpm: 132,
+    eighthsPerBar: 8,
+    bars: 16,
+    passes: 2,
+    parts: [
+      { voice: 'cello', level: 0.46, notes: arpeggiate(BOSS_CHORDS, [[0, 2], [0, 1], [2, 1], [1, 2], [2, 2]]) },
+      { voice: 'drum', level: 0.78, notes: 'B1:4 B1:2 B1:2' },
+      { voice: 'bell', level: 0.38, notes: 'B3:8 | B3:8 | G3:8 | A3:8' },
+      { voice: 'horn', level: 0.32, notes: BELLKEEPER_TUNE },
+      { voice: 'musicbox', level: 0.26, notes: BELLKEEPER_TUNE, onPasses: [1] },
     ],
   },
 };

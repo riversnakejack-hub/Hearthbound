@@ -282,4 +282,55 @@ export const BESTIARY_ENTRIES: ReadonlyArray<{ kind: MobKind; name: string; lore
     name: '☠ Marcus De Rattlesnake',
     lore: 'Self-proclaimed crowned monarch of Act 1. Rattles at earsplitting volume when offended.',
   },
+  // Act 2: Sunken Lantern Ruins
+  {
+    kind: 'moss_golem',
+    name: 'Moss & Sunken Golems',
+    lore: 'Ancient masonry guardians roused by the submerged cathedral bell.',
+  },
+  {
+    kind: 'ruin_sprite',
+    name: 'Ruin & Ink-Lantern Sprites',
+    lore: 'Mischievous lantern wisps that blink out of reach when cornered.',
+  },
+  {
+    kind: 'amber_bog_toad',
+    name: 'Amber Bog Toads',
+    lore: 'Glow-bellied swamp hoppers that coat marsh stones in sticky amber sap.',
+  },
+  {
+    kind: 'lantern_leech',
+    name: 'Lantern Leeches',
+    lore: 'Fast bioluminescent marsh swarmers drawn to warm campfire magic.',
+  },
+  {
+    kind: 'tide_clock_automaton',
+    name: 'Tide-Clock Automatons',
+    lore: 'Bronze gear-knights built to patrol the cisterns and aqueduct arches.',
+  },
+  {
+    kind: 'clockwork_mosskeeper',
+    name: '★ Clockwork Mosskeeper',
+    lore: 'Armored brass titan guarding Bell Seal 1. Lure him over erupting steam valves to overheat his plating!',
+  },
+  {
+    kind: 'mire_lantern_frog',
+    name: '★ Mire-Lantern Frog',
+    lore: 'Giant bog monarch guarding Bell Seal 2 with a long snapping tongue and booming croak waves.',
+  },
+  {
+    kind: 'archivist_veyra',
+    name: '★ Archivist Wraith Veyra',
+    lore: 'Keeper of the Drowned Scriptorium. Among her mirror copies, only the real Veyra holds an unlit bronze lantern.',
+  },
+  {
+    kind: 'gilded_dredge_crab',
+    name: '★ Gilded Dredge-Crab',
+    lore: 'Treasure-hoarding leviathan hidden behind the dual Floodgates in the Barnacle Vault.',
+  },
+  {
+    kind: 'bellkeeper_sentinel',
+    name: '☠ Bellkeeper Sentinel',
+    lore: 'Towering bronze cathedral sentinel beneath the Sunken Belfry whose tolls shook all of Misty Pinewood.',
+  },
 ];

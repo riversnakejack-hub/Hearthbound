@@ -21,13 +21,41 @@ export type ChasePassiveId =
   | 'venom_fang'
   | 'eclipse_decoy'
   | 'grumble_crush'
-  | 'badger_erupt';
+  | 'badger_erupt'
+  | 'chimebell_echo'
+  | 'sunken_ward'
+  | 'clockwork_overdrive'
+  | 'mirehopper_leap'
+  | 'veyra_mirror'
+  | 'bellkeeper_toll'
+  | 'dredge_shell'
+  | 'tideglass_haste';
 
 export type TeaId = 'pine_classic' | 'misty_mint' | 'spiced_cider' | 'starlight_chamomile';
 
 export type WorldTier = 'cozy' | 'adventurer' | 'heroic';
 
-export type AreaId = 'overworld' | 'mossy_burrow' | 'thornback_hollow' | 'marcus_sanctum';
+export type ActId = 1 | 2;
+
+export type RuneId =
+  | 'bellstrike'
+  | 'tideglass'
+  | 'mossguard'
+  | 'amberfang'
+  | 'lantern_eye'
+  | 'cinderheart';
+
+export type AreaId =
+  | 'overworld'
+  | 'mossy_burrow'
+  | 'thornback_hollow'
+  | 'marcus_sanctum'
+  | 'act2_overworld'
+  | 'clockwork_cistern'
+  | 'mire_grotto'
+  | 'drowned_scriptorium'
+  | 'barnacle_vault'
+  | 'sunken_belfry';
 
 export interface PortalDef {
   id: string;
@@ -62,6 +90,10 @@ export interface GearItem {
   stats: StatBlock;
   enchanted?: boolean;
   enchantLabel?: string;
+  forgeRank?: number;
+  masterworkBonus?: StatBlock;
+  masterworkLabel?: string;
+  runeId?: RuneId;
   passiveId?: ChasePassiveId;
   passiveText?: string;
   sourceLabel?: string;
@@ -89,7 +121,7 @@ export type SpellMorphSlot = 'slot2' | 'slot3' | 'slot5';
 export type SpellMorphChoice = 'a' | 'b';
 export type SpellMorphSelections = Partial<Record<SpellMorphSlot, SpellMorphChoice>>;
 
-export type SpellRank = 1 | 2 | 3;
+export type SpellRank = 1 | 2 | 3 | 4;
 export type SpellTargetMode = 'enemy' | 'aoe_self' | 'aoe_target' | 'line_pierce' | 'self';
 
 export interface SpellRankSpec {
@@ -153,13 +185,16 @@ export type TalentId =
   | 'knight_iron_tempest'
   | 'knight_hearty_plate'
   | 'knight_relic_hunter'
-  | 'knight_unyielding_bulwark';
+  | 'knight_unyielding_bulwark'
+  | 'warden_capstone_hearthlord'
+  | 'pyro_capstone_solar_bell'
+  | 'knight_capstone_aegis_titan';
 
 export interface TalentDefinition {
   id: TalentId;
   classId: ClassId;
   branch: TalentBranch;
-  tier: 1 | 2 | 3;
+  tier: 1 | 2 | 3 | 4;
   name: string;
   maxRank: number;
   requires?: TalentId;
@@ -216,6 +251,7 @@ export interface HeroComputedStats {
   owlRank: number;
   hopCooldownMult: number;
   passives: Set<ChasePassiveId>;
+  runes: Set<RuneId>;
 }
 
 export type MobKind =
@@ -232,7 +268,20 @@ export type MobKind =
   | 'grumble_bear'
   | 'slimeling'
   | 'marcus_rattlesnake'
-  | 'target_dummy';
+  | 'target_dummy'
+  | 'moss_golem'
+  | 'ruin_sprite'
+  | 'amber_bog_toad'
+  | 'lantern_leech'
+  | 'tide_clock_automaton'
+  | 'clockwork_mosskeeper'
+  | 'mire_lantern_frog'
+  | 'archivist_veyra'
+  | 'veyra_illusion'
+  | 'gilded_dredge_crab'
+  | 'bellkeeper_sentinel'
+  | 'chime_pylon'
+  | 'chime_wisp';
 
 export type MobTier = 'normal' | 'miniboss' | 'actboss';
 
@@ -286,6 +335,13 @@ export interface MobEntity {
   dazed?: boolean;
   /** Alternates a boss between its two special moves. */
   rushNext?: boolean;
+  /** Act 2 boss mechanics */
+  plated?: boolean;
+  overheatedTimer?: number;
+  shellTimer?: number;
+  veyraSplits?: number;
+  bellPeals?: number;
+  shieldHp?: number;
   heroicAffix?: 'swift' | 'venomous' | 'ember_ringed';
   lanternMarkTimer?: number;
   poisonBurnTimer?: number;
@@ -442,11 +498,14 @@ export type FinaleBeatId =
 
 export interface PersistentRpgState {
   version: 2;
+  activeAct: ActId;
   classId: ClassId;
   worldTier: WorldTier;
   level: number;
   xp: number;
   hearthDust: number;
+  sunkenBrass: number;
+  runesOwned: Partial<Record<RuneId, number>>;
   activeTea: TeaId;
   equipped: EquipmentMap;
   bag: GearItem[];
@@ -464,6 +523,8 @@ export interface PersistentRpgState {
   runsCleared: number;
   act1Completed: boolean;
   act1FinaleSeen: boolean;
+  act2Completed: boolean;
+  act2FinaleSeen: boolean;
   /** Expedition in progress; absent on older saves. */
   run?: RunSnapshot;
 }
@@ -476,7 +537,7 @@ export interface HeroHudSnapshot {
   areaName: string;
   areaWidth: number;
   areaHeight: number;
-  actNumber: number;
+  actNumber: ActId;
   actName: string;
   subZoneName: string;
   activeTea: TeaId;
@@ -489,6 +550,9 @@ export interface HeroHudSnapshot {
   flaskMaxCharges: number;
   flaskKillsTowardNext: number;
   hearthDust: number;
+  sunkenBrass: number;
+  runesOwned: Partial<Record<RuneId, number>>;
+  floodgatesOpened: number;
   lanternGlowStacks: number;
   magicFindPct: number;
   unspentTalents: number;
@@ -520,12 +584,14 @@ export interface HeroHudSnapshot {
   quest: Act1QuestState;
   shrineActive: { wave: number; totalWaves: number } | null;
   act1Completed: boolean;
+  act2Completed: boolean;
   interactPrompt: {
     keyLabel: string;
     title: string;
     subtitle: string;
-    kind: 'rowan' | 'portal' | 'stash' | 'gate';
+    kind: 'rowan' | 'portal' | 'stash' | 'gate' | 'orin' | 'floodgate' | 'skiff' | 'bell_shrine';
     portalId?: string;
+    targetId?: string;
   } | null;
   areaBanner: {
     title: string;

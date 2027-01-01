@@ -2781,3 +2781,205 @@ body,
     animation-duration: 0.9s;
   }
 }
+
+
+/* ===== Act 2: Orin Hearth-Forging, Runes, Act Travel & Act 2 Finale ===== */
+.hb-brass-badge {
+  border-color: rgba(111, 245, 221, 0.45);
+  color: #9ef7e8;
+}
+
+.hb-item-forge-tag {
+  color: #ffe27a;
+  font-weight: 800;
+}
+
+.hb-item-rune {
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.hb-orin-drawer {
+  width: 410px;
+}
+
+.hb-orin-slots {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.hb-orin-slot-btn {
+  position: relative;
+  background: rgba(16, 13, 11, 0.85);
+  border: 1.5px solid rgba(247, 201, 109, 0.25);
+  border-radius: 8px;
+  padding: 6px 4px;
+  color: var(--cream);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.66rem;
+}
+
+.hb-orin-slot-btn img {
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+.hb-orin-slot-btn.is-active {
+  border-color: var(--gold-bright);
+  background: rgba(214, 152, 54, 0.22);
+}
+
+.hb-forge-pip {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-size: 0.62rem;
+  color: #ffe27a;
+  text-shadow: 0 1px 2px #000;
+}
+
+.hb-orin-forge-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.hb-forge-cta {
+  padding: 8px 14px;
+  border-color: #6ff5dd;
+  color: #c8fff5;
+  white-space: nowrap;
+}
+
+.hb-rune-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.hb-rune-card {
+  text-align: left;
+  background: rgba(14, 16, 18, 0.86);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  padding: 7px 8px;
+  color: var(--cream);
+  cursor: pointer;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.hb-rune-card:hover:not(:disabled) {
+  border-color: var(--gold-bright);
+}
+
+.hb-rune-card:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.hb-rune-card.is-equipped {
+  border-color: #6ff5dd;
+  background: rgba(26, 68, 74, 0.45);
+}
+
+.hb-rune-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.72rem;
+  margin-bottom: 3px;
+}
+
+.hb-rune-card p {
+  margin: 0;
+  font-size: 0.65rem;
+  line-height: 1.3;
+  color: #d6cbb5;
+}
+
+.hb-act-card.is-current-act {
+  box-shadow: 0 0 12px rgba(111, 245, 221, 0.25);
+}
+
+.hb-act-travel-row {
+  margin-top: 8px;
+}
+
+.hb-act2-finale-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: rgba(7, 15, 19, 0.82);
+  backdrop-filter: blur(4px);
+}
+
+.hb-act2-finale-card {
+  max-width: 480px;
+  padding: 26px 28px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(22, 34, 40, 0.98), rgba(16, 20, 24, 0.98));
+  border: 2px solid #6ff5dd;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hb-act2-finale-crest {
+  font-family: system-ui, -apple-system, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #7ef5e3;
+}
+
+.hb-act2-finale-card h2 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 1.55rem;
+  color: #ffe8a3;
+}
+
+.hb-act2-finale-card blockquote {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #e6dfd1;
+}
+
+.hb-act2-finale-next {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(111, 245, 221, 0.08);
+  border: 1px solid rgba(111, 245, 221, 0.25);
+}
+
+.hb-act2-finale-next span {
+  font-size: 0.72rem;
+  color: #9ed9d1;
+}
+
+.hb-act2-finale-next strong {
+  font-family: Georgia, serif;
+  font-size: 1.05rem;
+  color: #f2b857;
+}

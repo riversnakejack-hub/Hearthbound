@@ -133,6 +133,91 @@ export const ACT1_CHASE_EPICS: readonly ChaseEpicTemplate[] = [
   },
 ];
 
+export const ACT2_CHASE_EPICS: readonly ChaseEpicTemplate[] = [
+  {
+    key: 'chimebell_focus',
+    name: 'Chimebell Focus',
+    slot: 'weapon',
+    minLevel: 14,
+    stats: { power: 34, critChance: 0.1, haste: 0.09 },
+    passiveId: 'chimebell_echo',
+    passiveText: 'Unique: Critical hits ring a resonant chime dealing 30% bonus AoE damage.',
+    sourceLabel: 'Act 2 Chase Epic · Sunken Lantern Ruins',
+  },
+  {
+    key: 'sunken_stoneguard',
+    name: 'Sunken Stoneguard',
+    slot: 'chest',
+    minLevel: 15,
+    stats: { vitality: 28, power: 18, haste: 0.06 },
+    passiveId: 'sunken_ward',
+    passiveText: 'Unique: Permanently reduces incoming damage by 12% while in ruins & dungeons.',
+    sourceLabel: 'Act 2 Chase Epic · Bellkeeper Sentinel',
+  },
+  {
+    key: 'clockwork_gear_helm',
+    name: 'Clockwork Gear-Helm',
+    slot: 'helm',
+    minLevel: 14,
+    stats: { power: 24, haste: 0.11, critChance: 0.08 },
+    passiveId: 'clockwork_overdrive',
+    passiveText: 'Unique: Casting Slot 3 triggers 3s of Overdrive (+12% bonus spell damage).',
+    sourceLabel: 'Act 2 Chase Epic · Clockwork Mosskeeper',
+  },
+  {
+    key: 'mirehopper_treads',
+    name: 'Mirehopper Treads',
+    slot: 'boots',
+    minLevel: 16,
+    stats: { power: 22, moveSpeed: 0.14, vitality: 14 },
+    passiveId: 'mirehopper_leap',
+    passiveText: 'Unique: Immune to Shallow Water slow; Space Hop unleashes a toxic bog splash.',
+    sourceLabel: 'Act 2 Chase Epic · Mire-Lantern Frog',
+  },
+  {
+    key: 'veyra_mirror_lantern',
+    name: "Veyra's Mirror Lantern",
+    slot: 'trinket',
+    minLevel: 18,
+    stats: { power: 26, critChance: 0.11, magicFind: 0.18 },
+    passiveId: 'veyra_mirror',
+    passiveText: 'Unique: Slot 2 casts fire an arcane mirror bolt at a second nearby foe.',
+    sourceLabel: 'Act 2 Chase Epic · Archivist Wraith Veyra',
+  },
+  {
+    key: 'dredge_king_carapace',
+    name: "Dredge-King's Carapace",
+    slot: 'chest',
+    minLevel: 19,
+    stats: { vitality: 32, power: 24, magicFind: 0.16 },
+    passiveId: 'dredge_shell',
+    passiveText: 'Unique: Taking heavy damage bursts sea-glass shards back at nearby attackers.',
+    sourceLabel: 'Act 2 Secret Vault Epic · Gilded Dredge-Crab',
+  },
+  {
+    key: 'bellkeeper_clapper',
+    name: "Bellkeeper's Clapper",
+    slot: 'weapon',
+    minLevel: 20,
+    stats: { power: 44, critChance: 0.12, vitality: 18 },
+    passiveId: 'bellkeeper_toll',
+    passiveText: 'Unique: Every 4th spell cast unleashes a massive golden Bell Toll AoE shockwave!',
+    sourceLabel: 'Act 2 Boss Chase Epic · Bellkeeper Sentinel',
+  },
+  {
+    key: 'tideglass_band',
+    name: 'Tideglass Band',
+    slot: 'trinket',
+    minLevel: 18,
+    stats: { power: 24, haste: 0.12, moveSpeed: 0.1 },
+    passiveId: 'tideglass_haste',
+    passiveText: 'Unique: Haste cap increases and Slot 5 cooldown ticks 15% faster.',
+    sourceLabel: 'Act 2 Chase Epic · Sunken Belfry',
+  },
+];
+
+export const ALL_CHASE_EPICS: readonly ChaseEpicTemplate[] = [...ACT1_CHASE_EPICS, ...ACT2_CHASE_EPICS];
+
 export function createStarterWeapon(): GearItem {
   return {
     id: 'starter-hearth-blade',

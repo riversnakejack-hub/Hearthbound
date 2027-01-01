@@ -1,0 +1,93 @@
+export interface DevTuningState {
+  damageMult: number;
+  speedMult: number;
+  godMode: boolean;
+}
+
+export interface DevConsoleActions {
+  state: DevTuningState;
+  grantDust: (amount: number) => void;
+  grantBrass: (amount: number) => void;
+  grantRune: () => void;
+  levelUp: () => void;
+  refillFlask: () => void;
+  teleportArea: (area: string) => void;
+  resetDps: () => void;
+}
+
+/**
+ * Dev-only F9 Tweakpane Balance & Debug Console.
+ * Uses dynamic import so zero bytes are bundled into production builds.
+ */
+interface TweakpaneFolderLike {
+  addBinding: (obj: object, key: string, opts?: Record<string, unknown>) => unknown;
+  addButton: (opts: { title: string }) => { on: (event: 'click', cb: () => void) => void };
+}
+
+interface TweakpaneLike extends TweakpaneFolderLike {
+  element: HTMLElement;
+  dispose: () => void;
+  addFolder: (opts: { title: string }) => TweakpaneFolderLike;
+}
+
+export function createDevConsoleController(actions: DevConsoleActions): {
+  toggle: () => void;
+  dispose: () => void;
+} {
+  let pane: TweakpaneLike | null = null;
+  let visible = false;
+
+  const ensureMounted = async () => {
+    if (!import.meta.env.DEV) return;
+    if (pane) return;
+    const { Pane } = await import('tweakpane');
+    const created = new Pane({ title: 'Hearthbound Dev Console (F9)' }) as unknown as TweakpaneLike;
+    created.element.style.position = 'fixed';
+    created.element.style.top = '72px';
+    created.element.style.right = '16px';
+    created.element.style.zIndex = '9999';
+
+    const combat = created.addFolder({ title: 'Live Combat Tuning' });
+    combat.addBinding(actions.state, 'damageMult', { min: 0.25, max: 5, step: 0.25, label: 'Hero Dmg ×' });
+    combat.addBinding(actions.state, 'speedMult', { min: 0.5, max: 2.5, step: 0.1, label: 'Hero Speed ×' });
+    combat.addBinding(actions.state, 'godMode', { label: 'God Mode' });
+
+    const quick = created.addFolder({ title: 'Quick Actions' });
+    quick.addButton({ title: '+100 Hearth Dust' }).on('click', () => actions.grantDust(100));
+    quick.addButton({ title: '+15 Sunken Brass' }).on('click', () => actions.grantBrass(15));
+    quick.addButton({ title: '+1 Random Rune' }).on('click', () => actions.grantRune());
+    quick.addButton({ title: 'Level Up (+1)' }).on('click', () => actions.levelUp());
+    quick.addButton({ title: 'Refill Flask (3/3)' }).on('click', () => actions.refillFlask());
+    quick.addButton({ title: 'Reset DPS Meter' }).on('click', () => actions.resetDps());
+
+    const tp = created.addFolder({ title: 'Teleport' });
+    tp.addButton({ title: 'Act 1 · Campfire' }).on('click', () => actions.teleportArea('overworld'));
+    tp.addButton({ title: 'Act 1 · Mossy Burrow' }).on('click', () => actions.teleportArea('mossy_burrow'));
+    tp.addButton({ title: 'Act 1 · Thornback Hollow' }).on('click', () => actions.teleportArea('thornback_hollow'));
+    tp.addButton({ title: 'Act 1 · Marcus Sanctum' }).on('click', () => actions.teleportArea('marcus_sanctum'));
+    tp.addButton({ title: 'Act 2 · Dry Pier' }).on('click', () => actions.teleportArea('act2_overworld'));
+    tp.addButton({ title: 'Act 2 · Clockwork Cistern' }).on('click', () => actions.teleportArea('clockwork_cistern'));
+    tp.addButton({ title: 'Act 2 · Mire Grotto' }).on('click', () => actions.teleportArea('mire_grotto'));
+    tp.addButton({ title: 'Act 2 · Drowned Scriptorium' }).on('click', () => actions.teleportArea('drowned_scriptorium'));
+    tp.addButton({ title: 'Act 2 · Barnacle Vault' }).on('click', () => actions.teleportArea('barnacle_vault'));
+    tp.addButton({ title: 'Act 2 · Sunken Belfry' }).on('click', () => actions.teleportArea('sunken_belfry'));
+
+    pane = created;
+  };
+
+  return {
+    toggle: () => {
+      if (!import.meta.env.DEV) return;
+      visible = !visible;
+      void ensureMounted().then(() => {
+        if (pane) pane.element.style.display = visible ? 'block' : 'none';
+      });
+    },
+    dispose: () => {
+      if (pane) {
+        pane.dispose();
+        pane = null;
+      }
+    },
+  };
+}

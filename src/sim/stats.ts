@@ -8,6 +8,7 @@ import type {
   EquipmentMap,
   GearItem,
   HeroComputedStats,
+  RuneId,
   StatKey,
   TalentAllocations,
   TalentId,
@@ -16,6 +17,7 @@ import type {
 import { createDefaultCampUpgrades, createDefaultCodex } from './bounties';
 import { BASE_CRIT_CHANCE } from './combat';
 import { WORLD_TIERS } from './difficulty';
+import { getEffectiveItemStats } from './forging';
 import { CAMPFIRE_TEAS } from './world';
 import type { WorldTier } from './types';
 
@@ -66,6 +68,7 @@ export function computeHeroStats(
   let mendBonusPct = 0;
   let damageTakenMult = classId === 'ironbark_knight' ? 0.9 : 1.0;
   const passives = new Set<ChasePassiveId>();
+  const runes = new Set<RuneId>();
 
   const applyBlock = (stats?: Partial<Record<StatKey, number>>, mult = 1) => {
     if (!stats) return;
@@ -79,9 +82,11 @@ export function computeHeroStats(
 
   for (const item of Object.values(equipped)) {
     if (!item) continue;
-    applyBlock(item.stats, 1);
+    applyBlock(getEffectiveItemStats(item), 1);
     if (item.passiveId) passives.add(item.passiveId);
+    if (item.runeId) runes.add(item.runeId);
   }
+  if (passives.has('sunken_ward')) damageTakenMult *= 0.88;
 
   for (const [id, rank] of Object.entries(talents) as Array<[TalentId, number | undefined]>) {
     if (!rank || rank <= 0) continue;
@@ -106,8 +111,8 @@ export function computeHeroStats(
     power: Math.round(power),
     vitality: Math.round(vitality),
     critChance: Math.min(0.75, critChance),
-    haste: Math.min(0.5, haste),
-    moveSpeedBonus: Math.min(0.5, moveSpeedBonus),
+    haste: Math.min(passives.has('tideglass_haste') ? 0.62 : 0.5, haste),
+    moveSpeedBonus: Math.min(0.55, moveSpeedBonus),
     magicFind,
     xpBonusPct,
     emberBonusPct,
@@ -118,6 +123,7 @@ export function computeHeroStats(
     owlRank,
     hopCooldownMult: Math.max(0.65, 1 - bootsRank * 0.1),
     passives,
+    runes,
   };
 }
 
@@ -157,10 +163,12 @@ export function compareItemStats(
 ): StatDeltaEntry[] {
   const keys: StatKey[] = ['power', 'vitality', 'critChance', 'haste', 'moveSpeed', 'magicFind'];
   const deltas: StatDeltaEntry[] = [];
+  const nextStats = getEffectiveItemStats(candidate);
+  const prevStats = currentlyEquipped ? getEffectiveItemStats(currentlyEquipped) : {};
 
   for (const key of keys) {
-    const nextVal = candidate.stats[key] ?? 0;
-    const prevVal = currentlyEquipped?.stats[key] ?? 0;
+    const nextVal = nextStats[key] ?? 0;
+    const prevVal = prevStats[key] ?? 0;
     const diff = nextVal - prevVal;
     if (Math.abs(diff) < 0.0001) continue;
     deltas.push({
@@ -220,12 +228,21 @@ const CHASE_PASSIVE_DPS_BONUS: Record<ChasePassiveId, number> = {
   badger_erupt: 6.5,
   lantern_siphon: 2.5,
   boarhide_ward: 2.5,
+  chimebell_echo: 9.0,
+  sunken_ward: 4.5,
+  clockwork_overdrive: 8.5,
+  mirehopper_leap: 7.5,
+  veyra_mirror: 9.5,
+  bellkeeper_toll: 12.0,
+  dredge_shell: 6.5,
+  tideglass_haste: 8.5,
 };
 
 export function computeItemDpsScore(item: GearItem, classId: ClassId): number {
   const weights = CLASS_DPS_WEIGHTS[classId];
+  const eff = getEffectiveItemStats(item);
   let score = 0;
-  for (const [k, val] of Object.entries(item.stats) as Array<[StatKey, number]>) {
+  for (const [k, val] of Object.entries(eff) as Array<[StatKey, number]>) {
     if (!val) continue;
     score += val * (weights[k] ?? 0);
   }

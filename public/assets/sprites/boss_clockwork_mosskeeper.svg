@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 250" width="240" height="250">
+  <ellipse cx="120" cy="232" rx="76" ry="18" fill="#091110" opacity="0.52"/>
+  <!-- Giant Brass Gear Halo -->
+  <circle cx="120" cy="94" r="70" fill="none" stroke="#c9933b" stroke-width="14" stroke-dasharray="16 14"/>
+  <circle cx="120" cy="94" r="56" fill="none" stroke="#261a0e" stroke-width="4"/>
+  <!-- Heavy Legs -->
+  <rect x="74" y="176" width="36" height="52" rx="8" fill="#5e6b62" stroke="#1c211e" stroke-width="5.5"/>
+  <rect x="130" y="176" width="36" height="52" rx="8" fill="#5e6b62" stroke="#1c211e" stroke-width="5.5"/>
+  <!-- Armored Bronze/Stone Body -->
+  <path d="M52 104 C50 56 84 44 120 44 C156 44 190 56 188 104 L174 186 L66 186 Z" fill="#8f7240" stroke="#21180d" stroke-width="6"/>
+  <!-- Moss Crown & Shoulders -->
+  <path d="M56 82 C78 46 162 46 184 82 C166 96 142 86 120 98 C98 86 74 96 56 82 Z" fill="#3f7d56" stroke="#1a2e20" stroke-width="4.5"/>
+  <!-- Glowing Furnace Grate -->
+  <rect x="86" y="112" width="68" height="46" rx="10" fill="#291910" stroke="#d9a84e" stroke-width="5"/>
+  <rect x="94" y="120" width="52" height="30" rx="6" fill="#ff8c2b"/>
+  <rect x="104" y="126" width="32" height="18" rx="4" fill="#ffe27a"/>
+  <!-- Giant Arms -->
+  <path d="M52 104 L20 166 L48 180 L68 126 Z" fill="#6b7870" stroke="#1c211e" stroke-width="5.5"/>
+  <path d="M188 104 L220 166 L192 180 L172 126 Z" fill="#6b7870" stroke="#1c211e" stroke-width="5.5"/>
+  <!-- Glowing Visor Eyes -->
+  <circle cx="98" cy="84" r="7" fill="#7ef5e3"/>
+  <circle cx="142" cy="84" r="7" fill="#7ef5e3"/>
+</svg>

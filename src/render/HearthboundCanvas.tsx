@@ -1,10 +1,60 @@
 import { useEffect, useRef } from 'react';
-import { Application, Assets, Container, Graphics, Sprite, Text, TextStyle, Texture } from 'pixi.js';
+import { Application, Assets, Container, Graphics, Sprite, Texture } from 'pixi.js';
+import { ShockwaveFilter } from 'pixi-filters';
 import { cozyAudio } from '../audio/sfx';
 import { ART_MANIFEST } from '../data/art-manifest';
 import { CLASSES } from '../data/classes';
 import { ACT1_CHASE_EPICS, RARITY_META } from '../data/items';
 import { getSpellsForClass, SPELL_MAP } from '../data/spells';
+import {
+  applyBellkeeperHit,
+  applyVeyraHit,
+  BELLKEEPER_OVERHEAT_MULT,
+  BELLKEEPER_PYLON_DR_MULT,
+  computeTonguePullPosition,
+  createBellChimeWisps,
+  createBellTollWaves,
+  createChimePylons,
+  createVeyraIllusions,
+  DREDGE_SHELL_DR_MULT,
+  DREDGE_SHELL_DURATION_SEC,
+  FROG_TONGUE_RANGE,
+  getDredgeShardCount,
+  isMobOverActiveValve,
+  MOSSKEEPER_OVERHEAT_MULT,
+  MOSSKEEPER_OVERHEAT_SEC,
+  MOSSKEEPER_PLATED_MULT,
+  VEYRA_ILLUSION_DAZE_SEC,
+} from '../sim/act2Bosses';
+import { computeAct2QuestState } from '../sim/act2Quest';
+import {
+  ACT2_FLOODGATES,
+  ACT2_HEIGHT,
+  ACT2_ROWAN_POS,
+  ACT2_SKIFF_POS,
+  ACT2_STASH_POS,
+  ACT2_TIDAL_LANES,
+  ACT2_WATER_POOLS,
+  ACT2_WAYSTONE_POS,
+  BELFRY_GATE_X,
+  BELL_SHRINE_POS,
+  createAct2BellShrineWave,
+  createAct2RoadLanterns,
+  DRY_PIER_POS,
+  getAct2SubZoneName,
+  isInShallowWater,
+  ORIN_NPC_POS,
+  resolveAct2WorldPosition,
+} from '../sim/act2World';
+import {
+  applyHearthForge,
+  canForgeItem,
+  getForgeCost,
+  HEARTH_RUNE_MAP,
+  isSocketableSlot,
+  rollRandomRune,
+  socketRuneOnItem,
+} from '../sim/forging';
 import {
   BEAR_DAZED_DAMAGE_MULT,
   BEAR_MOVE_COOLDOWN_SEC,
@@ -144,6 +194,7 @@ import { clearRpgState, createDefaultSaveState, loadRpgState, saveRpgState } fro
 import { computeHeroStats, MAX_LANTERN_GLOW_STACKS } from '../sim/stats';
 import { allocateTalentPoint, getUnspentTalentPoints } from '../sim/talents';
 import type {
+  ActId,
   AreaId,
   BossTelegraph,
   CampUpgradeId,
@@ -160,6 +211,7 @@ import type {
   PersistentRpgState,
   PoisonDebuff,
   PortalDef,
+  RuneId,
   SpellId,
   SpellMorphChoice,
   SpellMorphSlot,
@@ -186,18 +238,33 @@ import {
   WORLD_HEIGHT,
 } from '../sim/world';
 import {
+  ALL_INTERIOR_SPECS,
   createAllAreaStates,
+  getActRunMobs,
   getAllRunMobs,
   getAreaBannerInfo,
   getAreaDimensions,
+  isAct2Area,
+  isOverworldArea,
   type AreaRuntimeState,
   type AreasMap,
 } from './areaRuntime';
+import { buildAct2World, type Act2WorldVisuals } from './act2WorldBuilder';
 import { buildInteriorArea, type InteriorVisuals } from './dungeonBuilder';
 import { drawRushLane, drawShockwave } from './bearHazards';
 import { drawPuddle } from './slimeGoo';
 import { createDirtMound } from './dirtMound';
 import { createFleeingMob, stepFleeingMobs, type FleeingMob } from './fleeingMobs';
+import { createDevConsoleController, type DevTuningState } from './devConsole';
+import {
+  createChestVisual,
+  createGroundLootVisual,
+  createHerbVisual,
+  createMobVisualEntry,
+  type MobVisualEntry,
+  type SpriteTextures,
+} from './entityVisuals';
+import { VfxManager } from './vfxManager';
 import { CozyWeatherOverlay } from './weather';
 import { buildAct1World, type WorldDynamicVisuals } from './worldBuilder';
 
@@ -225,6 +292,9 @@ export interface GameBridge {
   sortStash: () => void;
   resetDpsMeter: () => void;
   enchantSlot: (slot: GearSlot) => void;
+  forgeSlot: (slot: GearSlot) => void;
+  socketRune: (slot: GearSlot, runeId: RuneId) => void;
+  travelToAct: (act: ActId) => void;
   allocateTalent: (talentId: TalentId) => void;
   resetTalents: () => void;
   selectMorph: (slot: SpellMorphSlot, choice: SpellMorphChoice) => void;
@@ -240,7 +310,7 @@ interface HearthboundCanvasProps {
   paused: boolean;
   /** Esc, outside of cutscenes. */
   onEscape: () => void;
-  onToggleDrawer: (drawer: 'character' | 'talents' | 'acts' | 'camp' | 'rowan' | 'stash' | null) => void;
+  onToggleDrawer: (drawer: 'character' | 'talents' | 'acts' | 'camp' | 'rowan' | 'stash' | 'orin' | null) => void;
 }
 
 const BAG_MAX = BAG_MAX_SLOTS;
@@ -298,37 +368,6 @@ interface GroundHazardVfx {
   remainingSec: number;
   tickAccum: number;
   tickDamage: number;
-}
-
-interface BeamVfx {
-  graphic: Graphics;
-  age: number;
-  duration: number;
-}
-
-interface RingVfx {
-  graphic: Graphics;
-  x: number;
-  y: number;
-  age: number;
-  duration: number;
-  maxRadius: number;
-  color: number;
-}
-
-interface DustPuffVfx {
-  graphic: Graphics;
-  age: number;
-  duration: number;
-  vx: number;
-  vy: number;
-}
-
-interface FloatingTextVfx {
-  text: Text;
-  age: number;
-  duration: number;
-  vy: number;
 }
 
 interface DelayedPulse {
@@ -395,23 +434,59 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         }
       };
 
-      const [wardenTex, pyroTex, knightTex, slimeTex, boarTex, wispTex, viperTex, matriarchTex, bearTex, bearAsleepTex, badgerTex, badgerKitTex, marcusTex, elderTex] =
-        await Promise.all([
-          loadSafe(ART_MANIFEST.sprites.heroWarden),
-          loadSafe(ART_MANIFEST.sprites.heroPyromancer),
-          loadSafe(ART_MANIFEST.sprites.heroKnight),
-          loadSafe(ART_MANIFEST.sprites.mobMossSlime),
-          loadSafe(ART_MANIFEST.sprites.mobBrambleBoar),
-          loadSafe(ART_MANIFEST.sprites.mobLanternWisp),
-          loadSafe(ART_MANIFEST.sprites.mobPineViper),
-          loadSafe(ART_MANIFEST.sprites.mobThornbackMatriarch),
-          loadSafe(ART_MANIFEST.sprites.mobGrumbleBear),
-          loadSafe(ART_MANIFEST.sprites.mobGrumbleBearAsleep),
-          loadSafe(ART_MANIFEST.sprites.mobHoneyBadger),
-          loadSafe(ART_MANIFEST.sprites.mobHoneyBadgerKit),
-          loadSafe(ART_MANIFEST.sprites.bossMarcusRattlesnake),
-          loadSafe(ART_MANIFEST.sprites.npcCampfireElder),
-        ]);
+      const [
+        wardenTex,
+        pyroTex,
+        knightTex,
+        slimeTex,
+        boarTex,
+        wispTex,
+        viperTex,
+        matriarchTex,
+        bearTex,
+        bearAsleepTex,
+        badgerTex,
+        badgerKitTex,
+        marcusTex,
+        elderTex,
+        orinTex,
+        mossGolemTex,
+        ruinSpriteTex,
+        bogToadTex,
+        lanternLeechTex,
+        tideClockTex,
+        clockworkMosskeeperTex,
+        mireFrogTex,
+        archivistVeyraTex,
+        dredgeCrabTex,
+        bellkeeperTex,
+      ] = await Promise.all([
+        loadSafe(ART_MANIFEST.sprites.heroWarden),
+        loadSafe(ART_MANIFEST.sprites.heroPyromancer),
+        loadSafe(ART_MANIFEST.sprites.heroKnight),
+        loadSafe(ART_MANIFEST.sprites.mobMossSlime),
+        loadSafe(ART_MANIFEST.sprites.mobBrambleBoar),
+        loadSafe(ART_MANIFEST.sprites.mobLanternWisp),
+        loadSafe(ART_MANIFEST.sprites.mobPineViper),
+        loadSafe(ART_MANIFEST.sprites.mobThornbackMatriarch),
+        loadSafe(ART_MANIFEST.sprites.mobGrumbleBear),
+        loadSafe(ART_MANIFEST.sprites.mobGrumbleBearAsleep),
+        loadSafe(ART_MANIFEST.sprites.mobHoneyBadger),
+        loadSafe(ART_MANIFEST.sprites.mobHoneyBadgerKit),
+        loadSafe(ART_MANIFEST.sprites.bossMarcusRattlesnake),
+        loadSafe(ART_MANIFEST.sprites.npcCampfireElder),
+        loadSafe(ART_MANIFEST.sprites.npcTinkerOrin),
+        loadSafe(ART_MANIFEST.sprites.mobMossGolem),
+        loadSafe(ART_MANIFEST.sprites.mobRuinSprite),
+        loadSafe(ART_MANIFEST.sprites.mobAmberBogToad),
+        loadSafe(ART_MANIFEST.sprites.mobLanternLeech),
+        loadSafe(ART_MANIFEST.sprites.mobTideClock),
+        loadSafe(ART_MANIFEST.sprites.bossClockworkMosskeeper),
+        loadSafe(ART_MANIFEST.sprites.bossMireFrog),
+        loadSafe(ART_MANIFEST.sprites.bossArchivistVeyra),
+        loadSafe(ART_MANIFEST.sprites.bossDredgeCrab),
+        loadSafe(ART_MANIFEST.sprites.bossBellkeeperSentinel),
+      ]);
 
       if (cancelled) return;
 
@@ -426,6 +501,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
       const vfxLayer = new Container();
       // Redrawn every frame and never cleared with the scene
       const bossHazards = new Graphics();
+      const tetherGraphics = new Graphics();
+      const grottoVignette = new Graphics();
+      grottoVignette.visible = false;
 
       world.addChild(
         groundLayer,
@@ -436,11 +514,12 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         interactLayer,
         lootLayer,
         entityLayer,
+        tetherGraphics,
         vfxLayer,
       );
 
       const weather = new CozyWeatherOverlay(pixiApp.screen.width, pixiApp.screen.height);
-      pixiApp.stage.addChild(world, weather.container);
+      pixiApp.stage.addChild(world, grottoVignette, weather.container);
 
       // Persistent RPG state
       let rpg: PersistentRpgState = loadRpgState();
@@ -448,26 +527,41 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
 
       const rng = createRng((Date.now() & 0xffffff) ^ 16001);
       const roadLanterns = createAct1RoadLanterns();
+      const act2RoadLanterns = createAct2RoadLanterns();
       // Foes are rebuilt from the run's seed, so a saved run comes back with the same levels and affixes
       const savedRun = rpg.run;
       let runSeed = savedRun?.seed ?? createRunSeed();
       let runHeroLevel = savedRun?.heroLevel ?? rpg.level;
       let areas: AreasMap = createAllAreaStates(runHeroLevel, rpg.worldTier, createRng(runSeed));
       if (savedRun) applyRunSnapshot(areas, roadLanterns, savedRun);
-      let currentArea: AreaId = 'overworld';
-      let activeArea: AreaRuntimeState = areas.overworld;
+      let activeAct: ActId = rpg.activeAct ?? 1;
+      let currentArea: AreaId = activeAct === 2 ? 'act2_overworld' : 'overworld';
+      let activeArea: AreaRuntimeState = areas[currentArea];
       let worldVisuals: WorldDynamicVisuals | null = null;
+      let act2WorldVisuals: Act2WorldVisuals | null = null;
       let interiorVisuals: InteriorVisuals | null = null;
 
       let lootSeq = 1;
       let runClearRewarded = savedRun?.clearRewarded ?? false;
+      let act2RunClearRewarded = false;
       let waystoneLit = rpg.act1Completed || (savedRun?.waystoneLit ?? false);
+      let act2WaystoneLit = rpg.act2Completed;
       let gateUnsealNotified = false;
+      let act2GateUnsealNotified = false;
       let gateReadyNotified = false;
       let snoreTimer = 0;
       let gateBlockToastCd = 0;
       let shrineState: 'idle' | 'wave1' | 'wave2' | 'done' = savedRun?.shrineCleared ? 'done' : 'idle';
       let shrineWaveMobIds: string[] = [];
+      let act2ShrineState: 'idle' | 'wave1' | 'wave2' | 'done' = 'idle';
+      let act2ShrineWaveMobIds: string[] = [];
+      const openedFloodgates = new Set<string>();
+      const tidalBursted = new Map<string, number>();
+      let overdriveTimer = 0;
+      let frogPullTimer = 0;
+      let frogPullMobId: string | null = null;
+      let activeShockwaveFilter: ShockwaveFilter | null = null;
+      let activeShockwaveTime = 0;
       let dustPuffAccum = 0;
       const sporeTrapBursted = new Map<string, number>();
       let elapsed = 0;
@@ -586,33 +680,39 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
       owlContainer.visible = false;
 
       // Active-area visual maps & transient VFX lists
+      const spriteTextures: SpriteTextures = {
+        slimeTex,
+        boarTex,
+        wispTex,
+        viperTex,
+        matriarchTex,
+        badgerTex,
+        badgerKitTex,
+        bearTex,
+        bearAsleepTex,
+        marcusTex,
+        mossGolemTex,
+        ruinSpriteTex,
+        bogToadTex,
+        lanternLeechTex,
+        tideClockTex,
+        clockworkMosskeeperTex,
+        mireFrogTex,
+        archivistVeyraTex,
+        dredgeCrabTex,
+        bellkeeperTex,
+      };
+      const vfx = new VfxManager(vfxLayer, shadowLayer, rng);
+      const devTuning: DevTuningState = { damageMult: 1, speedMult: 1, godMode: false };
       const herbVisuals = new Map<string, Container>();
       const chestVisuals = new Map<string, Container>();
-      const mobVisuals = new Map<
-        string,
-        {
-          container: Container;
-          sprite: Sprite | Graphics;
-          shadow: Graphics;
-          hpBarBg: Graphics;
-          hpBarFill: Graphics;
-          markRing: Graphics;
-          label: Text;
-          barW: number;
-          barY: number;
-          mound?: Graphics;
-        }
-      >();
+      const mobVisuals = new Map<string, MobVisualEntry>();
       const groundLoots: Array<{ entity: GroundLootEntity; container: Container; beam: Graphics }> = [];
       const telegraphs: Array<{ data: BossTelegraph; graphic: Graphics }> = [];
       const delayedPulses: DelayedPulse[] = [];
       const projectiles: ProjectileVfx[] = [];
       const mortarArcs: MortarArcVfx[] = [];
       const groundHazards: GroundHazardVfx[] = [];
-      const beams: BeamVfx[] = [];
-      const rings: RingVfx[] = [];
-      const dustPuffs: DustPuffVfx[] = [];
-      const floatTexts: FloatingTextVfx[] = [];
 
       const isMobActiveForTea = (mob: MobEntity) => !mob.dormant && (!mob.teaOnly || mob.teaOnly === rpg.activeTea);
       const isTargetable = (mob: MobEntity) => isMobActiveForTea(mob) && !mob.scattered;
@@ -621,13 +721,29 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         !mob.isDummy && mob.kind !== 'slimeling' && (mob.dormant || isMobActiveForTea(mob));
 
       const getQuestState = () =>
-        computeAct1QuestState({
-          waystoneLit,
-          mobs: getAllRunMobs(areas),
-          act1AlreadyCompleted: rpg.act1Completed,
-        });
-      gateUnsealNotified = getQuestState().gateUnsealed;
-      gateReadyNotified = getQuestState().gateReady;
+        activeAct === 2
+          ? computeAct2QuestState({
+              waystoneLit: act2WaystoneLit,
+              mobs: getActRunMobs(areas, 2),
+              act2AlreadyCompleted: rpg.act2Completed,
+              floodgatesOpened: openedFloodgates.size,
+            })
+          : computeAct1QuestState({
+              waystoneLit,
+              mobs: getAllRunMobs(areas),
+              act1AlreadyCompleted: rpg.act1Completed,
+            });
+      gateUnsealNotified = computeAct1QuestState({
+        waystoneLit,
+        mobs: getAllRunMobs(areas),
+        act1AlreadyCompleted: rpg.act1Completed,
+      }).gateUnsealed;
+      gateReadyNotified = computeAct1QuestState({
+        waystoneLit,
+        mobs: getAllRunMobs(areas),
+        act1AlreadyCompleted: rpg.act1Completed,
+      }).gateReady;
+      act2GateUnsealNotified = rpg.act2Completed;
 
       function setStatus(msg: string) {
         heroState.statusMessage = msg;
@@ -635,248 +751,49 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
       }
 
       function spawnFloatingText(x: number, y: number, textValue: string, color: string, isCrit: boolean) {
-        const text = new Text({
-          text: isCrit ? `${textValue}!` : textValue,
-          style: new TextStyle({
-            fontFamily: 'Georgia, serif',
-            fontSize: isCrit ? 24 : 18,
-            fontWeight: 'bold',
-            fill: color,
-            stroke: { color: '#1b120c', width: 4 },
-          }),
-        });
-        text.anchor.set(0.5);
-        text.x = x + (rng() - 0.5) * 20;
-        text.y = y;
-        vfxLayer.addChild(text);
-        floatTexts.push({ text, age: 0, duration: 0.95, vy: isCrit ? -58 : -44 });
+        vfx.spawnFloatingText(x, y, textValue, color, isCrit);
       }
 
       function spawnRing(x: number, y: number, maxRadius: number, color: number, duration = 0.42) {
-        const graphic = new Graphics();
-        vfxLayer.addChild(graphic);
-        rings.push({ graphic, x, y, age: 0, duration, maxRadius, color });
+        vfx.spawnRing(x, y, maxRadius, color, duration);
       }
 
       function spawnDustPuff(x: number, y: number) {
-        const g = new Graphics();
-        g.circle(0, 0, 5 + rng() * 3).fill({ color: currentArea === 'overworld' ? 0xc2b28f : 0x7e8a7d, alpha: 0.35 });
-        g.x = x + (rng() - 0.5) * 14;
-        g.y = y + 2;
-        shadowLayer.addChild(g);
-        dustPuffs.push({
-          graphic: g,
-          age: 0,
-          duration: 0.42,
-          vx: (rng() - 0.5) * 18,
-          vy: -14 - rng() * 10,
-        });
+        vfx.spawnDustPuff(x, y, currentArea === 'overworld' ? 0xc2b28f : 0x7e8a7d);
       }
 
       function attachHerbVisual(herb: HerbNode) {
-        const c = new Container();
-        c.x = herb.x;
-        c.y = herb.y;
-        c.visible = herb.available;
-        c.eventMode = 'static';
-        c.cursor = 'pointer';
-        const g = new Graphics();
-        g.ellipse(0, 6, 16, 7).fill({ color: 0x0a130e, alpha: 0.4 });
-        g.circle(-7, -2, 8).fill({ color: 0x4ad67f }).stroke({ color: 0x1b3322, width: 2 });
-        g.circle(7, -1, 7).fill({ color: 0x62e896 }).stroke({ color: 0x1b3322, width: 2 });
-        g.circle(0, -9, 6).fill({ color: 0xffe478 }).stroke({ color: 0x3b2c12, width: 1.8 });
-        c.addChild(g);
-        c.on('pointerdown', (ev) => {
-          if (ev.button === 0 && herb.available && distance(heroState, herb) < 130) {
-            gatherHerb(herb.id);
-          }
+        const c = createHerbVisual(herb, () => {
+          if (herb.available && distance(heroState, herb) < 130) gatherHerb(herb.id);
         });
         interactLayer.addChild(c);
         herbVisuals.set(herb.id, c);
       }
 
       function attachChestVisual(chest: ChestNode) {
-        const c = new Container();
-        c.x = chest.x;
-        c.y = chest.y;
-        c.visible = !chest.opened;
-        c.eventMode = 'static';
-        c.cursor = 'pointer';
-        const g = new Graphics();
-        if (chest.cursed) {
-          g.circle(0, 0, 34).fill({ color: 0xb05cff, alpha: 0.24 });
-        }
-        g.ellipse(0, 10, 22, 9).fill({ color: 0x0b120e, alpha: 0.48 });
-        g.roundRect(-18, -12, 36, 22, 4)
-          .fill({ color: chest.cursed ? 0x4b295e : 0x7c4a26 })
-          .stroke({ color: 0x26170e, width: 2.5 });
-        g.roundRect(-18, -16, 36, 9, 4)
-          .fill({ color: chest.cursed ? 0x6b3a87 : 0x995e31 })
-          .stroke({ color: 0x26170e, width: 2.5 });
-        g.roundRect(-4, -9, 8, 9, 2)
-          .fill({ color: chest.cursed ? 0xd99eff : 0xf7c96d })
-          .stroke({ color: 0x26170e, width: 1.8 });
-        const lbl = new Text({
-          text: chest.cursed ? '☠ Cursed Chest' : 'Cozy Chest',
-          style: new TextStyle({
-            fontFamily: 'system-ui, -apple-system, sans-serif',
-            fontSize: 10,
-            fontWeight: 'bold',
-            fill: chest.cursed ? '#e2b5ff' : '#ffe285',
-            dropShadow: { alpha: 0.85, blur: 2, distance: 1, color: '#000' },
-          }),
-        });
-        lbl.anchor.set(0.5, 1);
-        lbl.y = -21;
-        c.addChild(g, lbl);
-        c.on('pointerdown', (ev) => {
-          if (ev.button === 0 && !chest.opened && distance(heroState, chest) < 140) {
-            openChest(chest.id);
-          }
+        const c = createChestVisual(chest, () => {
+          if (!chest.opened && distance(heroState, chest) < 140) openChest(chest.id);
         });
         interactLayer.addChild(c);
         chestVisuals.set(chest.id, c);
       }
 
       function attachMobVisual(mob: MobEntity) {
-        const isBoss = mob.tier === 'actboss';
-        const shadow = new Graphics();
-        shadow
-          .ellipse(0, 0, isBoss ? 48 : mob.isElite ? 34 : 24, isBoss ? 19 : mob.isElite ? 14 : 10)
-          .fill({ color: 0x0b120e, alpha: 0.48 });
-        shadowLayer.addChild(shadow);
-
-        const container = new Container();
-        container.eventMode = 'static';
-        container.cursor = 'pointer';
-        container.on('pointerdown', (ev) => {
-          if (ev.button === 0 && mob.alive && isMobActiveForTea(mob)) {
+        const entry = createMobVisualEntry(mob, spriteTextures, () => {
+          if (mob.alive && isTargetable(mob)) {
             heroState.selectedMobId = mob.id;
             cozyAudio.playTargetSelect();
             pushHud();
           }
         });
-
-        const tex =
-          mob.kind === 'target_dummy'
-            ? null
-            : mob.kind === 'marcus_rattlesnake'
-              ? marcusTex
-              : mob.kind === 'thornback_matriarch'
-                ? matriarchTex
-                : mob.kind === 'grumble_bear'
-                  ? mob.asleep
-                    ? bearAsleepTex
-                    : bearTex
-                : mob.kind === 'honey_badger'
-                  ? badgerTex
-                  : mob.kind === 'honey_badger_kit'
-                    ? badgerKitTex
-                    : mob.kind === 'pine_viper' || mob.kind === 'rattling_hatchling'
-                  ? viperTex
-                  : mob.kind === 'bramble_boar'
-                    ? boarTex
-                    : mob.kind === 'lantern_wisp' || mob.kind === 'hollow_stalker'
-                      ? wispTex
-                      : slimeTex;
-
-        let sprite: Sprite | Graphics;
-        if (mob.kind === 'target_dummy') {
-          const d = new Graphics();
-          // Wooden post + crossbeam
-          d.roundRect(-5, -52, 10, 56, 3).fill({ color: 0x6b472b }).stroke({ color: 0x26170e, width: 2.5 });
-          d.roundRect(-30, -44, 60, 10, 4).fill({ color: 0x7d5332 }).stroke({ color: 0x26170e, width: 2.5 });
-          // Stuffed straw torso
-          d.roundRect(-16, -54, 32, 34, 8).fill({ color: 0xd9b36c }).stroke({ color: 0x3b2a14, width: 2.5 });
-          // Painted target bullseye
-          d.circle(0, -37, 11).fill({ color: 0xe6493e }).stroke({ color: 0xfff3d1, width: 2 });
-          d.circle(0, -37, 4.5).fill({ color: 0xfff3d1 });
-          // Burlap head with straw tuft
-          d.circle(0, -68, 13).fill({ color: 0xc99f57 }).stroke({ color: 0x3b2a14, width: 2.5 });
-          d.moveTo(-6, -80).lineTo(0, -89).lineTo(6, -80).stroke({ color: 0xe8c468, width: 3 });
-          sprite = d;
-        } else {
-          sprite = tex
-            ? new Sprite(tex)
-            : new Graphics().circle(0, -28, isBoss ? 34 : 20).fill({ color: isBoss ? 0x6ca349 : 0x3ec48f });
-        }
-
-        if (sprite instanceof Sprite) {
-          sprite.anchor.set(0.5, 0.92);
-          sprite.scale.set(mob.scale);
-        }
-
-        const markRing = new Graphics();
-        markRing.visible = false;
-
-        const barW = isBoss ? 118 : mob.isElite ? 82 : 58;
-        const barY = mob.isDummy ? -96 : isBoss ? -182 : mob.isElite ? -148 : -114;
-        const hpBarBg = new Graphics();
-        if (!mob.isDummy) {
-          hpBarBg.roundRect(-barW / 2, barY, barW, isBoss ? 9 : 7, 3).fill({ color: 0x181412, alpha: 0.88 });
-        }
-
-        const hpBarFill = new Graphics();
-        const prefix = mob.isDummy ? '🎯 ' : isBoss ? '☠ ' : mob.isElite ? '★ ' : mob.heroicAffix ? '✦ ' : '';
-        const label = new Text({
-          text: `${prefix}${mob.name}`,
-          style: new TextStyle({
-            fontFamily: 'Georgia, serif',
-            fontSize: isBoss ? 14 : mob.isElite ? 12 : 11,
-            fontWeight: 'bold',
-            fill: mob.isDummy ? '#ffe999' : isBoss ? '#ffcf66' : mob.isElite ? '#f7c96d' : mob.heroicAffix ? '#ffb87a' : '#dfead8',
-            dropShadow: { alpha: 0.85, blur: 2, distance: 1, color: '#0b100d' },
-          }),
-        });
-        label.anchor.set(0.5, 1);
-        label.y = barY - 4;
-
-        container.addChild(markRing, sprite, hpBarBg, hpBarFill, label);
-        entityLayer.addChild(container);
-        mobVisuals.set(mob.id, { container, sprite, shadow, hpBarBg, hpBarFill, markRing, label, barW, barY });
+        shadowLayer.addChild(entry.shadow);
+        entityLayer.addChild(entry.container);
+        mobVisuals.set(mob.id, entry);
       }
 
       function attachGroundLootVisual(entity: GroundLootEntity) {
-        const { item } = entity;
-        const rarity = RARITY_META[item.rarity];
-        const container = new Container();
-        container.x = entity.x;
-        container.y = entity.y;
-        container.eventMode = 'static';
-        container.cursor = 'pointer';
-
-        const beamHeight = item.rarity === 'epic' ? 122 : item.rarity === 'rare' ? 84 : item.rarity === 'uncommon' ? 56 : 36;
-        const beam = new Graphics();
-        beam.rect(-4, -beamHeight, 8, beamHeight).fill({ color: rarity.hex, alpha: item.rarity === 'epic' ? 0.58 : 0.34 });
-        beam.ellipse(0, 0, 14, 6).fill({ color: rarity.hex, alpha: 0.42 });
-        beam.circle(0, -6, 7).fill({ color: rarity.hex }).stroke({ color: 0x1b1410, width: 2 });
-
-        const pillBg = new Graphics();
-        const label = new Text({
-          text: item.rarity === 'epic' ? `★ ${item.name}` : item.name,
-          style: new TextStyle({
-            fontFamily: 'system-ui, -apple-system, sans-serif',
-            fontSize: item.rarity === 'epic' ? 12 : 11,
-            fontWeight: 'bold',
-            fill: rarity.color,
-            dropShadow: { alpha: 0.9, blur: 2, distance: 1, color: '#000000' },
-          }),
-        });
-        label.anchor.set(0.5, 1);
-        label.y = -18;
-        const padX = 7;
-        pillBg
-          .roundRect(-label.width / 2 - padX, -35, label.width + padX * 2, 19, 5)
-          .fill({ color: 0x16120f, alpha: 0.88 })
-          .stroke({ color: rarity.hex, width: 1.2, alpha: 0.82 });
-
-        container.addChild(beam, pillBg, label);
+        const { container, beam } = createGroundLootVisual(entity, () => pickupGroundLoot(entity.id));
         lootLayer.addChild(container);
-
-        container.on('pointerdown', (ev) => {
-          if (ev.button === 0) pickupGroundLoot(entity.id);
-        });
-
         groundLoots.push({ entity, container, beam });
       }
 
@@ -890,6 +807,82 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         }
       }
 
+      function grantRandomRune(labelPrefix = 'Found Rune') {
+        const runeId = rollRandomRune(rng);
+        rpg.runesOwned = { ...rpg.runesOwned, [runeId]: (rpg.runesOwned[runeId] ?? 0) + 1 };
+        const def = HEARTH_RUNE_MAP[runeId];
+        spawnFloatingText(heroState.x, heroState.y - 118, `${def.icon} ${def.name}!`, def.color, true);
+        setStatus(`${labelPrefix}: ${def.icon} ${def.name} — Visit Orin (O) to socket!`);
+      }
+
+      function triggerBellkeeperShockwave(worldX: number, worldY: number) {
+        try {
+          const sx = worldX + world.x;
+          const sy = worldY + world.y;
+          const filter = new ShockwaveFilter({
+            center: { x: sx, y: sy },
+            amplitude: 28,
+            wavelength: 140,
+            brightness: 1.18,
+            speed: 420,
+            radius: 680,
+          });
+          filter.time = 0;
+          activeShockwaveFilter = filter;
+          activeShockwaveTime = 0;
+          world.filters = [filter];
+        } catch {
+          activeShockwaveFilter = null;
+        }
+      }
+
+      function toggleFloodgate(id: string) {
+        const fg = ACT2_FLOODGATES.find((f) => f.id === id);
+        if (!fg) return;
+        if (openedFloodgates.has(id)) {
+          setStatus(`⚙️ ${fg.label} is already cranked open.`);
+          pushHud();
+          return;
+        }
+        if (distance(heroState, fg) > 155) {
+          heroState.moveTarget = { x: fg.x, y: fg.y + 34 };
+          setStatus(`Walking to ${fg.label}... (press E when near)`);
+          pushHud();
+          return;
+        }
+        openedFloodgates.add(id);
+        rpg.sunkenBrass += 4;
+        cozyAudio.playGateUnseal();
+        heroState.screenShake = Math.max(heroState.screenShake, 8);
+        spawnRing(fg.x, fg.y, 120, 0x6ff5dd, 0.55);
+        spawnFloatingText(fg.x, fg.y - 60, `⚙️ Floodgate Open! +4 Brass`, '#6ff5dd', true);
+        if (openedFloodgates.size >= 2) {
+          setStatus('🔓 Both Floodgates drained! Secret Dungeon: The Barnacle Vault (SE Amber Mire) is now open!');
+        } else {
+          setStatus(`⚙️ ${fg.label} drained! (${openedFloodgates.size}/2 Floodgates open)`);
+        }
+        persist();
+        pushHud();
+      }
+
+      function travelToAct(targetAct: ActId) {
+        if (targetAct === 2 && !rpg.act1Completed && rpg.level < 10) {
+          setStatus('🔒 Defeat Marcus De Rattlesnake in Act 1 (or reach Lv 10) to sail to Act 2!');
+          pushHud();
+          return;
+        }
+        activeAct = targetAct;
+        rpg.activeAct = targetAct;
+        persist();
+        if (targetAct === 2) {
+          enterArea('act2_overworld', DRY_PIER_POS.x + 84, DRY_PIER_POS.y + 18);
+          setStatus('⛵ Sailed to Act 2: Sunken Lantern Ruins! Visit Tinker-Smith Orin (O) on The Dry Pier.');
+        } else {
+          enterArea('overworld', CAMPFIRE_POS.x + 88, CAMPFIRE_POS.y + 18);
+          setStatus('⛵ Returned to Act 1: Misty Pinewood Campfire Sanctuary.');
+        }
+      }
+
       function enterArea(targetArea: AreaId, spawnX: number, spawnY: number, opts?: { silent?: boolean }) {
         cozyAudio.stopMarcusRattle();
 
@@ -897,14 +890,17 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         projectiles.length = 0;
         mortarArcs.length = 0;
         groundHazards.length = 0;
-        beams.length = 0;
-        rings.length = 0;
-        dustPuffs.length = 0;
-        floatTexts.length = 0;
+        vfx.clear();
         telegraphs.length = 0;
         shockwaves = [];
         puddles = [];
         bossMusicTimer = 0;
+        frogPullTimer = 0;
+        frogPullMobId = null;
+        activeShockwaveFilter = null;
+        world.filters = [];
+        tetherGraphics.clear();
+        grottoVignette.visible = false;
         delayedPulses.length = 0;
         groundLoots.length = 0;
         fleeingMobs.length = 0;
@@ -912,6 +908,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         herbVisuals.clear();
         chestVisuals.clear();
         sporeTrapBursted.clear();
+        tidalBursted.clear();
 
         // Preserve persistent hero graphics while wiping scene layers cleanly
         const keepSet = new Set<Container>([heroContainer, heroShadow, targetRing, moveMarker, owlContainer]);
@@ -932,8 +929,11 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         restoreBosses(activeArea);
         heroState.slowTimer = 0;
         currentArea = targetArea;
+        activeAct = isAct2Area(targetArea) ? 2 : 1;
+        rpg.activeAct = activeAct;
         activeArea = areas[targetArea];
         worldVisuals = null;
+        act2WorldVisuals = null;
         interiorVisuals = null;
 
         if (targetArea === 'overworld') {
@@ -948,9 +948,26 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
             touchSerpentGate,
           );
           weather.container.visible = true;
+        } else if (targetArea === 'act2_overworld') {
+          act2WorldVisuals = buildAct2World(
+            groundLayer,
+            entityLayer,
+            act2RoadLanterns,
+            elderTex,
+            orinTex,
+            {
+              onClickRowan: () => toggleDrawerRef.current('rowan'),
+              onClickOrin: () => toggleDrawerRef.current('orin'),
+              onClickStash: () => toggleDrawerRef.current('stash'),
+              onClickSkiff: () => travelToAct(1),
+              onClickFloodgate: (id) => toggleFloodgate(id),
+              onClickPortal: (portal) => tryUsePortal(portal),
+            },
+          );
+          weather.container.visible = true;
         } else {
           interiorVisuals = buildInteriorArea(
-            INTERIOR_AREAS[targetArea],
+            ALL_INTERIOR_SPECS[targetArea],
             groundLayer,
             entityLayer,
             (portal) => tryUsePortal(portal),
@@ -975,7 +992,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         if (!opts?.silent) {
           cozyAudio.playPortalEnter();
           heroState.areaBanner = { ...getAreaBannerInfo(targetArea), timestamp: gameMs() };
-          spawnRing(heroState.x, heroState.y - 16, 86, targetArea === 'overworld' ? 0xffe082 : 0x7ef5e3, 0.5);
+          spawnRing(heroState.x, heroState.y - 16, 86, isOverworldArea(targetArea) ? 0xffe082 : 0x7ef5e3, 0.5);
         }
 
         pushHud();
@@ -983,10 +1000,19 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
 
       function tryUsePortal(portal: PortalDef, viaKey = false) {
         const quest = getQuestState();
+        if (portal.id === 'portal-to-vault' && openedFloodgates.size < 2) {
+          cozyAudio.playTelegraphWarn();
+          setStatus(`🔒 The Barnacle Vault is flooded! Crank open both Brass Floodgates (${openedFloodgates.size}/2) first.`);
+          spawnRing(portal.x, portal.y, 70, 0x6ff5dd, 0.4);
+          pushHud();
+          return;
+        }
         if (portal.requiresGateUnsealed && !quest.gateUnsealed) {
           cozyAudio.playTelegraphWarn();
           setStatus(
-            `🔒 ${portal.label} is sealed! To open it, ${describeGateNeeds(quest)}.`,
+            activeAct === 2
+              ? `🔒 ${portal.label} is sealed! Claim all 3 Bell Seals in Cistern, Grotto & Scriptorium (${quest.miniBossesSlain}/3).`
+              : `🔒 ${portal.label} is sealed! To open it, ${describeGateNeeds(quest)}.`,
           );
           spawnRing(portal.x, portal.y, 70, 0xff6b42, 0.4);
           pushHud();
@@ -1048,12 +1074,24 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         chest.opened = true;
         const stats = getStats();
         const tierCfg = getTierCfg();
-        const dustGain = chest.cursed ? 12 : 8;
+        const inAct2 = isAct2Area(currentArea);
+        const dustGain = chest.cursed ? (inAct2 ? 18 : 12) : inAct2 ? 12 : 8;
         rpg.hearthDust += dustGain;
+        if (inAct2) {
+          const brassGain = chest.cursed ? 5 : 3;
+          rpg.sunkenBrass += brassGain;
+          if (chest.cursed || rng() < 0.45) grantRandomRune('Chest Rune');
+        }
         rpg.bounties = advanceBounties(rpg.bounties, 'open_chest', 1);
         cozyAudio.playChestOpen();
         spawnRing(chest.x, chest.y, chest.cursed ? 95 : 68, chest.cursed ? 0xc97dff : 0xffd966, 0.48);
-        spawnFloatingText(chest.x, chest.y - 32, `+${dustGain} Hearth Dust!`, chest.cursed ? '#e2b5ff' : '#ffe07a', true);
+        spawnFloatingText(
+          chest.x,
+          chest.y - 32,
+          inAct2 ? `+${dustGain} Dust · +${chest.cursed ? 5 : 3} Brass!` : `+${dustGain} Hearth Dust!`,
+          chest.cursed ? '#e2b5ff' : '#ffe07a',
+          true,
+        );
 
         if (chest.cursed) {
           const ambush = createCursedChestAmbushMobs(chest.x, chest.y).map((am) =>
@@ -1068,31 +1106,33 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
           const epicOdds = Math.min(0.45, (0.16 + stats.magicFind * 0.12) * tierCfg.epicChanceMult);
           const forcedRarity = rng() < epicOdds ? 'epic' : 'rare';
           const item = generateSmartLootItem({
-            itemLevel: Math.max(5, rpg.level + 1),
+            itemLevel: Math.max(inAct2 ? 14 : 5, rpg.level + 1),
             classId: rpg.classId,
             tier: 'miniboss',
+            actNumber: inAct2 ? 2 : 1,
             magicFind: stats.magicFind,
             epicChanceMult: tierCfg.epicChanceMult,
             rng,
             idSeed: `cursed-${Date.now()}-${lootSeq++}`,
             forcedRarity,
-            sourceLabel: '☠ Cursed Chest Vault',
+            sourceLabel: inAct2 ? '☠ Sunken Cursed Vault' : '☠ Cursed Chest Vault',
           });
           spawnGroundLoot(item, chest.x, chest.y + 18);
-          setStatus('☠ Cursed Chest sprung a Viper Ambush — guaranteed Rare/Epic loot dropped!');
+          setStatus('☠ Cursed Chest sprung an Ambush — guaranteed Rare/Epic loot dropped!');
         } else {
           const item = generateSmartLootItem({
-            itemLevel: Math.max(2, rpg.level + 1),
+            itemLevel: Math.max(inAct2 ? 12 : 2, rpg.level + 1),
             classId: rpg.classId,
             tier: 'miniboss',
+            actNumber: inAct2 ? 2 : 1,
             magicFind: stats.magicFind,
             epicChanceMult: tierCfg.epicChanceMult,
             rng,
             idSeed: `${Date.now()}-${lootSeq++}`,
-            sourceLabel: 'Cozy Woodland Chest · Act 1',
+            sourceLabel: inAct2 ? 'Sunken Ruins Chest · Act 2' : 'Cozy Woodland Chest · Act 1',
           });
           spawnGroundLoot(item, chest.x, chest.y + 18);
-          setStatus('Popped open a Cozy Woodland Chest!');
+          setStatus(inAct2 ? 'Popped open a Sunken Ruins Chest!' : 'Popped open a Cozy Woodland Chest!');
         }
         persist();
         pushHud();
@@ -1155,7 +1195,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
       }
 
       function damageHero(rawAmount: number, sourceName: string, opts?: { isPoison?: boolean; bypassWard?: boolean }) {
-        if (finale) return;
+        if (finale || devTuning.godMode) return;
         const stats = getStats();
         const boarMult = !opts?.bypassWard && stats.passives.has('boarhide_ward') ? 0.85 : 1.0;
         const classMit = !opts?.bypassWard ? stats.damageTakenMult : 1.0;
@@ -1181,15 +1221,17 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
           heroState.poisonDebuff = null;
           heroState.slowTimer = 0;
           heroState.lanternGlowStacks = 0;
-          for (const m of getAllRunMobs(areas)) {
+          for (const m of getActRunMobs(areas, activeAct)) {
             m.aggroTimer = 0;
             m.rattlingTimer = 0;
           }
-          if (currentArea !== 'overworld') {
-            enterArea('overworld', CAMPFIRE_POS.x + 80, CAMPFIRE_POS.y + 18, { silent: true });
+          const homeArea: AreaId = activeAct === 2 ? 'act2_overworld' : 'overworld';
+          const homePos = activeAct === 2 ? DRY_PIER_POS : CAMPFIRE_POS;
+          if (currentArea !== homeArea) {
+            enterArea(homeArea, homePos.x + 80, homePos.y + 18, { silent: true });
           } else {
-            heroState.x = CAMPFIRE_POS.x + 80;
-            heroState.y = CAMPFIRE_POS.y + 18;
+            heroState.x = homePos.x + 80;
+            heroState.y = homePos.y + 18;
             heroState.moveTarget = null;
             moveMarker.visible = false;
             for (const t of telegraphs) t.graphic.destroy();
@@ -1200,7 +1242,11 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
           }
           spawnRing(heroState.x, heroState.y - 16, 96, 0xffd57a, 0.55);
           cozyAudio.playSpell('warmth_mend', false);
-          setStatus(`Warmed back at the Campfire after ${sourceName} — Flask refilled & slain foes stay dead!`);
+          setStatus(
+            activeAct === 2
+              ? `Warmed back at The Dry Pier after ${sourceName} — Flask refilled & slain foes stay dead!`
+              : `Warmed back at the Campfire after ${sourceName} — Flask refilled & slain foes stay dead!`,
+          );
         }
         pushHud();
       }
@@ -1213,7 +1259,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
       let bossMusicTimer = 0;
       const SANCTUARY_RADIUS = 250;
 
-      const getSeal = () => (currentArea === 'overworld' ? undefined : INTERIOR_AREAS[currentArea].seal);
+      const getSeal = () =>
+        isOverworldArea(currentArea)
+          ? undefined
+          : ALL_INTERIOR_SPECS[currentArea as keyof typeof ALL_INTERIOR_SPECS].seal;
       const getClosedSeal = () => {
         const seal = getSeal();
         if (!seal) return null;
@@ -1225,7 +1274,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
       /** Foes obey the same walls and water as the hero while they chase. */
       function resolveMobPosition(desired: Vec2, previous: Vec2): Vec2 {
         if (currentArea === 'overworld') return resolveWorldPosition(desired, previous, true);
-        return resolveInteriorPosition(desired, INTERIOR_AREAS[currentArea], getClosedSeal()?.x);
+        if (currentArea === 'act2_overworld') return resolveAct2WorldPosition(desired, previous, true);
+        return resolveInteriorPosition(desired, ALL_INTERIOR_SPECS[currentArea], getClosedSeal()?.x);
       }
 
       function removeTelegraphsFrom(mobId: string) {
@@ -1239,8 +1289,13 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
 
       /** Bosses recover when the hero falls or leaves, so a fight is always won in one go. */
       function restoreBosses(area: AreaRuntimeState) {
-        const isBossHelper = (m: MobEntity) => 
-          m.kind === 'rattling_hatchling' || m.kind === 'honey_badger_kit' || m.kind === 'slimeling';
+        const isBossHelper = (m: MobEntity) =>
+          m.kind === 'rattling_hatchling' ||
+          m.kind === 'honey_badger_kit' ||
+          m.kind === 'slimeling' ||
+          m.kind === 'veyra_illusion' ||
+          m.kind === 'chime_pylon' ||
+          m.kind === 'chime_wisp';
         for (const m of area.mobs.filter(isBossHelper)) {
           const vis = mobVisuals.get(m.id);
           mobVisuals.delete(m.id);
@@ -1262,6 +1317,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
           m.dazed = false;
           m.splits = undefined;
           m.scattered = false;
+          m.overheatedTimer = 0;
+          m.shellTimer = 0;
+          m.veyraSplits = 0;
+          if (m.kind === 'clockwork_mosskeeper') m.plated = true;
           if (m.bossPhase) m.bossPhase = 1;
           if (m.kind === 'honey_badger') m.dormant = true;
           if (m.kind === 'grumble_bear') {
@@ -1506,6 +1565,36 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
       }
 
       function checkRunClear() {
+        if (activeAct === 2) {
+          if (act2RunClearRewarded) return;
+          const allAct2 = getActRunMobs(areas, 2).filter(countsForRun);
+          if (allAct2.length > 0 && allAct2.every((m) => !m.alive)) {
+            act2RunClearRewarded = true;
+            rpg.runsCleared += 1;
+            rpg.hearthDust += 50;
+            rpg.sunkenBrass += 15;
+            grantRandomRune('Act 2 Clear Rune');
+            rpg.bounties = advanceBounties(rpg.bounties, 'clear_run', 1);
+            cozyAudio.playLevelUp();
+            spawnRing(heroState.x, heroState.y - 20, 175, 0x6ff5dd, 0.78);
+            spawnFloatingText(heroState.x, heroState.y - 135, '★ ACT 2 100% CLEARED! +50 Dust · +15 Brass', '#6ff5dd', true);
+            const bonusItem = generateSmartLootItem({
+              itemLevel: Math.max(18, rpg.level + 1),
+              classId: rpg.classId,
+              tier: 'actboss',
+              actNumber: 2,
+              magicFind: getStats().magicFind,
+              epicChanceMult: getTierCfg().epicChanceMult,
+              rng,
+              idSeed: `clear-a2-${Date.now()}-${lootSeq++}`,
+              sourceLabel: 'Act 2 100% Clear Bounty',
+            });
+            spawnGroundLoot(bonusItem, heroState.x + 28, heroState.y);
+            setStatus('★ 100% Act 2 + All Sunken Dungeons Cleared! Click ↻ New Run anytime for fresh foes!');
+            persist();
+          }
+          return;
+        }
         if (runClearRewarded) return;
         const allMobs = getAllRunMobs(areas).filter(countsForRun);
         if (allMobs.length > 0 && allMobs.every((m) => !m.alive)) {
@@ -1715,6 +1804,91 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         }
       }
 
+      function triggerVeyraSplit(veyra: MobEntity) {
+        veyra.veyraSplits = (veyra.veyraSplits ?? 0) + 1;
+        // Clear any leftover copies before spawning fresh mirrors
+        for (const old of activeArea.mobs.filter((m) => m.kind === 'veyra_illusion')) {
+          old.alive = false;
+          const vis = mobVisuals.get(old.id);
+          mobVisuals.delete(old.id);
+          vis?.container.destroy({ children: true });
+          vis?.shadow.destroy();
+        }
+        activeArea.mobs = activeArea.mobs.filter((m) => m.kind !== 'veyra_illusion');
+
+        const { realPos, illusions } = createVeyraIllusions(
+          { x: veyra.homeX, y: veyra.homeY },
+          veyra.nativeLevel ?? veyra.level,
+          Math.floor(rng() * 999),
+        );
+        veyra.x = realPos.x;
+        veyra.y = realPos.y;
+        spawnRing(veyra.x, veyra.y - 20, 120, 0x9b8cff, 0.5);
+        for (const copy of illusions) {
+          const scaled = scaleMobForWorldTier(copy, rpg.level, rpg.worldTier, rng);
+          activeArea.mobs.push(scaled);
+          attachMobVisual(scaled);
+          spawnRing(scaled.x, scaled.y - 20, 100, 0xc97dff, 0.45);
+        }
+        cozyAudio.playPortalEnter();
+        spawnFloatingText(veyra.x, veyra.y - 135, '🪞 MIRROR SPLIT!', '#d9b5ff', true);
+        setStatus('🪞 Veyra split into 3! Strike the DIM-LANTERN real Archivist to shatter her mirrors!');
+      }
+
+      function shatterVeyraIllusions(veyra: MobEntity) {
+        let count = 0;
+        for (const m of activeArea.mobs) {
+          if (m.kind === 'veyra_illusion' && m.alive) {
+            m.alive = false;
+            count += 1;
+            spawnRing(m.x, m.y - 20, 75, 0xc97dff, 0.35);
+            const vis = mobVisuals.get(m.id);
+            mobVisuals.delete(m.id);
+            vis?.container.destroy({ children: true });
+            vis?.shadow.destroy();
+          }
+        }
+        if (count > 0) {
+          activeArea.mobs = activeArea.mobs.filter((m) => m.kind !== 'veyra_illusion');
+          veyra.dazed = true;
+          veyra.staggerTimer = VEYRA_ILLUSION_DAZE_SEC;
+          cozyAudio.playDefeatChime();
+          spawnFloatingText(veyra.x, veyra.y - 140, 'MIRRORS SHATTERED! DAZED!', '#ffe27a', true);
+          setStatus('💫 Found the real Archivist Veyra! Her mirrors shattered — burn her while Dazed!');
+        }
+      }
+
+      function onBellkeeperPhase(boss: MobEntity, phase: 2 | 3) {
+        boss.specialCooldown = Math.max(boss.specialCooldown, 2.4);
+        cozyAudio.playDistantBell();
+        heroState.screenShake = Math.max(heroState.screenShake, 14);
+        if (phase === 2) {
+          const pylons = createChimePylons({ x: boss.homeX - 40, y: boss.homeY }, boss.nativeLevel ?? boss.level);
+          for (const p of pylons) {
+            const scaled = scaleMobForWorldTier(p, rpg.level, rpg.worldTier, rng);
+            activeArea.mobs.push(scaled);
+            attachMobVisual(scaled);
+            spawnRing(scaled.x, scaled.y - 20, 96, 0x6ff5dd, 0.55);
+          }
+          spawnFloatingText(boss.x, boss.y - 165, '🔔 PHASE 2 · CHIME PYLONS!', '#6ff5dd', true);
+          setStatus('🔔 Phase 2: Shatter the 3 tethered Sunken Chime Pylons to break Bellkeeper’s 50% shield!');
+        } else {
+          triggerBellkeeperShockwave(boss.x, boss.y);
+          const wisps = createBellChimeWisps({ x: boss.x, y: boss.y }, boss.nativeLevel ?? boss.level);
+          for (const w of wisps) {
+            const scaled = scaleMobForWorldTier(w, rpg.level, rpg.worldTier, rng);
+            activeArea.mobs.push(scaled);
+            attachMobVisual(scaled);
+            spawnRing(scaled.x, scaled.y - 16, 70, 0xffe27a, 0.45);
+          }
+          const waveDmg = Math.round(computeBossDamage(boss, 38, rpg.worldTier) * getTierCfg().groundAttackMult);
+          shockwaves.push(...createBellTollWaves(boss.id, boss, rpg.worldTier, 2, waveDmg));
+          boss.overheatedTimer = 6.0;
+          spawnFloatingText(boss.x, boss.y - 165, '🔔 PHASE 3 · THE GREAT PEAL!', '#ffe27a', true);
+          setStatus('🔔 Phase 3: THE GREAT PEAL! Hop the double Toll Rings & burn his Overheated Core!');
+        }
+      }
+
       function applyDamageToMob(mob: MobEntity, rawAmount: number, isCrit: boolean, spellId?: SpellId, skipProc = false) {
         if (!mob.alive) return;
         const stats = getStats();
@@ -1722,12 +1896,50 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         const markMult = (mob.lanternMarkTimer ?? 0) > 0 ? 1.2 : 1.0;
         const rageMult = mob.enraged ? BADGER_RAGE.damageTakenMult : 1;
         const dazedMult = mob.dazed ? BEAR_DAZED_DAMAGE_MULT : 1;
+        const mossPlateMult =
+          mob.kind === 'clockwork_mosskeeper'
+            ? (mob.overheatedTimer ?? 0) > 0
+              ? MOSSKEEPER_OVERHEAT_MULT
+              : mob.plated !== false
+                ? MOSSKEEPER_PLATED_MULT
+                : 1
+            : 1;
+        const crabShellMult = (mob.shellTimer ?? 0) > 0 ? DREDGE_SHELL_DR_MULT : 1;
+        const hasLivePylons =
+          mob.kind === 'bellkeeper_sentinel' &&
+          activeArea.mobs.some((m) => m.kind === 'chime_pylon' && m.alive);
+        const bellPylonMult = hasLivePylons
+          ? BELLKEEPER_PYLON_DR_MULT
+          : mob.kind === 'bellkeeper_sentinel' && (mob.overheatedTimer ?? 0) > 0
+            ? BELLKEEPER_OVERHEAT_MULT
+            : 1;
         const grumbleMult =
           stats.passives.has('grumble_crush') &&
           (mob.dazed || (mob.staggerTimer ?? 0) > 0 || (mob.lanternMarkTimer ?? 0) > 0)
             ? 1.25
             : 1;
-        const amount = Math.max(1, Math.round(rawAmount * markMult * rageMult * dazedMult * grumbleMult));
+        const amberRuneMult =
+          stats.runes.has('amberfang') &&
+          (mob.dazed || (mob.overheatedTimer ?? 0) > 0 || (mob.lanternMarkTimer ?? 0) > 0)
+            ? 1.18
+            : 1;
+        const overdriveMult = overdriveTimer > 0 ? 1.15 : 1;
+        const amount = Math.max(
+          1,
+          Math.round(
+            rawAmount *
+              markMult *
+              rageMult *
+              dazedMult *
+              mossPlateMult *
+              crabShellMult *
+              bellPylonMult *
+              grumbleMult *
+              amberRuneMult *
+              overdriveMult *
+              devTuning.damageMult,
+          ),
+        );
         // Log hit into rolling Live DPS Meter
         const hitNow = gameMs();
         if (damageLog.length > 0 && hitNow - damageLog[damageLog.length - 1].timestampMs > 6000) {
@@ -1767,6 +1979,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
 
         let phaseChanged = false;
         let slimeBursts = false;
+        let veyraSplitsNow = false;
+        let bellEnteredPhase: 2 | 3 | null = null;
         if (mob.kind === 'marcus_rattlesnake') {
           const before = mob.bossPhase ?? 1;
           const hit = applyMarcusHit(mob.hp, mob.maxHp, before, amount);
@@ -1777,6 +1991,19 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
           const hit = applySlimeHit(mob.hp, mob.maxHp, mob.splits ?? 0, amount);
           mob.hp = hit.hp;
           slimeBursts = hit.splits;
+        } else if (mob.kind === 'archivist_veyra') {
+          if (activeArea.mobs.some((m) => m.kind === 'veyra_illusion' && m.alive)) {
+            shatterVeyraIllusions(mob);
+          }
+          const hit = applyVeyraHit(mob.hp, mob.maxHp, mob.veyraSplits ?? 0, amount);
+          mob.hp = hit.hp;
+          veyraSplitsNow = hit.triggersSplit;
+        } else if (mob.kind === 'bellkeeper_sentinel') {
+          const before = mob.bossPhase ?? 1;
+          const hit = applyBellkeeperHit(mob.hp, mob.maxHp, before, amount);
+          mob.hp = hit.hp;
+          mob.bossPhase = hit.nextPhase;
+          bellEnteredPhase = hit.enteredPhase;
         } else {
           mob.hp = Math.max(0, mob.hp - amount);
         }
@@ -1800,6 +2027,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
 
         if (phaseChanged) onMarcusPhase(mob);
         if (slimeBursts) splitSlime(mob);
+        if (veyraSplitsNow) triggerVeyraSplit(mob);
+        if (bellEnteredPhase) onBellkeeperPhase(mob, bellEnteredPhase);
         if (isCrit) heroState.screenShake = Math.max(heroState.screenShake, 4.5);
 
         const dx = mob.x - heroState.x;
@@ -1838,14 +2067,61 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
               }
             }
           }
+          if (isCrit && stats.runes.has('bellstrike')) {
+            spawnRing(mob.x, mob.y - 20, 120, 0xffe27a, 0.35);
+            const chimeDmg = Math.max(5, Math.round(amount * 0.22));
+            for (const other of activeArea.mobs) {
+              if (other.alive && isMobActiveForTea(other) && other.id !== mob.id && distance(mob, other) <= 120) {
+                applyDamageToMob(other, chimeDmg, false, undefined, true);
+              }
+            }
+          }
+          if (isCrit && stats.passives.has('clockwork_overdrive')) {
+            overdriveTimer = 4.0;
+          }
+          if (stats.passives.has('veyra_mirror') && rng() < 0.25) {
+            const mirrorDmg = Math.max(6, Math.round(amount * 0.38));
+            spawnRing(mob.x, mob.y - 24, 56, 0x9b8cff, 0.28);
+            applyDamageToMob(mob, mirrorDmg, false, undefined, true);
+          }
+          if (isCrit && stats.passives.has('bellkeeper_toll')) {
+            spawnRing(mob.x, mob.y - 20, 145, 0x6ff5dd, 0.4);
+            const tollDmg = Math.max(8, Math.round(amount * 0.32));
+            for (const other of activeArea.mobs) {
+              if (other.alive && isMobActiveForTea(other) && other.id !== mob.id && distance(mob, other) <= 145) {
+                applyDamageToMob(other, tollDmg, false, undefined, true);
+              }
+            }
+          }
         }
 
         // Pieces of a boss, not foes of their own: no XP, loot or kill credit
-        if (mob.kind === 'slimeling') {
+        if (mob.kind === 'slimeling' || mob.kind === 'veyra_illusion' || mob.kind === 'chime_pylon' || mob.kind === 'chime_wisp') {
           if (mob.hp > 0) return;
-          spawnRing(mob.x, mob.y - 10, 40, 0x9cf7d2, 0.3);
-          cozyAudio.playSquelch(1.7);
-          removeSlimeling(mob);
+          spawnRing(mob.x, mob.y - 10, mob.kind === 'chime_pylon' ? 75 : 44, mob.kind === 'veyra_illusion' ? 0xc97dff : 0x9cf7d2, 0.34);
+          if (mob.kind === 'slimeling') {
+            cozyAudio.playSquelch(1.7);
+            removeSlimeling(mob);
+            return;
+          }
+          cozyAudio.playDefeatChime();
+          mob.alive = false;
+          const vis = mobVisuals.get(mob.id);
+          mobVisuals.delete(mob.id);
+          vis?.container.destroy({ children: true });
+          vis?.shadow.destroy();
+          activeArea.mobs = activeArea.mobs.filter((m) => m !== mob);
+          if (mob.kind === 'chime_pylon') {
+            const left = activeArea.mobs.filter((m) => m.kind === 'chime_pylon' && m.alive).length;
+            setStatus(
+              left > 0
+                ? `🔔 Chime Pylon shattered! (${left} remaining)`
+                : '💥 All 3 Chime Pylons shattered! Bellkeeper Sentinel’s shield is DOWN!',
+            );
+          }
+          if (heroState.selectedMobId === mob.id) {
+            heroState.selectedMobId = selectNextTabTarget(heroState, activeArea.mobs.filter(isTargetable), null);
+          }
           return;
         }
 
@@ -1864,9 +2140,31 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
           const seal = getSeal();
           if (seal && (mob.tier === 'normal' || mob.id === seal.guardianId) && getSealProgress(seal, activeArea.mobs).open) {
             if (interiorVisuals?.seal?.container.visible) {
-              spawnRing(seal.x, INTERIOR_AREAS[currentArea as Exclude<AreaId, 'overworld'>].height * 0.5, 150, 0xffd56b, 0.7);
+              const areaSpec = ALL_INTERIOR_SPECS[currentArea as Exclude<AreaId, 'overworld' | 'act2_overworld'>];
+              spawnRing(seal.x, areaSpec.height * 0.5, 150, 0xffd56b, 0.7);
               cozyAudio.playGateUnseal();
               setStatus(`🔓 The ${seal.label} withers. The way to the dungeon boss is open!`);
+            }
+          }
+
+          if (stats.passives.has('dredge_shell')) {
+            spawnRing(mob.x, mob.y - 18, 125, 0xffd56b, 0.38);
+            const burstDmg = Math.round(28 + stats.power * 1.1);
+            for (const other of activeArea.mobs) {
+              if (other.alive && isMobActiveForTea(other) && other.id !== mob.id && distance(mob, other) <= 125) {
+                applyDamageToMob(other, burstDmg, false, undefined, true);
+              }
+            }
+          }
+
+          // Act 2 Sunken Brass & Rune drops!
+          const inAct2 = isAct2Area(currentArea);
+          if (inAct2) {
+            const brassGain = mob.tier === 'actboss' ? 25 : mob.tier === 'miniboss' ? 5 : 1;
+            rpg.sunkenBrass += brassGain;
+            spawnFloatingText(mob.x, mob.y - 102, `+${brassGain} ⚙️ Brass`, '#ffe27a', mob.tier !== 'normal');
+            if (mob.tier === 'actboss' || (mob.tier === 'miniboss' && rng() < 0.75) || (mob.tier === 'normal' && rng() < 0.08)) {
+              grantRandomRune(mob.tier === 'actboss' ? 'Bellkeeper Rune' : 'Rune Drop');
             }
           }
 
@@ -1895,31 +2193,102 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
           const baseXp = mob.tier === 'actboss' ? 165 : mob.isElite ? 68 : mob.level * 18 + 10;
           grantXp(Math.round(baseXp * xpBonusMult));
 
-          if (mob.tier === 'actboss') {
+          if (mob.kind === 'marcus_rattlesnake') {
             rpg.act1Completed = true;
             setStatus('🐍 Victory! Marcus De Rattlesnake silenced — Act 1 Complete & Act 2 Unlocked!');
             rpg.hearthDust += 55;
+          } else if (mob.kind === 'bellkeeper_sentinel') {
+            rpg.act2Completed = true;
+            rpg.hearthDust += 100;
+            cozyAudio.playDistantBell();
+            triggerBellkeeperShockwave(mob.x, mob.y);
+            // Clean up any lingering pylons/wisps
+            for (const extra of activeArea.mobs.filter((m) => m.kind === 'chime_pylon' || m.kind === 'chime_wisp')) {
+              extra.alive = false;
+              const vis = mobVisuals.get(extra.id);
+              mobVisuals.delete(extra.id);
+              vis?.container.destroy({ children: true });
+              vis?.shadow.destroy();
+            }
+            activeArea.mobs = activeArea.mobs.filter((m) => m.kind !== 'chime_pylon' && m.kind !== 'chime_wisp');
+            setStatus('🔔 Victory! Bellkeeper Sentinel silenced — Act 2: Sunken Lantern Ruins Complete!');
           }
 
           if (mob.kind === 'elder_bramble_slime') puddles = puddles.map((p) => ({ ...p, lifeSec: Math.min(p.lifeSec, p.ageSec + 0.6) }));
           if (mob.kind === 'grumble_bear') setStatus('🐻 Old Grumblepaw has had enough. Back to bed!');
           if (mob.kind === 'honey_badger_kit') onBadgerKitBeaten();
           if (mob.kind === 'honey_badger') scatterFoes('honey_badger_kit');
+          if (mob.kind === 'archivist_veyra') shatterVeyraIllusions(mob);
 
-          // Both shards claimed and enough foes defeated -> unseal Serpent Gate!
+          // Gate Unseal Checks (Act 1 Serpent Gate / Act 2 Belfry Gate)
           const postQuest = getQuestState();
-          if (postQuest.gateReady && !postQuest.gateUnsealed && !gateReadyNotified) {
-            gateReadyNotified = true;
-            cozyAudio.playGateUnseal();
-            setStatus('✨ You have earned passage. Open the Serpent Gate in the east!');
+          if (activeAct === 1) {
+            if (postQuest.gateReady && !postQuest.gateUnsealed && !gateReadyNotified) {
+              gateReadyNotified = true;
+              cozyAudio.playGateUnseal();
+              setStatus('✨ You have earned passage. Open the Serpent Gate in the east!');
+            }
+            if (postQuest.gateUnsealed && !gateUnsealNotified) {
+              gateUnsealNotified = true;
+              rpg.hearthDust += 25;
+              cozyAudio.playGateUnseal();
+              spawnRing(heroState.x, heroState.y, 145, 0xffd56b, 0.7);
+              spawnFloatingText(heroState.x, heroState.y - 115, '🔓 Serpent Gate Unsealed! +25 Dust', '#ffe27a', true);
+              setStatus('🔓 The Serpent Gate opens, and the cubs scurry home! Marcus’s Sunken Sanctum awaits in the east of Misty Pinewood.');
+            }
+          } else if (postQuest.gateUnsealed && !act2GateUnsealNotified) {
+            act2GateUnsealNotified = true;
+            rpg.hearthDust += 35;
+            rpg.sunkenBrass += 8;
+            cozyAudio.playDistantBell();
+            spawnRing(heroState.x, heroState.y, 160, 0x6ff5dd, 0.75);
+            spawnFloatingText(heroState.x, heroState.y - 115, '🔔 Belfry Gate Unsealed! +35 Dust · +8 Brass', '#6ff5dd', true);
+            setStatus('🔔 All 3 Bell Seals resonate! The Sunken Belfry Gate in the east is now open!');
           }
-          if (postQuest.gateUnsealed && !gateUnsealNotified) {
-            gateUnsealNotified = true;
-            rpg.hearthDust += 25;
-            cozyAudio.playGateUnseal();
-            spawnRing(heroState.x, heroState.y, 145, 0xffd56b, 0.7);
-            spawnFloatingText(heroState.x, heroState.y - 115, '🔓 Serpent Gate Unsealed! +25 Dust', '#ffe27a', true);
-            setStatus('🔓 The Serpent Gate opens, and the cubs scurry home! Marcus’s Sunken Sanctum awaits in the east of Misty Pinewood.');
+
+          // Advance 3-Bell Resonance Shrine in Act 2 Overworld
+          if (currentArea === 'act2_overworld' && (act2ShrineState === 'wave1' || act2ShrineState === 'wave2') && act2ShrineWaveMobIds.includes(mob.id)) {
+            const remaining = act2ShrineWaveMobIds.filter((id) => activeArea.mobs.find((m) => m.id === id)?.alive);
+            if (remaining.length === 0) {
+              if (act2ShrineState === 'wave1') {
+                act2ShrineState = 'wave2';
+                const w2 = createAct2BellShrineWave(2).map((wm) =>
+                  scaleMobForWorldTier(wm, rpg.level, rpg.worldTier, rng),
+                );
+                act2ShrineWaveMobIds = w2.map((m) => m.id);
+                for (const wm of w2) {
+                  activeArea.mobs.push(wm);
+                  attachMobVisual(wm);
+                  spawnRing(wm.x, wm.y, 48, 0x6ff5dd, 0.35);
+                }
+                cozyAudio.playDistantBell();
+                setStatus('🔔 3-Bell Resonance Shrine Wave 2 / 2 incoming!');
+              } else {
+                act2ShrineState = 'done';
+                act2ShrineWaveMobIds = [];
+                rpg.hearthDust += 25;
+                rpg.sunkenBrass += 6;
+                grantRandomRune('Shrine Rune');
+                cozyAudio.playChestOpen();
+                spawnRing(BELL_SHRINE_POS.x, BELL_SHRINE_POS.y, 130, 0x6ff5dd, 0.65);
+                spawnFloatingText(BELL_SHRINE_POS.x, BELL_SHRINE_POS.y - 60, '🔔 3-BELL SHRINE CLEARED! +25 Dust · +6 Brass', '#6ff5dd', true);
+                for (let k = 0; k < 2; k++) {
+                  const loot = generateSmartLootItem({
+                    itemLevel: Math.max(15, rpg.level + 1),
+                    classId: rpg.classId,
+                    tier: 'miniboss',
+                    actNumber: 2,
+                    magicFind: getStats().magicFind + 0.22,
+                    epicChanceMult: tierCfg.epicChanceMult,
+                    rng,
+                    idSeed: `bell-shrine-${Date.now()}-${lootSeq++}`,
+                    sourceLabel: '3-Bell Resonance Shrine Fountain',
+                  });
+                  spawnGroundLoot(loot, BELL_SHRINE_POS.x + (k === 0 ? -36 : 36), BELL_SHRINE_POS.y + 30);
+                }
+                setStatus('🔔 3-Bell Resonance Shrine conquered — Rune + Rare/Epic Loot Fountain dropped!');
+              }
+            }
           }
 
           // Advance Lantern Brazier Wave Shrine in Overworld
@@ -1964,7 +2333,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
             }
           }
 
-          // Smart-Loot Drop Roll (Marcus drops 2 guaranteed items!)
+          // Smart-Loot Drop Roll (Act Bosses drop 2 guaranteed items!)
           const dropCount = mob.tier === 'actboss' ? 2 : 1;
           for (let d = 0; d < dropCount; d++) {
             if (shouldMobDropLoot(mob.tier, stats.magicFind, rng)) {
@@ -1973,16 +2342,17 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
                 classId: rpg.classId,
                 tier: mob.tier,
                 bossKind: mob.kind,
+                actNumber: inAct2 ? 2 : 1,
                 magicFind: stats.magicFind,
                 epicChanceMult: tierCfg.epicChanceMult,
                 rng,
                 idSeed: `${Date.now()}-${lootSeq++}`,
                 sourceLabel:
                   mob.tier === 'actboss'
-                    ? `☠ ${mob.name} (Act 1 Boss)`
+                    ? `☠ ${mob.name} (Act ${inAct2 ? 2 : 1} Boss)`
                     : mob.isElite
-                      ? `★ ${mob.name} (Act 1 Mini-Boss)`
-                      : `${mob.name} · Act 1`,
+                      ? `★ ${mob.name} (Act ${inAct2 ? 2 : 1} Mini-Boss)`
+                      : `${mob.name} · Act ${inAct2 ? 2 : 1}`,
               });
               spawnGroundLoot(dropped, mob.x, mob.y);
             }
@@ -2013,6 +2383,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         heroState.flaskCharges -= 1;
         const heal = Math.max(18, Math.round(stats.maxHp * 0.35));
         heroState.hp = Math.min(stats.maxHp, heroState.hp + heal);
+        if (stats.runes.has('mossguard')) {
+          heroState.ironbarkWardTimer = Math.max(heroState.ironbarkWardTimer, 3.5);
+          spawnFloatingText(heroState.x, heroState.y - 126, '🛡️ Mossguard Ward (-30% dmg)', '#85f2a6', false);
+        }
         if (heroState.poisonDebuff) {
           if (heroState.poisonDebuff.stacks > 1) {
             heroState.poisonDebuff = { ...heroState.poisonDebuff, stacks: heroState.poisonDebuff.stacks - 1 };
@@ -2048,6 +2422,77 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
             };
           }
         }
+        if (currentArea === 'act2_overworld') {
+          const candidates: Array<{ dist: number; prompt: NonNullable<HeroHudSnapshot['interactPrompt']> }> = [];
+          const dOrin = distance(heroState, ORIN_NPC_POS);
+          if (dOrin < 120) {
+            candidates.push({
+              dist: dOrin,
+              prompt: {
+                keyLabel: 'E',
+                title: 'Tinker-Smith Orin',
+                subtitle: 'Hearth-Forging (+0→+5) & Hearth Runes',
+                kind: 'orin',
+              },
+            });
+          }
+          const dRowan = distance(heroState, ACT2_ROWAN_POS);
+          if (dRowan < 120) {
+            candidates.push({
+              dist: dRowan,
+              prompt: {
+                keyLabel: 'E',
+                title: 'Kettle-Keeper Rowan',
+                subtitle: 'Mystery Relic Gamble & World Tiers',
+                kind: 'rowan',
+              },
+            });
+          }
+          const dStash = distance(heroState, ACT2_STASH_POS);
+          if (dStash < 120) {
+            candidates.push({
+              dist: dStash,
+              prompt: {
+                keyLabel: 'E',
+                title: 'Campfire Vault (Stash)',
+                subtitle: `Store & withdraw gear (${rpg.stash.length}/${STASH_MAX})`,
+                kind: 'stash',
+              },
+            });
+          }
+          const dSkiff = distance(heroState, ACT2_SKIFF_POS);
+          if (dSkiff < 125) {
+            candidates.push({
+              dist: dSkiff,
+              prompt: {
+                keyLabel: 'E',
+                title: 'Lantern Skiff → Act 1',
+                subtitle: 'Sail back to Misty Pinewood',
+                kind: 'skiff',
+              },
+            });
+          }
+          for (const fg of ACT2_FLOODGATES) {
+            if (openedFloodgates.has(fg.id)) continue;
+            const dFg = distance(heroState, fg);
+            if (dFg < 125) {
+              candidates.push({
+                dist: dFg,
+                prompt: {
+                  keyLabel: 'E',
+                  title: fg.label,
+                  subtitle: `Crank Floodgate (${openedFloodgates.size}/2 drained)`,
+                  kind: 'floodgate',
+                  portalId: fg.id,
+                },
+              });
+            }
+          }
+          if (candidates.length > 0) {
+            candidates.sort((a, b) => a.dist - b.dist);
+            return candidates[0].prompt;
+          }
+        }
         if (currentArea === 'overworld' && distance(heroState, { x: SERPENT_GATE_X, y: SERPENT_GATE_Y }) < 130) {
           const quest = getQuestState();
           if (!quest.gateUnsealed) {
@@ -2073,11 +2518,18 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
           }
         }
         if (bestPortal) {
+          const vaultLocked = bestPortal.id === 'portal-to-vault' && openedFloodgates.size < 2;
           const locked = Boolean(bestPortal.requiresGateUnsealed && !getQuestState().gateUnsealed);
           return {
             keyLabel: 'E',
             title: bestPortal.label,
-            subtitle: locked ? `🔒 Sealed: ${describeGateNeeds(getQuestState())}` : bestPortal.subtitle,
+            subtitle: vaultLocked
+              ? `🔒 Flooded: Crank both Floodgates (${openedFloodgates.size}/2)`
+              : locked
+                ? activeAct === 2
+                  ? `🔒 Sealed: Claim 3 Bell Seals (${getQuestState().miniBossesSlain}/3)`
+                  : `🔒 Sealed: ${describeGateNeeds(getQuestState())}`
+                : bestPortal.subtitle,
             kind: 'portal',
             portalId: bestPortal.id,
           };
@@ -2092,8 +2544,20 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
           toggleDrawerRef.current('rowan');
           return;
         }
+        if (prompt.kind === 'orin') {
+          toggleDrawerRef.current('orin');
+          return;
+        }
         if (prompt.kind === 'stash') {
           toggleDrawerRef.current('stash');
+          return;
+        }
+        if (prompt.kind === 'skiff') {
+          travelToAct(1);
+          return;
+        }
+        if (prompt.kind === 'floodgate' && prompt.portalId) {
+          toggleFloodgate(prompt.portalId);
           return;
         }
         if (prompt.kind === 'gate') {
@@ -2240,8 +2704,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
           const beamG = new Graphics();
           beamG.moveTo(startX, startY).lineTo(endX, endY).stroke({ color: 0x5cf2d6, width: beamWidth, cap: 'round', alpha: 0.35 });
           beamG.moveTo(startX, startY).lineTo(endX, endY).stroke({ color: 0xfff3ad, width: m5 === 'b' ? 9 : 6, cap: 'round', alpha: 0.95 });
-          vfxLayer.addChild(beamG);
-          beams.push({ graphic: beamG, age: 0, duration: 0.34 });
+          vfx.addBeam(beamG, 0.34);
           cozyAudio.playSpell(spellId, true);
 
           const dmgMult = m5 === 'b' ? 1.3 : 1.0;
@@ -2378,6 +2841,28 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
           cozyAudio.playSpell(spellId, roll.isCrit);
         }
 
+        // Act 2 Rune & Chase Epic on-cast procs
+        if (spell.hotkey === '5' && stats.runes.has('cinderheart')) {
+          const patchG = new Graphics();
+          hazardLayer.addChild(patchG);
+          groundHazards.push({
+            graphic: patchG,
+            x: heroState.x,
+            y: heroState.y,
+            radius: 115,
+            remainingSec: 3.0,
+            tickAccum: 0.4,
+            tickDamage: Math.max(10, Math.round(stats.power * 0.65)),
+          });
+        }
+        if (stats.passives.has('chimebell_echo')) {
+          for (const id of Object.keys(heroState.cooldowns) as SpellId[]) {
+            if (id !== spellId && (heroState.cooldowns[id] ?? 0) > 0) {
+              heroState.cooldowns[id] = Math.max(0, (heroState.cooldowns[id] ?? 0) - 0.6);
+            }
+          }
+        }
+
         pushHud();
       }
 
@@ -2399,48 +2884,63 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
           m.rattlingTimer = 0;
           m.charge = undefined;
         }
-        if (currentArea !== 'overworld') {
-          enterArea('overworld', CAMPFIRE_POS.x + 84, CAMPFIRE_POS.y + 18, { silent: true });
+        const homeArea: AreaId = activeAct === 2 ? 'act2_overworld' : 'overworld';
+        const homePos = activeAct === 2 ? DRY_PIER_POS : CAMPFIRE_POS;
+        if (currentArea !== homeArea) {
+          enterArea(homeArea, homePos.x + 84, homePos.y + 18, { silent: true });
         } else {
-          heroState.x = CAMPFIRE_POS.x + 84;
-          heroState.y = CAMPFIRE_POS.y + 18;
+          heroState.x = homePos.x + 84;
+          heroState.y = homePos.y + 18;
           heroState.moveTarget = null;
           moveMarker.visible = false;
         }
         spawnRing(heroState.x, heroState.y - 18, 95, 0xffe082, 0.55);
         cozyAudio.playHearthstone();
-        setStatus('Returned to Campfire Sanctuary · Hearth Flask refilled (3/3).');
+        setStatus(
+          activeAct === 2
+            ? 'Returned to The Dry Pier · Hearth Flask refilled (3/3).'
+            : 'Returned to Campfire Sanctuary · Hearth Flask refilled (3/3).',
+        );
         pushHud();
       }
 
       function teleportWaystone() {
-        if (!waystoneLit) return;
+        const isLit = activeAct === 2 ? act2WaystoneLit : waystoneLit;
+        if (!isLit) return;
         cozyAudio.stopMarcusRattle();
-        if (currentArea !== 'overworld') {
-          enterArea('overworld', WAYSTONE_POS.x, WAYSTONE_POS.y + 52, { silent: true });
+        const overworldArea: AreaId = activeAct === 2 ? 'act2_overworld' : 'overworld';
+        const wsPos = activeAct === 2 ? ACT2_WAYSTONE_POS : WAYSTONE_POS;
+        if (currentArea !== overworldArea) {
+          enterArea(overworldArea, wsPos.x, wsPos.y + 52, { silent: true });
         } else {
-          heroState.x = WAYSTONE_POS.x;
-          heroState.y = WAYSTONE_POS.y + 52;
+          heroState.x = wsPos.x;
+          heroState.y = wsPos.y + 52;
           heroState.moveTarget = null;
           moveMarker.visible = false;
         }
         spawnRing(heroState.x, heroState.y - 18, 95, 0x6ff5dd, 0.55);
         cozyAudio.playWaystoneLight();
-        setStatus('Fast-traveled to Outskirts Waystone.');
+        setStatus(activeAct === 2 ? 'Fast-traveled to Drowned Causeway Waystone.' : 'Fast-traveled to Outskirts Waystone.');
         pushHud();
       }
 
       function resetRun(reason?: string) {
         cozyAudio.stopMarcusRattle();
         runClearRewarded = false;
+        act2RunClearRewarded = false;
         shrineState = 'idle';
         shrineWaveMobIds = [];
+        act2ShrineState = 'idle';
+        act2ShrineWaveMobIds = [];
+        openedFloodgates.clear();
         gateUnsealNotified = false;
+        act2GateUnsealNotified = rpg.act2Completed;
         gateReadyNotified = false;
         finale = null;
         marcusJustFell = false;
 
         for (const lan of roadLanterns) lan.lit = lan.id === 'lan-1';
+        for (const lan of act2RoadLanterns) lan.lit = lan.id === 'a2-lan-1';
         runSeed = createRunSeed();
         runHeroLevel = rpg.level;
         areas = createAllAreaStates(runHeroLevel, rpg.worldTier, createRng(runSeed));
@@ -2450,9 +2950,11 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         heroState.flaskKillsTowardNext = 0;
         heroState.poisonDebuff = null;
 
-        enterArea('overworld', CAMPFIRE_POS.x + 88, CAMPFIRE_POS.y + 18, { silent: true });
+        const homeArea: AreaId = activeAct === 2 ? 'act2_overworld' : 'overworld';
+        const homePos = activeAct === 2 ? DRY_PIER_POS : CAMPFIRE_POS;
+        enterArea(homeArea, homePos.x + 88, homePos.y + 18, { silent: true });
         heroState.areaBanner = {
-          title: `Act 1 · ${WORLD_TIERS[rpg.worldTier].badge} Expedition`,
+          title: `Act ${activeAct} · ${WORLD_TIERS[rpg.worldTier].badge} Expedition`,
           subtitle: WORLD_TIERS[rpg.worldTier].description,
           timestamp: gameMs(),
         };
@@ -2460,7 +2962,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         cozyAudio.playHearthstone();
         setStatus(
           reason ??
-            `Fresh ${WORLD_TIERS[rpg.worldTier].label} Act 1 Expedition started! Overworld & all 3 Dungeons reset.`,
+            `Fresh ${WORLD_TIERS[rpg.worldTier].label} Act ${activeAct} Expedition started! Overworld & all Dungeons reset.`,
         );
         persist();
         pushHud();
@@ -2708,6 +3210,50 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
           persist();
           pushHud();
         },
+        forgeSlot: (slot) => {
+          const item = rpg.equipped[slot];
+          if (!canForgeItem(item, rpg.hearthDust, rpg.sunkenBrass) || !item) {
+            const cost = getForgeCost(item?.forgeRank ?? 0);
+            setStatus(`Need ✨ ${cost.dust} Dust & ⚙️ ${cost.brass} Sunken Brass to Hearth-Forge ${slot}.`);
+            pushHud();
+            return;
+          }
+          const cost = getForgeCost(item.forgeRank ?? 0);
+          rpg.hearthDust -= cost.dust;
+          rpg.sunkenBrass -= cost.brass;
+          const result = applyHearthForge(item, rng);
+          rpg.equipped = { ...rpg.equipped, [slot]: result.item };
+          heroState.hp = Math.min(getStats().maxHp, heroState.hp + 12);
+          cozyAudio.playEnchant();
+          spawnRing(heroState.x, heroState.y - 20, result.masterworkTriggered ? 120 : 88, result.masterworkTriggered ? 0xffe27a : 0x6ff5dd, 0.55);
+          if (result.masterworkTriggered) {
+            cozyAudio.playLevelUp();
+            spawnFloatingText(heroState.x, heroState.y - 115, `★ MASTERWORK +${result.item.forgeRank}! (${result.masterworkText})`, '#ffe27a', true);
+            setStatus(`⚒️ MASTERWORK CRIT! ${result.item.name} → +${result.item.forgeRank} & bonus ${result.masterworkText}!`);
+          } else {
+            spawnFloatingText(heroState.x, heroState.y - 105, `⚒️ Forged +${result.item.forgeRank}!`, '#6ff5dd', true);
+            setStatus(`⚒️ Hearth-Forged ${result.item.name} to +${result.item.forgeRank} (+${(result.item.forgeRank ?? 0) * 8}% stats)!`);
+          }
+          persist();
+          pushHud();
+        },
+        socketRune: (slot, runeId) => {
+          const item = rpg.equipped[slot];
+          if (!item || !isSocketableSlot(slot)) return;
+          if ((rpg.runesOwned[runeId] ?? 0) <= 0) {
+            setStatus(`No ${HEARTH_RUNE_MAP[runeId].name} in your Rune Pouch yet.`);
+            pushHud();
+            return;
+          }
+          const updated = socketRuneOnItem(item, runeId);
+          rpg.equipped = { ...rpg.equipped, [slot]: updated };
+          cozyAudio.playEnchant();
+          spawnRing(heroState.x, heroState.y - 20, 88, 0xc97dff, 0.5);
+          setStatus(`Socketed ${HEARTH_RUNE_MAP[runeId].icon} ${HEARTH_RUNE_MAP[runeId].name} into ${item.name}!`);
+          persist();
+          pushHud();
+        },
+        travelToAct,
         allocateTalent: (talentId) => {
           const next = allocateTalentPoint(talentId, rpg.level, rpg.talents);
           if (next === rpg.talents) return;
@@ -2749,6 +3295,48 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         skipFinale: () => finale && setFinale(skipFinaleToCard(finale)),
       };
 
+      const devConsole = createDevConsoleController({
+        state: devTuning,
+        grantDust: (amount) => {
+          rpg.hearthDust += amount;
+          persist();
+          pushHud();
+        },
+        grantBrass: (amount) => {
+          rpg.sunkenBrass += amount;
+          persist();
+          pushHud();
+        },
+        grantRune: () => {
+          grantRandomRune('Dev Rune');
+          persist();
+          pushHud();
+        },
+        levelUp: () => {
+          grantXp(xpForLevel(rpg.level));
+          persist();
+          pushHud();
+        },
+        refillFlask: () => {
+          heroState.flaskCharges = FLASK_MAX_CHARGES;
+          heroState.flaskKillsTowardNext = 0;
+          pushHud();
+        },
+        teleportArea: (area) => {
+          if (area === 'overworld') enterArea('overworld', CAMPFIRE_POS.x + 88, CAMPFIRE_POS.y + 18);
+          else if (area === 'act2_overworld') enterArea('act2_overworld', DRY_PIER_POS.x + 88, DRY_PIER_POS.y + 18);
+          else if (area in ALL_INTERIOR_SPECS) {
+            const spec = ALL_INTERIOR_SPECS[area as Exclude<AreaId, 'overworld' | 'act2_overworld'>];
+            enterArea(spec.id, spec.spawnPos.x, spec.spawnPos.y);
+          }
+        },
+        resetDps: () => {
+          damageLog = [];
+          pushHud();
+        },
+      });
+      cleanupListeners.push(() => devConsole.dispose());
+
       // Input handlers
       const pressedKeys = new Set<string>();
 
@@ -2761,6 +3349,11 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
           if (e.repeat) return;
           if (isSkip) bridgeRef.current?.skipFinale();
           else bridgeRef.current?.continueFinale();
+          return;
+        }
+        if (e.key === 'F9') {
+          e.preventDefault();
+          devConsole.toggle();
           return;
         }
         if (e.key === 'Escape') {
@@ -2786,6 +3379,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         }
         if (lower === 'r') {
           toggleDrawerRef.current('rowan');
+          return;
+        }
+        if (lower === 'o') {
+          toggleDrawerRef.current('orin');
           return;
         }
         if (lower === 'v') {
@@ -2890,10 +3487,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
       let hudSyncAccum = 0;
       function pushHud() {
         const stats = getStats();
-        const allRunMobs = getAllRunMobs(areas).filter(countsForRun);
+        const allRunMobs = getActRunMobs(areas, activeAct).filter(countsForRun);
         const areaActiveMobs = activeArea.mobs.filter(isMobActiveForTea);
         const slain = allRunMobs.filter((m) => !m.alive).length;
-        const marcus = allRunMobs.find((m) => m.kind === 'marcus_rattlesnake');
+        const actBoss = allRunMobs.find((m) => m.kind === (activeAct === 2 ? 'bellkeeper_sentinel' : 'marcus_rattlesnake'));
         const targetMob = areaActiveMobs.find((m) => m.id === heroState.selectedMobId && m.alive) ?? null;
         const now = gameMs();
         const dpsMeter = computeDpsMeterSnapshot(damageLog, now, 6000);
@@ -2930,9 +3527,18 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
                 ? '🔥 FURIOUS: faster, but takes more damage'
                 : bossCandidate.scattered
                   ? '💧 SPLIT: pop the slimelings before they reach him'
-                : bossCandidate.dazed
-                  ? '💫 DAZED: takes 50% more damage!'
-                : bossCandidate.affix ?? `Lv ${bossCandidate.level} Boss`,
+                  : (bossCandidate.overheatedTimer ?? 0) > 0
+                    ? '🔥 OVERHEATED: takes bonus burn damage!'
+                    : (bossCandidate.shellTimer ?? 0) > 0
+                      ? '🛡️ JEWELED SHELL: -65% damage taken!'
+                      : bossCandidate.kind === 'clockwork_mosskeeper' && bossCandidate.plated !== false
+                        ? '⚙️ PLATED (-40% dmg): lure onto a Steam Valve!'
+                        : bossCandidate.kind === 'bellkeeper_sentinel' &&
+                            areaActiveMobs.some((m) => m.kind === 'chime_pylon' && m.alive)
+                          ? '🔔 PYLON SHIELD (-50% dmg): shatter the Chime Pylons!'
+                          : bossCandidate.dazed
+                            ? '💫 DAZED: takes 50% more damage!'
+                            : bossCandidate.affix ?? `Lv ${bossCandidate.level} Boss`,
               hp: Math.ceil(bossCandidate.hp),
               maxHp: bossCandidate.maxHp,
               phase: bossCandidate.bossPhase ?? 1,
@@ -2959,7 +3565,20 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
                   ? [{ x: BRAZIER_SHRINE_POS.x, y: BRAZIER_SHRINE_POS.y, kind: 'shrine' as const }]
                   : []),
               ]
-            : []),
+            : currentArea === 'act2_overworld'
+              ? [
+                  { x: DRY_PIER_POS.x, y: DRY_PIER_POS.y, kind: 'campfire' as const },
+                  { x: ACT2_WAYSTONE_POS.x, y: ACT2_WAYSTONE_POS.y, kind: 'waystone' as const },
+                  ...(act2ShrineState !== 'done'
+                    ? [{ x: BELL_SHRINE_POS.x, y: BELL_SHRINE_POS.y, kind: 'shrine' as const }]
+                    : []),
+                  ...ACT2_FLOODGATES.filter((fg) => !openedFloodgates.has(fg.id)).map((fg) => ({
+                    x: fg.x,
+                    y: fg.y,
+                    kind: 'shrine' as const,
+                  })),
+                ]
+              : []),
           ...activeArea.portals.map((p) => ({ x: p.x, y: p.y, kind: 'portal' as const })),
           ...activeArea.herbs.filter((h) => h.available).map((h) => ({ x: h.x, y: h.y, kind: 'herb' as const })),
           ...activeArea.chests.filter((c) => !c.opened).map((c) => ({ x: c.x, y: c.y, kind: 'chest' as const })),
@@ -2974,17 +3593,29 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
           { x: heroState.x, y: heroState.y, kind: 'hero' },
         ];
 
+        const areaName =
+          currentArea === 'overworld'
+            ? 'Misty Pinewood'
+            : currentArea === 'act2_overworld'
+              ? 'Sunken Lantern Ruins'
+              : ALL_INTERIOR_SPECS[currentArea].name;
+
         hudCallbackRef.current({
           name: CLASSES[rpg.classId].name,
           classId: rpg.classId,
           worldTier: rpg.worldTier,
           currentArea,
-          areaName: currentArea === 'overworld' ? 'Misty Pinewood' : INTERIOR_AREAS[currentArea].name,
+          areaName,
           areaWidth: dims.width,
           areaHeight: dims.height,
-          actNumber: 1,
-          actName: 'Misty Pinewood',
-          subZoneName: currentArea === 'overworld' ? getSubZoneName(heroState) : INTERIOR_AREAS[currentArea].name,
+          actNumber: activeAct,
+          actName: activeAct === 2 ? 'Sunken Lantern Ruins' : 'Misty Pinewood',
+          subZoneName:
+            currentArea === 'overworld'
+              ? getSubZoneName(heroState)
+              : currentArea === 'act2_overworld'
+                ? getAct2SubZoneName(heroState)
+                : ALL_INTERIOR_SPECS[currentArea].name,
           activeTea: rpg.activeTea,
           level: rpg.level,
           xp: rpg.xp,
@@ -2995,6 +3626,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
           flaskMaxCharges: FLASK_MAX_CHARGES,
           flaskKillsTowardNext: heroState.flaskKillsTowardNext,
           hearthDust: rpg.hearthDust,
+          sunkenBrass: rpg.sunkenBrass,
+          runesOwned: { ...rpg.runesOwned },
+          floodgatesOpened: openedFloodgates.size,
           lanternGlowStacks: heroState.lanternGlowStacks,
           magicFindPct: Math.round(stats.magicFind * 100),
           unspentTalents: getUnspentTalentPoints(rpg.level, rpg.talents),
@@ -3015,17 +3649,24 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
           runProgress: {
             slain,
             total: allRunMobs.length,
-            marcusAlive: Boolean(marcus?.alive),
+            marcusAlive: Boolean(actBoss?.alive),
             cleared: allRunMobs.length > 0 && slain === allRunMobs.length,
           },
           quest,
           shrineActive:
-            shrineState === 'wave1'
-              ? { wave: 1, totalWaves: 2 }
-              : shrineState === 'wave2'
-                ? { wave: 2, totalWaves: 2 }
-                : null,
+            activeAct === 2
+              ? act2ShrineState === 'wave1'
+                ? { wave: 1, totalWaves: 2 }
+                : act2ShrineState === 'wave2'
+                  ? { wave: 2, totalWaves: 2 }
+                  : null
+              : shrineState === 'wave1'
+                ? { wave: 1, totalWaves: 2 }
+                : shrineState === 'wave2'
+                  ? { wave: 2, totalWaves: 2 }
+                  : null,
           act1Completed: rpg.act1Completed,
+          act2Completed: rpg.act2Completed,
           interactPrompt: findNearestInteractable(),
           areaBanner,
           activeBossBar,
@@ -3079,8 +3720,12 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         });
       }
 
-      // Mount initial Overworld scene
-      enterArea('overworld', heroState.x, heroState.y, { silent: true });
+      // Mount initial Overworld scene (respecting saved activeAct)
+      if (activeAct === 2) {
+        enterArea('act2_overworld', DRY_PIER_POS.x + 88, DRY_PIER_POS.y + 18, { silent: true });
+      } else {
+        enterArea('overworld', heroState.x, heroState.y, { silent: true });
+      }
       // Covers quitting with only temporary ambush foes left: they don't return, so the run may now be clear
       if (savedRun) checkRunClear();
 
@@ -3204,6 +3849,151 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
           }
 
           cozyAudio.updateAmbient(distCamp, rpg.activeTea, false);
+        } else if (currentArea === 'act2_overworld' && act2WorldVisuals) {
+          if (act2WorldVisuals.godray) act2WorldVisuals.godray.time += dt * 0.65;
+          act2WorldVisuals.campfireGlow.scale.set(flicker);
+          act2WorldVisuals.campfireFlame.clear();
+          act2WorldVisuals.campfireFlame.ellipse(0, -8 * flicker, 10, 15 * flicker).fill({ color: 0xff8c2b, alpha: 0.92 });
+          act2WorldVisuals.campfireFlame.ellipse(0, -5 * flicker, 6, 10 * flicker).fill({ color: 0xffe07a, alpha: 0.95 });
+
+          // Shimmer across shallow water pools & hide drained pools
+          act2WorldVisuals.waterShimmer.clear();
+          for (const pool of ACT2_WATER_POOLS) {
+            const drained = Boolean(pool.drainedBy && openedFloodgates.has(pool.drainedBy));
+            const pg = act2WorldVisuals.poolGraphics.get(pool.id);
+            if (pg) pg.alpha = drained ? 0.12 : 1;
+            if (!drained) {
+              const sx = pool.x + Math.sin(elapsed * 1.4 + pool.x) * (pool.rx * 0.45);
+              act2WorldVisuals.waterShimmer
+                .moveTo(sx - 18, pool.y)
+                .lineTo(sx + 18, pool.y + 6)
+                .stroke({ color: 0x8ef5e6, width: 2, alpha: 0.35 });
+            }
+          }
+          for (const fg of ACT2_FLOODGATES) {
+            const lbl = act2WorldVisuals.floodgateLabels.get(fg.id);
+            if (lbl) lbl.text = openedFloodgates.has(fg.id) ? `✓ ${fg.label} (Drained)` : `⚙️ ${fg.label} [E]`;
+          }
+
+          // Aqueduct Tidal Surge Lanes (periodic sweeping wave — duck behind pillars or hop!)
+          for (const lane of ACT2_TIDAL_LANES) {
+            const g = act2WorldVisuals.tidalGraphics.get(lane.id);
+            if (!g) continue;
+            const raw = elapsed + lane.phaseOffset;
+            const cycleIdx = Math.floor(raw / lane.cycleSec);
+            const phase = (raw % lane.cycleSec) / lane.cycleSec;
+            g.clear();
+            if (phase >= 0.55 && phase < 0.78) {
+              const warn = (phase - 0.55) / 0.23;
+              g.roundRect(lane.xMin, lane.yCenter - lane.halfHeight, lane.xMax - lane.xMin, lane.halfHeight * 2, 10)
+                .fill({ color: 0x5cf2d6, alpha: 0.12 + warn * 0.22 })
+                .stroke({ color: 0x9ef7e8, width: 3, alpha: 0.85 });
+            } else if (phase >= 0.78) {
+              const sweepT = (phase - 0.78) / 0.22;
+              const waveX = lane.xMax - sweepT * (lane.xMax - lane.xMin);
+              g.roundRect(waveX - 45, lane.yCenter - lane.halfHeight, 90, lane.halfHeight * 2, 12)
+                .fill({ color: 0x6ff5dd, alpha: 0.62 })
+                .stroke({ color: 0xffffff, width: 3, alpha: 0.9 });
+              const inLane =
+                heroState.x >= lane.xMin &&
+                heroState.x <= lane.xMax &&
+                Math.abs(heroState.y - lane.yCenter) <= lane.halfHeight &&
+                Math.abs(heroState.x - waveX) <= 52;
+              if (inLane && tidalBursted.get(lane.id) !== cycleIdx && heroState.hopTimer <= 0.05) {
+                tidalBursted.set(lane.id, cycleIdx);
+                damageHero(Math.round(lane.damage * tierCfg.dmgMult), 'Aqueduct Tidal Surge');
+                heroState.slowTimer = 1.0;
+                heroState.screenShake = Math.max(heroState.screenShake, 7);
+              }
+            }
+          }
+
+          act2WorldVisuals.shrineFlame.clear();
+          if (act2ShrineState === 'wave1' || act2ShrineState === 'wave2' || act2ShrineState === 'done') {
+            const sf = act2ShrineState === 'done' ? 0.65 : 1.15 * flicker;
+            act2WorldVisuals.shrineFlame.ellipse(0, -6 * sf, 12 * sf, 16 * sf).fill({ color: 0x6ff5dd, alpha: 0.9 });
+            act2WorldVisuals.shrineFlame.ellipse(0, -4 * sf, 7 * sf, 10 * sf).fill({ color: 0xffe27a, alpha: 0.95 });
+          }
+          act2WorldVisuals.shrineLabel.text =
+            act2ShrineState === 'done'
+              ? '🔔 3-Bell Resonance Shrine (Conquered!)'
+              : act2ShrineState === 'wave1' || act2ShrineState === 'wave2'
+                ? `🔔 3-Bell Ambush: Wave ${act2ShrineState === 'wave1' ? 1 : 2} / 2!`
+                : '🔔 3-Bell Resonance Shrine (Walk near for Ambush Loot!)';
+
+          act2WorldVisuals.belfryGateBarrier.visible = !liveQuest.gateUnsealed;
+          act2WorldVisuals.waystoneGlow.visible = act2WaystoneLit;
+          act2WorldVisuals.waystoneLabel.text = act2WaystoneLit
+            ? '✦ Causeway Waystone (Lit — Fast Travel Ready!)'
+            : '✦ Causeway Waystone (Walk near to light)';
+
+          for (const pr of act2WorldVisuals.portalRings) {
+            pr.scale.set(1 + Math.sin(elapsed * 4.2) * 0.06);
+          }
+
+          for (const lan of act2RoadLanterns) {
+            const glow = act2WorldVisuals.lanternGlows.get(lan.id);
+            if (!lan.lit && distance(heroState, lan) < 92) {
+              lan.lit = true;
+              cozyAudio.playLanternIgnite();
+              spawnRing(lan.x, lan.y - 20, 44, 0x6ff5dd, 0.35);
+            }
+            if (glow) glow.visible = lan.lit;
+          }
+
+          // Light Causeway Waystone
+          if (!act2WaystoneLit && distance(heroState, ACT2_WAYSTONE_POS) < 88) {
+            act2WaystoneLit = true;
+            rpg.hearthDust += 20;
+            rpg.sunkenBrass += 4;
+            grantXp(85);
+            cozyAudio.playWaystoneLight();
+            spawnRing(ACT2_WAYSTONE_POS.x, ACT2_WAYSTONE_POS.y, 130, 0x6ff5dd, 0.6);
+            spawnFloatingText(ACT2_WAYSTONE_POS.x, ACT2_WAYSTONE_POS.y - 88, '✦ Causeway Waystone Lit! +4 Brass', '#7ef5e3', true);
+            setStatus('✦ Causeway Waystone lit! Claim 3 Bell Seals in Cistern, Grotto & Scriptorium!');
+            persist();
+          }
+
+          // Trigger 3-Bell Resonance Shrine
+          if (act2ShrineState === 'idle' && distance(heroState, BELL_SHRINE_POS) < 88) {
+            act2ShrineState = 'wave1';
+            const w1 = createAct2BellShrineWave(1).map((wm) =>
+              scaleMobForWorldTier(wm, rpg.level, rpg.worldTier, rng),
+            );
+            act2ShrineWaveMobIds = w1.map((m) => m.id);
+            for (const wm of w1) {
+              activeArea.mobs.push(wm);
+              attachMobVisual(wm);
+              spawnRing(wm.x, wm.y, 48, 0x6ff5dd, 0.35);
+            }
+            cozyAudio.playDistantBell();
+            spawnRing(BELL_SHRINE_POS.x, BELL_SHRINE_POS.y, 96, 0x6ff5dd, 0.48);
+            setStatus('🔔 3-Bell Resonance Shrine rings! Survive 2 waves for a Rune & Epic Loot Fountain!');
+          }
+
+          // Dry Pier rest healing & Flask refill
+          const distPier = distance(heroState, DRY_PIER_POS);
+          if (distPier < 140) {
+            if (heroState.flaskCharges < FLASK_MAX_CHARGES) {
+              heroState.flaskCharges = FLASK_MAX_CHARGES;
+              heroState.flaskKillsTowardNext = 0;
+              spawnFloatingText(heroState.x, heroState.y - 106, '🧪 Flask Refilled (3/3)', '#7ef5e3', false);
+            }
+            if (heroState.hp < stats.maxHp) {
+              heroState.campfireHealAccum += dt;
+              if (heroState.campfireHealAccum >= 1.0) {
+                heroState.campfireHealAccum = 0;
+                const heal = Math.max(8, Math.round(stats.maxHp * 0.08));
+                heroState.hp = Math.min(stats.maxHp, heroState.hp + heal);
+                spawnFloatingText(heroState.x, heroState.y - 84, `+${heal}`, '#ffe082', false);
+              }
+            }
+          } else {
+            heroState.campfireHealAccum = 0;
+          }
+
+          // Keep ambient water shimmer within Act 2 world bounds
+          if (ACT2_HEIGHT > 0) cozyAudio.updateAmbient(distPier, rpg.activeTea, false);
         } else if (interiorVisuals) {
           for (const pr of interiorVisuals.portalRings) {
             pr.scale.set(1 + Math.sin(elapsed * 4.5) * 0.06);
@@ -3235,16 +4025,76 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
 
             if (phase >= 0.94 && sporeTrapBursted.get(trap.id) !== cycleIdx) {
               sporeTrapBursted.set(trap.id, cycleIdx);
-              spawnRing(trap.x, trap.y, trap.radius + 14, 0x6ef096, 0.38);
+              const isSteamValve = currentArea === 'clockwork_cistern';
+              spawnRing(trap.x, trap.y, trap.radius + 14, isSteamValve ? 0xffae52 : 0x6ef096, 0.38);
+              if (isSteamValve) {
+                const mosskeeper = activeArea.mobs.find((m) => m.kind === 'clockwork_mosskeeper' && m.alive);
+                if (mosskeeper && isMobOverActiveValve(mosskeeper, [trap])) {
+                  mosskeeper.plated = false;
+                  mosskeeper.overheatedTimer = MOSSKEEPER_OVERHEAT_SEC;
+                  cozyAudio.playRattleSlamImpact();
+                  heroState.screenShake = Math.max(heroState.screenShake, 9);
+                  spawnRing(mosskeeper.x, mosskeeper.y - 20, 125, 0xff7847, 0.5);
+                  spawnFloatingText(mosskeeper.x, mosskeeper.y - 138, '🔥 OVERHEATED! (+60% DMG)', '#ffae52', true);
+                  setStatus('🔥 Steam Valve blasted Clockwork Mosskeeper! His brass plates popped — burn him!');
+                }
+              }
               if (distance(heroState, trap) <= trap.radius && heroState.hopTimer <= 0.05) {
-                damageHero(Math.round(trap.damage * tierCfg.dmgMult), 'Burrow Spore Vent');
-                poisonHero('Spore Vent');
-                cozyAudio.playPoisonHiss();
+                damageHero(Math.round(trap.damage * tierCfg.dmgMult), isSteamValve ? 'Cistern Steam Valve' : 'Burrow Spore Vent');
+                if (!isSteamValve) {
+                  poisonHero('Spore Vent');
+                  cozyAudio.playPoisonHiss();
+                }
               }
             }
           }
 
+          // Mire-Lantern Grotto lantern darkness vignette
+          if (currentArea === 'mire_grotto') {
+            grottoVignette.visible = true;
+            grottoVignette.clear();
+            const sw = pixiApp.screen.width;
+            const sh = pixiApp.screen.height;
+            const hx = heroState.x + world.x;
+            const hy = heroState.y - 26 + world.y;
+            grottoVignette.rect(0, 0, sw, sh).fill({ color: 0x050e11, alpha: 0.48 });
+            grottoVignette.circle(hx, hy, 250).cut();
+            grottoVignette.circle(hx, hy, 250).stroke({ color: 0x6ef096, width: 3, alpha: 0.25 });
+          } else {
+            grottoVignette.visible = false;
+          }
+
           cozyAudio.updateAmbient(9999, rpg.activeTea, true);
+        }
+
+        // Advance Bellkeeper GPU ShockwaveFilter ripple if active
+        if (activeShockwaveFilter) {
+          activeShockwaveTime += dt;
+          activeShockwaveFilter.time = activeShockwaveTime;
+          if (activeShockwaveTime >= 1.35) {
+            activeShockwaveFilter = null;
+            world.filters = [];
+          }
+        }
+
+        // Draw glowing Chime Pylon tethers in Sunken Belfry
+        tetherGraphics.clear();
+        if (currentArea === 'sunken_belfry') {
+          const bellBoss = activeArea.mobs.find((m) => m.kind === 'bellkeeper_sentinel' && m.alive);
+          if (bellBoss) {
+            for (const p of activeArea.mobs) {
+              if (p.kind !== 'chime_pylon' || !p.alive) continue;
+              const pulseAlpha = 0.55 + 0.3 * Math.sin(elapsed * 9);
+              tetherGraphics
+                .moveTo(p.x, p.y - 42)
+                .lineTo(bellBoss.x, bellBoss.y - 72)
+                .stroke({ color: 0x6ff5dd, width: 8, alpha: pulseAlpha * 0.45 });
+              tetherGraphics
+                .moveTo(p.x, p.y - 42)
+                .lineTo(bellBoss.x, bellBoss.y - 72)
+                .stroke({ color: 0xffe27a, width: 3, alpha: pulseAlpha });
+            }
+          }
         }
 
         const facingBoss = activeArea.mobs.some(
@@ -3253,10 +4103,11 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         // Holds on a moment, so a boss losing sight of the hero does not cut his own music
         bossMusicTimer = facingBoss ? 2.5 : Math.max(0, bossMusicTimer - dt);
         cozyAudio.updateMusic({
-          distToCampfire: distance(heroState, CAMPFIRE_POS),
-          inDungeon: currentArea !== 'overworld',
+          distToCampfire: distance(heroState, activeAct === 2 ? DRY_PIER_POS : CAMPFIRE_POS),
+          inDungeon: !isOverworldArea(currentArea),
           bossFight: bossMusicTimer > 0,
           finaleBeat: finale ? getFinaleBeat(finale).id : null,
+          actNumber: activeAct,
         });
 
         // Poison DoT ticking on Hero
@@ -3273,6 +4124,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         }
 
         // Timers
+        overdriveTimer = Math.max(0, overdriveTimer - dt);
         heroState.gcdRemaining = Math.max(0, heroState.gcdRemaining - dt);
         heroState.hopCooldown = Math.max(0, heroState.hopCooldown - dt);
         heroState.hopTimer = Math.max(0, heroState.hopTimer - dt);
@@ -3288,6 +4140,23 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
           if (heroState.statusTimer <= 0) heroState.statusMessage = null;
         }
 
+        // Mire-Lantern Frog Tongue Yank Pull
+        if (frogPullTimer > 0 && frogPullMobId) {
+          frogPullTimer = Math.max(0, frogPullTimer - dt);
+          const frog = activeArea.mobs.find((m) => m.id === frogPullMobId && m.alive);
+          if (frog && heroState.hopTimer <= 0.05) {
+            const pulled = computeTonguePullPosition(heroState, frog, dt);
+            heroState.x = pulled.x;
+            heroState.y = pulled.y;
+            tetherGraphics
+              .moveTo(frog.x, frog.y - 34)
+              .lineTo(heroState.x, heroState.y - 34)
+              .stroke({ color: 0xff85a8, width: 6, alpha: 0.9 });
+          } else {
+            frogPullTimer = 0;
+          }
+        }
+
         // Movement
         let ix = 0;
         let iy = 0;
@@ -3296,9 +4165,15 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         if (pressedKeys.has('a') || pressedKeys.has('arrowleft')) ix -= 1;
         if (pressedKeys.has('d') || pressedKeys.has('arrowright')) ix += 1;
 
-        const speedMult = 1 + stats.moveSpeedBonus;
+        const speedMult = (1 + stats.moveSpeedBonus) * devTuning.speedMult * (overdriveTimer > 0 ? 1.15 : 1);
         heroState.slowTimer = Math.max(0, heroState.slowTimer - dt);
-        const slowMult = heroState.slowTimer > 0 ? HERO_SLOW_MULT : 1;
+        const wadingWater =
+          currentArea === 'act2_overworld' &&
+          heroState.hopTimer <= 0 &&
+          !stats.runes.has('tideglass') &&
+          !stats.passives.has('mirehopper_leap') &&
+          isInShallowWater(heroState, openedFloodgates);
+        const slowMult = (heroState.slowTimer > 0 ? HERO_SLOW_MULT : 1) * (wadingWater ? 0.68 : 1);
         const baseSpeed = (heroState.hopTimer > 0 ? 355 : 225) * speedMult * slowMult;
         let moving = false;
 
@@ -3339,9 +4214,20 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
             gateBlockToastCd = 2.4;
             touchSerpentGate();
           }
+        } else if (currentArea === 'act2_overworld') {
+          const resolved = resolveAct2WorldPosition({ x: nextX, y: nextY }, { x: prevX, y: prevY }, liveQuest.gateUnsealed);
+          heroState.x = resolved.x;
+          heroState.y = resolved.y;
+          gateBlockToastCd = Math.max(0, gateBlockToastCd - dt);
+          if (resolved.blockedByGate && gateBlockToastCd <= 0) {
+            gateBlockToastCd = 2.4;
+            cozyAudio.playTelegraphWarn();
+            setStatus(`🔒 Sealed Belfry Gate! Claim all 3 Bell Seals in Cistern, Grotto & Scriptorium (${liveQuest.miniBossesSlain}/3).`);
+            spawnRing(BELFRY_GATE_X, heroState.y, 48, 0x6ff5dd, 0.35);
+          }
         } else {
           const closedSeal = getClosedSeal();
-          const resolved = resolveInteriorPosition({ x: nextX, y: nextY }, INTERIOR_AREAS[currentArea], closedSeal?.x);
+          const resolved = resolveInteriorPosition({ x: nextX, y: nextY }, ALL_INTERIOR_SPECS[currentArea], closedSeal?.x);
           heroState.x = resolved.x;
           heroState.y = resolved.y;
           if (interiorVisuals?.seal) {
@@ -3545,18 +4431,6 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
           }
         }
 
-        // Beams fade
-        for (let i = beams.length - 1; i >= 0; i--) {
-          const b = beams[i];
-          b.age += dt;
-          if (b.age >= b.duration) {
-            b.graphic.destroy();
-            beams.splice(i, 1);
-          } else {
-            b.graphic.alpha = 1 - b.age / b.duration;
-          }
-        }
-
         // Delayed Chase Epic Briar Echo pulses
         for (let i = delayedPulses.length - 1; i >= 0; i--) {
           const dp = delayedPulses[i];
@@ -3675,7 +4549,12 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         // Update Mobs (Proximity Pack Aggro + World Tier Scaling + Heroic Affixes!)
         let selectedMob: MobEntity | null = null;
         heroFell = false;
-        const heroInWild = currentArea !== 'overworld' || distance(heroState, CAMPFIRE_POS) > SANCTUARY_RADIUS;
+        const heroInWild =
+          currentArea === 'overworld'
+            ? distance(heroState, CAMPFIRE_POS) > SANCTUARY_RADIUS
+            : currentArea === 'act2_overworld'
+              ? distance(heroState, DRY_PIER_POS) > 290
+              : true;
         const closedSealBossId = getClosedSeal()?.bossId;
 
         for (const mob of activeArea.mobs) {
@@ -3761,11 +4640,23 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
 
           // A foe keeps after a hero who stays close, and gives up at its leash or the Sanctuary's edge.
           if (mob.aggroTimer > 0 && distToHero < movement.aggroRadius * 1.6) mob.aggroTimer = Math.max(mob.aggroTimer, 4);
-          const pastLeash = currentArea !== 'marcus_sanctum' && distFromHome > getLeashRadius(mob.kind);
-          const atSanctuary = currentArea === 'overworld' && distance(mob, CAMPFIRE_POS) < SANCTUARY_RADIUS;
+          const pastLeash = currentArea !== 'marcus_sanctum' && currentArea !== 'sunken_belfry' && distFromHome > getLeashRadius(mob.kind);
+          const atSanctuary =
+            (currentArea === 'overworld' && distance(mob, CAMPFIRE_POS) < SANCTUARY_RADIUS) ||
+            (currentArea === 'act2_overworld' && distance(mob, DRY_PIER_POS) < 280);
           if (sealed || ((pastLeash || atSanctuary) && !mob.charge)) {
             mob.aggroTimer = 0;
             mob.rattlingTimer = 0;
+          }
+
+          if ((mob.overheatedTimer ?? 0) > 0) {
+            mob.overheatedTimer = Math.max(0, (mob.overheatedTimer ?? 0) - dt);
+            if (mob.overheatedTimer === 0 && mob.kind === 'clockwork_mosskeeper') {
+              mob.plated = true;
+            }
+          }
+          if ((mob.shellTimer ?? 0) > 0) {
+            mob.shellTimer = Math.max(0, (mob.shellTimer ?? 0) - dt);
           }
 
           const isRattling = (mob.rattlingTimer ?? 0) > 0;
@@ -3906,6 +4797,49 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
                   sourceName: mob.name,
                 });
               }
+            } else if ((mob.kind === 'ruin_sprite' || mob.kind === 'chime_wisp') && mob.attackCooldown <= 0 && distToHero < 340) {
+              mob.attackCooldown = 2.4;
+              const orb = new Graphics();
+              orb.circle(0, 0, 7.5).fill({ color: mob.kind === 'chime_wisp' ? 0xffe27a : 0x9b8cff, alpha: 0.95 }).stroke({ color: 0x1b1530, width: 2 });
+              orb.x = mob.x;
+              orb.y = mob.y - 42;
+              vfxLayer.addChild(orb);
+              projectiles.push({
+                graphic: orb,
+                x: mob.x,
+                y: mob.y - 42,
+                targetHero: true,
+                speed: 270,
+                amount: Math.round(getRegularMobHit(mob.level) * 0.92 * dmgScale),
+                isCrit: false,
+                sourceName: mob.name,
+              });
+            } else if ((mob.kind === 'archivist_veyra' || mob.kind === 'veyra_illusion') && mob.attackCooldown <= 0 && distToHero < 420) {
+              mob.attackCooldown = mob.kind === 'archivist_veyra' ? 2.4 * tierCfg.bossTempo : 3.2;
+              const baseAng = Math.atan2(heroState.y - 36 - (mob.y - 52), heroState.x - mob.x);
+              const spreads = mob.kind === 'archivist_veyra' ? [-0.24, 0, 0.24] : [0];
+              for (const sp of spreads) {
+                const orb = new Graphics();
+                orb.circle(0, 0, 8).fill({ color: mob.kind === 'veyra_illusion' ? 0xffe27a : 0x9b8cff, alpha: 0.95 });
+                orb.x = mob.x;
+                orb.y = mob.y - 52;
+                vfxLayer.addChild(orb);
+                projectiles.push({
+                  graphic: orb,
+                  x: mob.x,
+                  y: mob.y - 52,
+                  vx: Math.cos(baseAng + sp) * 290,
+                  vy: Math.sin(baseAng + sp) * 290,
+                  lifeSec: 1.5,
+                  targetHero: true,
+                  speed: 290,
+                  amount: computeBossDamage(mob, mob.kind === 'veyra_illusion' ? 16 : 26, rpg.worldTier),
+                  isCrit: false,
+                  sourceName: mob.name,
+                });
+              }
+            } else if (mob.kind === 'chime_pylon') {
+              // Stationary resonance crystal: shields Bellkeeper until shattered
             } else if (mob.kind === 'lantern_wisp' && mob.attackCooldown <= 0 && distToHero < 290) {
               mob.attackCooldown = 2.5;
               const orb = new Graphics();
@@ -4007,6 +4941,129 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
                   damage: computeBossDamage(mob, 40, rpg.worldTier),
                   label: 'Lantern Eclipse Ring',
                   color: 0xc97dff,
+                });
+              }
+            } else if (mob.kind === 'clockwork_mosskeeper') {
+              mob.specialCooldown -= dt;
+              if (mob.specialCooldown <= 0 && distToHero < 360) {
+                mob.specialCooldown = 4.6 * tierCfg.bossTempo;
+                spawnBossTelegraph({
+                  mob,
+                  x: heroState.x,
+                  y: heroState.y,
+                  radius: 105,
+                  duration: 1.35,
+                  damage: computeBossDamage(mob, 38, rpg.worldTier),
+                  slowSec: 1.0,
+                  label: 'Clockwork Steam Stomp',
+                  color: 0xffae52,
+                });
+              }
+            } else if (mob.kind === 'mire_lantern_frog') {
+              mob.specialCooldown -= dt;
+              if (mob.specialCooldown <= 0 && distToHero < FROG_TONGUE_RANGE) {
+                mob.specialCooldown = 5.2 * tierCfg.bossTempo;
+                if (distToHero > 165) {
+                  frogPullTimer = 0.65;
+                  frogPullMobId = mob.id;
+                  cozyAudio.playSquelch(0.7);
+                  spawnFloatingText(mob.x, mob.y - 125, '👅 TONGUE YANK!', '#ff96b4', true);
+                }
+                const waveDmg = Math.round(computeBossDamage(mob, 34, rpg.worldTier) * tierCfg.groundAttackMult);
+                shockwaves.push(...createBellTollWaves(mob.id, mob, rpg.worldTier, 1, waveDmg));
+                spawnFloatingText(mob.x, mob.y - 102, '🐸 CROAK WAVE! HOP!', '#6ef096', false);
+              }
+            } else if (mob.kind === 'gilded_dredge_crab') {
+              mob.specialCooldown -= dt;
+              if (mob.specialCooldown <= 0 && distToHero < 380) {
+                mob.specialCooldown = 6.2 * tierCfg.bossTempo;
+                mob.shellTimer = DREDGE_SHELL_DURATION_SEC;
+                spawnRing(mob.x, mob.y - 20, 110, 0xffd56b, 0.48);
+                spawnFloatingText(mob.x, mob.y - 125, '🛡️ JEWELED SHELL + VOLLEY!', '#ffe27a', true);
+                const shardCount = getDredgeShardCount(rpg.worldTier);
+                for (let s = 0; s < shardCount; s++) {
+                  const ang = (s / shardCount) * Math.PI * 2 + elapsed;
+                  const shard = new Graphics();
+                  shard.circle(0, 0, 7.5).fill({ color: 0x6ff5dd, alpha: 0.95 }).stroke({ color: 0xffe27a, width: 2 });
+                  shard.x = mob.x;
+                  shard.y = mob.y - 36;
+                  vfxLayer.addChild(shard);
+                  projectiles.push({
+                    graphic: shard,
+                    x: mob.x,
+                    y: mob.y - 36,
+                    vx: Math.cos(ang) * 285,
+                    vy: Math.sin(ang) * 285,
+                    lifeSec: 1.5,
+                    targetHero: true,
+                    speed: 285,
+                    amount: computeBossDamage(mob, 26, rpg.worldTier),
+                    isCrit: false,
+                    sourceName: 'Sea-Glass Volley',
+                  });
+                }
+              }
+            } else if (mob.kind === 'bellkeeper_sentinel') {
+              mob.specialCooldown -= dt;
+              if (mob.specialCooldown <= 0 && distToHero < 520) {
+                const phase = mob.bossPhase ?? 1;
+                mob.specialCooldown = (phase === 3 ? 4.4 : 5.2) * tierCfg.bossTempo;
+                const rings = phase === 3 ? 2 : 1;
+                const waveDmg = Math.round(computeBossDamage(mob, 38, rpg.worldTier) * tierCfg.groundAttackMult);
+                shockwaves.push(...createBellTollWaves(mob.id, mob, rpg.worldTier, rings, waveDmg));
+                spawnBossTelegraph({
+                  mob,
+                  x: heroState.x,
+                  y: heroState.y,
+                  radius: 108,
+                  duration: 1.4,
+                  damage: computeBossDamage(mob, 42, rpg.worldTier),
+                  label: 'Bellkeeper Clapper Slam',
+                  color: 0xffe27a,
+                });
+                cozyAudio.playDistantBell();
+                if (phase === 3) {
+                  triggerBellkeeperShockwave(mob.x, mob.y);
+                  mob.overheatedTimer = 4.2;
+                }
+                spawnFloatingText(mob.x, mob.y - 155, phase === 3 ? '🔔 GREAT PEAL!!' : '🔔 BELL TOLL!', '#ffe27a', true);
+              }
+            } else if (mob.kind === 'moss_golem') {
+              mob.specialCooldown -= dt;
+              if (mob.specialCooldown <= 0 && distToHero < 210) {
+                mob.specialCooldown = 5.4;
+                spawnBossTelegraph({
+                  mob,
+                  x: mob.x,
+                  y: mob.y,
+                  radius: 108,
+                  duration: 1.35,
+                  damage: Math.round(getRegularMobHit(mob.level) * 1.35 * tierCfg.dmgMult),
+                  label: 'Moss Golem Quake',
+                  color: 0x6ef096,
+                });
+              }
+            } else if (mob.kind === 'amber_bog_toad') {
+              mob.specialCooldown -= dt;
+              if (mob.specialCooldown <= 0 && distToHero < 260) {
+                mob.specialCooldown = 5.0;
+                const sting = Math.round(getRegularMobHit(mob.level) * 0.65 * tierCfg.dmgMult);
+                puddles = addPuddle(puddles, heroState, rpg.worldTier, sting);
+                cozyAudio.playSquelch(1.1);
+              }
+            } else if (mob.kind === 'tide_clock_automaton') {
+              mob.specialCooldown -= dt;
+              if (mob.specialCooldown <= 0 && distToHero < 290) {
+                mob.specialCooldown = 5.2;
+                spawnBossTelegraph({
+                  mob,
+                  x: heroState.x,
+                  y: heroState.y,
+                  radius: 76,
+                  duration: 1.15,
+                  damage: Math.round(getRegularMobHit(mob.level) * 1.3 * tierCfg.dmgMult),
+                  label: 'Clockwork Brass Ram',
+                  color: 0xd9a84e,
                 });
               }
             } else if (mob.kind === 'grumble_bear') {
@@ -4120,13 +5177,21 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
               vis.sprite.tint = 0xffc6a8;
             } else {
               vis.sprite.tint =
-                mob.enraged
-                  ? 0xffb08a
-                  : mob.kind === 'hollow_stalker'
-                  ? 0xd9a8ff
-                  : mob.heroicAffix === 'ember_ringed'
-                    ? 0xffcf9e
-                    : 0xffffff;
+                (mob.overheatedTimer ?? 0) > 0
+                  ? 0xff9d5c
+                  : (mob.shellTimer ?? 0) > 0
+                    ? 0xfff0a3
+                    : mob.kind === 'veyra_illusion'
+                      ? 0xfff2a6
+                      : mob.kind === 'archivist_veyra' && activeArea.mobs.some((m) => m.kind === 'veyra_illusion' && m.alive)
+                        ? 0x7faec2
+                        : mob.enraged
+                          ? 0xffb08a
+                          : mob.kind === 'hollow_stalker'
+                            ? 0xd9a8ff
+                            : mob.heroicAffix === 'ember_ringed'
+                              ? 0xffcf9e
+                              : 0xffffff;
             }
           }
 
@@ -4230,54 +5295,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
           }
         }
 
-        // Expanding rings
-        for (let i = rings.length - 1; i >= 0; i--) {
-          const r = rings[i];
-          r.age += dt;
-          if (r.age >= r.duration) {
-            r.graphic.destroy();
-            rings.splice(i, 1);
-            continue;
-          }
-          const t = r.age / r.duration;
-          const radius = 12 + (r.maxRadius - 12) * (1 - Math.pow(1 - t, 3));
-          r.graphic.clear();
-          r.graphic
-            .circle(r.x, r.y, radius)
-            .stroke({ color: r.color, width: 4 * (1 - t) + 1, alpha: (1 - t) * 0.9 });
-        }
+        vfx.update(dt);
 
-        // Dust puffs
-        for (let i = dustPuffs.length - 1; i >= 0; i--) {
-          const dp = dustPuffs[i];
-          dp.age += dt;
-          if (dp.age >= dp.duration) {
-            dp.graphic.destroy();
-            dustPuffs.splice(i, 1);
-            continue;
-          }
-          const t = dp.age / dp.duration;
-          dp.graphic.x += dp.vx * dt;
-          dp.graphic.y += dp.vy * dt;
-          dp.graphic.scale.set(1 + t * 0.9);
-          dp.graphic.alpha = (1 - t) * 0.45;
-        }
-
-        // Floating combat text
-        for (let i = floatTexts.length - 1; i >= 0; i--) {
-          const f = floatTexts[i];
-          f.age += dt;
-          if (f.age >= f.duration) {
-            f.text.destroy();
-            floatTexts.splice(i, 1);
-            continue;
-          }
-          const t = f.age / f.duration;
-          f.text.y += f.vy * dt;
-          f.text.alpha = t < 0.65 ? 1 : 1 - (t - 0.65) / 0.35;
-        }
-
-        if (currentArea === 'overworld') weather.update(dt, elapsed);
+        if (isOverworldArea(currentArea)) weather.update(dt, elapsed);
         entityLayer.sortableChildren = true;
 
         hudSyncAccum += dt;
@@ -4302,5 +5322,5 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
     };
   }, [bridgeRef]);
 
-  return <div ref={hostRef} className="hb-canvas-host" aria-label="Hearthbound Act 1 Misty Pinewood" />;
+  return <div ref={hostRef} className="hb-canvas-host" aria-label="Hearthbound World Canvas" />;
 }

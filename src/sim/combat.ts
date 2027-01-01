@@ -17,6 +17,7 @@ export function getSpellRankSpec(spell: SpellDefinition, rank: SpellRank): Spell
 }
 
 export function getUnlockedSpellRank(level: number): SpellRank {
+  if (level >= 12) return 4;
   if (level >= 6) return 3;
   if (level >= 3) return 2;
   return 1;

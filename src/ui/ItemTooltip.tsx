@@ -1,4 +1,5 @@
 import { RARITY_META, SLOT_LABELS } from '../data/items';
+import { getEffectiveItemStats, HEARTH_RUNE_MAP } from '../sim/forging';
 import { compareItemStats, computeItemDpsScore, evaluateItemUpgrade, formatStatValue, getStatLabel } from '../sim/stats';
 import type { ClassId, GearItem, StatKey } from '../sim/types';
 
@@ -11,17 +12,21 @@ interface ItemTooltipProps {
 
 export function ItemTooltip({ item, classId, equippedInSlot, actionHint }: ItemTooltipProps) {
   const rarity = RARITY_META[item.rarity];
-  const statEntries = Object.entries(item.stats) as Array<[StatKey, number]>;
+  const effStats = getEffectiveItemStats(item);
+  const statEntries = Object.entries(effStats) as Array<[StatKey, number]>;
   const showCompare = equippedInSlot !== undefined && equippedInSlot?.id !== item.id;
   const deltas = showCompare ? compareItemStats(item, equippedInSlot ?? null) : [];
   const evalUpgrade = showCompare ? evaluateItemUpgrade(item, equippedInSlot ?? null, classId) : null;
   const itemScore = computeItemDpsScore(item, classId);
+  const forgeRank = item.forgeRank ?? 0;
+  const runeDef = item.runeId ? HEARTH_RUNE_MAP[item.runeId] : null;
 
   return (
     <div className={`hb-item-card rarity-${item.rarity}`}>
       <div className="hb-item-card-head">
         <span className="hb-item-card-name" style={{ color: rarity.color }}>
           {item.name}
+          {forgeRank > 0 && <span className="hb-item-forge-tag"> +{forgeRank}</span>}
         </span>
         <span className="hb-item-card-ilvl">iLvl {item.itemLevel}</span>
       </div>
@@ -41,6 +46,12 @@ export function ItemTooltip({ item, classId, equippedInSlot, actionHint }: ItemT
       </ul>
 
       {item.enchantLabel && <div className="hb-item-enchant">✦ {item.enchantLabel}</div>}
+      {item.masterworkLabel && <div className="hb-item-enchant">★ {item.masterworkLabel}</div>}
+      {runeDef && (
+        <div className="hb-item-rune" style={{ color: runeDef.color }}>
+          {runeDef.icon} {runeDef.name}: {runeDef.summary}
+        </div>
+      )}
       {item.passiveText && <div className="hb-item-passive">{item.passiveText}</div>}
       {item.sourceLabel && <div className="hb-item-source">{item.sourceLabel}</div>}
 

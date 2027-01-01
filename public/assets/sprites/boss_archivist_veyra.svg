@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 250" width="220" height="250">
+  <ellipse cx="110" cy="232" rx="54" ry="13" fill="#090d16" opacity="0.45"/>
+  <!-- Spectral Halo -->
+  <circle cx="110" cy="108" r="76" fill="#7c6bff" opacity="0.16"/>
+  <!-- Orbiting Floating Tomes -->
+  <rect x="24" y="102" width="28" height="36" rx="4" transform="rotate(-14 38 120)" fill="#6b4228" stroke="#22140c" stroke-width="3.5"/>
+  <rect x="168" y="102" width="28" height="36" rx="4" transform="rotate(14 182 120)" fill="#6b4228" stroke="#22140c" stroke-width="3.5"/>
+  <!-- Flowing Archivist Robes -->
+  <path d="M68 92 C68 48 152 48 152 92 L166 206 L138 186 L110 218 L82 186 L54 206 Z" fill="#3b336b" stroke="#16112b" stroke-width="5.5"/>
+  <!-- Gold Scholar Stole -->
+  <path d="M92 98 L128 98 L136 190 L110 176 L84 190 Z" fill="#6852a8" stroke="#d9a84e" stroke-width="3.5"/>
+  <!-- Hood & Spectral Face -->
+  <path d="M74 86 C74 42 146 42 146 86 Z" fill="#2c2452" stroke="#16112b" stroke-width="5"/>
+  <ellipse cx="110" cy="84" rx="26" ry="20" fill="#130f26"/>
+  <circle cx="99" cy="84" r="5" fill="#9cf7ff"/>
+  <circle cx="121" cy="84" r="5" fill="#9cf7ff"/>
+  <!-- Unlit Bronze Lantern held in front (key boss tell!) -->
+  <rect x="98" y="132" width="24" height="30" rx="5" fill="#6e5736" stroke="#21170c" stroke-width="3.5"/>
+  <rect x="103" y="138" width="14" height="18" rx="2" fill="#362c22"/>
+</svg>

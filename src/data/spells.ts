@@ -17,6 +17,7 @@ export const WARDEN_SPELLS: readonly SpellDefinition[] = [
       1: { rank: 1, unlockLevel: 1, minValue: 15, maxValue: 21, cooldownSec: 1.0, bonusText: 'Instant melee strike.' },
       2: { rank: 2, unlockLevel: 3, minValue: 26, maxValue: 35, cooldownSec: 0.95, bonusText: 'Stronger ember sear.' },
       3: { rank: 3, unlockLevel: 6, minValue: 40, maxValue: 53, cooldownSec: 0.9, bonusText: 'Blazing hearth cleave.' },
+      4: { rank: 4, unlockLevel: 12, minValue: 62, maxValue: 80, cooldownSec: 0.85, bonusText: 'Masterwork Act 2 hearthblade.' },
     },
   },
   {
@@ -34,6 +35,7 @@ export const WARDEN_SPELLS: readonly SpellDefinition[] = [
       1: { rank: 1, unlockLevel: 1, minValue: 19, maxValue: 27, cooldownSec: 2.1, bonusText: 'Ranged ember orb.' },
       2: { rank: 2, unlockLevel: 3, minValue: 32, maxValue: 44, cooldownSec: 1.95, bonusText: 'Faster ember burst.' },
       3: { rank: 3, unlockLevel: 6, minValue: 49, maxValue: 65, cooldownSec: 1.8, bonusText: 'Radiant campfire comet.' },
+      4: { rank: 4, unlockLevel: 12, minValue: 74, maxValue: 96, cooldownSec: 1.7, bonusText: 'Bell-forged sunfire comet.' },
     },
   },
   {
@@ -51,6 +53,7 @@ export const WARDEN_SPELLS: readonly SpellDefinition[] = [
       1: { rank: 1, unlockLevel: 1, minValue: 17, maxValue: 24, cooldownSec: 4.8, bonusText: 'Hits all foes within 175px.' },
       2: { rank: 2, unlockLevel: 3, minValue: 29, maxValue: 40, cooldownSec: 4.4, bonusText: 'Wider emerald pulse.' },
       3: { rank: 3, unlockLevel: 6, minValue: 46, maxValue: 60, cooldownSec: 4.0, bonusText: 'Overgrown ancient nova.' },
+      4: { rank: 4, unlockLevel: 12, minValue: 70, maxValue: 92, cooldownSec: 3.8, bonusText: 'Sunken-root tidal nova.' },
     },
   },
   {
@@ -68,6 +71,7 @@ export const WARDEN_SPELLS: readonly SpellDefinition[] = [
       1: { rank: 1, unlockLevel: 1, minValue: 28, maxValue: 38, cooldownSec: 9.0, bonusText: 'Heals & cleanses Venom.' },
       2: { rank: 2, unlockLevel: 3, minValue: 46, maxValue: 60, cooldownSec: 8.5, bonusText: 'Deeper hearth renewal.' },
       3: { rank: 3, unlockLevel: 6, minValue: 72, maxValue: 92, cooldownSec: 8.0, bonusText: 'Golden lantern renewal.' },
+      4: { rank: 4, unlockLevel: 12, minValue: 112, maxValue: 142, cooldownSec: 7.5, bonusText: 'Radiant hearth restoration.' },
     },
   },
   {
@@ -85,6 +89,7 @@ export const WARDEN_SPELLS: readonly SpellDefinition[] = [
       1: { rank: 1, unlockLevel: 1, minValue: 26, maxValue: 36, cooldownSec: 7.2, bonusText: 'Pierces & Marks (+20% dmg).' },
       2: { rank: 2, unlockLevel: 3, minValue: 42, maxValue: 56, cooldownSec: 6.6, bonusText: 'Brighter piercing lance.' },
       3: { rank: 3, unlockLevel: 6, minValue: 64, maxValue: 82, cooldownSec: 6.0, bonusText: 'Radiant starlight beam.' },
+      4: { rank: 4, unlockLevel: 12, minValue: 96, maxValue: 124, cooldownSec: 5.6, bonusText: 'Sovereign lantern beam.' },
     },
   },
 ];
@@ -105,6 +110,7 @@ export const PYROMANCER_SPELLS: readonly SpellDefinition[] = [
       1: { rank: 1, unlockLevel: 1, minValue: 13, maxValue: 19, cooldownSec: 0.9, bonusText: 'Fast ranged primary.' },
       2: { rank: 2, unlockLevel: 3, minValue: 23, maxValue: 31, cooldownSec: 0.85, bonusText: 'Crisper ember bolt.' },
       3: { rank: 3, unlockLevel: 6, minValue: 35, maxValue: 47, cooldownSec: 0.8, bonusText: 'Blazing spark flurry.' },
+      4: { rank: 4, unlockLevel: 12, minValue: 54, maxValue: 70, cooldownSec: 0.75, bonusText: 'Solar ember needle.' },
     },
   },
   {
@@ -122,6 +128,7 @@ export const PYROMANCER_SPELLS: readonly SpellDefinition[] = [
       1: { rank: 1, unlockLevel: 1, minValue: 22, maxValue: 31, cooldownSec: 2.1, bonusText: 'Heavy ranged fireball.' },
       2: { rank: 2, unlockLevel: 3, minValue: 36, maxValue: 49, cooldownSec: 1.95, bonusText: 'Hotter campfire burst.' },
       3: { rank: 3, unlockLevel: 6, minValue: 54, maxValue: 72, cooldownSec: 1.8, bonusText: 'Solar hearth comet.' },
+      4: { rank: 4, unlockLevel: 12, minValue: 82, maxValue: 108, cooldownSec: 1.7, bonusText: 'Incandescent bellfire orb.' },
     },
   },
   {
@@ -139,6 +146,7 @@ export const PYROMANCER_SPELLS: readonly SpellDefinition[] = [
       1: { rank: 1, unlockLevel: 1, minValue: 20, maxValue: 28, cooldownSec: 5.0, bonusText: 'Ranged 135px ember blast.' },
       2: { rank: 2, unlockLevel: 3, minValue: 34, maxValue: 45, cooldownSec: 4.5, bonusText: 'Wider cinder detonation.' },
       3: { rank: 3, unlockLevel: 6, minValue: 50, maxValue: 66, cooldownSec: 4.0, bonusText: 'Wildfire ring burst.' },
+      4: { rank: 4, unlockLevel: 12, minValue: 76, maxValue: 98, cooldownSec: 3.8, bonusText: 'Cataclysmic hearth ring.' },
     },
   },
   {
@@ -156,6 +164,7 @@ export const PYROMANCER_SPELLS: readonly SpellDefinition[] = [
       1: { rank: 1, unlockLevel: 1, minValue: 26, maxValue: 36, cooldownSec: 9.0, bonusText: 'Heals & cleanses Venom.' },
       2: { rank: 2, unlockLevel: 3, minValue: 44, maxValue: 58, cooldownSec: 8.5, bonusText: 'Warm ember restoration.' },
       3: { rank: 3, unlockLevel: 6, minValue: 68, maxValue: 88, cooldownSec: 8.0, bonusText: 'Radiant phoenix mend.' },
+      4: { rank: 4, unlockLevel: 12, minValue: 106, maxValue: 136, cooldownSec: 7.5, bonusText: 'Immortal ember grace.' },
     },
   },
   {
@@ -173,6 +182,7 @@ export const PYROMANCER_SPELLS: readonly SpellDefinition[] = [
       1: { rank: 1, unlockLevel: 1, minValue: 28, maxValue: 38, cooldownSec: 8.2, bonusText: 'Blast + 4s Burning Patch.' },
       2: { rank: 2, unlockLevel: 3, minValue: 45, maxValue: 60, cooldownSec: 7.5, bonusText: 'Hotter meteor & patch.' },
       3: { rank: 3, unlockLevel: 6, minValue: 68, maxValue: 88, cooldownSec: 6.8, bonusText: 'Grand Phoenix Barrage.' },
+      4: { rank: 4, unlockLevel: 12, minValue: 104, maxValue: 134, cooldownSec: 6.4, bonusText: 'Sunfall Hearth Meteor.' },
     },
   },
 ];
@@ -193,6 +203,7 @@ export const KNIGHT_SPELLS: readonly SpellDefinition[] = [
       1: { rank: 1, unlockLevel: 1, minValue: 16, maxValue: 23, cooldownSec: 0.95, bonusText: 'Heavy melee swing.' },
       2: { rank: 2, unlockLevel: 3, minValue: 28, maxValue: 38, cooldownSec: 0.9, bonusText: 'Crushing oak strike.' },
       3: { rank: 3, unlockLevel: 6, minValue: 44, maxValue: 58, cooldownSec: 0.85, bonusText: 'Titan timber cleave.' },
+      4: { rank: 4, unlockLevel: 12, minValue: 68, maxValue: 88, cooldownSec: 0.8, bonusText: 'Ancient ironbark sunder.' },
     },
   },
   {
@@ -210,6 +221,7 @@ export const KNIGHT_SPELLS: readonly SpellDefinition[] = [
       1: { rank: 1, unlockLevel: 1, minValue: 20, maxValue: 28, cooldownSec: 3.4, bonusText: 'Staggers foe for 1.8s.' },
       2: { rank: 2, unlockLevel: 3, minValue: 34, maxValue: 46, cooldownSec: 3.1, bonusText: 'Heavier shield stagger.' },
       3: { rank: 3, unlockLevel: 6, minValue: 52, maxValue: 68, cooldownSec: 2.8, bonusText: 'Resounding bastion bash.' },
+      4: { rank: 4, unlockLevel: 12, minValue: 78, maxValue: 102, cooldownSec: 2.6, bonusText: 'Bell-breaker shield slam.' },
     },
   },
   {
@@ -227,6 +239,7 @@ export const KNIGHT_SPELLS: readonly SpellDefinition[] = [
       1: { rank: 1, unlockLevel: 1, minValue: 18, maxValue: 26, cooldownSec: 4.2, bonusText: 'Hits all foes within 170px.' },
       2: { rank: 2, unlockLevel: 3, minValue: 31, maxValue: 43, cooldownSec: 3.9, bonusText: 'Fiercer briar spin.' },
       3: { rank: 3, unlockLevel: 6, minValue: 48, maxValue: 64, cooldownSec: 3.6, bonusText: 'Ironbark tempest.' },
+      4: { rank: 4, unlockLevel: 12, minValue: 74, maxValue: 96, cooldownSec: 3.4, bonusText: 'Maelstrom briar cyclone.' },
     },
   },
   {
@@ -244,6 +257,7 @@ export const KNIGHT_SPELLS: readonly SpellDefinition[] = [
       1: { rank: 1, unlockLevel: 1, minValue: 26, maxValue: 36, cooldownSec: 9.2, bonusText: 'Heal + Cleanse + 4s Ward.' },
       2: { rank: 2, unlockLevel: 3, minValue: 44, maxValue: 58, cooldownSec: 8.6, bonusText: 'Stronger rally & ward.' },
       3: { rank: 3, unlockLevel: 6, minValue: 68, maxValue: 88, cooldownSec: 8.0, bonusText: 'Unbreakable hearth rally.' },
+      4: { rank: 4, unlockLevel: 12, minValue: 108, maxValue: 138, cooldownSec: 7.5, bonusText: 'Sovereign vanguard rally.' },
     },
   },
   {
@@ -261,6 +275,7 @@ export const KNIGHT_SPELLS: readonly SpellDefinition[] = [
       1: { rank: 1, unlockLevel: 1, minValue: 30, maxValue: 42, cooldownSec: 7.4, bonusText: '220px slam + Lantern Mark.' },
       2: { rank: 2, unlockLevel: 3, minValue: 48, maxValue: 64, cooldownSec: 6.8, bonusText: 'Seismic oak shockwave.' },
       3: { rank: 3, unlockLevel: 6, minValue: 72, maxValue: 94, cooldownSec: 6.2, bonusText: 'Sovereign earthshatter.' },
+      4: { rank: 4, unlockLevel: 12, minValue: 110, maxValue: 142, cooldownSec: 5.8, bonusText: 'Cathedral bell-shatter slam.' },
     },
   },
 ];

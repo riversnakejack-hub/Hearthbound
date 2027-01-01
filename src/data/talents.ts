@@ -105,6 +105,18 @@ export const TALENTS: readonly TalentDefinition[] = [
     icon: ART_MANIFEST.icons.warmth_mend,
     summary: () => 'Warmth Mend restores +35% more health with comforting golden light.',
   },
+  {
+    id: 'warden_capstone_hearthlord',
+    classId: 'hearth_warden',
+    branch: 'ember',
+    tier: 4,
+    name: 'Hearthlord Sovereign',
+    maxRank: 1,
+    requires: 'ember_hearthfire_fury',
+    icon: ART_MANIFEST.icons.starlight_lance,
+    perRankStats: { power: 16, critChance: 0.08, haste: 0.08 },
+    summary: () => 'Act 2 Capstone: +16 Power, +8% Crit & +8% Haste across all Warden spells.',
+  },
 
   // === EMBER PYROMANCER ===
   {
@@ -207,6 +219,18 @@ export const TALENTS: readonly TalentDefinition[] = [
     requires: 'pyro_ash_scavenger',
     icon: ART_MANIFEST.icons.soothe_flame,
     summary: () => 'Soothe Flame heals +38% more health when purifying Venom.',
+  },
+  {
+    id: 'pyro_capstone_solar_bell',
+    classId: 'ember_pyromancer',
+    branch: 'wildfire',
+    tier: 4,
+    name: 'Solar Bell Archmage',
+    maxRank: 1,
+    requires: 'pyro_wildfire_crown',
+    icon: ART_MANIFEST.icons.phoenix_mortar,
+    perRankStats: { power: 18, critChance: 0.1, haste: 0.08 },
+    summary: () => 'Act 2 Capstone: +18 Power, +10% Crit & +8% Haste for blistering Pyromancer rotations.',
   },
 
   // === IRONBARK KNIGHT ===
@@ -311,6 +335,18 @@ export const TALENTS: readonly TalentDefinition[] = [
     requires: 'knight_relic_hunter',
     icon: ART_MANIFEST.icons.hearth_rally,
     summary: () => 'Permanently reduces non-enrage damage taken by 18% and boosts Hearth Rally healing by +35%.',
+  },
+  {
+    id: 'knight_capstone_aegis_titan',
+    classId: 'ironbark_knight',
+    branch: 'oakblade',
+    tier: 4,
+    name: 'Aegis Titan',
+    maxRank: 1,
+    requires: 'knight_oak_champion',
+    icon: ART_MANIFEST.icons.bastion_slam,
+    perRankStats: { power: 16, vitality: 22, moveSpeed: 0.08 },
+    summary: () => 'Act 2 Capstone: +16 Power, +22 Vitality (+110 HP) & +8% Move Speed.',
   },
 ];
 

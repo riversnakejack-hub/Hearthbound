@@ -1,0 +1,147 @@
+import { useState } from 'react';
+import { RARITY_META, SLOT_ICONS, SLOT_LABELS } from '../data/items';
+import {
+  canForgeItem,
+  getForgeCost,
+  HEARTH_RUNE_MAP,
+  HEARTH_RUNES,
+  isSocketableSlot,
+  MAX_FORGE_RANK,
+} from '../sim/forging';
+import type { GearSlot, HeroHudSnapshot, RuneId } from '../sim/types';
+import { ItemTooltip } from './ItemTooltip';
+
+interface OrinForgePanelProps {
+  hud: HeroHudSnapshot;
+  onClose: () => void;
+  onForgeSlot: (slot: GearSlot) => void;
+  onSocketRune: (slot: GearSlot, runeId: RuneId) => void;
+}
+
+const SLOTS: readonly GearSlot[] = ['weapon', 'helm', 'chest', 'boots', 'trinket'];
+
+export function OrinForgePanel({ hud, onClose, onForgeSlot, onSocketRune }: OrinForgePanelProps) {
+  const [selectedSlot, setSelectedSlot] = useState<GearSlot>('weapon');
+  const selectedItem = hud.equipped[selectedSlot];
+  const rank = selectedItem?.forgeRank ?? 0;
+  const cost = getForgeCost(rank);
+  const canForge = canForgeItem(selectedItem, hud.hearthDust, hud.sunkenBrass);
+
+  return (
+    <aside className="hb-drawer hb-drawer-right hb-orin-drawer" aria-label="Tinker-Smith Orin Forge">
+      <div className="hb-drawer-head">
+        <div>
+          <h2>⚒️ Tinker-Smith Orin</h2>
+          <p className="hb-drawer-sub">
+            Hearth-Forging &amp; Runes · <strong>✨ {hud.hearthDust} Dust</strong> ·{' '}
+            <strong>⚙️ {hud.sunkenBrass} Sunken Brass</strong>
+          </p>
+        </div>
+        <button type="button" className="hb-close-btn" onClick={onClose} aria-label="Close Orin Forge">
+          ✕
+        </button>
+      </div>
+
+      <blockquote className="hb-rowan-quote">
+        “Bring me Sunken Brass from the ruins and I’ll temper your gear to +5—100% guaranteed, never breaks, with a 15% Masterwork Crit for an extra bonus stat!”
+      </blockquote>
+
+      <div className="hb-orin-slots" role="tablist" aria-label="Select Equipped Slot to Forge">
+        {SLOTS.map((slot) => {
+          const item = hud.equipped[slot];
+          const r = item?.forgeRank ?? 0;
+          return (
+            <button
+              key={slot}
+              type="button"
+              role="tab"
+              aria-selected={selectedSlot === slot}
+              className={`hb-orin-slot-btn ${selectedSlot === slot ? 'is-active' : ''}`}
+              onClick={() => setSelectedSlot(slot)}
+            >
+              <img src={item?.icon ?? SLOT_ICONS[slot]} alt={SLOT_LABELS[slot]} />
+              <span>{SLOT_LABELS[slot]}</span>
+              {r > 0 && <strong className="hb-forge-pip">+{r}</strong>}
+            </button>
+          );
+        })}
+      </div>
+
+      {selectedItem ? (
+        <>
+          <ItemTooltip item={selectedItem} classId={hud.classId} />
+
+          <section className="hb-rowan-section">
+            <div className="hb-orin-forge-row">
+              <div>
+                <h3>Hearth-Forging ({rank} / {MAX_FORGE_RANK})</h3>
+                <p className="hb-rowan-hint">
+                  {rank >= MAX_FORGE_RANK
+                    ? '★ Fully Tempered (+40% base stats)!'
+                    : `Next: +${rank + 1} (+8% stats, 15% Masterwork Crit) · ✨ ${cost.dust} Dust + ⚙️ ${cost.brass} Brass`}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="hb-nav-btn hb-forge-cta"
+                disabled={!canForge}
+                onClick={() => onForgeSlot(selectedSlot)}
+              >
+                {rank >= MAX_FORGE_RANK ? '★ MAX' : `⚒️ Forge +${rank + 1}`}
+              </button>
+            </div>
+          </section>
+
+          <section className="hb-rowan-section">
+            <h3>
+              🔮 Hearth Rune Socket{' '}
+              {!isSocketableSlot(selectedSlot) && <span className="hb-rowan-hint">(Weapon, Chest &amp; Trinket only)</span>}
+            </h3>
+            {isSocketableSlot(selectedSlot) && (
+              <div className="hb-rune-grid">
+                {HEARTH_RUNES.map((rune) => {
+                  const owned = hud.runesOwned[rune.id] ?? 0;
+                  const equippedHere = selectedItem.runeId === rune.id;
+                  return (
+                    <button
+                      key={rune.id}
+                      type="button"
+                      className={`hb-rune-card ${equippedHere ? 'is-equipped' : ''}`}
+                      disabled={!equippedHere && owned <= 0}
+                      onClick={() => !equippedHere && owned > 0 && onSocketRune(selectedSlot, rune.id)}
+                      title={rune.summary}
+                    >
+                      <div className="hb-rune-head">
+                        <strong style={{ color: rune.color }}>
+                          {rune.icon} {rune.name}
+                        </strong>
+                        <span>{equippedHere ? 'Socketed' : `×${owned}`}</span>
+                      </div>
+                      <p>{rune.summary}</p>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {selectedItem.runeId && HEARTH_RUNE_MAP[selectedItem.runeId] && (
+              <div className="hb-rowan-hint">
+                Active Rune: <strong>{HEARTH_RUNE_MAP[selectedItem.runeId].name}</strong> — swapping returns the previous Rune to your pouch.
+              </div>
+            )}
+          </section>
+        </>
+      ) : (
+        <div className="hb-bag-empty">
+          No {SLOT_LABELS[selectedSlot]} equipped yet — equip an item in Gear (C) to forge it!
+        </div>
+      )}
+
+      {selectedItem && (
+        <div className="hb-rowan-hint">
+          Currently inspecting{' '}
+          <strong style={{ color: RARITY_META[selectedItem.rarity].color }}>{selectedItem.name}</strong>
+        </div>
+      )}
+    </aside>
+  );
+}

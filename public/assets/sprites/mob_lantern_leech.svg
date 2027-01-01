@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 170" width="180" height="170">
+  <ellipse cx="90" cy="154" rx="46" ry="10" fill="#091114" opacity="0.45"/>
+  <!-- Segmented Marsh Body -->
+  <path d="M40 132 C34 94 64 70 96 74 C128 78 148 106 142 136 C126 148 56 148 40 132 Z" fill="#46355e" stroke="#1b1426" stroke-width="4.5"/>
+  <path d="M62 82 Q68 112 60 138" fill="none" stroke="#281d38" stroke-width="3.5"/>
+  <path d="M92 78 Q98 112 90 140" fill="none" stroke="#281d38" stroke-width="3.5"/>
+  <path d="M118 86 Q124 114 116 138" fill="none" stroke="#281d38" stroke-width="3.5"/>
+  <!-- Glowing Lure Antenna -->
+  <path d="M84 74 Q94 36 120 46" fill="none" stroke="#281d38" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="124" cy="48" r="14" fill="#6ff5dd" opacity="0.35"/>
+  <circle cx="124" cy="48" r="8" fill="#a8fff0" stroke="#1e403b" stroke-width="2.5"/>
+  <!-- Eyes -->
+  <circle cx="66" cy="108" r="4" fill="#ffe27a"/>
+  <circle cx="82" cy="108" r="4" fill="#ffe27a"/>
+</svg>

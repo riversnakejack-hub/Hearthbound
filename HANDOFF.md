@@ -1,19 +1,19 @@
 # Hearthbound — Session Handoff & Continuation Brief
 
 > **How to resume in a brand-new chat:** Open workspace `C:\Users\marco\OneDrive\Desktop\Hearthbound` and tell the agent:
-> *"Read `AGENTS.md` and `HANDOFF.md` first, check `npm test`, and let's continue building Act 2: Sunken Lantern Ruins."*
+> *"Read `AGENTS.md` and `HANDOFF.md` first, check `npm test`, and let's polish Act 2 or begin Act 3: Amber Tidecoast."*
 
 ---
 
 ## 1. Current Project Status
 - **Location:** `C:\Users\marco\OneDrive\Desktop\Hearthbound`
 - **Dev Server:** `npm run dev -- --port 5173 --strictPort` → `http://localhost:5173/`
-- **Checks (Last Verified Green):** `npm run typecheck` (`0` errors) · `npm test` (**86/86 Vitest tests across 14 suites**) · `npm run test:e2e` (Playwright smoke green) · `npm run build` (clean `dist/` bundle).
-- **Act 1 (*Misty Pinewood*, Lv 1–10):** **COMPLETE ("Steam Demo Ready")**, including the ending scene (`src/sim/finale.ts` script, `src/data/finale.ts` text, `src/ui/FinaleOverlay.tsx`). It plays on the first Marcus kill while `act1FinaleSeen` is false, and tolls the bell that sets up Act 2.
-- **Music & volume:** campfire waltz, trail tune (muffled in dungeons) and boss theme, written as text in `src/data/music.ts` and played with plain Web Audio (`tone` is installed but unused). Silent during the finale until the chapter card. The 🔊 button opens Overall / Music / Effects sliders, stored in `hearthbound.audio.v1`, apart from the hero's save.
-- **Pause menu:** Esc (after closing any open panel), the ⏸ button, or switching tabs freezes the whole frame update (`src/ui/PauseMenu.tsx`). Time anything in the game with `gameMs()`, never `Date.now()`, so it stops too. Not available on the title screen or during the finale.
-- **Act 1 polish still open:** nothing. Ideas not built: roaming elites, a mid-act event, Rowan side quests.
-- **Next Major Milestone:** **Act 2 (*Sunken Lantern Ruins*, Lv 11–20)** — portal/act travel, new biome & dungeon interiors, Act 2 mobs/mini-bosses/boss (**Bellkeeper Sentinel**), Act 2 Chase Epics, and Lv 11–20 progression.
+- **Checks (Last Verified Green):** `npm run typecheck` (`0` errors) · `npm test` (**100/100 Vitest tests across 17 suites**) · `npm run test:e2e` (**2/2 Playwright E2E tests** covering Act 1 + Act 2 & Orin Forging, `0` console errors) · `npm run assets:pack` · `npm run build` (clean `dist/` bundle).
+- **Act 1 (*Misty Pinewood*, Lv 1–10):** **COMPLETE**, including 3 dungeons, Old Grumblepaw, Elder Bramble Slime, Honey Badger gate ambush, 3-phase Marcus De Rattlesnake, and the Act 1 Finale cinematic.
+- **Act 2 (*Sunken Lantern Ruins*, Lv 11–20):** **COMPLETE!** (~2.5×–3× Act 1 scale): `4600 × 3000` flooded overworld with GPU `GodrayFilter`, 5 zones, *The Dry Pier* hub, **Tinker-Smith Orin (`O`)** with 100% cozy guaranteed **Hearth-Forging (`+0→+5`) + 15% Masterwork Crits** & **6 swappable Hearth Runes**, **Spell Rank IV (Lv 12)**, **Tier 4 Capstone Talents (Lv 15)**, **8 Act 2 Chase Epics**, 2 Floodgate Wheels, Shallow Water + Aqueduct Tidal Surge Lanes, 3-Bell Resonance Shrine, **4 Dungeons + The Sunken Belfry** (5 bosses including 3-Phase **☠ Bellkeeper Sentinel** with GPU `ShockwaveFilter` + cathedral-bell boss score + Act 2 Finale card teasing Act 3: *Amber Tidecoast*).
+- **Music & volume:** campfire waltz, trail tune (muffled in dungeons), Act 1 boss theme, Act 2 *Sunken Lantern Ruins* theme (`ruins`, with bronze `bell` instrument), and Act 2 *Bellkeeper Sentinel* boss score (`bellkeeper`) in `src/data/music.ts`. The 🔊 button opens Overall / Music / Effects sliders (`hearthbound.audio.v1`).
+- **Pause menu & Dev Console:** `Esc` / ⏸ pauses everything cleanly (`gameMs()`), and `F9` opens the dev-only Tweakpane live tuning & Act 1 / Act 2 teleport console (`src/render/devConsole.ts`).
+- **Next Major Milestone:** **Act 3 (*Amber Tidecoast*, Lv 21–30)** — sun-drenched coastal cliffs, tidal coves, new crafting/endgame hooks, and Act 3 Chase Epics.
 
 ---
 
@@ -77,13 +77,7 @@
 
 ---
 
-## 5. Ready-to-Build Blueprint: Act 2 (*Sunken Lantern Ruins*, Lv 11–20)
-Defined in `src/data/acts.ts` (already scaffolded in `ActsPanel.tsx`):
-1. **Unlock & Travel:** Clicking Act 2 in `ActsPanel` (`M`) or using an East Act-Travel Waystone (unlocked once `rpg.act1Completed === true`) transitions seamlessly between **Act 1: Misty Pinewood** and **Act 2: Sunken Lantern Ruins** (sharing hero gear, 30-slot bag, 48-slot Campfire Vault, Camp Upgrades, and Talents!).
-2. **Biome & Interiors:** Flooded ancient stone courtyards, shimmering teal/indigo ruins, mossy stone bridges, 2 mini-boss ruin chambers (**★ Clockwork Mosskeeper**, **★ Mire-Lantern Frog**), and the **Bellkeeper's Belfry** boss arena.
-3. **New Mobs & Boss Mechanics:**
-   - **Moss Golem** (heavy telegraphed ground slam), **Ruin Sprite** (teleports + arcane bolt), **Amber Bog Toad** (leaping bog-sludge puddle hazard).
-   - **Act 2 Final Boss — ☠ Bellkeeper Sentinel:** Resonant **Toll Bell Shockwaves** (expanding concentric rings you hop `Space` over or step between; reuse `stepShockwave`/`drawShockwave` from the bear) + Phase 2 **Sunken Chime Pylons** (destroy/silence pylons or dodge amplified toll pulses).
-4. **Act 2 Loot & Progression:**
-   - Raise item-level / Chase Epic pool for Lv 11–20 (`Chimebell Focus`, `Sunken Stoneguard`, plus 2–3 new Act 2 Chase Epics with build-defining passives).
-   - Optional Act 2 hook: **Rune Sockets / Hearth Gems** (slot 1 socketable gem into Weapon/Chest/Trinket at the Campfire Anvil) or **Rank IV Spells** at Level 12!
+## 5. Act 2 Modules Implemented & Next Up: Act 3 (*Amber Tidecoast*)
+- **Act 2 Simulation & Data:** `src/sim/act2World.ts`, `src/sim/act2Dungeons.ts`, `src/sim/act2Bosses.ts`, `src/sim/act2Quest.ts`, `src/sim/forging.ts`, `src/sim/saveSchema.ts` (`zod`), `src/data/act2Finale.ts`, `src/sim/act2.test.ts`, `src/sim/forging.test.ts`, `src/sim/save.test.ts`.
+- **Act 2 Rendering, Audio & UI:** `src/render/act2WorldBuilder.ts`, `src/render/entityVisuals.ts`, `src/render/vfxManager.ts`, `src/render/devConsole.ts`, `src/ui/OrinForgePanel.tsx`, plus 11 custom storybook SVGs under `public/assets/sprites/`.
+- **Ready for Act 3 (*Amber Tidecoast*, Lv 21–30):** Build on the same `ActId` + `ALL_INTERIOR_SPECS` + `ActsPanel` travel pattern established in Act 2!

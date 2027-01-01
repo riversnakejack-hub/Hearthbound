@@ -3,7 +3,7 @@ import { CAMPFIRE_TEAS } from '../sim/world';
 import type { ClassId, HeroHudSnapshot, TeaId, WorldTier } from '../sim/types';
 import { Minimap } from './Minimap';
 
-export type ActiveDrawer = 'character' | 'talents' | 'acts' | 'camp' | 'rowan' | 'stash' | 'sound' | null;
+export type ActiveDrawer = 'character' | 'talents' | 'acts' | 'camp' | 'rowan' | 'stash' | 'orin' | 'sound' | null;
 
 interface UnitFramesProps {
   hud: HeroHudSnapshot;
@@ -91,6 +91,11 @@ export function UnitFrames({
                 🏮 Glow ×{hud.lanternGlowStacks} (+{hud.magicFindPct}% MF)
               </span>
               <span className="hb-pill-badge">✨ {hud.hearthDust} Dust</span>
+              {(hud.actNumber === 2 || hud.sunkenBrass > 0) && (
+                <span className="hb-pill-badge hb-brass-badge" title="Sunken Brass Shards — used at Tinker-Smith Orin (O) for +0→+5 Hearth-Forging">
+                  ⚙️ {hud.sunkenBrass} Brass
+                </span>
+              )}
             </div>
           </div>
 
@@ -173,7 +178,7 @@ export function UnitFrames({
             {(hud.target.affix || hud.target.marked) && (
               <div className="hb-affix-tag">
                 {hud.target.affix
-                  ? `${hud.target.tier === 'actboss' ? 'Act 1 Boss · ' : hud.target.isElite ? 'Mini-Boss · ' : ''}${hud.target.affix}`
+                  ? `${hud.target.tier === 'actboss' ? `Act ${hud.actNumber} Boss · ` : hud.target.isElite ? 'Mini-Boss · ' : ''}${hud.target.affix}`
                   : ''}
                 {hud.target.marked ? ' · ✨ Lantern Marked (+20% dmg)' : ''}
               </div>
@@ -188,16 +193,26 @@ export function UnitFrames({
               </span>
             </div>
           </div>
-        ) : (
+        ) : !hud.activeBossBar && !hud.areaBanner ? (
           <div className="hb-frame hb-target-empty">
             {hud.runProgress.cleared
-              ? '★ Zone Cleared! Click ↻ New Run for fresh loot & Marcus'
+              ? `★ Act ${hud.actNumber} Cleared! Click ↻ New Run for fresh loot & bosses`
               : 'Explore Trails · Tab to Target · 1–5 to Cast'}
           </div>
+        ) : (
+          <div />
         )}
 
         <div className="hb-right-stack">
           <div className="hb-frame hb-controls-pill">
+            <button
+              type="button"
+              className={`hb-nav-btn ${activeDrawer === 'orin' ? 'is-active' : ''}`}
+              onClick={() => onToggleDrawer('orin')}
+              title="Visit Tinker-Smith Orin for +0→+5 Hearth-Forging & Rune Sockets (O)"
+            >
+              Forge <kbd>O</kbd>
+            </button>
             <button
               type="button"
               className={`hb-nav-btn ${activeDrawer === 'stash' ? 'is-active' : ''}`}
@@ -261,6 +276,7 @@ export function UnitFrames({
           </div>
 
           <Minimap
+            actNumber={hud.actNumber}
             currentArea={hud.currentArea}
             areaWidth={hud.areaWidth}
             areaHeight={hud.areaHeight}

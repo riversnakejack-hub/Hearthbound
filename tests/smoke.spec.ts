@@ -49,3 +49,89 @@ test('Hearthbound boots cleanly, enters Act 1, and opens core town drawers with 
 
   expect(errors).toEqual([]);
 });
+
+test('Act 2: Sunken Lantern Ruins travel, Tinker-Smith Orin forging & rune socketing work with zero errors', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text());
+  });
+  page.on('pageerror', (err) => errors.push(err.message));
+
+  // Seed a Lv 15 save with Act 1 complete, Dust, Sunken Brass, and 2 Runes
+  await page.addInitScript(() => {
+    const save = {
+      version: 2,
+      classId: 'hearth_warden',
+      worldTier: 'cozy',
+      level: 15,
+      xp: 0,
+      hearthDust: 200,
+      sunkenBrass: 20,
+      runesOwned: { bellstrike: 1, tideglass: 1 },
+      activeAct: 1,
+      activeTea: 'pine_classic',
+      equipped: {
+        weapon: {
+          id: 'test-blade',
+          name: 'Hearthbound Test Blade',
+          slot: 'weapon',
+          rarity: 'rare',
+          itemLevel: 15,
+          icon: '/assets/icons/gear_weapon.png',
+          stats: { power: 24, critChance: 0.06 },
+        },
+        helm: null,
+        chest: null,
+        boots: null,
+        trinket: null,
+      },
+      bag: [],
+      stash: [],
+      lockedItemIds: [],
+      talents: {},
+      talentsByClass: {},
+      spellMorphs: {},
+      campUpgrades: { hearth_kettle: 0, brass_lanterns: 0, lucky_trinket_shelf: 0, lantern_owl: 0 },
+      bounties: [],
+      bountyCycleSeq: 1,
+      codex: { killsByKind: {}, discoveredEpics: [] },
+      totalKills: 60,
+      bossKills: 4,
+      runsCleared: 1,
+      act1Completed: true,
+      act1FinaleSeen: true,
+      act2Completed: false,
+      act2FinaleSeen: false,
+    };
+    window.localStorage.setItem('hearthbound.save.v2', JSON.stringify(save));
+  });
+
+  await page.goto('/');
+  await expect(page.locator('canvas')).toBeVisible({ timeout: 10_000 });
+  await page.getByRole('button', { name: /Continue/i }).click();
+
+  // Open Acts (M) and travel to Act 2: Sunken Lantern Ruins
+  await page.keyboard.press('m');
+  await expect(page.getByRole('complementary', { name: /Acts & World Codex/i })).toBeVisible();
+  await page.getByRole('button', { name: /Travel to Act 2/i }).click();
+
+  // Verify Act 2 HUD & Dry Pier loaded cleanly
+  await expect(page.getByText(/Sunken Lantern Ruins/i).first()).toBeVisible();
+
+  // Open Tinker-Smith Orin (O), Forge weapon (+0 -> +1), and Socket Bellstrike Rune
+  await page.keyboard.press('o');
+  await expect(page.getByRole('complementary', { name: /Tinker-Smith Orin/i })).toBeVisible();
+  await page.getByRole('button', { name: /Forge \+1/i }).first().click();
+  await expect(page.getByText(/Hearth-Forging \(1 \/ 5\)/i)).toBeVisible();
+
+  await page.getByRole('button', { name: /Bellstrike Rune/i }).first().click();
+  await expect(page.getByText(/Socketed/i).first()).toBeVisible();
+
+  // Open Talents (N) and verify Rank IV Spells & Lv 15 Capstone visible
+  await page.keyboard.press('n');
+  await expect(page.getByText(/Rank IV Spells/i)).toBeVisible();
+
+  expect(errors).toEqual([]);
+});

@@ -31,7 +31,14 @@ export function TalentPanel({
           <h2>{hud.name} Build</h2>
           <p className="hb-drawer-sub">
             Points: <strong className="hb-gold-val">{hud.unspentTalents}</strong> · Rank{' '}
-            {hud.unlockedSpellRank === 1 ? 'I' : hud.unlockedSpellRank === 2 ? 'II' : 'III'} Spells
+            {hud.unlockedSpellRank === 1
+              ? 'I'
+              : hud.unlockedSpellRank === 2
+                ? 'II'
+                : hud.unlockedSpellRank === 3
+                  ? 'III'
+                  : 'IV'}{' '}
+            Spells
           </p>
         </div>
         <div className="hb-head-actions">
@@ -98,7 +105,11 @@ export function TalentPanel({
                         <div className="hb-talent-node-top">
                           <img src={node.icon} alt="" className="hb-talent-icon" />
                           <div className="hb-talent-title-wrap">
-                            <span className="hb-talent-name">{node.name}</span>
+                            <span className="hb-talent-name">
+                              {node.tier === 4 ? '★ ' : ''}
+                              {node.name}
+                              {node.tier === 4 && hud.level < 15 ? ' (Lv 15)' : ''}
+                            </span>
                             <span className="hb-talent-rank">
                               {rank} / {node.maxRank}
                             </span>

@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { loadAudioSettings, saveAudioSettings, type AudioSettings } from './audio/audioSettings';
 import { cozyAudio } from './audio/sfx';
+import { ACT2_FINALE_CARD } from './data/act2Finale';
 import { createStarterWeapon } from './data/items';
 import { createDefaultCampUpgrades, createDefaultCodex, createInitialBounties } from './sim/bounties';
 import { GLOBAL_COOLDOWN_SEC, xpForLevel } from './sim/combat';
 import { BAG_MAX_SLOTS, STASH_MAX_SLOTS } from './sim/inventory';
 import type {
+  ActId,
   CampUpgradeId,
   ClassId,
   GearSlot,
   HeroHudSnapshot,
+  RuneId,
   SpellId,
   SpellMorphChoice,
   SpellMorphSlot,
@@ -24,6 +27,7 @@ import { ActsPanel } from './ui/ActsPanel';
 import { CampfireHubPanel } from './ui/CampfireHubPanel';
 import { CharacterPanel } from './ui/CharacterPanel';
 import { FinaleOverlay } from './ui/FinaleOverlay';
+import { OrinForgePanel } from './ui/OrinForgePanel';
 import { PauseMenu } from './ui/PauseMenu';
 import { RowanDialog } from './ui/RowanDialog';
 import { SoundPanel } from './ui/SoundPanel';
@@ -53,6 +57,9 @@ const INITIAL_HUD: HeroHudSnapshot = {
   flaskMaxCharges: 3,
   flaskKillsTowardNext: 0,
   hearthDust: 15,
+  sunkenBrass: 0,
+  runesOwned: {},
+  floodgatesOpened: 0,
   lanternGlowStacks: 0,
   magicFindPct: 0,
   unspentTalents: 1,
@@ -92,6 +99,7 @@ const INITIAL_HUD: HeroHudSnapshot = {
   },
   shrineActive: null,
   act1Completed: false,
+  act2Completed: false,
   interactPrompt: null,
   areaBanner: null,
   activeBossBar: null,
@@ -123,7 +131,9 @@ export function App() {
   const [drawer, setDrawer] = useState<ActiveDrawer>(null);
   const [showTitle, setShowTitle] = useState(true);
   const [pauseOpen, setPauseOpen] = useState(false);
-  const canPause = !showTitle && !hud.finale?.locked;
+  const [act2FinaleModalOpen, setAct2FinaleModalOpen] = useState(false);
+  const prevAct2Completed = useRef(false);
+  const canPause = !showTitle && !hud.finale?.locked && !act2FinaleModalOpen;
   const paused = pauseOpen && canPause;
   const bridgeRef = useRef<GameBridge | null>(null);
 
@@ -154,6 +164,12 @@ export function App() {
   const handleSortStash = useCallback(() => bridgeRef.current?.sortStash(), []);
   const handleResetDpsMeter = useCallback(() => bridgeRef.current?.resetDpsMeter(), []);
   const handleEnchant = useCallback((slot: GearSlot) => bridgeRef.current?.enchantSlot(slot), []);
+  const handleForgeSlot = useCallback((slot: GearSlot) => bridgeRef.current?.forgeSlot(slot), []);
+  const handleSocketRune = useCallback((slot: GearSlot, runeId: RuneId) => bridgeRef.current?.socketRune(slot, runeId), []);
+  const handleTravelAct = useCallback((act: ActId) => {
+    bridgeRef.current?.travelToAct(act);
+    setDrawer(null);
+  }, []);
   const handleAllocateTalent = useCallback((id: TalentId) => bridgeRef.current?.allocateTalent(id), []);
   const handleResetTalents = useCallback(() => bridgeRef.current?.resetTalents(), []);
   const handleSelectMorph = useCallback(
@@ -202,6 +218,13 @@ export function App() {
       window.removeEventListener('keydown', unlock);
     };
   }, []);
+
+  useEffect(() => {
+    if (hud.act2Completed && !prevAct2Completed.current && hud.actNumber === 2) {
+      setAct2FinaleModalOpen(true);
+    }
+    prevAct2Completed.current = hud.act2Completed;
+  }, [hud.act2Completed, hud.actNumber]);
 
   useEffect(() => {
     const onVisibility = () => {
@@ -295,11 +318,21 @@ export function App() {
             />
           )}
 
+          {drawer === 'orin' && (
+            <OrinForgePanel
+              hud={hud}
+              onClose={() => setDrawer(null)}
+              onForgeSlot={handleForgeSlot}
+              onSocketRune={handleSocketRune}
+            />
+          )}
+
           {drawer === 'acts' && (
             <ActsPanel
               hud={hud}
               onClose={() => setDrawer(null)}
               onSwitchClass={handleSwitchClass}
+              onTravelAct={handleTravelAct}
               onResetSave={handleResetSave}
             />
           )}
@@ -343,6 +376,30 @@ export function App() {
           onPreviewEffects={() => cozyAudio.playChestOpen()}
           onClose={() => setDrawer(null)}
         />
+      )}
+
+      {act2FinaleModalOpen && (
+        <div className="hb-act2-finale-backdrop" role="dialog" aria-label="Act 2 Complete">
+          <div className="hb-act2-finale-card">
+            <div className="hb-act2-finale-crest">{ACT2_FINALE_CARD.crest}</div>
+            <h2>{ACT2_FINALE_CARD.title}</h2>
+            <blockquote>{ACT2_FINALE_CARD.quote}</blockquote>
+            <div className="hb-act2-finale-next">
+              <span>{ACT2_FINALE_CARD.nextLabel}</span>
+              <strong>{ACT2_FINALE_CARD.nextTitle}</strong>
+            </div>
+            <button
+              type="button"
+              className="hb-nav-btn hb-claim-btn"
+              onClick={() => {
+                setAct2FinaleModalOpen(false);
+                bridgeRef.current?.hearthstone();
+              }}
+            >
+              {ACT2_FINALE_CARD.button}
+            </button>
+          </div>
+        </div>
       )}
     </main>
   );

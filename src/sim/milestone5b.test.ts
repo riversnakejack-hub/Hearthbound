@@ -13,11 +13,11 @@ function emptyGear(): EquipmentMap {
 }
 
 describe('Milestone 5B + Focused Act 1 Expansion', () => {
-  it('enables all 3 classes with unique 5-spell kits, 9-node talent trees, and 3 morph pairs', () => {
+  it('enables all 3 classes with unique 5-spell kits, 10-node talent trees (incl. Act 2 capstones), and 3 morph pairs', () => {
     for (const id of ['hearth_warden', 'ember_pyromancer', 'ironbark_knight'] as const) {
       expect(CLASSES[id].playable).toBe(true);
       expect(getSpellsForClass(id)).toHaveLength(5);
-      expect(getTalentsForClass(id)).toHaveLength(9);
+      expect(getTalentsForClass(id)).toHaveLength(10);
       expect(SPELL_MORPHS_BY_CLASS[id]).toHaveLength(3);
     }
   });

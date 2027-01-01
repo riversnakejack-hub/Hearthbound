@@ -23,10 +23,11 @@ const INSTRUMENTS: Record<Exclude<MusicVoice, 'shaker'>, Instrument> = {
   cello: { partials: [[1, 'sawtooth', 0.7], [1.006, 'sawtooth', 0.4]], brightnessHz: 760, attackSec: 0.012, ringSec: 0.34 },
   horn: { partials: [[1, 'sawtooth', 0.6], [2, 'sine', 0.25]], brightnessHz: 1050, attackSec: 0.05, releaseSec: 0.14, vibratoCents: 6 },
   drum: { partials: [[1, 'sine', 1]], brightnessHz: 900, attackSec: 0.003, ringSec: 0.3, dropFrom: 2.4 },
+  bell: { partials: [[1, 'sine', 1], [2, 'sine', 0.42], [2.42, 'sine', 0.24], [4.08, 'sine', 0.12]], brightnessHz: 4200, attackSec: 0.005, ringSec: 2.5 },
 };
 
 /** Puts full volume comfortably under the spell and warning sounds. */
-const TRACK_LEVEL: Record<MusicTrackId, number> = { campfire: 0.105, trail: 0.11, boss: 0.13 };
+const TRACK_LEVEL: Record<MusicTrackId, number> = { campfire: 0.105, trail: 0.11, boss: 0.13, ruins: 0.11, bellkeeper: 0.135 };
 const OPEN_HZ = 16000;
 const MUFFLED_HZ = 750;
 /** Scheduling this far ahead rides out a slow frame while a new area loads. */

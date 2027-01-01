@@ -13,7 +13,7 @@ interface ActionBarProps {
   onInteract: () => void;
 }
 
-const ROMAN = { 1: 'I', 2: 'II', 3: 'III' } as const;
+const ROMAN = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' } as const;
 
 export function ActionBar({ hud, onCast, onTabTarget, onUseFlask, onInteract }: ActionBarProps) {
   const rank = hud.unlockedSpellRank;
@@ -133,9 +133,9 @@ export function ActionBar({ hud, onCast, onTabTarget, onUseFlask, onInteract }: 
                     ✦ Morph: {activeMorph.name} — {activeMorph.description}
                   </p>
                 )}
-                {rank < 3 && (
+                {rank < 4 && (
                   <p className="hb-tip-next">
-                    Next Rank unlocks at Level {rank === 1 ? 3 : 6}.
+                    Next Rank unlocks at Level {rank === 1 ? 3 : rank === 2 ? 6 : 12}.
                   </p>
                 )}
               </div>

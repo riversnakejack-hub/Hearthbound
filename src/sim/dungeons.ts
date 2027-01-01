@@ -14,7 +14,7 @@ import type {
 import { WAYSTONE_POS } from './world';
 
 export interface InteriorAreaSpec {
-  id: Exclude<AreaId, 'overworld'>;
+  id: Exclude<AreaId, 'overworld' | 'act2_overworld'>;
   name: string;
   subtitle: string;
   width: number;
@@ -109,7 +109,7 @@ export const OVERWORLD_PORTALS: readonly PortalDef[] = [
   },
 ];
 
-export const INTERIOR_AREAS: Record<Exclude<AreaId, 'overworld'>, InteriorAreaSpec> = {
+export const INTERIOR_AREAS: Record<'mossy_burrow' | 'thornback_hollow' | 'marcus_sanctum', InteriorAreaSpec> = {
   mossy_burrow: {
     id: 'mossy_burrow',
     name: 'The Mossy Burrow',
