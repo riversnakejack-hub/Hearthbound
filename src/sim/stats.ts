@@ -216,6 +216,8 @@ const CHASE_PASSIVE_DPS_BONUS: Record<ChasePassiveId, number> = {
   rattle_shockwave: 7.5,
   venom_fang: 6.5,
   eclipse_decoy: 6.0,
+  grumble_crush: 6.5,
+  badger_erupt: 6.5,
   lantern_siphon: 2.5,
   boarhide_ward: 2.5,
 };

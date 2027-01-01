@@ -1,11 +1,18 @@
+/// <reference types="vite/client" />
 import type { ItemRarity, SpellId, TeaId } from '../sim/types';
+import { loadAudioSettings, toGain, type AudioSettings } from './audioSettings';
+import { MusicPlayer } from './music';
+import { pickMusic, type MusicScene } from './score';
 
 // Warm D-major pentatonic scale frequencies
 const PENTATONIC = [293.66, 329.63, 369.99, 440.0, 493.88, 587.33, 659.25, 739.99, 880.0];
 
 class CozyAudioEngine {
   private ctx: AudioContext | null = null;
-  private muted = false;
+  private settings: AudioSettings = loadAudioSettings();
+  private mixer: Record<'overall' | 'effects' | 'music' | 'duck', GainNode> | null = null;
+  private music: MusicPlayer | null = null;
+  private musicTimer: ReturnType<typeof setInterval> | undefined;
   private activeRattleStop: (() => void) | null = null;
   private ambientReady = false;
   private windGain: GainNode | null = null;
@@ -13,32 +20,91 @@ class CozyAudioEngine {
   private fireGain: GainNode | null = null;
 
   private ensureContext(): AudioContext | null {
-    if (this.muted || typeof window === 'undefined') return null;
+    if (this.settings.muted || typeof window === 'undefined') return null;
     if (!this.ctx) {
       const AudioCtx =
         window.AudioContext ||
         (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtx) return null;
-      this.ctx = new AudioCtx();
+      const ctx = new AudioCtx();
+      const overall = ctx.createGain();
+      const effects = ctx.createGain();
+      const music = ctx.createGain();
+      const duck = ctx.createGain();
+      overall.connect(ctx.destination);
+      effects.connect(overall);
+      music.connect(duck);
+      duck.connect(overall);
+      this.ctx = ctx;
+      this.mixer = { overall, effects, music, duck };
+      this.applyVolumes(0);
+      this.music = new MusicPlayer(ctx, music);
+      this.musicTimer = setInterval(() => ctx.state === 'running' && this.music?.schedule(), 100);
     }
-    if (this.ctx.state === 'suspended') {
+    if (this.ctx.state === 'suspended' && !document.hidden) {
       void this.ctx.resume();
     }
     return this.ctx;
   }
 
-  public setMuted(muted: boolean): void {
-    this.muted = muted;
-    if (muted) {
-      this.stopMarcusRattle();
-      if (this.windGain && this.ctx) this.windGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.08);
-      if (this.fireGain && this.ctx) this.fireGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.08);
+  private get effectsOut(): AudioNode {
+    return this.mixer!.effects;
+  }
+
+  private applyVolumes(glideSec = 0.03): void {
+    if (!this.ctx || !this.mixer) return;
+    const { overall, music, effects, muted } = this.settings;
+    for (const [node, gain] of [
+      [this.mixer.overall, muted ? 0 : toGain(overall)],
+      [this.mixer.music, toGain(music)],
+      [this.mixer.effects, toGain(effects)],
+    ] as const) {
+      if (glideSec > 0) node.gain.setTargetAtTime(gain, this.ctx.currentTime, glideSec);
+      else node.gain.value = gain;
     }
+  }
+
+  public setVolumes(settings: AudioSettings): void {
+    this.settings = settings;
+    if (settings.muted) this.stopMarcusRattle();
+    this.applyVolumes();
+  }
+
+  /** Browsers keep a page silent until the player clicks or presses a key: call this when they do. */
+  public unlock(): void {
+    this.ensureContext();
+  }
+
+  /** The game stops while its tab is hidden, so the sound does too. */
+  public setPaused(paused: boolean): void {
+    if (paused) void this.ctx?.suspend();
+    else if (this.ctx) this.ensureContext();
+  }
+
+  public updateMusic(scene: Omit<MusicScene, 'playing'>): void {
+    this.music?.setCue(pickMusic({ ...scene, playing: this.music.playing }));
+  }
+
+  /** Dips the music for a moment so a warning can be heard over it. */
+  private duckMusic(sec: number): void {
+    if (!this.ctx || !this.mixer) return;
+    const { gain } = this.mixer.duck;
+    const now = this.ctx.currentTime;
+    gain.cancelScheduledValues(now);
+    gain.setTargetAtTime(0.4, now, 0.03);
+    gain.setTargetAtTime(1, now + sec, 0.25);
+  }
+
+  public dispose(): void {
+    clearInterval(this.musicTimer);
+    void this.ctx?.close();
+    this.ctx = null;
+    this.music = null;
   }
 
   /** Lazily initializes subtle procedural campfire crackle + soft forest wind/rain ambient beds. */
   public updateAmbient(distToCampfire: number, activeTea: TeaId, inDungeon = false): void {
-    if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+    if (this.settings.muted || !this.ctx || this.ctx.state !== 'running') return;
     if (!this.ambientReady) {
       this.ambientReady = true;
       const ctx = this.ctx;
@@ -72,7 +138,7 @@ class CozyAudioEngine {
 
       windSrc.connect(windFilter);
       windFilter.connect(windGain);
-      windGain.connect(ctx.destination);
+      windGain.connect(this.effectsOut);
       windSrc.start();
 
       // 3-second looping soft campfire crackle buffer
@@ -101,7 +167,7 @@ class CozyAudioEngine {
 
       fireSrc.connect(fireFilter);
       fireFilter.connect(fireGain);
-      fireGain.connect(ctx.destination);
+      fireGain.connect(this.effectsOut);
       fireSrc.start();
 
       this.windGain = windGain;
@@ -135,6 +201,30 @@ class CozyAudioEngine {
     this.playChimeArpeggio([0, 3, 5, 7, 8], 0.09, 0.085);
   }
 
+  /** One toll of a big, far-off bell: slow-decaying inharmonic partials behind a muffling filter. */
+  public playDistantBell(): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const muffle = ctx.createBiquadFilter();
+    muffle.type = 'lowpass';
+    muffle.frequency.value = 900;
+    muffle.connect(this.effectsOut);
+    // [frequency ratio, loudness, decay seconds]; the 1.2 minor-third partial is what reads as "bell"
+    for (const [ratio, loudness, decay] of [[0.5, 0.1, 4.2], [1, 0.13, 3.4], [1.2, 0.07, 2.6], [1.5, 0.05, 2], [2, 0.05, 1.5], [2.67, 0.03, 0.9]]) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.value = 146.83 * ratio;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(loudness, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + decay);
+      osc.connect(gain);
+      gain.connect(muffle);
+      osc.start(now);
+      osc.stop(now + decay + 0.05);
+    }
+  }
+
   public playFlaskSip(): void {
     this.playTone(340, 0.12, 'sine', 0.075, 580);
     this.playChimeArpeggio([2, 5, 7], 0.05, 0.065);
@@ -164,6 +254,7 @@ class CozyAudioEngine {
     this.stopMarcusRattle();
     const ctx = this.ensureContext();
     if (!ctx) return;
+    this.duckMusic(durationSec);
 
     const now = ctx.currentTime;
     const sampleRate = ctx.sampleRate;
@@ -230,7 +321,7 @@ class CozyAudioEngine {
     buzzOsc.connect(buzzGain);
     buzzGain.connect(compressor);
     masterGain.connect(compressor);
-    compressor.connect(ctx.destination);
+    compressor.connect(this.effectsOut);
 
     noiseSrc.start(now);
     buzzOsc.start(now);
@@ -254,6 +345,31 @@ class CozyAudioEngine {
     this.playTone(88, 0.4, 'triangle', 0.22, 34);
   }
 
+  /** Deep chesty roar that rolls off into a growl. */
+  public playBearRoar(): void {
+    this.playTone(118, 1.1, 'sawtooth', 0.2, 62);
+    this.playTone(83, 1.3, 'triangle', 0.26, 44);
+    this.playTone(171, 0.6, 'sawtooth', 0.08, 88);
+  }
+
+  /** Wobbly splat for bounces, splits and popped slimelings; higher pitch for smaller blobs. */
+  public playSquelch(pitch = 1): void {
+    this.playTone(190 * pitch, 0.16, 'sine', 0.2, 62 * pitch);
+    this.playTone(74 * pitch, 0.24, 'triangle', 0.16, 132 * pitch);
+  }
+
+  /** Short warning huff before he runs. */
+  public playBearHuff(): void {
+    this.playTone(96, 0.34, 'sawtooth', 0.15, 70);
+  }
+
+  /** Low rumble of digging, then a throaty snarl. */
+  public playBadgerSnarl(): void {
+    this.playTone(58, 0.9, 'triangle', 0.24, 40);
+    this.playTone(165, 0.5, 'sawtooth', 0.12, 92);
+    this.playTone(212, 0.34, 'sawtooth', 0.08, 120);
+  }
+
   public playPoisonHiss(): void {
     const ctx = this.ensureContext();
     if (!ctx) return;
@@ -274,7 +390,7 @@ class CozyAudioEngine {
     g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
     src.connect(hp);
     hp.connect(g);
-    g.connect(ctx.destination);
+    g.connect(this.effectsOut);
     src.start(now);
   }
 
@@ -316,6 +432,7 @@ class CozyAudioEngine {
 
   public playTelegraphWarn(): void {
     this.playTone(185, 0.24, 'sine', 0.055, 145);
+    this.duckMusic(0.3);
   }
 
   public playHeroHurt(): void {
@@ -405,7 +522,7 @@ class CozyAudioEngine {
       gain.gain.exponentialRampToValueAtTime(gainPeak, now + i * stepSec + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + i * stepSec + 0.36);
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(this.effectsOut);
       osc.start(now + i * stepSec);
       osc.stop(now + i * stepSec + 0.4);
     });
@@ -432,10 +549,13 @@ class CozyAudioEngine {
     gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this.effectsOut);
     osc.start(now);
     osc.stop(now + durationSec + 0.03);
   }
 }
 
 export const cozyAudio = new CozyAudioEngine();
+
+// Live edits reload this file: without this, the old copy would keep playing under the new one
+import.meta.hot?.dispose(() => cozyAudio.dispose());

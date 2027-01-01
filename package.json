@@ -9,22 +9,29 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
     "preview": "vite preview",
-    "art:process": ".venv\\Scripts\\python.exe tools/art-pipeline/process_sprites.py"
+    "art:process": ".venv\\Scripts\\python.exe tools/art-pipeline/process_sprites.py",
+    "assets:pack": "assetpack"
   },
   "dependencies": {
     "@oddbird/css-anchor-positioning": "latest",
     "@oddbird/popover-polyfill": "latest",
     "interestfor": "latest",
+    "pixi-filters": "^6.1.5",
     "pixi.js": "^8.10.2",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "tone": "^15.1.22"
+    "tone": "^15.1.22",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@assetpack/core": "^1.7.0",
+    "@playwright/test": "^1.66.1",
     "@types/react": "^19.1.12",
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^4.5.2",
+    "tweakpane": "^4.0.5",
     "typescript": "^5.8.3",
     "vite": "^6.3.5",
     "vitest": "^3.2.4"

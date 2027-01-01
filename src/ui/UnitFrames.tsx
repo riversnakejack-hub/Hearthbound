@@ -3,13 +3,13 @@ import { CAMPFIRE_TEAS } from '../sim/world';
 import type { ClassId, HeroHudSnapshot, TeaId, WorldTier } from '../sim/types';
 import { Minimap } from './Minimap';
 
-export type ActiveDrawer = 'character' | 'talents' | 'acts' | 'camp' | 'rowan' | 'stash' | null;
+export type ActiveDrawer = 'character' | 'talents' | 'acts' | 'camp' | 'rowan' | 'stash' | 'sound' | null;
 
 interface UnitFramesProps {
   hud: HeroHudSnapshot;
   muted: boolean;
   activeDrawer: ActiveDrawer;
-  onToggleMute: () => void;
+  onPause: () => void;
   onToggleDrawer: (drawer: Exclude<ActiveDrawer, null>) => void;
   onBrewTea: (teaId: TeaId) => void;
   onSwitchClass: (classId: ClassId) => void;
@@ -26,7 +26,7 @@ export function UnitFrames({
   hud,
   muted,
   activeDrawer,
-  onToggleMute,
+  onPause,
   onToggleDrawer,
   onBrewTea,
   onSwitchClass,
@@ -246,8 +246,17 @@ export function UnitFrames({
             >
               Acts <kbd>M</kbd>
             </button>
-            <button type="button" className="hb-mute-btn" onClick={onToggleMute} aria-label="Toggle Audio">
+            <button
+              type="button"
+              className={`hb-mute-btn ${activeDrawer === 'sound' ? 'is-active' : ''}`}
+              onClick={() => onToggleDrawer('sound')}
+              aria-label="Sound Settings"
+              title="Music & Sound Volume"
+            >
               {muted ? '🔇' : '🔊'}
+            </button>
+            <button type="button" className="hb-mute-btn" onClick={onPause} aria-label="Pause" title="Pause (Esc)">
+              ⏸
             </button>
           </div>
 
@@ -269,19 +278,19 @@ export function UnitFrames({
 
       {/* Cinematic Area Transition Banner */}
       {hud.areaBanner && (
-        <div className="hb-area-banner" aria-live="polite">
+        <div key={hud.areaBanner.timestamp} className={`hb-area-banner ${hud.areaBanner.slam ? 'is-slam' : ''}`} aria-live="polite">
           <div className="hb-area-banner-title">{hud.areaBanner.title}</div>
           <div className="hb-area-banner-sub">{hud.areaBanner.subtitle}</div>
         </div>
       )}
 
       {/* Dramatic Boss Health Bar during Dungeon Boss / Marcus encounters */}
-      {hud.activeBossBar && !hud.bossWarning && (
-        <div className={`hb-cinematic-bossbar ${hud.activeBossBar.phase2 ? 'is-phase2' : ''}`}>
+      {hud.activeBossBar && !hud.bossWarning && !hud.areaBanner?.slam && (
+        <div className={`hb-cinematic-bossbar ${hud.activeBossBar.phase > 1 ? 'is-phase2' : ''}`}>
           <div className="hb-cinematic-boss-head">
             <strong>{hud.activeBossBar.name}</strong>
             <span>
-              {hud.activeBossBar.phase2 ? '🔥 PHASE 2 ENRAGED · ' : ''}
+              {hud.activeBossBar.phase > 1 ? `🔥 PHASE ${hud.activeBossBar.phase} · ` : ''}
               {hud.activeBossBar.subtitle}
             </span>
           </div>

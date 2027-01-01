@@ -1,5 +1,8 @@
+import { BEAR_ID } from './bear';
+import { getEncounterHp } from './encounters';
 import type {
   AreaId,
+  BossSeal,
   ChestNode,
   CollisionCircle,
   HerbNode,
@@ -23,6 +26,7 @@ export interface InteriorAreaSpec {
   portals: readonly PortalDef[];
   obstacles: readonly CollisionCircle[];
   sporeTraps: readonly SporeTrap[];
+  seal?: BossSeal;
   createMobs: () => MobEntity[];
   createHerbs: () => HerbNode[];
   createChests: () => ChestNode[];
@@ -40,6 +44,7 @@ function makeMob(
   scale: number,
   extras?: Partial<MobEntity>,
 ): MobEntity {
+  const scaledHp = getEncounterHp(tier, level, hp);
   return {
     id,
     kind,
@@ -51,8 +56,8 @@ function makeMob(
     y,
     homeX: x,
     homeY: y,
-    hp,
-    maxHp: hp,
+    hp: scaledHp,
+    maxHp: scaledHp,
     alive: true,
     respawnTimer: 0,
     hitFlash: 0,
@@ -139,6 +144,7 @@ export const INTERIOR_AREAS: Record<Exclude<AreaId, 'overworld'>, InteriorAreaSp
       { id: 'spore-2', x: 1055, y: 325, radius: 64, cycleSec: 4.5, phaseOffset: 2.1, damage: 22 },
       { id: 'spore-3', x: 1055, y: 755, radius: 64, cycleSec: 4.5, phaseOffset: 1.1, damage: 22 },
     ],
+    seal: { bossId: 'elder-moss-slime', x: 1150, requiredKills: 5, label: 'Root Seal', guardianId: BEAR_ID },
     createMobs: () => [
       // Entry Slime Pack
       makeMob('burrow-slime-1', 'moss_slime', 'normal', 'Burrow Moss Slime', 3, 450, 480, 125, 0.4),
@@ -148,13 +154,20 @@ export const INTERIOR_AREAS: Record<Exclude<AreaId, 'overworld'>, InteriorAreaSp
       makeMob('burrow-slime-3', 'moss_slime', 'normal', 'Deep Dewcap Slime', 4, 830, 320, 145, 0.42),
       makeMob('burrow-wisp-2', 'lantern_wisp', 'normal', 'Cave Spore Wisp', 4, 875, 760, 145, 0.42),
       makeMob('burrow-viper-1', 'pine_viper', 'normal', 'Rootfang Viper', 4, 980, 540, 155, 0.43),
+      // Snoring between the pillars, in everybody's way
+      makeMob(BEAR_ID, 'grumble_bear', 'miniboss', 'Old Grumblepaw', 5, 775, 540, 1150, 0.62, {
+        affix: 'Cranky · Bait him into a pillar!',
+        asleep: true,
+        specialCooldown: 1.8,
+        rushNext: true,
+      }),
       // Dungeon Boss: Elder Bramble Slime (Hearth Shard 1!)
-      makeMob('elder-moss-slime', 'elder_bramble_slime', 'miniboss', 'Elder Bramble Slime', 5, 1345, 540, 340, 0.58, {
-        affix: 'Spore-Ringed · Hearth Shard 1',
+      makeMob('elder-moss-slime', 'elder_bramble_slime', 'miniboss', 'Elder Bramble Slime', 5, 1345, 540, 1350, 0.58, {
+        affix: 'Splits Apart · Hearth Shard 1',
       }),
     ],
     createHerbs: () => [
-      { id: 'burrow-herb-1', x: 745, y: 540, available: true, respawnTimer: 0 },
+      { id: 'burrow-herb-1', x: 745, y: 225, available: true, respawnTimer: 0 },
       { id: 'burrow-herb-2', x: 1185, y: 310, available: true, respawnTimer: 0 },
     ],
     createChests: () => [
@@ -191,6 +204,7 @@ export const INTERIOR_AREAS: Record<Exclude<AreaId, 'overworld'>, InteriorAreaSp
       { x: 960, y: 540, radius: 74 },
     ],
     sporeTraps: [],
+    seal: { bossId: 'thornback-matriarch', x: 1150, requiredKills: 5, label: 'Thorn Seal' },
     createMobs: () => [
       // Chokepoint Boar Pack
       makeMob('hollow-boar-1', 'bramble_boar', 'normal', 'Hollow Charger', 4, 460, 495, 165, 0.44),
@@ -201,7 +215,7 @@ export const INTERIOR_AREAS: Record<Exclude<AreaId, 'overworld'>, InteriorAreaSp
       makeMob('hollow-boar-4', 'bramble_boar', 'normal', 'Tuskroot Bruiser', 5, 845, 770, 185, 0.46),
       makeMob('hollow-wisp-1', 'lantern_wisp', 'normal', 'Ember Den Wisp', 5, 935, 805, 160, 0.42),
       // Dungeon Boss: Thornback Matriarch (Hearth Shard 2!)
-      makeMob('thornback-matriarch', 'thornback_matriarch', 'miniboss', 'Thornback Matriarch', 6, 1345, 540, 390, 0.56, {
+      makeMob('thornback-matriarch', 'thornback_matriarch', 'miniboss', 'Thornback Matriarch', 6, 1345, 540, 2200, 0.56, {
         affix: 'Thorn-Charger · Hearth Shard 2',
       }),
     ],
@@ -245,9 +259,10 @@ export const INTERIOR_AREAS: Record<Exclude<AreaId, 'overworld'>, InteriorAreaSp
     ],
     sporeTraps: [],
     createMobs: () => [
-      makeMob('marcus-de-rattlesnake', 'marcus_rattlesnake', 'actboss', 'Marcus De Rattlesnake', 7, 940, 490, 680, 0.72, {
-        affix: 'Venomous · Enraged Rattle · Phase 2',
+      makeMob('marcus-de-rattlesnake', 'marcus_rattlesnake', 'actboss', 'Marcus De Rattlesnake', 7, 940, 490, 5600, 0.72, {
+        affix: 'Venomous · Enraged Rattle · Three Phases',
         rattlingTimer: 0,
+        bossPhase: 1,
       }),
     ],
     createHerbs: () => [
@@ -258,13 +273,23 @@ export const INTERIOR_AREAS: Record<Exclude<AreaId, 'overworld'>, InteriorAreaSp
   },
 };
 
+/** Pieces of the Elder Slime. They only want to get home. */
+export function createSlimelings(count: number, x: number, y: number, level: number): MobEntity[] {
+  const ts = Date.now();
+  return Array.from({ length: count }, (_, i) =>
+    makeMob(`slimeling-${i}-${ts}`, 'slimeling', 'normal', 'Slimeling', level, x, y, 36, 0.24, { isSummon: true }),
+  );
+}
+
 export function createMarcusHatchlings(x: number, y: number, level: number): MobEntity[] {
   const ts = Date.now();
   return [
     makeMob(`marcus-hatch-1-${ts}`, 'rattling_hatchling', 'normal', 'Rattling Hatchling', Math.max(5, level - 1), x - 95, y - 65, 110, 0.34, {
+      isSummon: true,
       aggroTimer: 16,
     }),
     makeMob(`marcus-hatch-2-${ts}`, 'rattling_hatchling', 'normal', 'Rattling Hatchling', Math.max(5, level - 1), x - 95, y + 65, 110, 0.34, {
+      isSummon: true,
       aggroTimer: 16,
     }),
   ];
@@ -273,6 +298,8 @@ export function createMarcusHatchlings(x: number, y: number, level: number): Mob
 export function resolveInteriorPosition(
   desired: Vec2,
   spec: InteriorAreaSpec,
+  /** Pass the seal's x while it is closed to keep everyone on the entrance side. */
+  sealedX?: number,
 ): Vec2 {
   const margin = 86;
   const heroRadius = 18;
@@ -293,5 +320,6 @@ export function resolveInteriorPosition(
       }
     }
   }
+  if (sealedX !== undefined) x = Math.min(x, sealedX - heroRadius - 10);
   return { x, y };
 }

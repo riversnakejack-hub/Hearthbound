@@ -47,6 +47,13 @@ export function rollSpellEffect(
   };
 }
 
+/** Slot 4 heals restore at least this share of max HP, so they keep up with gear and harder tiers. */
+export const MIN_HEAL_PCT = 0.2;
+
+export function computeHeal(rolledAmount: number, maxHp: number): number {
+  return Math.max(rolledAmount, Math.round(maxHp * MIN_HEAL_PCT));
+}
+
 export function isWithinSpellRange(
   caster: Vec2,
   target: Vec2,

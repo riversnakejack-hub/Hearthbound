@@ -1,0 +1,131 @@
+import { HONEY_BADGER_ID } from './badger';
+import type {
+  AreaId,
+  ChestNode,
+  GearItem,
+  GroundLootEntity,
+  HerbNode,
+  MobEntity,
+  RoadLantern,
+  RunSnapshot,
+  WorldTier,
+} from './types';
+
+const AREA_IDS: readonly AreaId[] = ['overworld', 'mossy_burrow', 'thornback_hollow', 'marcus_sanctum'];
+const SLOTS: readonly string[] = ['weapon', 'helm', 'chest', 'boots', 'trinket'];
+const RARITIES: readonly string[] = ['common', 'uncommon', 'rare', 'epic'];
+
+interface RunArea {
+  mobs: MobEntity[];
+  herbs: HerbNode[];
+  chests: ChestNode[];
+  groundLootEntities: GroundLootEntity[];
+}
+
+type RunAreas = Record<AreaId, RunArea>;
+
+export interface RunFlags {
+  seed: number;
+  heroLevel: number;
+  worldTier: WorldTier;
+  waystoneLit: boolean;
+  shrineCleared: boolean;
+  clearRewarded: boolean;
+}
+
+export function captureRunSnapshot(
+  areas: RunAreas,
+  lanterns: readonly RoadLantern[],
+  flags: RunFlags,
+): RunSnapshot {
+  const all = AREA_IDS.map((id) => areas[id]);
+  return {
+    version: 1,
+    ...flags,
+    litLanternIds: lanterns.filter((l) => l.lit).map((l) => l.id),
+    slainMobIds: all.flatMap((a) => a.mobs.filter((m) => !m.alive).map((m) => m.id)),
+    openedChestIds: all.flatMap((a) => a.chests.filter((c) => c.opened).map((c) => c.id)),
+    gatheredHerbIds: all.flatMap((a) => a.herbs.filter((h) => !h.available).map((h) => h.id)),
+    groundLoot: AREA_IDS.flatMap((areaId) =>
+      areas[areaId].groundLootEntities.map(({ item, x, y }) => ({ areaId, item, x, y })),
+    ),
+  };
+}
+
+/** Replays a snapshot onto freshly built areas. Ids that no longer exist are ignored. */
+export function applyRunSnapshot(areas: RunAreas, lanterns: readonly RoadLantern[], run: RunSnapshot): void {
+  const slain = new Set(run.slainMobIds);
+  // Runs saved before the gate ambush existed: nobody reaches Marcus without getting past her
+  if (slain.has('marcus-de-rattlesnake')) slain.add(HONEY_BADGER_ID);
+  const opened = new Set(run.openedChestIds);
+  const gathered = new Set(run.gatheredHerbIds);
+  const lit = new Set(run.litLanternIds);
+
+  for (const id of AREA_IDS) {
+    for (const mob of areas[id].mobs) {
+      if (!slain.has(mob.id) || mob.isDummy) continue;
+      mob.alive = false;
+      mob.hp = 0;
+      mob.dormant = false;
+    }
+    for (const chest of areas[id].chests) if (opened.has(chest.id)) chest.opened = true;
+    for (const herb of areas[id].herbs) if (gathered.has(herb.id)) herb.available = false;
+  }
+  for (const lantern of lanterns) if (lit.has(lantern.id)) lantern.lit = true;
+
+  run.groundLoot.forEach(({ areaId, item, x, y }, i) => {
+    areas[areaId].groundLootEntities.push({ id: `loot-restored-${i}`, item, x, y, age: 0 });
+  });
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function stringList(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
+}
+
+function isGearItem(value: unknown): value is GearItem {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    typeof value.name === 'string' &&
+    typeof value.icon === 'string' &&
+    Number.isFinite(value.itemLevel) &&
+    SLOTS.includes(value.slot as string) &&
+    RARITIES.includes(value.rarity as string) &&
+    isRecord(value.stats)
+  );
+}
+
+/** Returns undefined (meaning: start a fresh run) unless the stored run is usable for this World Tier. */
+export function sanitizeRunSnapshot(raw: unknown, worldTier: WorldTier): RunSnapshot | undefined {
+  if (!isRecord(raw) || raw.version !== 1 || raw.worldTier !== worldTier) return undefined;
+  const { seed, heroLevel } = raw;
+  if (typeof seed !== 'number' || !Number.isFinite(seed)) return undefined;
+  if (typeof heroLevel !== 'number' || !Number.isFinite(heroLevel) || heroLevel < 1) return undefined;
+
+  const groundLoot: RunSnapshot['groundLoot'] = [];
+  for (const entry of Array.isArray(raw.groundLoot) ? raw.groundLoot : []) {
+    if (!isRecord(entry) || !AREA_IDS.includes(entry.areaId as AreaId) || !isGearItem(entry.item)) continue;
+    const { x, y } = entry;
+    if (typeof x !== 'number' || !Number.isFinite(x) || typeof y !== 'number' || !Number.isFinite(y)) continue;
+    groundLoot.push({ areaId: entry.areaId as AreaId, item: entry.item, x, y });
+  }
+
+  return {
+    version: 1,
+    seed,
+    heroLevel: Math.floor(heroLevel),
+    worldTier,
+    waystoneLit: raw.waystoneLit === true,
+    shrineCleared: raw.shrineCleared === true,
+    clearRewarded: raw.clearRewarded === true,
+    litLanternIds: stringList(raw.litLanternIds),
+    slainMobIds: stringList(raw.slainMobIds),
+    openedChestIds: stringList(raw.openedChestIds),
+    gatheredHerbIds: stringList(raw.gatheredHerbIds),
+    groundLoot,
+  };
+}

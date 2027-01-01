@@ -1,4 +1,4 @@
-import { Container, Graphics, Sprite, Text, TextStyle, Texture } from 'pixi.js';
+import { Container, Graphics, Rectangle, Sprite, Text, TextStyle, Texture } from 'pixi.js';
 import { OVERWORLD_PORTALS } from '../sim/dungeons';
 import { createRng } from '../sim/rng';
 import type { PortalDef, RoadLantern } from '../sim/types';
@@ -29,6 +29,7 @@ export interface WorldDynamicVisuals {
   shrineFlame: Graphics;
   shrineLabel: Text;
   serpentGateBarrier: Container;
+  serpentGateLabel: Text;
   lanternGlows: Map<string, Graphics>;
   portalRings: Graphics[];
 }
@@ -41,6 +42,7 @@ export function buildAct1World(
   onClickRowan: () => void,
   onClickStash: () => void,
   onClickPortal: (portal: PortalDef) => void,
+  onClickGate: () => void,
 ): WorldDynamicVisuals {
   const rng = createRng(16005);
 
@@ -313,12 +315,18 @@ export function buildAct1World(
   serpentGateBarrier.x = SERPENT_GATE_X;
   serpentGateBarrier.y = SERPENT_GATE_Y;
   serpentGateBarrier.zIndex = SERPENT_GATE_Y;
+  serpentGateBarrier.eventMode = 'static';
+  serpentGateBarrier.cursor = 'pointer';
+  serpentGateBarrier.hitArea = new Rectangle(-46, -195, 92, 345);
+  serpentGateBarrier.on('pointerdown', (ev) => {
+    if (ev.button === 0) onClickGate();
+  });
   const barrierG = new Graphics();
   barrierG.roundRect(-10, -145, 20, 290, 8).fill({ color: 0xff6b3d, alpha: 0.34 }).stroke({ color: 0xffd266, width: 3, alpha: 0.9 });
   barrierG.circle(0, -48, 14).fill({ color: 0x2c1b12 }).stroke({ color: 0xffcf5c, width: 3 });
   barrierG.circle(0, 48, 14).fill({ color: 0x2c1b12 }).stroke({ color: 0xffcf5c, width: 3 });
   const gateText = new Text({
-    text: '🔒 Sealed Serpent Gate\n(Slay 2 Bramblewood Mini-Bosses)',
+    text: '🔒 Sealed Serpent Gate\n(2 Hearth Shards + 20 foes)',
     style: new TextStyle({
       fontFamily: 'system-ui, -apple-system, sans-serif',
       fontSize: 11,
@@ -449,6 +457,7 @@ export function buildAct1World(
     shrineFlame,
     shrineLabel,
     serpentGateBarrier,
+    serpentGateLabel: gateText,
     lanternGlows,
     portalRings,
   };

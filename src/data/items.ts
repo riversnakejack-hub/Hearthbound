@@ -111,6 +111,26 @@ export const ACT1_CHASE_EPICS: readonly ChaseEpicTemplate[] = [
     passiveText: 'Unique: Space Dodge-Hop leaves an exploding ember decoy for heavy AoE damage.',
     sourceLabel: 'Secret Mini-Boss Chase Epic · Hollow Lantern Stalker',
   },
+  {
+    key: 'grumblepaw_helm',
+    name: "Old Grumblepaw's Slumberhelm",
+    slot: 'helm',
+    minLevel: 5,
+    stats: { power: 14, vitality: 12, critChance: 0.07 },
+    passiveId: 'grumble_crush',
+    passiveText: 'Unique: Deals +25% bonus damage to Dazed, Staggered, or Lantern-Marked foes.',
+    sourceLabel: 'Act 1 Chase Epic · Old Grumblepaw',
+  },
+  {
+    key: 'badger_burrow_boots',
+    name: 'Badger-Claw Burrow Treads',
+    slot: 'boots',
+    minLevel: 6,
+    stats: { power: 12, moveSpeed: 0.1, haste: 0.07 },
+    passiveId: 'badger_erupt',
+    passiveText: 'Unique: Space Dodge-Hop erupts in a dirt shockwave for AoE damage and extends hop.',
+    sourceLabel: 'Act 1 Chase Epic · Honey Badger',
+  },
 ];
 
 export function createStarterWeapon(): GearItem {

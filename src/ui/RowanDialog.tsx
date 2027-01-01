@@ -18,7 +18,7 @@ export function RowanDialog({ hud, onClose, onGambleSlot, onSetWorldTier }: Rowa
     hud.quest.step === 1
       ? '“Welcome back to the fire, traveler! Light the Outskirts Waystone to the northeast first—then delve into the two burrows.”'
       : hud.quest.step === 2
-        ? '“Two Hearth Shards keep Marcus’s Serpent Gate sealed: one inside The Mossy Burrow (Outskirts) and one inside Thornback Hollow (Bramblewood).”'
+        ? `“Marcus’s Serpent Gate wants two Hearth Shards, one from The Mossy Burrow and one from Thornback Hollow, and a quieter wood besides. ${hud.quest.gateKills} of ${hud.quest.gateKillsRequired} foes so far.”`
         : hud.quest.step === 3
           ? '“The Serpent Gate stands open! Keep your Q Hearth Flask topped off and step out of Marcus’s 3-second Enrage Rattle!”'
           : '“You silenced Marcus De Rattlesnake! Crank up Adventurer or Heroic World Tier below for scaled enemies and double Epic odds!”';

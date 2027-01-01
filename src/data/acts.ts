@@ -21,12 +21,21 @@ export const ACTS: readonly ActDefinition[] = [
     description: 'Lantern-lit pine clearings where mossy slimes and thorny boars guard ancient hearthstones.',
     mobs: ['Mossy & Dewcap Slimes (Lv 1–3)', 'Lantern Wisps (Lv 2–4)', 'Bramble Boars (Lv 3–4)', 'Pine Vipers (Lv 5–6)'],
     miniBosses: [
+      '★ Old Grumblepaw (Mossy Burrow)',
       '★ Elder Bramble Slime (Shard 1)',
       '★ Thornback Matriarch (Shard 2)',
+      '★ Honey Badger (Serpent Gate)',
       '★ Hollow Lantern Stalker (Secret N. Pocket)',
     ],
-    actBoss: '☠ Marcus De Rattlesnake (Lv 7 — Phase 2 Enrage & 3s Rattle)',
-    chaseEpics: ["Marcus's Golden Rattle", "De Rattlesnake's Fangblade", 'Eclipse Lantern Band', 'Bramblecrown Signet'],
+    actBoss: '☠ Marcus De Rattlesnake (Lv 7 — 3 Phases & 3s Rattle)',
+    chaseEpics: [
+      "Marcus's Golden Rattle",
+      "De Rattlesnake's Fangblade",
+      "Old Grumblepaw's Slumberhelm",
+      'Badger-Claw Burrow Treads',
+      'Eclipse Lantern Band',
+      'Bramblecrown Signet',
+    ],
   },
   {
     actNumber: 2,

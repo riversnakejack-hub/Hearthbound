@@ -1,4 +1,5 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { loadAudioSettings, saveAudioSettings, type AudioSettings } from './audio/audioSettings';
 import { cozyAudio } from './audio/sfx';
 import { createStarterWeapon } from './data/items';
 import { createDefaultCampUpgrades, createDefaultCodex, createInitialBounties } from './sim/bounties';
@@ -22,7 +23,10 @@ import { ActionBar } from './ui/ActionBar';
 import { ActsPanel } from './ui/ActsPanel';
 import { CampfireHubPanel } from './ui/CampfireHubPanel';
 import { CharacterPanel } from './ui/CharacterPanel';
+import { FinaleOverlay } from './ui/FinaleOverlay';
+import { PauseMenu } from './ui/PauseMenu';
 import { RowanDialog } from './ui/RowanDialog';
+import { SoundPanel } from './ui/SoundPanel';
 import { StashPanel } from './ui/StashPanel';
 import { TalentPanel } from './ui/TalentPanel';
 import { TitleScreen } from './ui/TitleScreen';
@@ -79,6 +83,9 @@ const INITIAL_HUD: HeroHudSnapshot = {
     miniBossesSlain: 0,
     miniBossesRequired: 2,
     gateUnsealed: false,
+    gateReady: false,
+    gateKills: 0,
+    gateKillsRequired: 20,
     marcusDefeated: false,
     title: 'Act 1 · Step 1 / 3',
     objective: 'Light the Outskirts Waystone (NE in Lantern Outskirts)',
@@ -106,14 +113,18 @@ const INITIAL_HUD: HeroHudSnapshot = {
   cooldowns: {},
   target: null,
   recentLootBanner: null,
+  finale: null,
   statusMessage: 'Loading Act 1: Misty Pinewood...',
 };
 
 export function App() {
   const [hud, setHud] = useState<HeroHudSnapshot>(INITIAL_HUD);
-  const [muted, setMuted] = useState(false);
+  const [sound, setSound] = useState(loadAudioSettings);
   const [drawer, setDrawer] = useState<ActiveDrawer>(null);
   const [showTitle, setShowTitle] = useState(true);
+  const [pauseOpen, setPauseOpen] = useState(false);
+  const canPause = !showTitle && !hud.finale?.locked;
+  const paused = pauseOpen && canPause;
   const bridgeRef = useRef<GameBridge | null>(null);
 
   const handleToggleDrawer = useCallback((next: ActiveDrawer) => {
@@ -154,34 +165,73 @@ export function App() {
     setDrawer(null);
   }, []);
 
+  const handleContinueFinale = useCallback(() => bridgeRef.current?.continueFinale(), []);
+  const handleSkipFinale = useCallback(() => bridgeRef.current?.skipFinale(), []);
+
   const handleStartWithClass = useCallback((classId: ClassId) => {
     bridgeRef.current?.switchClass(classId);
     setShowTitle(false);
+    setDrawer(null);
   }, []);
 
-  const handleToggleMute = useCallback(() => {
-    setMuted((prev) => {
-      const next = !prev;
-      cozyAudio.setMuted(next);
-      return next;
-    });
+  const handlePause = useCallback(() => {
+    cozyAudio.stopMarcusRattle();
+    setDrawer(null);
+    setPauseOpen(true);
   }, []);
+  const handleResume = useCallback(() => setPauseOpen(false), []);
+  const handleEscape = () => {
+    if (paused) handleResume();
+    else if (drawer) setDrawer(null);
+    else if (canPause) handlePause();
+  };
+
+  const handleSoundChange = useCallback((next: AudioSettings) => {
+    setSound(next);
+    cozyAudio.setVolumes(next);
+    cozyAudio.unlock();
+    saveAudioSettings(next);
+  }, []);
+
+  useEffect(() => {
+    const unlock = () => cozyAudio.unlock();
+    window.addEventListener('pointerdown', unlock);
+    window.addEventListener('keydown', unlock);
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+  }, []);
+
+  useEffect(() => {
+    const onVisibility = () => {
+      cozyAudio.setPaused(document.hidden);
+      // Nobody should come back to a fight already in full swing
+      if (document.hidden && canPause) handlePause();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, [canPause, handlePause]);
 
   return (
     <main className="hb-shell">
       <HearthboundCanvas
         onHudUpdate={setHud}
         bridgeRef={bridgeRef}
+        paused={paused}
+        onEscape={handleEscape}
         onToggleDrawer={handleToggleDrawer}
       />
 
-      {!showTitle && (
+      <FinaleOverlay hud={hud} onContinue={handleContinueFinale} onSkip={handleSkipFinale} />
+
+      {!showTitle && !hud.finale?.locked && (
         <>
           <UnitFrames
             hud={hud}
-            muted={muted}
+            muted={sound.muted}
             activeDrawer={drawer}
-            onToggleMute={handleToggleMute}
+            onPause={handlePause}
             onToggleDrawer={handleToggleDrawer}
             onBrewTea={handleBrewTea}
             onSwitchClass={handleSwitchClass}
@@ -268,7 +318,30 @@ export function App() {
         <TitleScreen
           hud={hud}
           onStartClass={handleStartWithClass}
-          onContinue={() => setShowTitle(false)}
+          onContinue={() => {
+            setShowTitle(false);
+            setDrawer(null);
+          }}
+          muted={sound.muted}
+          onToggleSound={() => handleToggleDrawer('sound')}
+        />
+      )}
+
+      {paused && (
+        <PauseMenu
+          settings={sound}
+          onChange={handleSoundChange}
+          onPreviewEffects={() => cozyAudio.playChestOpen()}
+          onResume={handleResume}
+        />
+      )}
+
+      {drawer === 'sound' && (
+        <SoundPanel
+          settings={sound}
+          onChange={handleSoundChange}
+          onPreviewEffects={() => cozyAudio.playChestOpen()}
+          onClose={() => setDrawer(null)}
         />
       )}
     </main>

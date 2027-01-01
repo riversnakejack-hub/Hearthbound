@@ -1,3 +1,5 @@
+import { HONEY_BADGER_ID } from './badger';
+import { getEncounterHp } from './encounters';
 import type { BridgeRect, ChestNode, CollisionCircle, HerbNode, MobEntity, RoadLantern, TeaId, Vec2 } from './types';
 
 export const WORLD_WIDTH = 3400;
@@ -192,6 +194,7 @@ function mobBase(
   scale: number,
   extras?: Partial<MobEntity>,
 ): MobEntity {
+  const scaledHp = kind === 'target_dummy' ? hp : getEncounterHp(tier, level, hp);
   return {
     id,
     kind,
@@ -203,8 +206,8 @@ function mobBase(
     y,
     homeX: x,
     homeY: y,
-    hp,
-    maxHp: hp,
+    hp: scaledHp,
+    maxHp: scaledHp,
     alive: true,
     respawnTimer: 0,
     hitFlash: 0,
@@ -244,13 +247,13 @@ export function createAct1WorldMobs(): MobEntity[] {
     mobBase('out-boar-scout', 'bramble_boar', 'normal', 'Young Bramble Boar', 3, 1690, 845, 132, 0.42),
 
     // Secret Starlight Chamomile Tea Mini-Boss
-    mobBase('astral-wisp-tea', 'lantern_wisp', 'miniboss', 'Astral Chamomile Wisp', 5, 1060, 345, 225, 0.49, {
+    mobBase('astral-wisp-tea', 'lantern_wisp', 'miniboss', 'Astral Chamomile Wisp', 5, 1060, 345, 1100, 0.49, {
       affix: 'Starlight Tea Secret',
       teaOnly: 'starlight_chamomile',
     }),
 
     // Secret Northern Moonlit Pocket Mini-Boss: ★ Hollow Lantern Stalker
-    mobBase('hollow-lantern-stalker', 'hollow_stalker', 'miniboss', 'Hollow Lantern Stalker', 6, 1620, 295, 330, 0.56, {
+    mobBase('hollow-lantern-stalker', 'hollow_stalker', 'miniboss', 'Hollow Lantern Stalker', 6, 1620, 295, 2000, 0.56, {
       affix: 'Triple Volley · Secret Boss',
       specialCooldown: 3.8,
     }),
@@ -275,6 +278,12 @@ export function createAct1WorldMobs(): MobEntity[] {
     // Pack 7 (South Gate Vipers)
     mobBase('vip-3', 'pine_viper', 'normal', 'Mossfang Viper', 6, 2260, 1255, 175, 0.44),
     mobBase('vip-4', 'pine_viper', 'normal', 'Mossfang Viper', 6, 2365, 1210, 175, 0.44),
+    // Asleep under the Serpent Gate until someone who has earned passage touches it
+    mobBase(HONEY_BADGER_ID, 'honey_badger', 'miniboss', 'Honey Badger', 7, SERPENT_GATE_X - 210, SERPENT_GATE_Y, 1700, 0.56, {
+      affix: 'Doesn’t Care · Gate Guardian',
+      specialCooldown: 3.2,
+      dormant: true,
+    }),
     mobBase('vip-5', 'pine_viper', 'normal', 'Elder Pine Viper', 6, 2445, 1110, 195, 0.46),
   ];
 }
@@ -299,14 +308,24 @@ export function createAct1Chests(): ChestNode[] {
   ];
 }
 
+/** Quick, weak ankle-biters who surface with their mother. */
+export function createBadgerKits(level: number): [MobEntity, MobEntity] {
+  const ts = Date.now();
+  const kit = (n: number, name: string) =>
+    mobBase(`badger-kit-${n}-${ts}`, 'honey_badger_kit', 'normal', name, level, SERPENT_GATE_X - 30, SERPENT_GATE_Y, 130, 0.4, {
+      isSummon: true,
+    });
+  return [kit(1, 'Badger Cub'), kit(2, 'Smaller Badger Cub')];
+}
+
 export function createCursedChestAmbushMobs(x: number, y: number): MobEntity[] {
   const ts = Date.now();
   return [
     mobBase(`cursed-viper-1-${ts}`, 'pine_viper', 'normal', 'Cursed Fang Viper', 6, x - 92, y + 36, 170, 0.44, {
-      aggroTimer: 12,
+      isSummon: true, aggroTimer: 12,
     }),
     mobBase(`cursed-viper-2-${ts}`, 'pine_viper', 'normal', 'Cursed Fang Viper', 6, x + 92, y + 36, 170, 0.44, {
-      aggroTimer: 12,
+      isSummon: true, aggroTimer: 12,
     }),
   ];
 }
@@ -333,14 +352,14 @@ export function createShrineWaveMobs(wave: 1 | 2): MobEntity[] {
   const by = BRAZIER_SHRINE_POS.y;
   if (wave === 1) {
     return [
-      mobBase(`shrine-w1-1-${Date.now()}`, 'moss_slime', 'normal', 'Shrine Moss Slime', 4, bx - 140, by - 75, 115, 0.4, { aggroTimer: 12 }),
-      mobBase(`shrine-w1-2-${Date.now()}`, 'lantern_wisp', 'normal', 'Shrine Ember Wisp', 4, bx + 145, by - 65, 125, 0.41, { aggroTimer: 12 }),
-      mobBase(`shrine-w1-3-${Date.now()}`, 'moss_slime', 'normal', 'Shrine Dewcap', 4, bx, by + 135, 115, 0.4, { aggroTimer: 12 }),
+      mobBase(`shrine-w1-1-${Date.now()}`, 'moss_slime', 'normal', 'Shrine Moss Slime', 4, bx - 140, by - 75, 115, 0.4, { isSummon: true, aggroTimer: 12 }),
+      mobBase(`shrine-w1-2-${Date.now()}`, 'lantern_wisp', 'normal', 'Shrine Ember Wisp', 4, bx + 145, by - 65, 125, 0.41, { isSummon: true, aggroTimer: 12 }),
+      mobBase(`shrine-w1-3-${Date.now()}`, 'moss_slime', 'normal', 'Shrine Dewcap', 4, bx, by + 135, 115, 0.4, { isSummon: true, aggroTimer: 12 }),
     ];
   }
   return [
-    mobBase(`shrine-w2-1-${Date.now()}`, 'bramble_boar', 'normal', 'Shrine Bramble Boar', 5, bx - 150, by + 40, 155, 0.44, { aggroTimer: 12 }),
-    mobBase(`shrine-w2-2-${Date.now()}`, 'bramble_boar', 'normal', 'Shrine Bramble Boar', 5, bx + 150, by + 40, 155, 0.44, { aggroTimer: 12 }),
-    mobBase(`shrine-w2-3-${Date.now()}`, 'pine_viper', 'normal', 'Shrine Pine Viper', 5, bx, by - 140, 150, 0.43, { aggroTimer: 12 }),
+    mobBase(`shrine-w2-1-${Date.now()}`, 'bramble_boar', 'normal', 'Shrine Bramble Boar', 5, bx - 150, by + 40, 155, 0.44, { isSummon: true, aggroTimer: 12 }),
+    mobBase(`shrine-w2-2-${Date.now()}`, 'bramble_boar', 'normal', 'Shrine Bramble Boar', 5, bx + 150, by + 40, 155, 0.44, { isSummon: true, aggroTimer: 12 }),
+    mobBase(`shrine-w2-3-${Date.now()}`, 'pine_viper', 'normal', 'Shrine Pine Viper', 5, bx, by - 140, 150, 0.43, { isSummon: true, aggroTimer: 12 }),
   ];
 }

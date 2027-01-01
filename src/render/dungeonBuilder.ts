@@ -1,12 +1,13 @@
 import { Container, Graphics, Text, TextStyle } from 'pixi.js';
 import type { InteriorAreaSpec } from '../sim/dungeons';
 import { createRng } from '../sim/rng';
-import type { PortalDef } from '../sim/types';
+import type { BossSeal, PortalDef } from '../sim/types';
 
 export interface InteriorVisuals {
   portalRings: Graphics[];
   trapGraphics: Map<string, Graphics>;
   torchGlows: Graphics[];
+  seal: { container: Container; label: Text } | null;
 }
 
 /** Shared glowing stone archway portal visual used in both Overworld & Dungeons. */
@@ -50,6 +51,54 @@ export function createPortalArchway(
 
   container.addChild(base, ring, lbl);
   return { container, ring };
+}
+
+/** Wall of woven roots across the chamber, with a glowing knot that carries the kill count. */
+function createSealBarrier(spec: InteriorAreaSpec, seal: BossSeal): { container: Container; label: Text } {
+  const container = new Container();
+  container.x = seal.x;
+  container.zIndex = spec.height * 0.5;
+
+  const top = 74;
+  const bottom = spec.height - 74;
+  const roots = new Graphics();
+  for (const [phase, width, color] of [
+    [0, 20, 0x211a14],
+    [Math.PI, 20, 0x211a14],
+    [0, 13, 0x5a4330],
+    [Math.PI, 13, 0x4a3a2c],
+  ]) {
+    roots.moveTo(Math.sin(phase) * 15, top);
+    for (let y = top; y <= bottom; y += 12) roots.lineTo(Math.sin(y * 0.03 + phase) * 15, y);
+    roots.stroke({ color, width, cap: 'round', join: 'round' });
+  }
+  for (let y = top + 24; y < bottom; y += 46) {
+    const side = Math.round(y / 46) % 2 === 0 ? 1 : -1;
+    const x = Math.sin(y * 0.03) * 15;
+    roots.poly([x, y - 7, x + side * 24, y - 3, x, y + 7]).fill({ color: 0x6d523a }).stroke({ color: 0x211a14, width: 2 });
+  }
+
+  const midY = spec.height * 0.5;
+  const knot = new Graphics();
+  knot.circle(0, midY, 46).fill({ color: spec.accentColor, alpha: 0.16 });
+  knot.circle(0, midY, 25).fill({ color: 0x3a2c20 }).stroke({ color: 0x1c1814, width: 4 });
+  knot.circle(0, midY, 13).fill({ color: spec.accentColor, alpha: 0.9 }).stroke({ color: 0xfff1c4, width: 2 });
+
+  const label = new Text({
+    text: seal.label,
+    style: new TextStyle({
+      fontFamily: 'Georgia, serif',
+      fontSize: 15,
+      fontWeight: 'bold',
+      fill: '#ffe9a8',
+      dropShadow: { alpha: 0.95, blur: 3, distance: 1, color: '#000' },
+    }),
+  });
+  label.anchor.set(0.5, 1);
+  label.y = midY - 54;
+
+  container.addChild(roots, knot, label);
+  return { container, label };
 }
 
 /** Builds a subterranean Dungeon or Boss Sanctum scene in PixiJS. */
@@ -152,5 +201,8 @@ export function buildInteriorArea(
     portalRings.push(ring);
   }
 
-  return { portalRings, trapGraphics, torchGlows };
+  const seal = spec.seal ? createSealBarrier(spec, spec.seal) : null;
+  if (seal) entityLayer.addChild(seal.container);
+
+  return { portalRings, trapGraphics, torchGlows, seal };
 }

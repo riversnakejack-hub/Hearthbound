@@ -1,6 +1,10 @@
+import { HONEY_BADGER_ID } from './badger';
 import type { Act1QuestState, MobEntity } from './types';
 
 export const BRAMBLE_MINIBOSS_IDS = ['elder-moss-slime', 'thornback-matriarch'] as const;
+
+/** Regular foes to defeat each run, anywhere in Act 1, before the Serpent Gate opens (besides both shards). */
+export const GATE_REQUIRED_KILLS = 20;
 
 export function computeAct1QuestState(params: {
   waystoneLit: boolean;
@@ -14,10 +18,16 @@ export function computeAct1QuestState(params: {
   }).length;
   const marcus = mobs.find((m) => m.id === 'marcus-de-rattlesnake');
   const marcusDefeated = marcus ? !marcus.alive : false;
-  const gateUnsealed = act1AlreadyCompleted || miniBossesSlain >= BRAMBLE_MINIBOSS_IDS.length;
+  const slain = mobs.filter((m) => m.tier === 'normal' && !m.isDummy && !m.isSummon && !m.alive).length;
+  const gateKills = Math.min(slain, GATE_REQUIRED_KILLS);
+  const gateReady = miniBossesSlain >= BRAMBLE_MINIBOSS_IDS.length && gateKills >= GATE_REQUIRED_KILLS;
+  const badger = mobs.find((m) => m.id === HONEY_BADGER_ID);
+  const gateUnsealed = gateReady && !badger?.alive;
+  const gate = { gateReady, gateKills, gateKillsRequired: GATE_REQUIRED_KILLS };
 
   if (marcusDefeated) {
     return {
+      ...gate,
       step: 4,
       waystoneLit,
       miniBossesSlain,
@@ -31,6 +41,7 @@ export function computeAct1QuestState(params: {
 
   if (!waystoneLit && !act1AlreadyCompleted) {
     return {
+      ...gate,
       step: 1,
       waystoneLit: false,
       miniBossesSlain,
@@ -44,6 +55,7 @@ export function computeAct1QuestState(params: {
 
   if (!gateUnsealed) {
     return {
+      ...gate,
       step: 2,
       waystoneLit,
       miniBossesSlain,
@@ -51,11 +63,16 @@ export function computeAct1QuestState(params: {
       gateUnsealed: false,
       marcusDefeated: false,
       title: 'Act 1 · Step 2 / 3',
-      objective: `Clear Mossy Burrow & Thornback Hollow dungeons (${miniBossesSlain}/${BRAMBLE_MINIBOSS_IDS.length} Shards)`,
+      objective: gateReady
+        ? badger?.dormant
+          ? 'Open the Serpent Gate (East)'
+          : 'Beat the Honey Badger to open the Serpent Gate!'
+        : `Open the Serpent Gate: ${miniBossesSlain}/${BRAMBLE_MINIBOSS_IDS.length} Hearth Shards · ${gateKills}/${GATE_REQUIRED_KILLS} foes`,
     };
   }
 
   return {
+    ...gate,
     step: 3,
     waystoneLit,
     miniBossesSlain,
@@ -65,4 +82,18 @@ export function computeAct1QuestState(params: {
     title: 'Act 1 · Final Step 3 / 3',
     objective: "Enter Marcus's Sunken Sanctum (East) & silence ☠ Marcus!",
   };
+}
+
+/** What still holds the Serpent Gate shut, in the player's words. */
+export function describeGateNeeds(
+  quest: Pick<Act1QuestState, 'miniBossesSlain' | 'miniBossesRequired' | 'gateKills' | 'gateKillsRequired'>,
+): string {
+  const needs: string[] = [];
+  if (quest.miniBossesSlain < quest.miniBossesRequired) {
+    needs.push(`claim both Hearth Shards (${quest.miniBossesSlain}/${quest.miniBossesRequired})`);
+  }
+  if (quest.gateKills < quest.gateKillsRequired) {
+    needs.push(`defeat more foes (${quest.gateKills}/${quest.gateKillsRequired})`);
+  }
+  return needs.length > 0 ? needs.join(' and ') : 'open the gate itself first (press E beside it)';
 }

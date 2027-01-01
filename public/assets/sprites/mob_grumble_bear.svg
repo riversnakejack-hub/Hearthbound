@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 290 270" width="290" height="270">
+  <defs>
+    <linearGradient id="gbFur" x1="0%" y1="0%" x2="60%" y2="100%">
+      <stop offset="0%" stop-color="#a06a3e"/>
+      <stop offset="55%" stop-color="#744526"/>
+      <stop offset="100%" stop-color="#472816"/>
+    </linearGradient>
+    <linearGradient id="gbMuzzle" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e8c493"/>
+      <stop offset="100%" stop-color="#bd8c58"/>
+    </linearGradient>
+    <linearGradient id="gbMoss" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7cc25a"/>
+      <stop offset="100%" stop-color="#3a7038"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#24150d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Hind legs -->
+    <path d="M 196 186 L 246 182 C 254 206 252 230 244 246 L 202 246 C 194 228 192 206 196 186 Z" fill="#52301b"/>
+    <!-- Great humped body -->
+    <path d="M 82 160 C 78 96 130 54 190 62 C 246 70 274 118 264 172 C 256 216 210 226 158 224 C 112 222 86 204 82 160 Z" fill="url(#gbFur)"/>
+    <!-- Moss he has been lying in -->
+    <path d="M 128 76 C 150 54 206 52 236 84 C 228 94 218 88 210 98 C 200 86 190 100 180 88 C 168 100 158 86 148 94 C 140 90 132 86 128 76 Z" fill="url(#gbMoss)"/>
+    <path d="M 176 60 C 174 48 180 42 188 40 M 192 62 C 194 52 200 48 206 50" fill="none" stroke="#3a7038" stroke-width="4"/>
+    <circle cx="189" cy="38" r="5" fill="#ffd15c" stroke-width="2.5"/>
+    <circle cx="160" cy="78" r="4.5" fill="#fff3d1" stroke-width="2"/>
+    <!-- Fur ticks -->
+    <path d="M 214 130 l 10 8 M 226 150 l 9 9 M 204 154 l 10 9 M 190 190 l 10 7 M 232 180 l 8 6" fill="none" stroke="#4a2a17" stroke-width="3.5"/>
+    <!-- Front legs, planted and ready -->
+    <path d="M 74 188 L 122 192 C 128 214 126 236 118 250 L 70 250 C 62 232 64 208 74 188 Z" fill="#663b21"/>
+    <path d="M 136 196 L 182 196 C 188 216 186 238 178 252 L 132 252 C 126 234 128 214 136 196 Z" fill="#663b21"/>
+    <g fill="#fbeecb" stroke-width="2.6">
+      <path d="M 72 244 l -4 14 l 12 -7 Z M 87 247 l -1 14 l 11 -9 Z M 102 247 l 3 14 l 9 -11 Z"/>
+      <path d="M 134 246 l -3 14 l 12 -8 Z M 149 248 l 0 14 l 11 -9 Z M 164 247 l 4 13 l 8 -11 Z"/>
+    </g>
+    <!-- Ears -->
+    <circle cx="42" cy="72" r="20" fill="#744526"/>
+    <circle cx="42" cy="74" r="9" fill="#c98d66" stroke-width="3"/>
+    <circle cx="136" cy="64" r="21" fill="#744526"/>
+    <circle cx="136" cy="66" r="10" fill="#c98d66" stroke-width="3"/>
+    <!-- Big furious head -->
+    <path d="M 20 124 C 18 80 52 56 92 56 C 134 56 162 84 158 128 C 154 172 124 192 88 192 C 48 192 22 166 20 124 Z" fill="url(#gbFur)"/>
+    <path d="M 74 58 C 78 46 86 44 92 36 C 94 46 102 46 104 58" fill="url(#gbFur)" stroke-width="4"/>
+    <!-- Roaring muzzle -->
+    <path d="M 42 142 C 44 118 64 108 86 108 C 110 108 130 120 130 144 C 130 172 110 186 86 186 C 62 186 42 170 42 142 Z" fill="url(#gbMuzzle)"/>
+    <path d="M 54 148 C 70 142 102 142 118 148 C 118 168 106 178 86 178 C 66 178 54 168 54 148 Z" fill="#5a1d1a"/>
+    <path d="M 68 172 C 74 162 98 162 104 172 C 98 178 74 178 68 172 Z" fill="#e0705f" stroke-width="2.5"/>
+    <path d="M 60 146 L 66 161 L 73 145 Z M 99 145 L 106 161 L 112 147 Z" fill="#fff8e4" stroke-width="2.6"/>
+    <path d="M 70 174 L 73 164 L 78 173 Z M 94 173 L 99 164 L 102 174 Z" fill="#fff8e4" stroke-width="2.2"/>
+    <path d="M 70 114 C 76 106 98 106 104 114 C 102 126 94 130 87 130 C 80 130 72 126 70 114 Z" fill="#1d120c" stroke-width="3"/>
+    <path d="M 77 114 C 80 111 85 111 88 112" fill="none" stroke="#8d7a70" stroke-width="2.5"/>
+    <!-- Eyes: rudely awoken -->
+    <ellipse cx="57" cy="100" rx="10" ry="10" fill="#ffd54f" stroke-width="3.2"/>
+    <circle cx="59" cy="102" r="4.2" fill="#21120a" stroke="none"/>
+    <ellipse cx="117" cy="99" rx="10.5" ry="10.5" fill="#ffd54f" stroke-width="3.2"/>
+    <circle cx="114" cy="101" r="4.4" fill="#21120a" stroke="none"/>
+    <path d="M 40 84 L 72 96 M 134 82 L 102 95" fill="none" stroke-width="7.5"/>
+    <path d="M 48 113 C 53 116 59 116 64 113 M 110 113 C 116 116 122 115 127 111" fill="none" stroke="#472816" stroke-width="3"/>
+  </g>
+</svg>

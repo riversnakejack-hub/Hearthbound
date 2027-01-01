@@ -1,0 +1,118 @@
+export type MusicTrackId = 'campfire' | 'trail' | 'boss';
+export type MusicVoice = 'musicbox' | 'guitar' | 'pad' | 'flute' | 'bass' | 'cello' | 'horn' | 'drum' | 'shaker';
+
+/**
+ * One instrument's line. Notes are `pitch:eighths`, chords join pitches with `+`, `-` is a rest and
+ * `|` ends a bar. A line shorter than the track repeats.
+ */
+export interface MusicPart {
+  voice: MusicVoice;
+  level: number;
+  notes: string;
+  /** Times through the track on which this part plays, counted within `MusicTrack.passes`. Omit to always play. */
+  onPasses?: readonly number[];
+}
+
+export interface MusicTrack {
+  bpm: number;
+  eighthsPerBar: number;
+  bars: number;
+  /** The arrangement repeats after this many times through. */
+  passes: number;
+  parts: readonly MusicPart[];
+}
+
+/** Plucks through each chord, lowest note first, in the order given by `[chord note, eighths]`. */
+function arpeggiate(chords: readonly string[], pattern: ReadonlyArray<readonly [number, number]>): string {
+  return chords.map((c) => pattern.map(([i, len]) => `${c.split('+')[i]}:${len}`).join(' ')).join(' | ');
+}
+
+function sustain(chords: readonly string[], eighths: number): string {
+  return chords.map((c) => `${c}:${eighths}`).join(' | ');
+}
+
+const CAMPFIRE_CHORDS = [
+  'D3+A3+D4+F#4', 'B2+F#3+B3+D4', 'G2+D3+G3+B3', 'A2+E3+A3+C#4',
+  'D3+A3+D4+F#4', 'B2+F#3+B3+D4', 'E3+B3+E4+G4', 'A2+E3+A3+C#4',
+  'G2+D3+G3+B3', 'F#2+D3+A3+D4', 'E3+B3+E4+G4', 'B2+F#3+B3+D4',
+  'G2+D3+G3+B3', 'D3+A3+D4+F#4', 'A2+E3+A3+C#4', 'D3+A3+D4+F#4',
+];
+
+const CAMPFIRE_TUNE = `
+  A4:2 D5:2 F#5:2 | E5:3 D5:1 B4:2 | D5:4 B4:2 | A4:6 |
+  A4:2 D5:2 F#5:2 | A5:3 F#5:1 D5:2 | E5:2 G5:2 F#5:2 | E5:6 |
+  B5:3 A5:1 G5:2 | F#5:3 E5:1 D5:2 | E5:2 G5:2 B5:2 | F#5:6 |
+  G5:3 F#5:1 D5:2 | F#5:2 D5:2 A4:2 | B4:2 C#5:2 E5:2 | D5:6`;
+
+const TRAIL_CHORDS = [
+  'D3+A3+D4+F#4', 'D3+A3+D4+F#4', 'G2+D3+G3+B3', 'D3+A3+D4+F#4',
+  'B2+F#3+B3+D4', 'G2+D3+G3+B3', 'A2+E3+A3+C#4', 'A2+E3+A3+C#4',
+  'G2+D3+G3+B3', 'A2+E3+A3+C#4', 'F#2+C#3+F#3+A3', 'B2+F#3+B3+D4',
+  'G2+D3+G3+B3', 'E3+B3+E4+G4', 'A2+E3+A3+C#4', 'A2+E3+A3+C#4',
+];
+
+const TRAIL_TUNE = `
+  D5:3 E5:1 F#5:2 A5:2 | F#5:5 E5:1 D5:2 | B4:3 D5:1 G5:2 F#5:2 | E5:2 D5:6 |
+  D5:3 E5:1 F#5:2 B5:2 | A5:3 G5:1 D5:4 | E5:3 F#5:1 E5:2 C#5:2 | E5:6 -:2 |
+  B5:4 A5:2 G5:2 | A5:4 E5:4 | F#5:2 A5:2 C#5:4 | D5:6 -:2 |
+  G5:3 F#5:1 G5:2 B5:2 | G5:2 F#5:2 E5:4 | C#5:2 D5:2 E5:2 F#5:2 | E5:6 -:2`;
+
+const BOSS_CHORDS = [
+  'B2+F#3+B3+D4', 'B2+F#3+B3+D4', 'G2+D3+G3+B3', 'A2+E3+A3+C#4',
+  'B2+F#3+B3+D4', 'B2+F#3+B3+D4', 'E2+B2+E3+G3', 'F#2+C#3+F#3+A#3',
+  'G2+D3+G3+B3', 'A2+E3+A3+C#4', 'B2+F#3+B3+D4', 'B2+F#3+B3+D4',
+  'E2+B2+E3+G3', 'G2+D3+G3+B3', 'F#2+C#3+F#3+A#3', 'F#2+C#3+F#3+A#3',
+];
+
+const BOSS_TUNE = `
+  B4:6 C#5:2 | D5:4 C#5:2 B4:2 | D5:6 B4:2 | C#5:4 E5:4 |
+  F#5:6 E5:2 | D5:4 C#5:2 D5:2 | E5:4 G5:4 | F#5:6 -:2 |
+  G5:4 F#5:2 D5:2 | E5:6 C#5:2 | D5:4 F#5:4 | B4:6 -:2 |
+  E5:4 G5:2 B5:2 | B5:4 G5:4 | A#4:2 C#5:2 F#5:4 | F#5:4 E5:2 C#5:2`;
+
+/** Everything is in D major or its relative minor, so loot and spell chimes always fit on top. */
+export const MUSIC_TRACKS: Record<MusicTrackId, MusicTrack> = {
+  // A slow fireside waltz
+  campfire: {
+    bpm: 76,
+    eighthsPerBar: 6,
+    bars: 16,
+    passes: 3,
+    parts: [
+      { voice: 'guitar', level: 0.5, notes: arpeggiate(CAMPFIRE_CHORDS, [[0, 1], [1, 1], [2, 1], [3, 1], [2, 1], [1, 1]]) },
+      { voice: 'pad', level: 0.16, notes: sustain(CAMPFIRE_CHORDS, 6) },
+      { voice: 'musicbox', level: 0.5, notes: CAMPFIRE_TUNE, onPasses: [0] },
+      { voice: 'flute', level: 0.2, notes: CAMPFIRE_TUNE, onPasses: [1] },
+    ],
+  },
+  // Brisk walking tune
+  trail: {
+    bpm: 100,
+    eighthsPerBar: 8,
+    bars: 16,
+    passes: 3,
+    parts: [
+      { voice: 'bass', level: 0.55, notes: arpeggiate(TRAIL_CHORDS, [[0, 3], [1, 1], [0, 2], [1, 2]]) },
+      { voice: 'guitar', level: 0.36, notes: arpeggiate(TRAIL_CHORDS, [[1, 1], [2, 1], [3, 1], [2, 1], [1, 1], [3, 1], [2, 1], [3, 1]]) },
+      { voice: 'pad', level: 0.1, notes: sustain(TRAIL_CHORDS, 8) },
+      { voice: 'shaker', level: 0.1, notes: '-:2 A4:1 A4:1 -:2 A4:1 A4:1' },
+      { voice: 'flute', level: 0.21, notes: TRAIL_TUNE, onPasses: [0] },
+      { voice: 'musicbox', level: 0.42, notes: TRAIL_TUNE, onPasses: [1] },
+    ],
+  },
+  // Storybook menace
+  boss: {
+    bpm: 138,
+    eighthsPerBar: 8,
+    bars: 16,
+    passes: 2,
+    parts: [
+      { voice: 'cello', level: 0.42, notes: arpeggiate(BOSS_CHORDS, [[0, 1], [0, 1], [2, 1], [0, 1], [1, 1], [0, 1], [2, 1], [1, 1]]) },
+      { voice: 'drum', level: 0.75, notes: 'B1:3 B1:3 B1:2' },
+      { voice: 'shaker', level: 0.14, notes: '-:1 A4:1 -:1 A4:1 -:1 A4:1 A4:1 A4:1' },
+      { voice: 'pad', level: 0.13, notes: sustain(BOSS_CHORDS, 8) },
+      { voice: 'horn', level: 0.3, notes: BOSS_TUNE },
+      { voice: 'musicbox', level: 0.28, notes: BOSS_TUNE, onPasses: [1] },
+    ],
+  },
+};

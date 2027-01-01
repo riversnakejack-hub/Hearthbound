@@ -1,0 +1,189 @@
+import type { BossSeal, MobCharge, MobEntity, MobKind, MobTier, Vec2 } from './types';
+
+/** Foes give up once dragged this far from home. */
+export const LEASH_RADIUS = 560;
+export const PACK_LINK_RADIUS = 230;
+export const RETURN_HOME_SPEED = 260;
+/** Speed multiplier while a charge or bite has the hero hobbled. Hopping shakes it off. */
+export const HERO_SLOW_MULT = 0.6;
+
+export interface MobMovement {
+  aggroRadius: number;
+  /** Pixels per second; the hero runs at 225 before gear. */
+  chaseSpeed: number;
+  /** Ranged foes stop closing in at this distance. */
+  standoff: number;
+  /** Overrides LEASH_RADIUS. */
+  leashRadius?: number;
+}
+
+const MOVEMENT: Record<MobKind, MobMovement> = {
+  moss_slime: { aggroRadius: 230, chaseSpeed: 150, standoff: 74 },
+  lantern_wisp: { aggroRadius: 290, chaseSpeed: 140, standoff: 190 },
+  bramble_boar: { aggroRadius: 250, chaseSpeed: 165, standoff: 74 },
+  pine_viper: { aggroRadius: 270, chaseSpeed: 190, standoff: 74 },
+  rattling_hatchling: { aggroRadius: 400, chaseSpeed: 200, standoff: 70 },
+  // His bounces carry him far from his corner
+  elder_bramble_slime: { aggroRadius: 260, chaseSpeed: 120, standoff: 74, leashRadius: 1100 },
+  slimeling: { aggroRadius: 0, chaseSpeed: 0, standoff: 0, leashRadius: 1100 },
+  thornback_matriarch: { aggroRadius: 280, chaseSpeed: 160, standoff: 74 },
+  // Her chained burrows cover a lot of ground, and she holds a grudge
+  honey_badger: { aggroRadius: 380, chaseSpeed: 165, standoff: 74, leashRadius: 1100 },
+  honey_badger_kit: { aggroRadius: 400, chaseSpeed: 200, standoff: 62, leashRadius: 1100 },
+  grumble_bear: { aggroRadius: 420, chaseSpeed: 145, standoff: 78, leashRadius: 1100 },
+  hollow_stalker: { aggroRadius: 300, chaseSpeed: 130, standoff: 210 },
+  marcus_rattlesnake: { aggroRadius: 420, chaseSpeed: 120, standoff: 74 },
+  target_dummy: { aggroRadius: 0, chaseSpeed: 0, standoff: 0 },
+};
+
+export function getMobMovement(kind: MobKind): MobMovement {
+  return MOVEMENT[kind];
+}
+
+export function getLeashRadius(kind: MobKind): number {
+  return MOVEMENT[kind].leashRadius ?? LEASH_RADIUS;
+}
+
+/** Regular foes get sturdier as spell ranks and gear come online; bosses are authored directly. */
+export function getEncounterHp(tier: MobTier, level: number, baseHp: number): number {
+  if (tier !== 'normal') return baseHp;
+  return Math.round(baseHp * Math.min(1.7, 1.1 + 0.12 * (level - 1)));
+}
+
+export interface ChargeSpec {
+  range: number;
+  windupSec: number;
+  dashSec: number;
+  slowSec: number;
+  radius: number;
+  damage: number;
+  cooldownSec: number;
+  label: string;
+  color: number;
+  burrow?: boolean;
+  /** Jumps to its mark and never corrects its aim on the way. */
+  leap?: boolean;
+  /** Follows the hero on every tier, stopping this long before it lands. */
+  lockSec?: number;
+}
+
+const CHARGES: Partial<Record<MobKind, ChargeSpec>> = {
+  bramble_boar: {
+    range: 320,
+    windupSec: 0.75,
+    dashSec: 0.35,
+    slowSec: 1.2,
+    radius: 54,
+    damage: 24,
+    cooldownSec: 5.6,
+    label: 'Bramble Charge',
+    color: 0xf2a93b,
+  },
+  pine_viper: {
+    range: 260,
+    windupSec: 0.7,
+    dashSec: 0.3,
+    slowSec: 1,
+    radius: 52,
+    damage: 22,
+    cooldownSec: 5.2,
+    label: 'Viper Venom Lunge',
+    color: 0x76f065,
+  },
+  thornback_matriarch: {
+    range: 400,
+    windupSec: 0.85,
+    dashSec: 0.4,
+    slowSec: 1.4,
+    radius: 86,
+    damage: 44,
+    cooldownSec: 4.3,
+    label: 'Matriarch Thorn Rush',
+    color: 0xff914d,
+  },
+};
+
+export function getChargeSpec(kind: MobKind): ChargeSpec | undefined {
+  return CHARGES[kind];
+}
+
+/**
+ * How soon a foe acts once it notices the hero. Regular chargers open with their charge, spread out so a
+ * pack does not strike in unison; bosses keep their own timing.
+ */
+export function getOpenerDelays(mob: Pick<MobEntity, 'kind' | 'tier' | 'wanderPhase'>): {
+  attackSec: number;
+  specialSec: number;
+} {
+  if (mob.tier !== 'normal') return { attackSec: Infinity, specialSec: Infinity };
+  const spread = Math.abs(mob.wanderPhase * 1.7) % 1;
+  return {
+    attackSec: 0.5 + spread * 0.5,
+    specialSec: getChargeSpec(mob.kind) ? 0.15 + spread * 0.9 : Infinity,
+  };
+}
+
+/** Aims ahead of a moving hero, so running in a straight line past a charger is no longer safe. */
+export function leadTarget(hero: Vec2, velocity: Vec2, leadSec: number, maxLead = 340): Vec2 {
+  const dx = velocity.x * leadSec;
+  const dy = velocity.y * leadSec;
+  const len = Math.hypot(dx, dy);
+  const scale = len > maxLead ? maxLead / len : 1;
+  return { x: hero.x + dx * scale, y: hero.y + dy * scale };
+}
+
+/** Where a charge should land to catch a hero who keeps running the same way. Turning or hopping beats it. */
+export function aimCharge(hero: Vec2, velocity: Vec2, spec: Pick<ChargeSpec, 'windupSec' | 'dashSec'>): Vec2 {
+  return leadTarget(hero, velocity, spec.windupSec + spec.dashSec);
+}
+
+/** Advances a charge: holds still through the windup, then dashes to its mark. `done` once it lands. */
+export function stepCharge(charge: MobCharge, dt: number): { charge: MobCharge; position: Vec2; done: boolean } {
+  const elapsedSec = charge.elapsedSec + dt;
+  const t = Math.max(0, Math.min(1, (elapsedSec - charge.windupSec) / charge.dashSec));
+  return {
+    charge: { ...charge, elapsedSec },
+    position: {
+      x: charge.from.x + (charge.to.x - charge.from.x) * t,
+      y: charge.from.y + (charge.to.y - charge.from.y) * t,
+    },
+    done: t >= 1,
+  };
+}
+
+/** Push that keeps chasing foes from stacking into a single sprite. */
+export function getSeparationPush(mob: Vec2, others: readonly Vec2[], spacing = 56): Vec2 {
+  let x = 0;
+  let y = 0;
+  for (const other of others) {
+    const dx = mob.x - other.x;
+    const dy = mob.y - other.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist <= 0.01 || dist >= spacing) continue;
+    const strength = (spacing - dist) / spacing;
+    x += (dx / dist) * strength;
+    y += (dy / dist) * strength;
+  }
+  return { x, y };
+}
+
+export interface SealProgress {
+  slain: number;
+  required: number;
+  /** The seal's guardian is still standing. */
+  guarded: boolean;
+  open: boolean;
+}
+
+/** A dungeon boss stays behind its seal until enough of the dungeon's regular foes have fallen. */
+export function getSealProgress(seal: BossSeal, areaMobs: readonly MobEntity[]): SealProgress {
+  const slain = areaMobs.filter((m) => m.tier === 'normal' && !m.alive).length;
+  const boss = areaMobs.find((m) => m.id === seal.bossId);
+  const guarded = areaMobs.some((m) => m.id === seal.guardianId && m.alive);
+  return {
+    slain: Math.min(slain, seal.requiredKills),
+    required: seal.requiredKills,
+    guarded,
+    open: (slain >= seal.requiredKills && !guarded) || boss?.alive === false,
+  };
+}

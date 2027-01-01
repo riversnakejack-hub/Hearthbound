@@ -11,3 +11,7 @@ tools/ldtk/*.exe
 tools/ldtk/*.zip
 tools/audacity/
 assets-raw/
+public/assets-packed/
+.assetpack/
+playwright-report/
+test-results/

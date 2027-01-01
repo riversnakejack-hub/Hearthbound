@@ -1,5 +1,6 @@
 import { createStarterWeapon } from '../data/items';
 import { createDefaultCampUpgrades, createDefaultCodex, createInitialBounties } from './bounties';
+import { sanitizeRunSnapshot } from './runSnapshot';
 import type { PersistentRpgState } from './types';
 
 const STORAGE_KEY = 'hearthbound.save.v2';
@@ -38,6 +39,7 @@ export function createDefaultSaveState(): PersistentRpgState {
     bossKills: 0,
     runsCleared: 0,
     act1Completed: false,
+    act1FinaleSeen: false,
   };
 }
 
@@ -93,6 +95,8 @@ export function loadRpgState(): PersistentRpgState {
       },
       runsCleared: typeof parsed.runsCleared === 'number' ? parsed.runsCleared : 0,
       act1Completed: Boolean(parsed.act1Completed),
+      act1FinaleSeen: Boolean(parsed.act1FinaleSeen),
+      run: sanitizeRunSnapshot(parsed.run, worldTier),
     };
   } catch {
     return createDefaultSaveState();

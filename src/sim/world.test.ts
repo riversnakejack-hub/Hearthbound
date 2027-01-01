@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { HONEY_BADGER_ID } from './badger';
 import { isInCreekWater, isOnBridge, resolveWorldPosition } from './collision';
 import { INTERIOR_AREAS } from './dungeons';
-import { computeAct1QuestState } from './quest';
+import { computeAct1QuestState, describeGateNeeds, GATE_REQUIRED_KILLS } from './quest';
 import { ACT1_BRIDGES, createAct1WorldMobs, CREEK_CENTER_X, SERPENT_GATE_X, SERPENT_GATE_Y } from './world';
 
 describe('Act 1 Expanded World, Collision & Quest Chain', () => {
@@ -55,6 +56,19 @@ describe('Act 1 Expanded World, Collision & Quest Chain', () => {
 
     mobs.find((m) => m.id === 'elder-moss-slime')!.alive = false;
     mobs.find((m) => m.id === 'thornback-matriarch')!.alive = false;
+
+    const shardsOnly = computeAct1QuestState({ waystoneLit: true, mobs, act1AlreadyCompleted: true });
+    expect(shardsOnly.gateUnsealed).toBe(false); // repeat runs must earn it too
+    expect(describeGateNeeds(shardsOnly)).toBe('defeat more foes (0/20)');
+
+    const regulars = mobs.filter((m) => m.tier === 'normal' && !m.isDummy);
+    expect(regulars.length).toBeGreaterThan(GATE_REQUIRED_KILLS + 8);
+    regulars.slice(0, GATE_REQUIRED_KILLS).forEach((m) => (m.alive = false));
+
+    const ready = computeAct1QuestState({ waystoneLit: true, mobs, act1AlreadyCompleted: false });
+    expect(ready.gateReady).toBe(true);
+    expect(ready.gateUnsealed).toBe(false); // the Honey Badger still sleeps under it
+    mobs.find((m) => m.id === HONEY_BADGER_ID)!.alive = false;
 
     const q3 = computeAct1QuestState({ waystoneLit: true, mobs, act1AlreadyCompleted: false });
     expect(q3.step).toBe(3);

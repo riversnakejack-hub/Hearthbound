@@ -6,6 +6,8 @@ interface TitleScreenProps {
   hud: HeroHudSnapshot;
   onStartClass: (classId: ClassId) => void;
   onContinue: () => void;
+  muted: boolean;
+  onToggleSound: () => void;
 }
 
 const CLASS_CARDS: Array<{ id: ClassId; badge: string; sprite: string; role: string }> = [
@@ -29,11 +31,14 @@ const CLASS_CARDS: Array<{ id: ClassId; badge: string; sprite: string; role: str
   },
 ];
 
-export function TitleScreen({ hud, onStartClass, onContinue }: TitleScreenProps) {
+export function TitleScreen({ hud, onStartClass, onContinue, muted, onToggleSound }: TitleScreenProps) {
   const hasProgress = hud.level > 1 || hud.bagCount > 0 || hud.hearthDust > 15;
 
   return (
     <div className="hb-title-overlay" role="dialog" aria-modal="true" aria-label="Hearthbound Title Screen">
+      <button type="button" className="hb-mute-btn hb-title-sound" onClick={onToggleSound}>
+        {muted ? '🔇' : '🔊'} Sound
+      </button>
       <div className="hb-title-panel">
         <div className="hb-title-crest">🔥 ACT 1 · MISTY PINEWOOD</div>
         <h1 className="hb-title-logo">Hearthbound</h1>

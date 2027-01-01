@@ -11,6 +11,23 @@ export interface WorldTierConfig {
   levelOffset: number;
   hpMult: number;
   dmgMult: number;
+  /** Extra boss health on top of hpMult, so harder tiers ask for a longer clean performance. */
+  bossHpMult: number;
+  /** Applied to telegraphed ground attacks only: damage a careful player can avoid entirely. */
+  groundAttackMult: number;
+  /** Multiplies the pause between Marcus's attacks. Warning times never shrink. */
+  bossTempo: number;
+  /** How many lunges or eruptions a boss strings together. */
+  chargeChain: number;
+  /** How much of a stagger sticks to an act boss. */
+  bossStaggerMult: number;
+  /**
+   * Boss lunges and venom rain follow the hero, then lock this long before landing. null = aimed once, never
+   * follows. Short enough on Heroic that walking out is not an option: hop.
+   */
+  trackLockSec: number | null;
+  /** Share of max HP each venom stack drains per tick. */
+  venomPctPerStack: number;
   magicFindBonus: number;
   xpBonusPct: number;
   epicChanceMult: number;
@@ -22,11 +39,18 @@ export const WORLD_TIERS: Record<WorldTier, WorldTierConfig> = {
     id: 'cozy',
     label: 'Cozy',
     badge: '🌿 Cozy',
-    description: 'Classic Act 1 Lv 1–7 chill pacing.',
+    description: 'Classic Act 1 Lv 1–7 chill pacing. Mistakes are forgiven.',
     scaleToHeroLevel: false,
     levelOffset: 0,
     hpMult: 1.0,
     dmgMult: 1.0,
+    bossHpMult: 1.0,
+    groundAttackMult: 0.8,
+    bossTempo: 1.0,
+    chargeChain: 1,
+    bossStaggerMult: 1,
+    trackLockSec: null,
+    venomPctPerStack: 0.015,
     magicFindBonus: 0,
     xpBonusPct: 0,
     epicChanceMult: 1.0,
@@ -36,11 +60,18 @@ export const WORLD_TIERS: Record<WorldTier, WorldTierConfig> = {
     id: 'adventurer',
     label: 'Adventurer',
     badge: '⚔️ Adventurer',
-    description: 'Scales all foes to your Level · +35% HP/Dmg · +40% MF & +25% XP.',
+    description: 'Foes match your Level · +35% HP/Dmg, tougher bosses · +40% MF & +25% XP.',
     scaleToHeroLevel: true,
     levelOffset: 0,
     hpMult: 1.35,
     dmgMult: 1.35,
+    bossHpMult: 1.3,
+    groundAttackMult: 1.6,
+    bossTempo: 0.85,
+    chargeChain: 2,
+    bossStaggerMult: 0.7,
+    trackLockSec: 0.5,
+    venomPctPerStack: 0.026,
     magicFindBonus: 0.4,
     xpBonusPct: 0.25,
     epicChanceMult: 1.35,
@@ -50,11 +81,18 @@ export const WORLD_TIERS: Record<WorldTier, WorldTierConfig> = {
     id: 'heroic',
     label: 'Heroic',
     badge: '🔥 Heroic',
-    description: 'Foes scale to Lv+2 with Elite Affixes · +75% HP · +90% MF & 2× Epics!',
+    description: 'Foes at Lv+2 with Elite Affixes · Dodge ground attacks & cure venom, or fall · +90% MF & 2× Epics!',
     scaleToHeroLevel: true,
     levelOffset: 2,
     hpMult: 1.75,
     dmgMult: 1.65,
+    bossHpMult: 1.3,
+    groundAttackMult: 2.7,
+    bossTempo: 0.7,
+    chargeChain: 3,
+    bossStaggerMult: 0.4,
+    trackLockSec: 0.35,
+    venomPctPerStack: 0.034,
     magicFindBonus: 0.9,
     xpBonusPct: 0.55,
     epicChanceMult: 2.0,
@@ -67,6 +105,10 @@ const HEROIC_AFFIXES: ReadonlyArray<{ id: 'swift' | 'venomous' | 'ember_ringed';
   { id: 'venomous', label: 'Venomous' },
   { id: 'ember_ringed', label: 'Ember-Ringed' },
 ];
+
+/** HP per level above native. Bosses start with far more HP, so they grow slower to keep fight length steady. */
+const NORMAL_HP_GROWTH = 1.13;
+const ELITE_HP_GROWTH = 1.07;
 
 export function scaleMobForWorldTier(
   mob: MobEntity,
@@ -81,8 +123,8 @@ export function scaleMobForWorldTier(
     ? Math.max(baseLevel, heroLevel + cfg.levelOffset + (mob.tier === 'actboss' ? 1 : 0))
     : baseLevel;
   const levelDiff = Math.max(0, scaledLevel - baseLevel);
-  const levelHpMult = Math.pow(1.16, levelDiff);
-  const scaledHp = Math.round(mob.maxHp * levelHpMult * cfg.hpMult);
+  const levelHpMult = Math.pow(mob.isElite ? ELITE_HP_GROWTH : NORMAL_HP_GROWTH, levelDiff);
+  const scaledHp = Math.round(mob.maxHp * levelHpMult * cfg.hpMult * (mob.isElite ? cfg.bossHpMult : 1));
 
   let heroicAffix = mob.heroicAffix;
   let affix = mob.affix;
@@ -95,6 +137,7 @@ export function scaleMobForWorldTier(
   return {
     ...mob,
     level: scaledLevel,
+    nativeLevel: baseLevel,
     hp: scaledHp,
     maxHp: scaledHp,
     heroicAffix,
@@ -127,8 +170,7 @@ export function rollMysteryRelic(params: {
   const roll = rng();
   const forcedRarity = roll < epicChance ? 'epic' : roll < epicChance + rareChance ? 'rare' : 'uncommon';
 
-  // Roll smart-loot targeting the exact chosen slot!
-  let candidate = generateSmartLootItem({
+  return generateSmartLootItem({
     itemLevel: Math.max(2, heroLevel + (worldTier === 'heroic' ? 1 : 0)),
     classId,
     tier: 'miniboss',
@@ -136,25 +178,34 @@ export function rollMysteryRelic(params: {
     rng,
     idSeed,
     forcedRarity,
+    forcedSlot: slot,
     sourceLabel: "Rowan's Mystery Relic Gamble",
   });
+}
 
-  // Ensure returned item matches the requested slot unless a Chase Epic rolled naturally for that slot
-  if (candidate.slot !== slot) {
-    candidate = {
-      ...generateSmartLootItem({
-        itemLevel: Math.max(2, heroLevel + (worldTier === 'heroic' ? 1 : 0)),
-        classId,
-        tier: 'normal',
-        magicFind,
-        rng,
-        idSeed,
-        forcedRarity,
-        sourceLabel: "Rowan's Mystery Relic Gamble",
-      }),
-      slot,
-    };
+/** What a regular melee foe of this level hits for, before the World Tier multiplier. */
+export function getRegularMobHit(level: number): number {
+  return 8 + level * 3;
+}
+
+/** Scaled-up bosses always out-hit a regular foe of their level by at least this much in melee. */
+export const BOSS_MELEE_EDGE = 1.15;
+
+/**
+ * Elite & boss damage is authored at the foe's native level, then grows at the same rate as regular foes.
+ * At native level (all of Cozy) the authored number is used untouched.
+ */
+export function computeBossDamage(
+  mob: Pick<MobEntity, 'level' | 'nativeLevel'>,
+  authoredDamage: number,
+  tier: WorldTier,
+  opts?: { melee?: boolean },
+): number {
+  const native = mob.nativeLevel ?? mob.level;
+  let damage = authoredDamage;
+  if (mob.level > native) {
+    damage = (authoredDamage * getRegularMobHit(mob.level)) / getRegularMobHit(native);
+    if (opts?.melee) damage = Math.max(damage, getRegularMobHit(mob.level) * BOSS_MELEE_EDGE);
   }
-
-  return candidate;
+  return Math.round(damage * WORLD_TIERS[tier].dmgMult);
 }

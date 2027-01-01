@@ -4,11 +4,11 @@ Cozy 2D Solo-MMO Action-RPG built with **TypeScript + Vite 6 + React 19 + PixiJS
 Read [`HANDOFF.md`](./HANDOFF.md) for the complete milestone status, feature inventory, and Act 2 handoff blueprint.
 
 ## 1. Architecture Boundaries (Strict)
-- **`src/sim/`** — Pure headless TypeScript RPG simulation (`types.ts`, `rng.ts`, `stats.ts`, `loot.ts`, `talents.ts`, `combat.ts`, `boss.ts`, `bounties.ts`, `collision.ts`, `difficulty.ts`, `dungeons.ts`, `inventory.ts`, `quest.ts`, `save.ts`, `world.ts`). **ZERO `pixi.js`, `react`, or DOM imports** (except `save.ts` which guards `typeof window === 'undefined'`). Every rule uses deterministic PRNG (`src/sim/rng.ts`) and must have Vitest coverage.
-- **`src/data/`** — Pure declarative data definitions (`acts.ts`, `art-manifest.ts`, `classes.ts`, `items.ts`, `morphs.ts`, `spells.ts`, `talents.ts`). No side effects.
+- **`src/sim/`** — Pure headless TypeScript RPG simulation (`types.ts`, `rng.ts`, `stats.ts`, `loot.ts`, `talents.ts`, `combat.ts`, `encounters.ts`, `boss.ts`, `badger.ts`, `bear.ts`, `slime.ts`, `finale.ts`, `runSnapshot.ts`, `bounties.ts`, `collision.ts`, `difficulty.ts`, `dungeons.ts`, `inventory.ts`, `quest.ts`, `save.ts`, `world.ts`). **ZERO `pixi.js`, `react`, or DOM imports** (except `save.ts` which guards `typeof window === 'undefined'`). Every rule uses deterministic PRNG (`src/sim/rng.ts`) and must have Vitest coverage.
+- **`src/data/`** — Pure declarative data definitions (`acts.ts`, `art-manifest.ts`, `classes.ts`, `items.ts`, `morphs.ts`, `music.ts`, `spells.ts`, `talents.ts`). No side effects.
 - **`src/render/`** — PixiJS v8 2D world/dungeon canvas (`HearthboundCanvas.tsx`, `areaRuntime.ts`, `worldBuilder.ts`, `dungeonBuilder.ts`, `weather.ts`). Keep new biome/boss builders in focused sibling modules rather than bloating `HearthboundCanvas.tsx`.
-- **`src/audio/`** — Procedural Web Audio SFX & ambient mixing (`sfx.ts`: outdoor/subterranean ambience, rarity chimes, Marcus loud Enrage Rattle, flask/portal/gamble cues).
-- **`src/ui/`** — React + CSS HUD overlay (`UnitFrames.tsx`, `ActionBar.tsx`, `Minimap.tsx`, `ItemTooltip.tsx`, `CharacterPanel.tsx`, `StashPanel.tsx`, `TalentPanel.tsx`, `CampfireHubPanel.tsx`, `RowanDialog.tsx`, `ActsPanel.tsx`, `TitleScreen.tsx`).
+- **`src/audio/`** — Procedural Web Audio SFX & ambient mixing (`sfx.ts`: outdoor/subterranean ambience, rarity chimes, Marcus loud Enrage Rattle, flask/portal/gamble cues; `music.ts`: plays the score in `src/data/music.ts`; `score.ts`: pure note reading and track choice; `audioSettings.ts`: saved volumes). Connect every new sound to the effects channel, never straight to `ctx.destination`, or the volume sliders will miss it.
+- **`src/ui/`** — React + CSS HUD overlay (`UnitFrames.tsx`, `ActionBar.tsx`, `Minimap.tsx`, `ItemTooltip.tsx`, `CharacterPanel.tsx`, `StashPanel.tsx`, `TalentPanel.tsx`, `CampfireHubPanel.tsx`, `RowanDialog.tsx`, `ActsPanel.tsx`, `TitleScreen.tsx`, `PauseMenu.tsx`, `SoundPanel.tsx`).
 
 ## 2. Game Design & Technical Invariants
 - **3 Playable Classes (5-Spell Kits + Rank I–III + Spell Morphs + 9-Node Talent Trees):** `hearth_warden`, `ember_pyromancer`, `ironbark_knight`.

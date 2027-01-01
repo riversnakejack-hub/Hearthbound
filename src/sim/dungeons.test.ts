@@ -47,6 +47,7 @@ describe('World Tiers, Enterable Dungeons & Rowan Mystery Gambling', () => {
     ];
     allMobs.find((m) => m.id === 'elder-moss-slime')!.alive = false;
     allMobs.find((m) => m.id === 'thornback-matriarch')!.alive = false;
+    for (const m of allMobs) if ((m.tier === 'normal' && !m.isDummy) || m.id === 'honey-badger') m.alive = false;
     const q = computeAct1QuestState({ waystoneLit: true, mobs: allMobs, act1AlreadyCompleted: false });
     expect(q.gateUnsealed).toBe(true);
     expect(q.step).toBe(3);

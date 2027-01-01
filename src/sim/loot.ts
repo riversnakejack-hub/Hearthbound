@@ -4,6 +4,7 @@ import {
   ITEM_PREFIXES,
   SLOT_BASE_NOUNS,
   SLOT_ICONS,
+  type ChaseEpicTemplate,
 } from '../data/items';
 import type { Rng } from './rng';
 import type {
@@ -11,6 +12,7 @@ import type {
   GearItem,
   GearSlot,
   ItemRarity,
+  MobKind,
   MobTier,
   StatBlock,
   StatKey,
@@ -80,6 +82,26 @@ function rollStatValue(key: StatKey, itemLevel: number, rarity: ItemRarity, slot
   }
 }
 
+function buildChaseEpic(chase: ChaseEpicTemplate, itemLevel: number, idSeed: string, sourceLabel?: string): GearItem {
+  const levelScale = Math.max(1, itemLevel / chase.minLevel);
+  const scaledStats: StatBlock = {};
+  for (const [k, v] of Object.entries(chase.stats) as Array<[StatKey, number]>) {
+    scaledStats[k] = k === 'power' || k === 'vitality' ? Math.round(v * (0.85 + levelScale * 0.15)) : v;
+  }
+  return {
+    id: `item-${idSeed}`,
+    name: chase.name,
+    slot: chase.slot,
+    rarity: 'epic',
+    itemLevel: Math.max(itemLevel, chase.minLevel),
+    icon: SLOT_ICONS[chase.slot],
+    stats: scaledStats,
+    passiveId: chase.passiveId,
+    passiveText: chase.passiveText,
+    sourceLabel: sourceLabel ?? chase.sourceLabel,
+  };
+}
+
 export function generateSmartLootItem(params: {
   itemLevel: number;
   classId: ClassId;
@@ -88,37 +110,37 @@ export function generateSmartLootItem(params: {
   rng: Rng;
   idSeed: string;
   forcedRarity?: ItemRarity;
+  /** Rolls gear for exactly this slot, so its name, icon, stats and passive all belong together. */
+  forcedSlot?: GearSlot;
+  bossKind?: MobKind;
   sourceLabel?: string;
   epicChanceMult?: number;
 }): GearItem {
-  const { itemLevel, classId, tier, magicFind, rng, idSeed, forcedRarity, sourceLabel, epicChanceMult = 1 } = params;
+  const { itemLevel, classId, tier, magicFind, rng, idSeed, forcedRarity, forcedSlot, bossKind, sourceLabel, epicChanceMult = 1 } = params;
   const rarity = forcedRarity ?? rollItemRarity(tier, magicFind, rng, epicChanceMult);
 
   // If Epic rolled on a Mini-Boss/Act Boss (or lucky 50% chance on world epic), roll a Named Chase Epic!
   if (rarity === 'epic' && (tier !== 'normal' || rng() < 0.5)) {
-    const marcusPool = ACT1_CHASE_EPICS.filter((e) => e.key.startsWith('marcus_'));
-    const chasePool = tier === 'actboss' && marcusPool.length > 0 ? marcusPool : ACT1_CHASE_EPICS;
-    const chase = pickOne(chasePool, rng);
-    const levelScale = Math.max(1, itemLevel / chase.minLevel);
-    const scaledStats: StatBlock = {};
-    for (const [k, v] of Object.entries(chase.stats) as Array<[StatKey, number]>) {
-      scaledStats[k] = k === 'power' || k === 'vitality' ? Math.round(v * (0.85 + levelScale * 0.15)) : v;
-    }
-    return {
-      id: `item-${idSeed}`,
-      name: chase.name,
-      slot: chase.slot,
-      rarity: 'epic',
-      itemLevel: Math.max(itemLevel, chase.minLevel),
-      icon: SLOT_ICONS[chase.slot],
-      stats: scaledStats,
-      passiveId: chase.passiveId,
-      passiveText: chase.passiveText,
-      sourceLabel: sourceLabel ?? chase.sourceLabel,
+    const bossKeyMap: Partial<Record<MobKind, string>> = {
+      grumble_bear: 'grumblepaw_helm',
+      honey_badger: 'badger_burrow_boots',
+      hollow_stalker: 'eclipse_lantern_band',
+      elder_bramble_slime: 'bramblecrown_signet',
     };
+    const specificKey = bossKind ? bossKeyMap[bossKind] : undefined;
+    const specificPool = specificKey ? ACT1_CHASE_EPICS.filter((e) => e.key === specificKey) : [];
+    const marcusPool = ACT1_CHASE_EPICS.filter((e) => e.key.startsWith('marcus_'));
+    const tierPool =
+      specificPool.length > 0
+        ? specificPool
+        : tier === 'actboss' && marcusPool.length > 0
+          ? marcusPool
+          : ACT1_CHASE_EPICS;
+    const chasePool = forcedSlot ? tierPool.filter((e) => e.slot === forcedSlot) : tierPool;
+    if (chasePool.length > 0) return buildChaseEpic(pickOne(chasePool, rng), itemLevel, idSeed, sourceLabel);
   }
 
-  const slot = pickOne(ALL_SLOTS, rng);
+  const slot = forcedSlot ?? pickOne(ALL_SLOTS, rng);
   const cls = CLASSES[classId];
   const statCount = RARITY_STAT_COUNT[rarity];
   const chosenStats: StatKey[] = [];

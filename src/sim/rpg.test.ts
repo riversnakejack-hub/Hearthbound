@@ -120,4 +120,32 @@ describe('Hearthbound Smart-Loot, Stats & Talents', () => {
     expect(emptySlot.isEmptySlot).toBe(true);
     expect(emptySlot.percentDelta).toBe(100);
   });
+
+  it('drops signature Helm & Boots Chase Epics for Old Grumblepaw and Honey Badger', () => {
+    const bearEpic = generateSmartLootItem({
+      itemLevel: 6,
+      classId: 'ironbark_knight',
+      tier: 'miniboss',
+      bossKind: 'grumble_bear',
+      magicFind: 0,
+      rng: createRng(12),
+      idSeed: 'bear-epic',
+      forcedRarity: 'epic',
+    });
+    expect(bearEpic.slot).toBe('helm');
+    expect(bearEpic.passiveId).toBe('grumble_crush');
+
+    const badgerEpic = generateSmartLootItem({
+      itemLevel: 6,
+      classId: 'hearth_warden',
+      tier: 'miniboss',
+      bossKind: 'honey_badger',
+      magicFind: 0,
+      rng: createRng(12),
+      idSeed: 'badger-epic',
+      forcedRarity: 'epic',
+    });
+    expect(badgerEpic.slot).toBe('boots');
+    expect(badgerEpic.passiveId).toBe('badger_erupt');
+  });
 });

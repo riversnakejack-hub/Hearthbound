@@ -255,12 +255,22 @@ export const BESTIARY_ENTRIES: ReadonlyArray<{ kind: MobKind; name: string; lore
   {
     kind: 'elder_bramble_slime',
     name: '★ Elder Bramble Slime',
-    lore: 'A century-old moss jelly guarding the first Bramblewood Hearth Shard.',
+    lore: 'A century-old moss jelly guarding the first Hearth Shard. Falls to pieces under pressure, then pulls himself together.',
   },
   {
     kind: 'thornback_matriarch',
     name: '★ Thornback Matriarch',
     lore: 'Enormous briar-crowned boar queen guarding the second Hearth Shard to Marcus’s Den.',
+  },
+  {
+    kind: 'grumble_bear',
+    name: '★ Old Grumblepaw',
+    lore: 'Hibernates in the Mossy Burrow, whatever the season. Runs fast, thinks slowly, and loses to pillars.',
+  },
+  {
+    kind: 'honey_badger',
+    name: '★ Honey Badger',
+    lore: 'Sleeps beneath the Serpent Gate with her two cubs. Has never once been sorry about anything.',
   },
   {
     kind: 'hollow_stalker',
