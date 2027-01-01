@@ -25,7 +25,7 @@ export const RESIDENTS: readonly ResidentDef[] = [
     freedText: 'Hattie Crumb climbs out of the slime. She is moving into camp, and she brought her pot',
     missing: 'Something large and green in the Mossy Burrow swallowed a cook',
     prompt: 'Cook a meal for this run',
-    home: { 1: { x: 262, y: 1110 }, 2: { x: 455, y: 1610 } },
+    home: { 1: { x: 175, y: 1110 }, 2: { x: 455, y: 1610 } },
     greetings: [
       '“Forty minutes inside that slime, and all I could think was: needs salt.”',
       '“Sit. Eat. The monsters will still be rude after supper.”',
@@ -41,7 +41,7 @@ export const RESIDENTS: readonly ResidentDef[] = [
     freedText: 'Barnaby Reed untangles himself from the thorns. He is moving into camp, and he has a spare rod for you',
     missing: 'Somebody is stuck in the brambles of Thornback Hollow, whistling',
     prompt: 'Your catch, and where they bite',
-    home: { 1: { x: 415, y: 1250 }, 2: { x: 215, y: 1610 } },
+    home: { 1: { x: 460, y: 1320 }, 2: { x: 215, y: 1610 } },
     greetings: [
       '“Shh. …No, go on. I talk to them too.”',
       '“The trick is to want nothing. And then pull like mad.”',
@@ -57,7 +57,7 @@ export const RESIDENTS: readonly ResidentDef[] = [
     freedText: 'With the Mouse Baron gone, Pemberton has his stall back and sets it up in camp',
     missing: 'Pemberton’s stall was carried off to a cellar under the Old Mill, by mice',
     prompt: 'Three good pieces every run',
-    home: { 1: { x: 232, y: 965 }, 2: { x: 665, y: 1475 } },
+    home: { 1: { x: 175, y: 915 }, 2: { x: 665, y: 1475 } },
     greetings: [
       '“No mystery today, friend. What you see is what you get. Terrifying way to do business.”',
       '“The mice kept everything in alphabetical order. I hardly know where anything is now.”',
@@ -73,7 +73,7 @@ export const RESIDENTS: readonly ResidentDef[] = [
     freedText: 'Rowan nails a board to a post. Word is out that you can handle the ones with names',
     missing: 'Beat any elite with a ★ name, and Rowan will put up a board',
     prompt: 'Pick a harder fight for a better reward',
-    home: { 1: { x: 562, y: 925 }, 2: { x: 232, y: 1385 } },
+    home: { 1: { x: 625, y: 875 }, 2: { x: 232, y: 1385 } },
     greetings: ['Somebody has drawn moustaches on all of them.'],
   },
 ];

@@ -55,7 +55,7 @@ export const QUEST_GIVERS: Record<ActId, { id: 'rowan' | 'orin'; name: string; h
 };
 
 export const COMPANIONS: Record<'pip' | 'wren', { name: string; home: Vec2 & { area: AreaId }; idle: string }> = {
-  pip: { name: 'Pip', home: { area: 'overworld', x: 320, y: 1175 }, idle: 'Pip' },
+  pip: { name: 'Pip', home: { area: 'overworld', x: 310, y: 1180 }, idle: 'Pip' },
   wren: { name: 'Wren', home: { area: 'act2_overworld', x: 345, y: 1603 }, idle: 'Wren' },
 };
 

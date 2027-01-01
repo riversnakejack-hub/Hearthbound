@@ -16,9 +16,9 @@ export interface ClearingZone {
 }
 
 export const CAMPFIRE_POS: Vec2 = { x: 420, y: 1100 };
-export const ELDER_NPC_POS: Vec2 = { x: 345, y: 1035 };
-export const STASH_POS: Vec2 = { x: 505, y: 1030 };
-export const DUMMY_POS: Vec2 = { x: 560, y: 1185 };
+export const ELDER_NPC_POS: Vec2 = { x: 355, y: 955 };
+export const STASH_POS: Vec2 = { x: 535, y: 965 };
+export const DUMMY_POS: Vec2 = { x: 615, y: 1180 };
 export const WAYSTONE_POS: Vec2 = { x: 1120, y: 580 };
 export const BRAZIER_SHRINE_POS: Vec2 = { x: 1580, y: 1620 };
 export const SERPENT_GATE_X = 2565;
@@ -44,7 +44,7 @@ export const ACT1_CLEARINGS: readonly ClearingZone[] = [
     levelLabel: 'Safe Hub',
     x: 420,
     y: 1100,
-    radius: 280,
+    radius: 365,
     groundTint: 0x2d4a36,
   },
   {
@@ -112,8 +112,8 @@ export const ACT1_OBSTACLES: readonly CollisionCircle[] = [
   { x: 1320, y: 1125, radius: 56 },
   { x: 1460, y: 1095, radius: 50 },
   // Western sanctuary flank boulders
-  { x: 640, y: 840, radius: 44 },
-  { x: 640, y: 1355, radius: 46 },
+  { x: 685, y: 725, radius: 44 },
+  { x: 750, y: 1385, radius: 46 },
   // Outskirts cover boulders
   { x: 1380, y: 450, radius: 42 },
   { x: 920, y: 390, radius: 44 },
@@ -371,12 +371,12 @@ export function createCursedChestAmbushMobs(x: number, y: number): MobEntity[] {
 
 export function createAct1RoadLanterns(): RoadLantern[] {
   return [
-    { id: 'lan-1', x: 645, y: 995, lit: true },
+    { id: 'lan-1', x: 705, y: 975, lit: true },
     { id: 'lan-2', x: 825, y: 825, lit: false },
     { id: 'lan-3', x: 1030, y: 640, lit: false },
     { id: 'lan-4', x: 1480, y: 745, lit: false },
     { id: 'lan-5', x: 1935, y: 795, lit: false },
-    { id: 'lan-6', x: 650, y: 1235, lit: false },
+    { id: 'lan-6', x: 705, y: 1245, lit: false },
     { id: 'lan-7', x: 880, y: 1430, lit: false },
     { id: 'lan-8', x: 1380, y: 1550, lit: false },
     { id: 'lan-9', x: 1935, y: 1395, lit: false },

@@ -7,14 +7,14 @@ const BRASS = 0xc9a25a;
 
 /** Where each camp upgrade stands once bought. The owl flies with the hero instead. */
 const PROP_SPOTS: Record<Exclude<CampUpgradeId, 'lantern_owl'>, Record<ActId, Vec2>> = {
-  wider_kettle: { 1: { x: 478, y: 1092 }, 2: { x: 516, y: 1492 } },
-  reforged_anvil: { 1: { x: 618, y: 1102 }, 2: { x: 318, y: 1432 } },
-  swift_trailboots: { 1: { x: 668, y: 1012 }, 2: { x: 735, y: 1562 } },
-  flask_rack: { 1: { x: 425, y: 1012 }, 2: { x: 456, y: 1402 } },
-  long_candles: { 1: { x: 352, y: 1112 }, 2: { x: 398, y: 1512 } },
-  glow_jar: { 1: { x: 320, y: 1246 }, 2: { x: 590, y: 1492 } },
-  tackle_box: { 1: { x: 466, y: 1254 }, 2: { x: 266, y: 1616 } },
-  second_shelf: { 1: { x: 322, y: 968 }, 2: { x: 755, y: 1478 } },
+  wider_kettle: { 1: { x: 495, y: 1095 }, 2: { x: 516, y: 1492 } },
+  reforged_anvil: { 1: { x: 675, y: 1075 }, 2: { x: 318, y: 1432 } },
+  swift_trailboots: { 1: { x: 725, y: 1010 }, 2: { x: 735, y: 1562 } },
+  flask_rack: { 1: { x: 425, y: 955 }, 2: { x: 456, y: 1402 } },
+  long_candles: { 1: { x: 345, y: 1095 }, 2: { x: 398, y: 1512 } },
+  glow_jar: { 1: { x: 365, y: 1315 }, 2: { x: 590, y: 1492 } },
+  tackle_box: { 1: { x: 525, y: 1325 }, 2: { x: 266, y: 1616 } },
+  second_shelf: { 1: { x: 245, y: 905 }, 2: { x: 755, y: 1478 } },
 };
 /** Nothing to put these next to until their owner has moved in. */
 const OWNERS: Partial<Record<CampUpgradeId, ResidentId>> = { tackle_box: 'fisher', second_shelf: 'peddler' };

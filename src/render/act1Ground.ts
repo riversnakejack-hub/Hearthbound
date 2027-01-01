@@ -83,7 +83,7 @@ export function planForestClutter(roads: readonly RoadCurve[], count: number, rn
   const spots: Vec2[] = [];
   for (let tries = 0; tries < count * 9 && spots.length < count; tries++) {
     const at = { x: 110 + rng() * (WORLD_WIDTH - 220), y: 120 + rng() * (WORLD_HEIGHT - 220) };
-    if (Math.abs(at.x - creekX(at.y)) < CREEK_HALF_WIDTH + 80 || gap(at, CAMPFIRE_POS) < 320) continue;
+    if (Math.abs(at.x - creekX(at.y)) < CREEK_HALF_WIDTH + 80 || gap(at, CAMPFIRE_POS) < 395) continue;
     if (ACT1_CLEARINGS.some((z) => (z.id === 'old_mill' || z.id === 'moonmoss_hollow') && gap(z, at) < z.radius)) continue;
     if (LOOKED_FOR.some((p) => gap(p, at) < 88) || spots.some((p) => gap(p, at) < 110) || road.some((p) => gap(p, at) < p.half + 40)) continue;
     spots.push(at);

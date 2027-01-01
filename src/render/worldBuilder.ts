@@ -145,10 +145,11 @@ export function buildAct1World(
   }
   groundLayer.addChild(bridgesG);
 
-  // Campfire stone plaza
+  // Campfire stone plaza & cozy village green ring
   const plaza = new Graphics();
-  plaza.circle(CAMPFIRE_POS.x, CAMPFIRE_POS.y, 86).fill({ color: 0x3c3730, alpha: 0.78 });
-  plaza.circle(CAMPFIRE_POS.x, CAMPFIRE_POS.y, 60).fill({ color: 0x2b2722, alpha: 0.88 });
+  plaza.circle(CAMPFIRE_POS.x, CAMPFIRE_POS.y, 255).fill({ color: 0x3b4d38, alpha: 0.24 });
+  plaza.circle(CAMPFIRE_POS.x, CAMPFIRE_POS.y, 132).fill({ color: 0x3c3730, alpha: 0.78 });
+  plaza.circle(CAMPFIRE_POS.x, CAMPFIRE_POS.y, 82).fill({ color: 0x2b2722, alpha: 0.88 });
   groundLayer.addChild(plaza);
 
   // Marcus De Rattlesnake's Ancient Stone Arena

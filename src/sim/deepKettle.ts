@@ -5,7 +5,7 @@ import type { ActId, ChestNode, MobEntity, MobKind, Vec2, WorldTier } from './ty
 import { CAMPFIRE_POS } from './world';
 import { DRY_PIER_POS } from './act2World';
 
-export const KETTLE_HATCH_ACT1_POS: Vec2 = { x: CAMPFIRE_POS.x - 165, y: CAMPFIRE_POS.y + 130 };
+export const KETTLE_HATCH_ACT1_POS: Vec2 = { x: CAMPFIRE_POS.x - 170, y: CAMPFIRE_POS.y + 205 };
 export const KETTLE_HATCH_ACT2_POS: Vec2 = { x: DRY_PIER_POS.x - 155, y: DRY_PIER_POS.y + 125 };
 export const KETTLE_EXIT_POS: Vec2 = { x: 140, y: 490 };
 export const KETTLE_DESCEND_POS: Vec2 = { x: 1335, y: 490 };

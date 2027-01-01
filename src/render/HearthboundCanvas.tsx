@@ -2265,7 +2265,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
       let puddles: GooPuddle[] = [];
       let gooTick = 0;
       let bossMusicTimer = 0;
-      const SANCTUARY_RADIUS = 250;
+      const SANCTUARY_RADIUS = 320;
 
       const getSeal = () =>
         isOverworldArea(currentArea)
@@ -5836,7 +5836,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
 
           // Campfire Sanctuary rest healing & Hearth Flask refill
           const distCamp = distance(heroState, CAMPFIRE_POS);
-          if (distCamp < 115) {
+          if (distCamp < 155) {
             if (heroState.flaskCharges < FLASK_MAX_CHARGES) {
               heroState.flaskCharges = FLASK_MAX_CHARGES;
               heroState.flaskKillsTowardNext = 0;
