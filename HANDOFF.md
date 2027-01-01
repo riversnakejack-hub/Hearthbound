@@ -6,14 +6,30 @@
 ---
 
 ## 0. Where We Are Right Now (2027-01-01)
-**Read this first. Work goes straight down the plan in `ROADMAP.md` §4, one stage at a time. Stages 0 to 8, first-time hints (P1), item A (camp upgrades paid with keepsakes) item B (every spell checked, weapons that swing), item C (epics you can see) and stage 9 (the full retune) are in the game. P2 and P3 (polish of what is there) and ideas E (the bestiary) and F (deeds and titles) are done too. Next are the ideas D and G to M, and any further polish that turns up.**
+**Read this first.** Both acts are built and polished. The plan is `ROADMAP.md` §4: stages 0 to 9, P1 to P3, and ideas A, B, C, E and F are done. Ideas D and G to M are left, and all of them are new content.
 
-- **Done:** stage 0 living wilds, stage 1 Moonmoss Hollow and the Old Mill, stage 2 the Lily Market and the Glass Gardens, stage 3 quests (six per act), stage 4 the road to the Belfry (kill requirement, Admiral Billowbeak's ambush) and a real Act 2 ending scene, stage 5 deeper dungeons (three second floors), stage 6 sets, named rares, rune pairs, loot chests, mimics and treasure maps. Also done on request: a gentler Cozy start, spell morph milestones, info buttons, and a retune of every Act 2 foe and boss.
-- **Next:** the ideas D and G to M in `ROADMAP.md`. All of them are new content, so ask the player which comes first. The player's own ideas A to C (keepsakes, spell check and swings, visible epics) are all done.
-- **Not committed:** everything since commit `df73bf8` is only in the working folder, on the local branch `feat/living-wilds`. Nothing is pushed. Commit only when the player says so.
-- **Do not stop between stages:** the player asked to keep going down the list, loot chests and the newer ideas (D to M) included, until their usage runs out. On 2027-01-01 they went away from the keyboard and asked for the roadmap to go on without them, with polish of what exists ahead of new content once stages 7 to 9 are done. Finish a stage, copy it over, bring this file up to date, then start the next.
+- **Done:** stage 0 living wilds, stage 1 Moonmoss Hollow and the Old Mill, stage 2 the Lily Market and the Glass Gardens, stage 3 quests (six per act), stage 4 the road to the Belfry (kill requirement, Admiral Billowbeak's ambush) and a real Act 2 ending scene, stage 5 deeper dungeons (three second floors), stage 6 sets, named rares, rune pairs, loot chests, mimics and treasure maps, stage 7 talents and spell forms that change how you play, stage 8 camp life, stage 9 the full retune, P1 first-time hints, P2 and P3 polish, A camp upgrades paid with keepsakes, B every spell checked and weapons that swing, C epics you can see, E the bestiary, F deeds and titles. Also done on request: a gentler Cozy start, spell morph milestones, info buttons, and a retune of every Act 2 foe and boss.
+- **Next:** D, the Deep Kettle: an endless dungeon under the camp (`ROADMAP.md`). The player named it as the next thing to build. Nothing of it exists yet.
+- **Git:** the work is on the branch `feat/living-wilds`, on GitHub too. `main` is older and does not have it. Commit or push only when the player says so.
+- **Working order:** the player likes work to go straight down the list. Finish a stage, test it, copy it over, bring this file up to date, then start the next.
 - **How the player works:** simple words, and they play on `http://localhost:5173` while work goes on. Edit a copy of the project, then copy the changed files over once, when everything passes.
 - **What the player wants:** Diablo 2 mixed with a cozy solo MMO. Both acts should feel extensive. Cozy is chill, Adventurer a clear step up, Heroic very hard but fair with dodging. Levels, talents and drops should come slowly.
+
+### Known gaps
+- **Second floors:** not every class has been tried on every floor on Adventurer and Heroic.
+- **Knight:** can still scrape past some bosses standing still, using flasks and Shield Bash.
+- **Marcus on Heroic:** the newest bot loses because it never runs from his Enrage Rattle. Earlier bots that did run won.
+- **By hand:** balance was tuned with bots, so play it yourself before trusting a number. Nobody has played the bestiary and the deeds by hand yet.
+
+### Setting up on another machine
+1. Node 24 was used here. Run `npm install`, then `npx playwright install chromium` for the browser tests.
+2. Start the game with `npm run dev -- --port 5173 --strictPort`.
+3. Only for cleaning up sprites: make a `.venv` and install `tools/art-pipeline/requirements.txt` into it. The tool downloads in `tools/` are not in git; `tools/README.md` says where they come from.
+4. `assets-raw/` (the sprites before clean-up) is not in git either. The game does not need it, but to rework a PNG, copy the folder from the first machine.
+
+### Which document is which
+- `AGENTS.md`: where things live and the rules that must not be broken. `HANDOFF.md`: what is built and how it works. `ROADMAP.md`: what is next, and boss results.
+- `ACT2_PLAN.md` and `POST_MVP.md` are the first plans, kept for history. Where they disagree with the files above, they are out of date.
 
 ### How fights are tested
 A Playwright bot plays real fights in the real game: it circles at its class's range, casts on cooldown, and dodges about 85% of warned attacks. A second mode stands still, which must lose on Adventurer. Always test all three classes, all three tiers, and both ordinary and good gear. The bots were throwaway scripts outside the project, so the next agent has to write new ones. The trick is to drive `requestAnimationFrame` three to four times faster and expose `heroState` by patching `const gameMs` in the served file.
@@ -24,11 +40,11 @@ A Playwright bot plays real fights in the real game: it circles at its class's r
 - **Location:** `C:\Users\marco\OneDrive\Desktop\Hearthbound`
 - **Dev Server:** `npm run dev -- --port 5173 --strictPort` → `http://localhost:5173/`
 - **Checks (Last Verified Green):** `npm run typecheck` (`0` errors) · `npm test` (**364/364 Vitest tests across 43 suites**) · `npm run test:e2e` (**2/2 Playwright E2E tests** covering Act 1 + Act 2 & Orin Forging, `0` console errors) · `npm run assets:pack` · `npm run build` (clean `dist/` bundle).
-- **Act 1 (*Misty Pinewood*, Lv 1–10):** **COMPLETE**, including 3 dungeons, Old Grumblepaw, Elder Bramble Slime, Honey Badger gate ambush, 3-phase Marcus De Rattlesnake, and the Act 1 Finale cinematic.
-- **Act 2 (*Sunken Lantern Ruins*, Lv 11–20):** **COMPLETE!** (~2.5×–3× Act 1 scale): `4600 × 4200` flooded overworld with GPU `GodrayFilter`, 5 zones, *The Dry Pier* hub, **Tinker-Smith Orin (`O`)** with 100% cozy guaranteed **Hearth-Forging (`+0→+5`) + 15% Masterwork Crits** & **6 swappable Hearth Runes**, **Spell Rank IV (Lv 12)**, **Tier 4 Capstone Talents (Lv 15)**, **8 Act 2 Chase Epics**, 2 Floodgate Wheels, Shallow Water + Aqueduct Tidal Surge Lanes, 3-Bell Resonance Shrine, **4 Dungeons + The Sunken Belfry** (5 bosses including 3-Phase **☠ Bellkeeper Sentinel** with GPU `ShockwaveFilter` + cathedral-bell boss score + the Act 2 ending scene teasing Act 3: *Amber Tidecoast*).
+- **Act 1 (*Misty Pinewood*, Lv 1–10):** **COMPLETE.** Camp and 6 zones on a `3400 × 3200` map, 5 dungeons (the Mossy Burrow, its second floor the Rootway Below, Thornback Hollow, the Miller's Cellar, the Keeper's Cellar) and Marcus's Sunken Sanctum, the Honey Badger gate ambush, 3-phase Marcus De Rattlesnake, and the ending scene.
+- **Act 2 (*Sunken Lantern Ruins*, Lv 11–20):** **COMPLETE!** `4600 × 4200` flooded overworld with GPU `GodrayFilter`, 7 zones, *The Dry Pier* hub, **Tinker-Smith Orin (`O`)** with 100% cozy guaranteed **Hearth-Forging (`+0→+5`) + 15% Masterwork Crits** & **6 swappable Hearth Runes**, **Spell Rank IV (Lv 12)**, **Tier 4 Capstone Talents (Lv 15)**, **8 Act 2 Chase Epics**, 2 Floodgate Wheels, Shallow Water + Aqueduct Tidal Surge Lanes, 3-Bell Resonance Shrine, **7 Dungeons** (the Clockwork Cistern, Mire-Lantern Grotto, Drowned Scriptorium, Barnacle Vault, Tangled Conservatory, and the second floors Engine Deeps and Sunken Stacks) **+ The Sunken Belfry**, Admiral Billowbeak's gate ambush (bosses include 3-Phase **☠ Bellkeeper Sentinel** with GPU `ShockwaveFilter` + cathedral-bell boss score + the Act 2 ending scene teasing Act 3: *Amber Tidecoast*).
 - **Music & volume:** campfire waltz, trail tune (muffled in dungeons), Act 1 boss theme, Act 2 *Sunken Lantern Ruins* theme (`ruins`, with bronze `bell` instrument), and Act 2 *Bellkeeper Sentinel* boss score (`bellkeeper`) in `src/data/music.ts`. The 🔊 button opens Overall / Music / Effects sliders (`hearthbound.audio.v1`).
 - **Pause menu & Dev Console:** `Esc` / ⏸ pauses everything cleanly (`gameMs()`), and `F9` opens the dev-only Tweakpane live tuning & Act 1 / Act 2 teleport console (`src/render/devConsole.ts`).
-- **Next up:** [`ROADMAP.md`](./ROADMAP.md), the proposed Act 1 and Act 2 to-do list. The living wilds, the new land in both acts, the quests, the road to the Belfry the Act 2 ending and the second floors, and loot and loot chests are done.
+- **Next up:** the Deep Kettle, idea D in [`ROADMAP.md`](./ROADMAP.md).
 - **After that:** **Act 3 (*Amber Tidecoast*, Lv 21–30)** — sun-drenched coastal cliffs, tidal coves, new crafting/endgame hooks, and Act 3 Chase Epics.
 
 ---
@@ -40,18 +56,18 @@ A Playwright bot plays real fights in the real game: it circles at its class's r
   - **Hearth Warden** (Spellblade: `Ember Strike`, `Hearthbolt`, `Briar Nova`, `Warmth Mend`, `Starlight Lance`)
   - **Ember Pyromancer** (5-spell ranged mage: `Cinder Dart`, `Hearthbolt`, `Kindle Ring`, `Soothe Flame`, `Phoenix Mortar` w/ 4s Burning Hearth Patch)
   - **Ironbark Knight** (Sturdy bruiser: `Oak Cleave`, `Shield Bash` stagger, `Thorn Whirlwind`, `Hearth Rally` -30% dmg ward, `Bastion Slam`)
-- **Controls:** `WASD`/Arrows or Right-Click move, `Space` hop/dodge, `Tab` target, `1`–`5` spells (Rank I/II/III + Spell Morphs at levels 3, 5 and 8), `Q` Hearth Flask (3 charges, 35% Max HP + cleanses 1 Venom stack, +1 charge per 3 kills / 3/3 at Campfire), `E` interact, `H` Hearthstone, `C` Gear, `V` Campfire Vault Stash, `R` Rowan, `B` Camp Hub, `N` Talents, `J` Quest Log, `M` Acts, `Esc` close drawer.
+- **Controls:** `WASD`/Arrows or Right-Click move, `Space` hop/dodge, `Tab` target, `1`–`5` spells (Rank I to IV + Spell Morphs at levels 3, 5 and 8), `6` the class Ultimate (2-minute cooldown, shortened by every win), `Q` Hearth Flask (3 charges, 35% Max HP + cleanses 1 Venom stack, +1 charge per 3 kills / 3/3 at Campfire), `E` interact, `H` Hearthstone, `C` Gear, `V` Campfire Vault Stash, `R` Rowan, `B` Camp Hub, `O` Orin's forge, `N` Talents, `J` Quest Log, `T` travel, `M` Acts, `G` close a hint, `Esc` close drawer.
 - **Difficulty & Tension (`src/sim/difficulty.ts`):**
-  - **World Tiers:** `Cozy` (classic Lv 1–7), `Adventurer` (scales to hero Lv, +35% HP/Dmg, +40% MF, +25% XP), `Heroic` (scales to Lv+2, Elite Affixes `Swift`/`Venomous`/`Ember-Ringed`, +75% HP, +90% MF, **2× Epic odds**).
+  - **World Tiers:** `Cozy` (classic Lv 1–7), `Adventurer` (scales to hero Lv, +35% HP/Dmg, +40% MF, +25% XP, 1.35× Epic odds), `Heroic` (scales to Lv+2, Elite Affixes `Swift`/`Venomous`/`Ember-Ringed`, +75% HP, +65% Dmg, +90% MF, +55% XP, **2× Epic odds**).
   - **Tier feel:** Cozy is forgiving, Adventurer asks for some dodging, Heroic should beat careless play and be winnable by dodging. Tune avoidable damage with `groundAttackMult`, pacing with `bossTempo`/`chargeChain`/`trackLockSec`, and Knight staggers on every boss with `bossStaggerMult` (`getStaggerSec`). A stagger that breaks a boss's move makes it brace for `bossBraceSec`, so the next move gets through.
   - **Chasing packs (`src/sim/encounters.ts`):** every foe has its own aggro radius, chase speed and leash; packs alert each other, boars and vipers open with a charge aimed ahead of a running hero, and being hit hobbles the hero until they hop. Foes past their leash walk home and heal.
   - **Bosses reset** to full health if the hero falls or leaves (`restoreBosses`).
 
 ### Act 1 World, Multi-Area Dungeon Engine & Bosses
-- **Overworld (`3400 × 3200`, `src/sim/world.ts`, `src/render/worldBuilder.ts`):** Campfire Sanctuary, Lantern Outskirts (Waystone), Whispering Bramblewood (2-Wave Lantern Brazier Shrine), Whispering Creek + 2 wooden/stone bridges + collision (`src/sim/collision.ts`), Serpent's Causeway (Cursed Chest viper ambush), 12 ignitable road lanterns, Secret **★ Hollow Lantern Stalker** (north pocket), Starlight Tea secret **Astral Chamomile Wisp**, and Sealed Serpent Gate.
+- **Overworld, northern half (`src/sim/world.ts`, `src/render/worldBuilder.ts`):** Campfire Sanctuary, Lantern Outskirts (Waystone), Whispering Bramblewood (2-Wave Lantern Brazier Shrine), Whispering Creek + 2 wooden/stone bridges + collision (`src/sim/collision.ts`), Serpent's Causeway (Cursed Chest viper ambush), 12 ignitable road lanterns, Secret **★ Hollow Lantern Stalker** (north pocket), Starlight Tea secret **Astral Chamomile Wisp**, and Sealed Serpent Gate.
 - **Multi-Area Portal Engine (`src/sim/dungeons.ts`, `src/render/areaRuntime.ts`, `src/render/dungeonBuilder.ts`):**
   - Persistent per-area mob/herb/chest/ground-loot state during an Expedition Run.
-  - **Dungeon seals:** a root wall at x=1150 in both dungeons opens after 5 regular foes (`getSealProgress`); `guardianId` adds a mini-boss that must fall too.
+  - **Dungeon seals:** a root wall at x=1150 in the Burrow and the Hollow opens after 5 regular foes (`getSealProgress`); `guardianId` adds a mini-boss that must fall too.
   - **The Mossy Burrow** (Outskirts portal): Pulsing venomous **Spore Traps**, **★ Old Grumblepaw** (`src/sim/bear.ts`, `src/render/bearHazards.ts`: a sleeping bear who guards the seal. His straight charge can be baited into a stone pillar to daze him for +50% damage, and his slam sends out rings to hop through) + **★ Elder Bramble Slime** (Hearth Shard 1; `src/sim/slime.ts`, `src/render/slimeGoo.ts`: bounces to where the hero is heading and leaves sticky goo, and bursts at 66%/33% health into slimelings that heal him if they crawl home. Popping them all dazes him. Slimelings give no XP or loot and never count toward the run).
   - **Thornback Hollow** (Bramblewood portal): Boar chokepoints + Cursed Vault Chest + **★ Thornback Matriarch** (Hearth Shard 2).
   - **Marcus's Sunken Sanctum** (Behind Sealed Serpent Gate): Torch-lit arena for **☠ Marcus De Rattlesnake** (Venom DoT, obnoxiously loud 3.0s Web Audio Enrage Rattle AoE dealing 50% Max HP + centered Boss Health Bar). Three phases in `src/sim/boss.ts` (`MARCUS_PHASES`), none of which can be skipped by burst damage: venom rain, then hatchlings, then chained lunges (1/2/3 by tier). Cleansing venom heals at least 20% and blocks new venom for 2.5s.
@@ -115,13 +131,13 @@ A Playwright bot plays real fights in the real game: it circles at its class's r
 - **Saved** in `rpg.codex` as `metFoes`, `lessons` and `chaptersClaimed`. Older saves open pages from their kill counts.
 - **Keep the tips true:** when a foe's rules change, check its page. A new kind of foe needs a page; a test fails without one.
 
-## Deeds and Titles (roadmap idea F)
+### Deeds and Titles (roadmap idea F)
 - **Where:** the Deeds tab of the Campfire Hub (`B`), `src/ui/DeedsList.tsx`. 20 deeds in `src/data/deeds.ts`, rules in `src/sim/deeds.ts`. Each gives a title to wear under the hero's name, and nothing else: no deed changes balance.
 - **Two kinds:** most are counted from the save (`COUNTS`), so older heroes get theirs on the first load. Five are won in a single fight (`getFightDeeds`): any mini-boss unhurt, and Marcus and the Bellkeeper on Heroic, or unhurt on Adventurer and up.
 - **Unhurt** means nothing at all hurt the hero since that boss took notice (`fightSince` and `lastHurtAt` in the canvas).
 - **Saved** as `rpg.deeds` (`done`, `title`). The message waits until the one before it has been read.
 
-## Polish So Far (P2 and P3)
+### Polish So Far (P2 and P3)
 - **Ending choice on every win:** beating Marcus or the Bellkeeper again shows the closing card where the hero stands, with fresh run, sail, or stay. Loot on the ground comes along on leaving.
 - **Drawers** start higher, so small windows show about twice as much. While a drawer is open on a window up to 1440 px wide, the prompt pill is left out (E still works). Messages show on top of drawers.
 - **Labels** (`src/render/labelSpots.ts`): floating texts stack, loot names get rows of their own, and messages stay as long as they take to read.
@@ -180,7 +196,7 @@ A Playwright bot plays real fights in the real game: it circles at its class's r
 
 ### The Living Wilds (both acts)
 - **Separate runs:** each act has its own seed, hero level and progress (`createActRun`). **New Run** restarts only the current act. Runs saved before this keep their progress.
-- **Named elites:** 28 written foes (`src/data/wilds.ts`). Each run deals 5 in Act 1 and 6 in Act 2 onto random open spots, with helpers and 1/2/3 traits on Cozy/Adventurer/Heroic. The Codex records each one beaten.
+- **Named elites:** 28 written foes (`src/data/wilds.ts`). Each run deals 5 in Act 1 and 6 in Act 2 onto random open spots, with helpers and 1/2/3 traits on Cozy/Adventurer/Heroic. Three more (`DEEP_ELITES`) run the second floors. The Foes tab records each one beaten.
 - **Champion packs:** three packs in each overworld and one in most dungeons are crowned with a shared trait (on Cozy only from level 5 ground).
 - **Surprises:** each run deals 4 in each act (peddler under attack, lantern thief, burrowing ambush, wandering mini-boss), plus wayside shrines with a timed blessing. Only finished ones are saved.
 - **Code:** rules in `src/sim/wilds.ts`, drawing and timing in `src/render/wildsRuntime.ts`. The wilds use their own random stream, so adding to them never changes a saved run's other foes.
@@ -193,7 +209,7 @@ A Playwright bot plays real fights in the real game: it circles at its class's r
   - **Item Lock (`Shift+Click` → `🔒`)** protects items from right-click salvage, `Salvage Junk`, and **`Salvage ↓`** (one-click Salvage All Unlocked Non-Upgrades).
 - **Campfire Sanctuary Hub:**
   - **Kettle-Keeper Rowan (`R`/`E`, `src/ui/RowanDialog.tsx`):** Contextual quest lore, World Tier switcher, and **5-Slot Mystery Relic Gambling** (`35–50 Dust`) with boosted Rare/Chase Epic odds.
-  - **Campfire Hub (`B`, `src/ui/CampfireHubPanel.tsx`, `src/sim/bounties.ts`):** Rolling Bounties, 4 Permanent Camp Upgrades (including live orbiting **Lantern Owl** companion that magnets loot & pecks foes), Bestiary & Epic Codex (`+5%` permanent MF per unique Epic).
+  - **Campfire Hub (`B`, `src/ui/CampfireHubPanel.tsx`, `src/sim/bounties.ts`):** Six tabs: Bounties, Upgrades (nine, including the orbiting **Lantern Owl** that fetches loot & pecks foes), Folk (who has moved in), Foes (the bestiary), Deeds, and Relics (epics found, `+5%` permanent MF each, plus sets and named rares).
   - **Campfire Kettle Teas (`src/render/weather.ts`):** 4 brews changing weather/mood/buffs (`Pine Classic`, `Misty Mint` rain, `Spiced Cider` embers, `Starlight Chamomile` fireflies + secret wisp).
   - **Campfire Training Dummy + Live DPS Meter:** Southeast of the campfire (`isDummy: true`), Tab-targetable, wobbles on hit, excluded from Act 1 clear counts, drives the top-left rolling **Live DPS Meter** (`DPS`, `Peak`, `Total`, `↺` reset).
 
@@ -220,20 +236,19 @@ A Playwright bot plays real fights in the real game: it circles at its class's r
 - **Act 2 boss damage** lives in `ACT2_BOSS_DAMAGE` (`src/sim/act2Bosses.ts`); their health is in `act2Dungeons.ts`.
 - **Talent pacing (`src/sim/talents.ts`):** one point at level 1 and every second level, plus one for each act boss's first win. Capstones need level 15 and 5 points in their branch. `refundTalentsIfOutdated` runs on load: a saved tree the rules no longer allow comes back as free points. Any rule change must go through it.
 - **Talents that change spells** use `perRankEffects` in `src/data/talents.ts`; `computeHeroStats` sums them into `stats.talentEffects`, which the canvas reads.
-- **Levels (`xpForLevel`)** grow gently to 20, then steeply. **Regular foes drop gear 22% of the time**, mostly uncommon or better.
+- **Levels (`xpForLevel`)** grow gently to 20, then steeply. **Regular foes drop gear 18% of the time** before Magic Find, mostly uncommon or better (`RARITY_DROP_CHANCES` in `src/sim/loot.ts`).
 - **Off balance:** on Adventurer and Heroic each ground attack that lands makes the next within 7s hurt more (`getOffBalanceMult`). Send new ground attacks through `hitByGroundAttack`, not `damageHero`. Straight volleys from Veyra and the Crab use `volleyMult` instead. Ordinary foes skip the penalty: pass the attacker as the third argument.
 - **Second moves (`src/sim/act2Moves.ts`):** Mosskeeper's Cogwheel Burst (step out, then back in), Frog's Belly Flop (lands where the hero is heading), Veyra's Spilled Ink (trails from her feet; never while her mirrors are up, or it would give her away) and the Crab's Tidal Scuttle (bait him into a pillar and he flips over). Mosskeeper, Frog and Crab alternate them with their first move through `takeSecondMove`.
-- **Act 1 ending:** the closing card offers Continue to Act 2 or Keep farming Act 1 (`chooseAct1Ending`). Both pick up Marcus's drops first.
+- **Act endings:** both acts' closing cards go through `chooseEnding` (travel, farm a fresh run, or stay). Leaving picks up the boss's drops first.
 - **Sprites that face left** (boar, Matriarch, badgers, bear) must be listed in `LEFT_FACING_ART` in `HearthboundCanvas.tsx`, or they walk backwards.
 - **Boss damage goes through `computeBossDamage` (`src/sim/difficulty.ts`):** author numbers at the boss's native level; World Tiers scale them.
-- **Keep `HearthboundCanvas.tsx` Clean:** `src/render/HearthboundCanvas.tsx` is very large (~6,400 lines). For Act 2, extract biome rendering (`act2WorldBuilder.ts`), boss AI behaviors (`bossAI.ts`), and act-switching helpers into dedicated modules under `src/render/` and `src/sim/`.
+- **Keep `HearthboundCanvas.tsx` Clean:** it is very large (about 7,300 lines). Put new fights, scenery and timing in modules of their own, the way `southFights.ts`, `frontierFights.ts`, `deepFloors.ts` and `gearPowers.ts` do, and only call them from the canvas.
 - **WebGL Browser QA Note:** If a long-lived automated browser session stops mounting `#root`, start a fresh browser session; `src/main.tsx` includes `RootErrorBoundary` to surface any real runtime error visibly.
+- **Edits reload open games:** any change to `HearthboundCanvas.tsx` or what it imports forces a full page reload in every open dev-server tab, ending the fight in progress. Work in a separate copy while someone is playing.
 
 ---
 
-- **Edits reload open games:** any change to `HearthboundCanvas.tsx` or what it imports forces a full page reload in every open dev-server tab, ending the fight in progress. Work in a separate copy while someone is playing.
-
-## 5. Act 2 Modules Implemented & Next Up: Act 3 (*Amber Tidecoast*)
-- **Act 2 Simulation & Data:** `src/sim/act2World.ts`, `src/sim/act2Dungeons.ts`, `src/sim/act2Bosses.ts`, `src/sim/act2Quest.ts`, `src/sim/forging.ts`, `src/sim/saveSchema.ts` (`zod`), `src/sim/admiral.ts`, `src/sim/act2.test.ts`, `src/sim/forging.test.ts`, `src/sim/save.test.ts`.
-- **Act 2 Rendering, Audio & UI:** `src/render/act2WorldBuilder.ts`, `src/render/entityVisuals.ts`, `src/render/vfxManager.ts`, `src/render/devConsole.ts`, `src/ui/OrinForgePanel.tsx`, plus 11 custom storybook SVGs under `public/assets/sprites/`.
-- **Ready for Act 3 (*Amber Tidecoast*, Lv 21–30):** Build on the same `ActId` + `ALL_INTERIOR_SPECS` + `ActsPanel` travel pattern established in Act 2!
+## 5. Later: Act 3 (*Amber Tidecoast*, Lv 21–30)
+- Comes after the roadmap, once Acts 1 and 2 feel right. Build it on the same `ActId` + `ALL_INTERIOR_SPECS` + `ActsPanel` travel pattern as Act 2.
+- **A new area** needs its id in `AREA_ID_SET` (`runSnapshot.ts`), in `isAct2Area` or its own act's check (`areaRuntime.ts`), and a look in `DRESSINGS` (`floorDressing.ts`). **A new foe** needs a row in `MOVEMENT` (`encounters.ts`), a drawing in `resolveMobTexture` (`entityVisuals.ts`) and a bestiary page.
+- Where every module lives is listed in `AGENTS.md` §1.
