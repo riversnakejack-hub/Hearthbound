@@ -40,7 +40,7 @@ export function TitleScreen({ hud, onStartClass, onContinue, muted, onToggleSoun
         {muted ? '🔇' : '🔊'} Sound
       </button>
       <div className="hb-title-panel">
-        <div className="hb-title-crest">🔥 ACT 1 · MISTY PINEWOOD</div>
+        <div className="hb-title-crest">🔥 ACTS 1 &amp; 2 · MISTY PINEWOOD &amp; SUNKEN LANTERN RUINS</div>
         <h1 className="hb-title-logo">Hearthbound</h1>
         <p className="hb-title-sub">
           Cozy Solo-MMO Action-RPG · Universal Smart Loot · 3 Playable Classes · ☠ Marcus De Rattlesnake
@@ -79,7 +79,7 @@ export function TitleScreen({ hud, onStartClass, onContinue, muted, onToggleSoun
         <div className="hb-title-controls">
           <span>WASD / Right-Click Move</span>
           <span>Tab Target</span>
-          <span>1–5 Spells</span>
+          <span>1–6 Spells &amp; Ultimate</span>
           <span>Space Hop</span>
           <span>C Gear · N Talents &amp; Morphs · B Camp Hub</span>
         </div>

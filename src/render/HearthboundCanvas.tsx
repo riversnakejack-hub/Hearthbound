@@ -2603,7 +2603,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
       function castSpell(spellId: SpellId) {
         const spell = SPELL_MAP[spellId];
         if (!spell) return;
-        if (heroState.gcdRemaining > 0.01) return;
+        // Ultimates are off the Global Cooldown so pressing 6 fires instantly mid-combo!
+        if (!spell.isUltimate && heroState.gcdRemaining > 0.01) return;
         if ((heroState.cooldowns[spellId] ?? 0) > 0.01) {
           setStatus(`${spell.name} is recharging...`);
           pushHud();
@@ -2641,8 +2642,6 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
 
         if (spell.isUltimate) {
           heroState.castLunge = 0.28;
-          heroState.gcdRemaining = effectiveGcd;
-          heroState.gcdTotal = effectiveGcd;
           heroState.cooldowns[spellId] = effectiveCd;
           heroState.screenShake = Math.max(heroState.screenShake, 15);
           triggerBellkeeperShockwave(heroState.x, heroState.y);
@@ -3165,7 +3164,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
         heroState.hp = Math.min(getStats().maxHp, heroState.hp);
         spawnRing(heroState.x, heroState.y - 20, 88, 0xffc857, 0.45);
         cozyAudio.playEnchant();
-        setStatus(`Switched to ${CLASSES[classId].name}! Class talents & 5 spells ready.`);
+        setStatus(`Switched to ${CLASSES[classId].name}! Class talents & 6 spells ready.`);
         persist();
         pushHud();
       }
@@ -3594,7 +3593,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
           return;
         }
         const activeSpells = getSpellsForClass(rpg.classId);
-        const matchedSpell = activeSpells.find((s) => s.hotkey === e.key);
+        const matchedSpell = activeSpells.find(
+          (s) => s.hotkey === e.key || e.code === `Digit${s.hotkey}` || e.code === `Numpad${s.hotkey}`,
+        );
         if (matchedSpell) {
           e.preventDefault();
           castSpell(matchedSpell.id);
@@ -5580,4 +5581,12 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onEscape, on
   }, [bridgeRef]);
 
   return <div ref={hostRef} className="hb-canvas-host" aria-label="Hearthbound World Canvas" />;
+}
+
+// Pixi canvas engine holds mutable world state inside useEffect; trigger clean reload on code edits
+// so stale HMR closures never drift out of sync with the React Action Bar.
+if (import.meta.hot) {
+  import.meta.hot.accept(() => {
+    import.meta.hot?.invalidate();
+  });
 }
