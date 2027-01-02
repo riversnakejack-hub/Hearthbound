@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#472a1c"/>
+      <stop offset="55%" stop-color="#311c13"/>
+      <stop offset="100%" stop-color="#170d09"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Flowing coastal mantle/cloak hanging on a stand (clear collar + draped cape body) -->
+    <path d="M44,28 Q64,36 84,28 L106,46 L100,104 Q64,110 28,104 L22,46 Z" fill="#d97b29"/>
+    <!-- Sunlit golden-hour left drape & deep sunset right fold -->
+    <path d="M44,30 Q54,34 64,34 L64,104 Q46,105 31,102 L26,48 Z" fill="#f29b38" stroke="none"/>
+    <path d="M64,34 Q74,34 84,30 L102,48 L97,102 Q80,105 64,104 Z" fill="#c2651e" stroke="none"/>
+    <!-- Inner neck opening shadow -->
+    <path d="M44,28 Q64,44 84,28 Q64,22 44,28 Z" fill="#3a2015"/>
+    <!-- Draped cape fold lines -->
+    <path d="M42,56 L36,96" fill="none" stroke="#994b14" stroke-width="3.2"/>
+    <path d="M86,56 L92,96" fill="none" stroke="#853f0f" stroke-width="3.2"/>
+    <!-- Re-stroke clean mantle silhouette -->
+    <path d="M44,28 Q64,36 84,28 L106,46 L100,104 Q64,110 28,104 L22,46 Z" fill="none" stroke="#241710" stroke-width="4.4"/>
+
+    <!-- Broad scalloped golden shoulder mantle capelet -->
+    <path d="M20,48 Q42,32 64,38 Q86,32 108,48 L98,64 Q80,58 64,66 Q48,58 30,64 Z" fill="#ffb84d"/>
+    <path d="M29,48 Q44,39 58,42" fill="none" stroke="#fff3c2" stroke-width="3.4"/>
+
+    <!-- Sea-turquoise coastal sash & hem border -->
+    <path d="M35,76 Q64,84 93,76 L94,88 Q64,96 34,88 Z" fill="#52d1c4"/>
+    <path d="M42,82 Q64,88 86,82" fill="none" stroke="#b5fff6" stroke-width="2.6"/>
+
+    <!-- Shared Amber Tidecaller emblem: gleaming faceted amber diamond prism brooch -->
+    <polygon points="64,42 76,56 64,70 52,56" fill="#ffcf54" stroke-width="3.6"/>
+    <polygon points="64,47 70,56 64,65 58,56" fill="#fff8d6" stroke="none"/>
+  </g>
+</svg>

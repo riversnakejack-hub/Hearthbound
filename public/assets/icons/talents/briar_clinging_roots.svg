@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#193f27"/>
+      <stop offset="100%" stop-color="#0b1710"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Three sharp ivory claws poking clearly up above the paw -->
+    <path d="M41,44 L36,24 L50,38 Z" fill="#fff0d4"/>
+    <path d="M58,38 L64,18 L70,38 Z" fill="#fff0d4"/>
+    <path d="M78,38 L92,24 L87,44 Z" fill="#fff0d4"/>
+
+    <!-- Big clear warm-brown beast paw pad & toes -->
+    <path d="M36,74 C32,54 44,38 64,38 C84,38 96,54 92,74 C88,92 78,98 64,98 C50,98 40,92 36,74 Z" fill="#b87c4b"/>
+    <!-- Sunlit top knuckle highlights -->
+    <ellipse cx="49" cy="52" rx="7" ry="9" fill="#d99f6b" stroke="none"/>
+    <ellipse cx="64" cy="48" rx="8" ry="10" fill="#e3ad78" stroke="none"/>
+    <ellipse cx="79" cy="52" rx="7" ry="9" fill="#d99f6b" stroke="none"/>
+
+    <!-- Strong bright-green tangled roots pinning the lower paw down -->
+    <path d="M20,90 Q46,72 68,82 Q90,92 108,82 L106,94 Q86,104 64,94 Q42,84 22,100 Z" fill="#5be083"/>
+    <path d="M22,68 Q56,82 106,66 L104,76 Q56,92 24,78 Z" fill="#3eb563"/>
+    <!-- Bright root highlight & clinging ground tendril -->
+    <path d="M30,72 Q60,82 96,70" fill="none" stroke="#b8ffd0" stroke-width="2.8"/>
+    <path d="M32,90 Q54,81 78,90" fill="none" stroke="#b8ffd0" stroke-width="2.8"/>
+  </g>
+</svg>

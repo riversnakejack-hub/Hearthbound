@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { HOME_ROOMS } from '../data/housing';
-import { getFreeBoxes, getHomeView, getRoomBox } from './homeView';
+import { getFieldZoom, getFreeBoxes, getHomeView, getRoomBox } from './homeView';
 import type { HomeRoomId } from './types';
 
 const ROOMS = Object.keys(HOME_ROOMS) as HomeRoomId[];
@@ -42,4 +42,10 @@ describe('The view at home', () => {
     expect(left.left).toBeGreaterThanOrEqual(0);
     expect(right.left).toBeLessThan(left.left);
   });
+});
+
+it('steps back on a small screen, never closer on a big one', () => {
+  expect(getFieldZoom({ width: 1920, height: 1080 })).toBe(1);
+  expect(getFieldZoom({ width: 1366, height: 768 })).toBeCloseTo(0.889, 2);
+  expect(getFieldZoom({ width: 800, height: 500 })).toBe(0.8);
 });

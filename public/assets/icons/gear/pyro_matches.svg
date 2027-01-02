@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#223a57"/>
+      <stop offset="55%" stop-color="#16263a"/>
+      <stop offset="100%" stop-color="#0b131e"/>
+    </radialGradient>
+    <radialGradient id="sparkGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffd24d" stop-opacity="0.72"/>
+      <stop offset="65%" stop-color="#ff6a1a" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ff6a1a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="88" cy="34" r="34" fill="url(#sparkGlow)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Sliding cream inner match tray pushed up-right -->
+    <polygon points="48,46 86,28 106,54 68,72" fill="#f2e4c4"/>
+    <polygon points="86,28 106,54 102,66 82,42" fill="#d4c098" stroke="none"/>
+    <!-- Chunky wooden matches bursting out of tray -->
+    <!-- Match 1 (left) -->
+    <path d="M 55 54 L 62 34" stroke="#e6ba7a" stroke-width="7"/>
+    <path d="M 55 54 L 62 34" stroke="#241710" stroke-width="2.6"/>
+    <circle cx="64" cy="30" r="6.5" fill="#d93829"/>
+    <!-- Match 2 (middle) -->
+    <path d="M 65 56 L 77 35" stroke="#e6ba7a" stroke-width="7"/>
+    <path d="M 65 56 L 77 35" stroke="#241710" stroke-width="2.6"/>
+    <circle cx="79" cy="31" r="6.5" fill="#d93829"/>
+    <!-- Match 3 (lit match!) -->
+    <path d="M 75 61 L 91 41" stroke="#e6ba7a" stroke-width="7"/>
+    <path d="M 75 61 L 91 41" stroke="#241710" stroke-width="2.6"/>
+    <circle cx="93" cy="38" r="6" fill="#4a281c"/>
+    <!-- Bright flame on lit match -->
+    <path d="M 94 37 C 87 30 89 19 96 15 C 102 20 105 29 98 37 Z" fill="#ff731c"/>
+    <path d="M 95 34 C 91 30 92 23 96 20 C 99 23 100 29 97 34 Z" fill="#ffe159" stroke="none"/>
+    <!-- Match 4 (far right) -->
+    <path d="M 81 66 L 99 54" stroke="#e6ba7a" stroke-width="7"/>
+    <path d="M 81 66 L 99 54" stroke="#241710" stroke-width="2.6"/>
+    <circle cx="102" cy="52" r="6.5" fill="#d93829"/>
+    <!-- Red outer matchbox sleeve -->
+    <polygon points="22,68 64,47 89,76 47,99" fill="#c9362b"/>
+    <!-- Front striker strip & bottom depth face -->
+    <polygon points="22,68 47,99 47,108 22,78" fill="#593524"/>
+    <polygon points="47,99 89,76 89,86 47,108" fill="#99231b"/>
+    <!-- Cream label & gold diamond on box top -->
+    <polygon points="35,69 62,55 76,72 49,86" fill="#f7ebd2" stroke-width="3.2"/>
+    <polygon points="55,63 63,70 55,77 47,70" fill="#f2b830" stroke-width="2.6"/>
+  </g>
+  <!-- Highlights & tiny spark -->
+  <circle cx="95" cy="27" r="3" fill="#ffffff"/>
+  <circle cx="108" cy="25" r="2.6" fill="#fff7d6"/>
+  <circle cx="62" cy="28" r="2" fill="#fff7d6"/>
+  <circle cx="77" cy="29" r="2" fill="#fff7d6"/>
+</svg>

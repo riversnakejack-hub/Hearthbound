@@ -1,3 +1,4 @@
+import { getItemIcon } from '../data/gearPictures';
 import { useEffect, useState } from 'react';
 import { RARITY_META, SLOT_LABELS } from '../data/items';
 import { ASKS, KILL_SPEEDS_SEC, STALL_SLOTS, type AskId } from '../data/stall';
@@ -72,7 +73,7 @@ export function StallModal({ stall, bag, lockedIds, onAct, onClose }: StallModal
             const isPaid = isSold(good, now);
             return (
               <div key={good.item.id} className={isPaid ? 'is-sold' : ''}>
-                <img src={good.item.icon} alt="" />
+                <img src={getItemIcon(good.item)} alt="" />
                 <b style={{ color: RARITY_META[good.item.rarity].color }}>{good.item.name}</b>
                 <span>{isPaid ? `Sold for ✨ ${getPrice(good.item, good.ask)}` : `✨ ${getPrice(good.item, good.ask)} in ${formatLeft(good.soldAtMs - now)}`}</span>
                 {!isPaid && (

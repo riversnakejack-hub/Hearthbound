@@ -2,6 +2,7 @@ import { FISH, FISHING_SPOTS, type FishDef } from '../data/camp';
 import { BAIT, FISHING_RANKS, HAT, LEGENDS, MAX_FISHING_SKILL, RODS, WATER_LEVEL } from '../data/fishing';
 import { getBitesLeft } from '../sim/campLife';
 import { getRank, getReach, hasHat } from '../sim/fishing';
+import { getFishingStep } from '../sim/homeSteps';
 import { ACT_IDS, type ActId, type HeroHudSnapshot, type RodId } from '../sim/types';
 
 interface FisherPageProps {
@@ -37,6 +38,10 @@ export function FisherPage({ hud, onBuyRod, onHoldRod, onBuyBait }: FisherPagePr
         </div>
         <p className="hb-camp-note">{next ? `At ${next.from} you are a ${next.name}.` : rank.line}</p>
       </section>
+
+      <div className="hb-home-step">
+        <span>🎣 {getFishingStep(angler, camp, hud.actNumber, hearthDust)}</span>
+      </div>
 
       <h3 className="hb-camp-h">What you fish with</h3>
       {RODS.map((rod) => {

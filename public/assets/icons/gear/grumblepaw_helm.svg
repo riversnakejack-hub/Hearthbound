@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#3f2354"/>
+      <stop offset="55%" stop-color="#2c1a3a"/>
+      <stop offset="100%" stop-color="#140b1c"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Two big round sleepy bear ears -->
+    <circle cx="35" cy="38" r="16" fill="#7d4a2b"/>
+    <circle cx="35" cy="39" r="8.5" fill="#d9a473" stroke="none"/>
+    <circle cx="93" cy="38" r="16" fill="#7d4a2b"/>
+    <circle cx="93" cy="39" r="8.5" fill="#d9a473" stroke="none"/>
+    <!-- Cozy furry bear-hood helm dome & neck flap -->
+    <path d="M 24 88 C 22 54 36 30 64 30 C 92 30 106 54 104 88 L 96 104 C 82 99 73 97 64 97 C 55 97 46 99 32 104 Z" fill="#8f5532"/>
+    <!-- Soft darker shading on lower hood -->
+    <path d="M 28 84 C 34 94 48 96 64 96 C 80 96 94 94 100 84 L 96 102 L 32 102 Z" fill="#6b3c20" stroke="none"/>
+    <!-- Stitched tan fur trim brim around face opening -->
+    <path d="M 35 90 C 33 65 44 48 64 48 C 84 48 95 65 93 90 C 82 95 46 95 35 90 Z" fill="#cfa06b"/>
+    <!-- Dark recessed face opening of the hood -->
+    <path d="M 45 87 C 44 69 51 58 64 58 C 77 58 84 69 83 87 C 74 90 54 90 45 87 Z" fill="#21121c"/>
+    <!-- Sleepy curved stitched eyelids on brow & brim stitches -->
+    <path d="M 46 44 Q 52 49 58 44" fill="none" stroke="#241710" stroke-width="3.6"/>
+    <path d="M 70 44 Q 76 49 82 44" fill="none" stroke="#241710" stroke-width="3.6"/>
+    <line x1="40" y1="67" x2="45" y2="69" stroke-width="3.2"/>
+    <line x1="88" y1="67" x2="83" y2="69" stroke-width="3.2"/>
+    <line x1="64" y1="49" x2="64" y2="55" stroke-width="3.2"/>
+  </g>
+  <!-- Warm highlight on furry brow -->
+  <path d="M 48 36 Q 64 33 78 36" fill="none" stroke="#fff7d6" stroke-width="3.8" stroke-linecap="round"/>
+</svg>

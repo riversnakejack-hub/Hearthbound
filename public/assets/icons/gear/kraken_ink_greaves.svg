@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#3f2354"/>
+      <stop offset="55%" stop-color="#2c1a3a"/>
+      <stop offset="100%" stop-color="#140b1c"/>
+    </radialGradient>
+    <radialGradient id="inkglow" cx="50%" cy="62%" r="46%">
+      <stop offset="0%" stop-color="#2ef5e4" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#107882" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="64" cy="68" r="48" fill="url(#inkglow)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Left sleek midnight-indigo armored greave -->
+    <path d="M 38 22 L 56 32 L 55 77 L 58 98 L 19 98 C 19 85 26 76 30 69 L 26 32 Z" fill="#232959"/>
+    <path d="M 38 27 L 48 34 L 47 85 L 30 85 L 33 70 L 30 34 Z" fill="#323b7a" stroke="none"/>
+    <!-- Left bioluminescent teal-cyan ink ripples -->
+    <path d="M 28 46 Q 41 53 54 45" fill="none" stroke="#30f7e6" stroke-width="5.5"/>
+    <path d="M 29 66 Q 42 73 54 65" fill="none" stroke="#30f7e6" stroke-width="5.5"/>
+    <path d="M 23 87 Q 40 93 56 86" fill="none" stroke="#30f7e6" stroke-width="5"/>
+
+    <!-- Right sleek midnight-indigo armored greave -->
+    <path d="M 90 22 L 102 32 L 98 69 C 102 76 109 85 109 98 L 70 98 L 73 77 L 72 32 Z" fill="#232959"/>
+    <path d="M 90 27 L 98 34 L 95 70 L 98 85 L 81 85 L 80 34 Z" fill="#323b7a" stroke="none"/>
+    <!-- Right bioluminescent teal-cyan ink ripples -->
+    <path d="M 74 45 Q 87 53 100 46" fill="none" stroke="#30f7e6" stroke-width="5.5"/>
+    <path d="M 74 65 Q 86 73 99 66" fill="none" stroke="#30f7e6" stroke-width="5.5"/>
+    <path d="M 72 86 Q 88 93 105 87" fill="none" stroke="#30f7e6" stroke-width="5"/>
+  </g>
+  <!-- Crisp bioluminescent ripple highlights & floating ink dots -->
+  <path d="M 34 48 Q 41 51 47 48" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M 81 48 Q 87 51 94 48" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="64" cy="57" r="3.2" fill="#6efffa"/>
+  <circle cx="64" cy="77" r="2.4" fill="#a8fffc"/>
+</svg>

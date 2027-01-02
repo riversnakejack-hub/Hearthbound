@@ -48,16 +48,15 @@ export class VfxManager {
     private readonly rng: Rng,
   ) {}
 
-  spawnFloatingText(x: number, y: number, textValue: string, color: string, isCrit: boolean): void {
-    if (this.showText(x, y, textValue, color, isCrit, false)) return;
+  spawnFloatingText(x: number, y: number, textValue: string, color: string, isCrit: boolean, fontSize = isCrit ? 24 : 18): void {
+    if (this.showText(x, y, textValue, color, isCrit, false, fontSize)) return;
     if (this.waitingTexts.length < 8) this.waitingTexts.push({ x, y, text: textValue, color, isCrit, age: 0 });
   }
 
   /** False when it is words, every row is taken and it may still wait. */
-  private showText(x: number, y: number, textValue: string, color: string, isCrit: boolean, isLate: boolean): boolean {
+  private showText(x: number, y: number, textValue: string, color: string, isCrit: boolean, isLate: boolean, fontSize = isCrit ? 24 : 18): boolean {
     const isNumber = /^[+-]?\d+$/.test(textValue);
     const shown = isCrit && !/[!?.]$/.test(textValue) ? `${textValue}!` : textValue;
-    const fontSize = isCrit ? 24 : 18;
     const width = guessLabelWidth(shown, fontSize);
     const others = this.floatTexts.map((f) => ({ x: f.text.x, y: f.text.y, width: f.width }));
     const textX = x + (this.rng() - 0.5) * 20;

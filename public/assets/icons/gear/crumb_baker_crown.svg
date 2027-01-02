@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#3f2354"/>
+      <stop offset="55%" stop-color="#2c1a3a"/>
+      <stop offset="100%" stop-color="#140b1c"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Puffy cloud-like white baker's toque perched inside crown -->
+    <path d="M 34 69 C 22 61 22 41 37 36 C 41 21 57 18 64 25 C 71 18 87 21 91 36 C 106 41 106 61 94 69 Z" fill="#f7f3ea"/>
+    <!-- Soft lower shadow inside toque -->
+    <path d="M 36 65 C 46 60 82 60 92 65 L 90 72 L 38 72 Z" fill="#dbd1c1" stroke="none"/>
+    <!-- Toque pleat lines -->
+    <path d="M 48 45 C 48 53 49 60 51 66 M 64 41 L 64 64 M 80 45 C 80 53 79 60 77 66" fill="none" stroke="#c4b8a5" stroke-width="3.6"/>
+    <!-- Gilded gold crown circlet with 3 peaks -->
+    <path d="M 27 65 L 44 76 L 64 56 L 84 76 L 101 65 L 96 97 C 75 103 53 103 32 97 Z" fill="#f5bd38"/>
+    <!-- Lower gold band shading -->
+    <path d="M 33 88 C 53 93 75 93 95 88 L 94 96 C 74 101 54 101 34 96 Z" fill="#c77d14" stroke="none"/>
+    <!-- Crown base trim line -->
+    <path d="M 32 88 C 53 93 75 93 96 88" fill="none"/>
+    <!-- Crown tip golden orbs -->
+    <circle cx="27" cy="63" r="5" fill="#ffe169"/>
+    <circle cx="64" cy="54" r="5.5" fill="#ffe169"/>
+    <circle cx="101" cy="63" r="5" fill="#ffe169"/>
+    <!-- Ruby gems set in crown -->
+    <polygon points="64,70 72,79 64,88 56,79" fill="#e62b44"/>
+    <circle cx="42" cy="83" r="5" fill="#e62b44"/>
+    <circle cx="86" cy="83" r="5" fill="#e62b44"/>
+  </g>
+  <!-- Crisp highlights on puff and center ruby -->
+  <path d="M 43 32 C 47 26 54 25 58 27" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="62" cy="76" r="2.2" fill="#fff7d6"/>
+</svg>

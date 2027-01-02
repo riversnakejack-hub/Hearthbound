@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#223a57"/>
+      <stop offset="55%" stop-color="#16263a"/>
+      <stop offset="100%" stop-color="#0b131e"/>
+    </radialGradient>
+    <radialGradient id="emberGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffaa3b" stop-opacity="0.65"/>
+      <stop offset="65%" stop-color="#ff6b1a" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ff6b1a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="80" cy="46" r="44" fill="url(#emberGlow)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Rustic split-pronged oak staff -->
+    <path d="M 24 103 L 58 67 C 61 63 63 59 61 52 L 54 34 C 53 30 57 27 61 29 L 69 47 L 75 51 L 94 49 C 98 49 100 54 96 57 L 79 65 C 73 67 69 70 65 75 L 33 108 C 28 111 21 107 24 103 Z" fill="#8f5b34"/>
+    <!-- Wood shadow underside -->
+    <path d="M 27 105 L 62 70 C 68 65 74 63 94 55 L 95 57 L 78 65 C 72 67 68 71 64 76 L 33 108 C 29 109 26 107 27 105 Z" fill="#683f21" stroke="none"/>
+    <!-- Bark grain & leather grip wrap -->
+    <path d="M 38 89 L 46 96 M 44 83 L 52 90" stroke="#c88a4b" stroke-width="3.4"/>
+    <path d="M 36 91 L 44 98" stroke="#241710" stroke-width="2.6"/>
+    <!-- Twin cradled embers -->
+    <!-- Left/upper ember -->
+    <path d="M 67 24 C 77 24 83 32 82 42 C 81 50 74 55 67 55 C 59 55 54 48 55 40 C 56 32 61 24 67 24 Z" fill="#ff7324"/>
+    <path d="M 67 29 C 74 30 78 36 77 43 C 76 49 71 52 66 52 C 61 52 58 47 59 41 C 60 35 63 29 67 29 Z" fill="#ffba3b" stroke="none"/>
+    <!-- Right/lower ember -->
+    <path d="M 92 36 C 101 37 106 45 104 53 C 102 61 95 65 88 64 C 80 63 76 56 78 48 C 80 40 86 35 92 36 Z" fill="#ff661a"/>
+    <path d="M 92 41 C 98 42 101 48 100 54 C 98 59 93 61 88 60 C 83 59 81 55 82 49 C 83 44 87 40 92 41 Z" fill="#ffb838" stroke="none"/>
+    <!-- Front oak prong clasps hugging the two embers -->
+    <path d="M 55 44 C 57 52 64 57 72 56" fill="none" stroke="#8f5b34" stroke-width="6"/>
+    <path d="M 55 44 C 57 52 64 57 72 56" fill="none" stroke="#241710" stroke-width="3.2"/>
+    <path d="M 76 62 C 83 66 92 66 99 61" fill="none" stroke="#8f5b34" stroke-width="6"/>
+    <path d="M 76 62 C 83 66 92 66 99 61" fill="none" stroke="#241710" stroke-width="3.2"/>
+  </g>
+  <!-- Bright ember highlights & tiny floating sparks -->
+  <ellipse cx="66" cy="38" rx="4.5" ry="6" fill="#fff7d6"/>
+  <ellipse cx="90" cy="49" rx="4" ry="5.5" fill="#fff7d6"/>
+  <circle cx="80" cy="23" r="3" fill="#fff7d6"/>
+  <circle cx="104" cy="33" r="2.5" fill="#ffcb57"/>
+</svg>

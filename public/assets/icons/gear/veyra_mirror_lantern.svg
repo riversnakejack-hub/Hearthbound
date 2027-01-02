@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#3f2354"/>
+      <stop offset="55%" stop-color="#2c1a3a"/>
+      <stop offset="100%" stop-color="#140b1c"/>
+    </radialGradient>
+    <radialGradient id="mirrorglow" cx="50%" cy="54%" r="45%">
+      <stop offset="0%" stop-color="#a8f0ff" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#48a8d6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glass" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#eefcff"/>
+      <stop offset="48%" stop-color="#9be4fa"/>
+      <stop offset="100%" stop-color="#53a9d4"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="64" cy="68" r="46" fill="url(#mirrorglow)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Top silver suspension ring -->
+    <circle cx="64" cy="24" r="7" fill="none" stroke="#c8d6e3" stroke-width="5"/>
+    <circle cx="64" cy="24" r="7" fill="none" stroke="#241710" stroke-width="2.2"/>
+    <!-- Ornate silver domed lantern cap -->
+    <path d="M 38 46 C 42 33 52 29 64 29 C 76 29 86 33 90 46 Z" fill="#b7c6d4"/>
+    <!-- Octagonal silver frame & shimmering mirror-blue glass pane -->
+    <polygon points="43,45 85,45 96,58 96,81 85,94 43,94 32,81 32,58" fill="#c7d6e3"/>
+    <polygon points="48,51 80,51 89,61 89,78 80,88 48,88 39,78 39,61" fill="url(#glass)"/>
+    <!-- Diagonal shimmering mirror reflections inside glass -->
+    <polygon points="46,53 58,53 41,72 41,62" fill="#ffffff" fill-opacity="0.72" stroke="none"/>
+    <polygon points="65,53 74,53 48,86 41,86" fill="#ffffff" fill-opacity="0.45" stroke="none"/>
+    <!-- Octagonal side struts -->
+    <line x1="48" y1="51" x2="48" y2="88" stroke="#8597a8" stroke-width="3.2"/>
+    <line x1="80" y1="51" x2="80" y2="88" stroke="#8597a8" stroke-width="3.2"/>
+    <!-- Ornate tapered silver lantern base -->
+    <path d="M 38 94 L 90 94 L 82 106 L 46 106 Z" fill="#9eb0c2"/>
+    <!-- Top cap finial -->
+    <circle cx="64" cy="34" r="4" fill="#e6f2fa"/>
+  </g>
+  <!-- Bright mirror gleam star -->
+  <path d="M 73 59 L 76 65 L 82 68 L 76 71 L 73 77 L 70 71 L 64 68 L 70 65 Z" fill="#ffffff"/>
+</svg>

@@ -1,3 +1,4 @@
+import { SCROLL_DUNGEONS } from '../data/mapScrolls';
 import { POT_RECIPES } from '../data/potRecipes';
 import { SIGHTS } from '../data/sights';
 import { getBestEverywhere } from './vows';
@@ -36,7 +37,7 @@ interface Count {
 
 type Countable = Pick<
   PersistentRpgState,
-  'level' | 'codex' | 'camp' | 'campUpgrades' | 'storyQuests' | 'classQuests' | 'totalKills' | 'runsCleared' | 'deepKettle' | 'nightfallKills' | 'starsCaught' | 'bossRushBests' | 'housing' | 'snailMount' | 'jokeLevel' | 'act3Completed' | 'driftBottlesOpened' | 'favors' | 'trips' | 'harbor' | 'pets' | 'vows' | 'stall' | 'giants' | 'sights' | 'potRecipes'
+  'level' | 'codex' | 'camp' | 'campUpgrades' | 'storyQuests' | 'classQuests' | 'totalKills' | 'runsCleared' | 'deepKettle' | 'nightfallKills' | 'starsCaught' | 'bossRushBests' | 'housing' | 'snailMount' | 'jokeLevel' | 'act3Completed' | 'driftBottlesOpened' | 'favors' | 'trips' | 'harbor' | 'pets' | 'vows' | 'stall' | 'giants' | 'sights' | 'potRecipes' | 'mapScrolls'
 >;
 
 /** One deed for every furniture set that stands complete in the house. */
@@ -93,6 +94,7 @@ const COUNTS: Partial<Record<DeedId, (s: Countable) => Count>> = {
   shopkeeper: (s) => ({ have: s.stall?.sold ?? 0, need: 25 }),
   giant_hunter: (s) => ({ have: s.giants?.beaten ?? 0, need: 6 }),
   pot_whisperer: (s) => ({ have: s.potRecipes?.length ?? 0, need: POT_RECIPES.length }),
+  mapmaker: (s) => ({ have: s.mapScrolls?.inked.length ?? 0, need: SCROLL_DUNGEONS.length }),
   sightseer: (s) => ({ have: s.sights?.length ?? 0, need: SIGHTS.length }),
   ...SET_COUNTS,
   splendid_home: (s) => ({ have: getComfort(s.housing ?? { placed: [] }).points, need: COMFORT_LEVELS[COMFORT_LEVELS.length - 1].points }),

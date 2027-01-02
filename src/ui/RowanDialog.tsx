@@ -1,6 +1,6 @@
 import { SLOT_ICONS, SLOT_LABELS } from '../data/items';
 import { QUEST_GIVERS } from '../data/storyQuests';
-import { GAMBLE_SLOT_COSTS, WORLD_TIERS } from '../sim/difficulty';
+import { getRelicCost, WORLD_TIERS } from '../sim/difficulty';
 import type { GearSlot, HeroHudSnapshot, WorldTier } from '../sim/types';
 import { HelpTip } from './HelpTip';
 import { ItemTooltip } from './ItemTooltip';
@@ -21,7 +21,7 @@ type Quest = HeroHudSnapshot['quest'];
 function getPinewoodLine(quest: Quest): string {
   switch (quest.step) {
     case 1:
-      return '“Welcome back to the fire, traveler! Light the Outskirts Waystone to the northeast first—then delve into the two burrows.”';
+      return '“Warm your hands, traveler! Follow the road northeast and light the waystone there. After that, two burrows need a visit.”';
     case 2:
       return `“Marcus’s Serpent Gate wants two Hearth Shards, one from The Mossy Burrow and one from Thornback Hollow, and a quieter wood besides. ${quest.gateKills} of ${quest.gateKillsRequired} foes so far.”`;
     case 3:
@@ -78,36 +78,14 @@ export function RowanDialog({ hud, onClose, onGambleSlot, onSetWorldTier, ...que
       {QUEST_GIVERS[hud.actNumber].id === 'rowan' && <StoryQuestCard hud={hud} {...questActions} />}
 
       <section className="hb-rowan-section">
-        <h3>World Tier (Starts a Fresh Expedition)</h3>
-        <HelpTip topic="tiers" />
-        <div className="hb-tier-grid">
-          {TIERS.map((tierId) => {
-            const t = WORLD_TIERS[tierId];
-            const active = hud.worldTier === tierId;
-            return (
-              <button
-                key={tierId}
-                type="button"
-                className={`hb-tier-card ${active ? 'is-active' : ''}`}
-                onClick={() => onSetWorldTier(tierId)}
-              >
-                <strong>{t.badge}</strong>
-                <span>{t.description}</span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="hb-rowan-section">
-        <h3>🎲 Mystery Relic Gamble (Smart-Loot + High Epic Odds)</h3>
+        <h3>🎲 Mystery Relics</h3>
         <HelpTip topic="relics" />
         <p className="hb-rowan-hint">
           Pick a slot to roll level-scaled gear ({hud.worldTier === 'heroic' ? 'Heroic 2× Epic odds!' : 'Boosted Rare & Chase Epic odds'}).
         </p>
         <div className="hb-gamble-grid">
           {SLOTS.map((slot) => {
-            const cost = GAMBLE_SLOT_COSTS[slot];
+            const cost = getRelicCost(slot, hud.level);
             const canAfford = hud.hearthDust >= cost;
             return (
               <button
@@ -137,6 +115,28 @@ export function RowanDialog({ hud, onClose, onGambleSlot, onSetWorldTier, ...que
             />
           </div>
         )}
+      </section>
+
+      <section className="hb-rowan-section">
+        <h3>World Tier (Starts a Fresh Expedition)</h3>
+        <HelpTip topic="tiers" />
+        <div className="hb-tier-grid">
+          {TIERS.map((tierId) => {
+            const t = WORLD_TIERS[tierId];
+            const active = hud.worldTier === tierId;
+            return (
+              <button
+                key={tierId}
+                type="button"
+                className={`hb-tier-card ${active ? 'is-active' : ''}`}
+                onClick={() => onSetWorldTier(tierId)}
+              >
+                <strong>{t.badge}</strong>
+                <span>{t.description}</span>
+              </button>
+            );
+          })}
+        </div>
       </section>
     </aside>
   );

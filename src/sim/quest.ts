@@ -47,7 +47,7 @@ export function computeAct1QuestState(params: {
       gateUnsealed: true,
       marcusDefeated: true,
       title: 'Act 1 Complete!',
-      objective: 'Marcus silenced! Farm loot, claim Bounties, or click ↻ New Run.',
+      objective: 'Marcus silenced! Farm loot, do jobs for the camp, or click ↻ New Run.',
     };
   }
 

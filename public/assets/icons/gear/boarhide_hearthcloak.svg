@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#3f2354"/>
+      <stop offset="55%" stop-color="#2c1a3a"/>
+      <stop offset="100%" stop-color="#140b1c"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Inner cloak back behind collar -->
+    <path d="M 46 31 Q 64 25 82 31 L 78 48 L 50 48 Z" fill="#472312"/>
+    <!-- Main shaggy boar-fur cloak torso hanging on a stand -->
+    <path d="M 36 42 L 26 96 L 38 92 L 48 104 L 64 96 L 80 104 L 90 92 L 102 96 L 92 42 Z" fill="#7a3f20"/>
+    <!-- Center warm fur chest panel -->
+    <path d="M 48 46 L 44 96 L 64 89 L 84 96 L 80 46 Z" fill="#9c562e" stroke="none"/>
+    <!-- Shaggy shoulder mantle capelet -->
+    <path d="M 46 30 C 31 32 22 44 22 58 L 36 62 L 48 54 L 64 60 L 80 54 L 92 62 L 106 58 C 106 44 97 32 82 30 L 64 44 Z" fill="#a85d32"/>
+    <!-- Fur tuft lines -->
+    <path d="M 46 68 L 50 78 M 82 68 L 78 78 M 64 66 L 64 80" fill="none" stroke="#592c14" stroke-width="3.6"/>
+    <!-- Bronze hearth clasp at collar -->
+    <circle cx="64" cy="46" r="8" fill="#e09a38"/>
+    <circle cx="64" cy="46" r="3.5" fill="#ffcf6e" stroke="none"/>
+    <!-- Twin curved ivory boar tusks on shoulders -->
+    <path d="M 34 45 C 20 42 16 28 24 20 C 26 30 33 34 44 37 Z" fill="#f2e6cc"/>
+    <path d="M 94 45 C 108 42 112 28 104 20 C 102 30 95 34 84 37 Z" fill="#f2e6cc"/>
+  </g>
+  <!-- Highlights on ivory tusks and clasp -->
+  <path d="M 24 27 C 24 32 28 36 34 38" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 104 27 C 104 32 100 36 94 38" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="62" cy="44" r="2.5" fill="#fff7d6"/>
+</svg>

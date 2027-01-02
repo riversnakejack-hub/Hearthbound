@@ -1,3 +1,4 @@
+import { ACT_HOMES } from './actHomes';
 import { GIANT_EVENT, GIANT_MIN_LEVEL, GIANTS, type GiantDef } from '../data/giants';
 import { ELITE_HP_GROWTH, getRegularMobHit } from './difficulty';
 import { resolveAct2WorldPosition } from './act2World';
@@ -46,12 +47,16 @@ export function canStroll(act: ActId, from: Vec2, to: Vec2): boolean {
   return true;
 }
 
+/** A camp is a place to rest, so no giant walks where it could see one. */
+const KEEPS_FROM_CAMP = 780;
+const leavesCampAlone = (act: ActId, p: Vec2): boolean => dist(ACT_HOMES[act].pos, p) > KEEPS_FROM_CAMP;
+
 /** The surprises of a run take nearly all the good spots, so giants walk in between them. */
 function getOpenGround(act: ActId): Vec2[] {
   const spots = WILD_SPOTS[act];
   const quiet = WAYSTONES.filter((w) => w.act === act).map((w) => w.pos);
   const between = spots.flatMap((a, i) => spots.slice(i + 1).flatMap((b) => [1 / 3, 1 / 2, 2 / 3].map((t) => ({ x: Math.round(a.x + (b.x - a.x) * t), y: Math.round(a.y + (b.y - a.y) * t) }))));
-  return [...spots, ...between].filter((p) => canStroll(act, p, p) && quiet.every((q) => dist(q, p) > KEEPS_FROM_STONES));
+  return [...spots, ...between].filter((p) => canStroll(act, p, p) && leavesCampAlone(act, p) && quiet.every((q) => dist(q, p) > KEEPS_FROM_STONES));
 }
 
 /** Somewhere open, away from other strong foes, on ground the hero can hold. The same place for the whole run. */
@@ -80,7 +85,7 @@ export function createGiant(def: GiantDef, mobs: readonly MobEntity[], busy: rea
       at,
       scale: 2.7,
       boss: true,
-      extras: { wildRank: 'named', eventId: GIANT_EVENT, affix: 'Giant', patrol: { points: strollAround(def.act, at, 210, rng).filter((p) => canStroll(def.act, at, p)), next: 0 } },
+      extras: { wildRank: 'named', eventId: GIANT_EVENT, affix: 'Giant', patrol: { points: strollAround(def.act, at, 210, rng).filter((p) => canStroll(def.act, at, p) && leavesCampAlone(def.act, p)), next: 0 } },
     },
     heroLevel,
     tier,

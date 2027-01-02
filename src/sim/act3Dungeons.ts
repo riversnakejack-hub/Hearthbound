@@ -49,7 +49,7 @@ export const ACT3_INTERIOR_SPECS: Record<Act3InteriorId, InteriorAreaSpec> = {
       makeAct3Mob('grotto3-crab-2', 'coral_hermit_crab', 'normal', 'Sea-Glass Pincher', 23, 845, 785, 645, 0.5),
       makeAct3Mob('grotto3-shade-1', 'driftwood_shade', 'normal', 'Cavern Brine-Shade', 23, 965, 560, 635, 0.48),
       makeAct3Mob('captain-clackclaw', 'captain_clackclaw', 'miniboss', '★ Captain Clackclaw', 24, 1420, 560, 15500, 0.72, {
-        affix: 'Anchor Drag (Bait Into Crystal Pillars!) · Bubble Barrage',
+        affix: 'Drags an anchor · Crash him into a crystal',
       }),
     ],
     createHerbs: () => [
@@ -102,7 +102,7 @@ export const ACT3_INTERIOR_SPECS: Record<Act3InteriorId, InteriorAreaSpec> = {
       makeAct3Mob('signal-jelly-1', 'tidepool_jelly', 'normal', 'Sun-Glow Jelly', 25, 845, 695, 640, 0.46),
       makeAct3Mob('signal-shade-2', 'driftwood_shade', 'normal', 'Tower Lantern-Shade', 25, 970, 560, 685, 0.48),
       makeAct3Mob('lighthouse-wisp', 'lighthouse_wisp', 'miniboss', '★ The Lighthouse Wisp', 26, 1420, 560, 17500, 0.7, {
-        affix: 'Sweeping Searchlight (Duck Behind Prism Pillars!) · Prism Rings',
+        affix: 'Sweeping light · Hide behind a pillar',
       }),
     ],
     createHerbs: () => [
@@ -157,7 +157,7 @@ export const ACT3_INTERIOR_SPECS: Record<Act3InteriorId, InteriorAreaSpec> = {
       makeAct3Mob('drydock-jelly-1', 'tidepool_jelly', 'normal', 'Bilge-Glow Jelly', 27, 835, 680, 705, 0.47),
       makeAct3Mob('drydock-kelp-2', 'kelp_automaton', 'normal', 'Keel-Plate Automaton', 27, 975, 560, 820, 0.52),
       makeAct3Mob('tideglass-kraken', 'tideglass_kraken', 'miniboss', '★ Tide-Glass Kraken', 28, 1445, 560, 20500, 0.76, {
-        affix: 'Tentacle Slams · Whirlpool Undertow Waves',
+        affix: 'Arms from below · Pulls you in',
       }),
     ],
     createHerbs: () => [
@@ -202,7 +202,7 @@ export const ACT3_INTERIOR_SPECS: Record<Act3InteriorId, InteriorAreaSpec> = {
     sporeTraps: [],
     createMobs: () => [
       makeAct3Mob('old-barnacle-king', 'old_barnacle_king', 'actboss', '☠ Old Barnacle King', 30, 1050, 560, 30000, 0.84, {
-        affix: '3-Phase · Reef Shield Buoys · Maelstrom Wedges · Undertow Waves',
+        affix: 'Buoys shield him · Stand in the green',
         bossPhase: 1,
       }),
     ],

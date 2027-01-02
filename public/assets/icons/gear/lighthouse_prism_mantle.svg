@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#3f2354"/>
+      <stop offset="55%" stop-color="#2c1a3a"/>
+      <stop offset="100%" stop-color="#140b1c"/>
+    </radialGradient>
+    <radialGradient id="prismglow" cx="50%" cy="38%" r="48%">
+      <stop offset="0%" stop-color="#ffea85" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#f59e24" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="64" cy="48" r="46" fill="url(#prismglow)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Tall navy lighthouse-keeper collar -->
+    <path d="M 45 26 L 83 26 L 80 46 L 48 46 Z" fill="#1c2f54"/>
+    <!-- Red-and-cream striped lighthouse keeper coat/mantle torso -->
+    <path d="M 38 42 L 90 42 L 99 102 C 77 107 51 107 29 102 Z" fill="#f5eedc"/>
+    <!-- Bold crimson lighthouse horizontal stripes -->
+    <path d="M 37 54 L 91 54 L 93 69 L 35 69 Z" fill="#d93434" stroke="none"/>
+    <path d="M 33 84 L 95 84 L 98 99 C 76 104 52 104 30 99 Z" fill="#d93434" stroke="none"/>
+    <!-- Re-outline coat contour cleanly over stripes -->
+    <path d="M 38 42 L 90 42 L 99 102 C 77 107 51 107 29 102 Z" fill="none"/>
+    <!-- Center brass placket & buttons -->
+    <line x1="64" y1="45" x2="64" y2="104" stroke="#241710" stroke-width="4"/>
+    <circle cx="57" cy="61" r="3" fill="#f5bd38" stroke="none"/>
+    <circle cx="71" cy="61" r="3" fill="#f5bd38" stroke="none"/>
+    <circle cx="57" cy="77" r="3" fill="#f5bd38" stroke="none"/>
+    <circle cx="71" cy="77" r="3" fill="#f5bd38" stroke="none"/>
+    <!-- Gleaming brass-and-crystal faceted prism pauldrons -->
+    <polygon points="48,32 27,32 18,48 27,64 47,56" fill="#e8ab2e"/>
+    <polygon points="43,37 30,37 24,48 31,58 43,52" fill="#fff099"/>
+    <polygon points="80,32 101,32 110,48 101,64 81,56" fill="#e8ab2e"/>
+    <polygon points="85,37 98,37 104,48 97,58 85,52" fill="#fff099"/>
+    <!-- Prism crystal facet center lines -->
+    <line x1="24" y1="48" x2="43" y2="45" stroke="#d9941e" stroke-width="2.6"/>
+    <line x1="104" y1="48" x2="85" y2="45" stroke="#d9941e" stroke-width="2.6"/>
+  </g>
+  <!-- Crisp prism light highlights -->
+  <circle cx="33" cy="43" r="3.4" fill="#ffffff"/>
+  <circle cx="95" cy="43" r="3.4" fill="#ffffff"/>
+</svg>

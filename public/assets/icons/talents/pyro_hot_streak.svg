@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#522115"/>
+      <stop offset="100%" stop-color="#180b0b"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#241710" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Top dart (warm orange, smallest) -->
+    <path d="M22,36 L70,30 L64,42 Z" fill="#d94e26"/>
+    <polygon points="62,25 88,35 62,45 68,35" fill="#ff7d45"/>
+    <!-- Middle dart (bright golden-orange, medium) -->
+    <path d="M18,64 L78,56 L72,72 Z" fill="#ff8438"/>
+    <polygon points="68,50 100,64 68,78 75,64" fill="#ffc44d"/>
+    <line x1="36" y1="64" x2="72" y2="64" stroke="#ffe599" stroke-width="3.5"/>
+    <!-- Bottom dart (white-hot blazing, largest & hottest) -->
+    <path d="M16,94 L84,82 L76,104 Z" fill="#ffb838"/>
+    <polygon points="72,75 112,92 72,109 81,92" fill="#fff6cc"/>
+    <path d="M36,93 L92,92" fill="none" stroke="#ffffff" stroke-width="5"/>
+    <!-- Bright heat spark at hottest tip -->
+    <circle cx="104" cy="92" r="4" fill="#ffffff" stroke="none"/>
+  </g>
+</svg>

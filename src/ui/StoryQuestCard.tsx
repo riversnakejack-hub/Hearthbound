@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { QUEST_GIVERS } from '../data/storyQuests';
-import { createQuestRewards, describeObjective, getCurrentQuest, getQuestStatus, getQuestXp, getRequiredLevel } from '../sim/storyQuests';
+import { createQuestRewards, describeObjective, getCurrentQuest, getQuestStatus, getQuestXp } from '../sim/storyQuests';
 import type { HeroHudSnapshot } from '../sim/types';
 import { ItemTooltip } from './ItemTooltip';
 
@@ -20,11 +20,12 @@ export function StoryQuestCard({ hud, onAcceptQuest, onFinishQuest }: { hud: Her
   const choice = picked.quest === quest.id ? picked : { quest: quest.id };
   const farHint = hud.atQuestGiver ? null : <p className="hb-story-far">Walk up to {giver.name} first. H brings you home.</p>;
 
+  // The tracker under the map says from which level it goes on
+  if (status === 'locked') return null;
+
   return (
     <section className={`hb-story-card is-${status}`} aria-label={`Quest: ${quest.title}`}>
       <h3>📖 {quest.title}</h3>
-
-      {status === 'locked' && <p className="hb-story-line">Come back at level {getRequiredLevel(quest)} for the next part of the story.</p>}
 
       {status === 'active' && (
         <p className="hb-story-line">

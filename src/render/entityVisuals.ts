@@ -307,7 +307,7 @@ export function createMobVisualEntry(
 export function createGroundLootVisual(
   entity: GroundLootEntity,
   onPickup: () => void,
-): { container: Container; beam: Graphics } {
+): { container: Container; beam: Graphics; better: Text } {
   const { item } = entity;
   const rarity = getItemLook(item);
   const container = new Container();
@@ -341,10 +341,19 @@ export function createGroundLootVisual(
     .fill({ color: 0x16120f, alpha: 0.88 })
     .stroke({ color: rarity.hex, width: 1.2, alpha: 0.82 });
 
-  container.addChild(beam, pillBg, label);
+  /** Shown while the piece beats what is worn. */
+  const better = new Text({
+    text: '▲',
+    style: new TextStyle({ fontFamily: 'system-ui, -apple-system, sans-serif', fontSize: 15, fontWeight: 'bold', fill: '#7dff9a', stroke: { color: '#12210f', width: 4 } }),
+  });
+  better.anchor.set(0.5);
+  better.position.set(label.width / 2 + padX + 11, -26);
+  better.visible = false;
+
+  container.addChild(beam, pillBg, label, better);
   container.on('pointerdown', (ev) => {
     if (ev.button === 0) onPickup();
   });
 
-  return { container, beam };
+  return { container, beam, better };
 }

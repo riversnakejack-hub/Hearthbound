@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#4c3314"/>
+      <stop offset="100%" stop-color="#18100a"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#241710" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Tiny walking legs -->
+    <path d="M 52 82 L 42 104 L 32 104" fill="none" stroke-width="7"/>
+    <path d="M 76 82 L 86 100 L 96 98" fill="none" stroke-width="7"/>
+    <path d="M 52 82 L 42 104 L 32 104" fill="none" stroke="#854524" stroke-width="3"/>
+    <path d="M 76 82 L 86 100 L 96 98" fill="none" stroke="#854524" stroke-width="3"/>
+    <!-- Chunky glowing coal body -->
+    <polygon points="40,34 66,24 90,38 94,68 78,86 46,86 34,64" fill="#d93b1a"/>
+    <!-- Hot inner coal glow facet -->
+    <polygon points="46,42 66,34 82,46 80,68 62,78 44,64" fill="#ff8426" stroke="none"/>
+    <!-- Crack line across top -->
+    <polyline points="50,30 58,42 74,38" fill="none" stroke="#5c1b0e" stroke-width="3"/>
+    <!-- Two bright little eyes -->
+    <circle cx="54" cy="58" r="5.5" fill="#fff6d6" stroke="#241710" stroke-width="3"/>
+    <circle cx="74" cy="58" r="5.5" fill="#fff6d6" stroke="#241710" stroke-width="3"/>
+  </g>
+  <polygon points="58,28 66,24 72,30 64,33" fill="#fff6d6"/>
+</svg>

@@ -59,6 +59,7 @@ export interface QuestHost {
 const INK = 0x22150e;
 const LIT: Record<ActId, number> = { 1: 0xffc46b, 2: 0x6ff5dd, 3: 0xffd166 };
 const TOUCH = 78;
+const LIGHT_REACH = 150;
 const SPRINGS_AT = 128;
 const HUNT_WAKES_AT = 460;
 const GUARD_STARTS_AT = 150;
@@ -368,14 +369,26 @@ export class QuestRuntime {
     this.host.persist();
   }
 
-  private stepLighting(step: Extract<QuestStep, { kind: 'light' }>, marks: readonly number[]): void {
-    const i = step.spots.findIndex((s, n) => !marks.includes(n) && distance(this.host.hero, s) < TOUCH);
+  private findUnlit(step: Extract<QuestStep, { kind: 'light' }>, marks: readonly number[], reach: number): number {
+    return step.spots.findIndex((s, n) => !marks.includes(n) && distance(this.host.hero, s) < reach);
+  }
+
+  /** E, from a little further off than walking up to it takes. */
+  lightNearest(): void {
+    const at = this.step;
+    if (at?.step.kind === 'light') this.stepLighting(at.step, at.marks, LIGHT_REACH);
+  }
+
+  private stepLighting(step: Extract<QuestStep, { kind: 'light' }>, marks: readonly number[], reach = TOUCH): void {
+    const i = this.findUnlit(step, marks, reach);
     if (i < 0) return;
     const spot = step.spots[i];
     cozyAudio.playLanternIgnite();
     this.host.ring(spot.x, spot.y - 34, 96, LIT[this.host.getAct()], 0.55);
     this.host.text(spot.x, spot.y - 92, `Lit! ${marks.length + 1}/${step.spots.length}`, '#ffe49e', true);
-    this.mark(i, step.done);
+    const words = step.words[marks.length];
+    this.host.status(words);
+    this.mark(i, `${words} ${step.done}`);
   }
 
   private stepRecover(quest: StoryQuest, step: Extract<QuestStep, { kind: 'recover' }>, marks: readonly number[]): void {
@@ -631,6 +644,10 @@ export class QuestRuntime {
   }
 
   getPrompt(): HeroHudSnapshot['interactPrompt'] {
+    const at = this.step;
+    if (at?.step.kind === 'light' && this.findUnlit(at.step, at.marks, LIGHT_REACH) >= 0) {
+      return { keyLabel: 'E', title: 'Light It', subtitle: 'Or simply walk up to it', kind: 'quest_light' };
+    }
     if (this.host.getAreaId() !== 'overworld' || !isCellarOpen(this.host.getState()) || distance(this.host.hero, HATCH_SPOT) > 90) return null;
     return { keyLabel: 'E', title: 'The Keeper’s Cellar', subtitle: 'Climb down the hidden hatch', kind: 'hatch' };
   }

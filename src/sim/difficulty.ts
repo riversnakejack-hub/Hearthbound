@@ -69,7 +69,7 @@ export const WORLD_TIERS: Record<WorldTier, WorldTierConfig> = {
     id: 'adventurer',
     label: 'Adventurer',
     badge: '⚔️ Adventurer',
-    description: 'Foes match your Level · +35% HP/Dmg, tougher bosses · +40% MF & +25% XP.',
+    description: 'Foes match your Level · 35% sturdier and harder hitting, tougher bosses · +40% Magic Find & +25% XP.',
     scaleToHeroLevel: true,
     levelOffset: 0,
     hpMult: 1.35,
@@ -93,7 +93,7 @@ export const WORLD_TIERS: Record<WorldTier, WorldTierConfig> = {
     id: 'heroic',
     label: 'Heroic',
     badge: '🔥 Heroic',
-    description: 'Foes at Lv+2 with Elite Affixes · Dodge ground attacks & cure venom, or fall · +90% MF & 2× Epics!',
+    description: 'Foes two levels above you, some with special powers · Dodge, or fall · +90% Magic Find & 2× Epics!',
     scaleToHeroLevel: true,
     levelOffset: 2,
     hpMult: 1.75,
@@ -214,7 +214,7 @@ export function getAct2BossPause(mob: Pick<MobEntity, 'hp' | 'maxHp'>, sec: numb
 }
 
 /** HP per level above native. Bosses start with far more HP, so they grow slower to keep fight length steady. */
-const NORMAL_HP_GROWTH = 1.13;
+export const NORMAL_HP_GROWTH = 1.13;
 export const ELITE_HP_GROWTH = 1.07;
 
 export function scaleMobForWorldTier(
@@ -263,6 +263,12 @@ export const GAMBLE_SLOT_COSTS: Record<GearSlot, number> = {
   helm: 35,
   boots: 35,
 };
+
+/**
+ * What Rowan asks for a relic. It grows with the hero, as the worth of gear does: at one price for all, a relic at level 30 paid
+ * for itself once salvaged, and epics were free for whoever clicked long enough.
+ */
+export const getRelicCost = (slot: GearSlot, level: number): number => Math.round((GAMBLE_SLOT_COSTS[slot] * (1 + (Math.max(1, level) - 1) / 18)) / 5) * 5;
 
 /** Kettle-Keeper Rowan's Mystery Relic Gamble: targeted-slot Smart-Loot with boosted Rare/Epic odds. */
 export function rollMysteryRelic(params: {

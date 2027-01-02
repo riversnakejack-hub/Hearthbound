@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#1a354a"/>
+      <stop offset="100%" stop-color="#0b131b"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#241710" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Wooden breastplate torso with steel-blue shoulder trim -->
+    <path d="M 30 34 L 48 26 C 52 36 76 36 80 26 L 98 34 L 102 58 L 90 98 C 76 106 52 106 38 98 L 26 58 Z" fill="#9c6633"/>
+    <!-- Right side darker oak shading -->
+    <path d="M 64 35 L 80 26 L 98 34 L 102 58 L 90 98 C 78 104 70 105 64 105 Z" fill="#734822" stroke="none"/>
+    <!-- Steel-blue collar & shoulder rims -->
+    <path d="M 28 34 L 48 26 C 52 36 76 36 80 26 L 100 34 L 96 44 C 78 46 50 46 32 44 Z" fill="#82c8f5"/>
+    <!-- Re-stroke main wooden breastplate outline -->
+    <path d="M 30 34 L 48 26 C 52 36 76 36 80 26 L 98 34 L 102 58 L 90 98 C 76 106 52 106 38 98 L 26 58 Z" fill="none"/>
+    <!-- Large unmistakable golden acorn emblem on the chest -->
+    <path d="M 52 65 C 52 82 58 92 64 95 C 70 92 76 82 76 65 Z" fill="#e8b243"/>
+    <path d="M 64 65 L 76 65 C 76 82 70 92 64 95 Z" fill="#c48629" stroke="none"/>
+    <path d="M 52 65 C 52 82 58 92 64 95 C 70 92 76 82 76 65 Z" fill="none"/>
+    <!-- Acorn cap & stem -->
+    <path d="M 48 66 C 48 54 80 54 80 66 Z" fill="#6b4423"/>
+    <line x1="64" y1="56" x2="64" y2="48" stroke-width="5"/>
+  </g>
+  <!-- Crisp bright highlight on acorn -->
+  <path d="M 57 72 L 59 83" fill="none" stroke="#fff6d6" stroke-width="4" stroke-linecap="round"/>
+</svg>

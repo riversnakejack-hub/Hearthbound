@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#433119"/>
+      <stop offset="100%" stop-color="#17120c"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#241710" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Short crimson champion ribbon at top -->
+    <polygon points="44,18 84,18 76,42 52,42" fill="#c94a38"/>
+    <polygon points="56,18 72,18 69,42 59,42" fill="#e87448" stroke="none"/>
+    <polygon points="44,18 84,18 76,42 52,42" fill="none"/>
+    <!-- Gold medal medallion -->
+    <circle cx="64" cy="72" r="36" fill="#e8b243"/>
+    <path d="M 33 88 A 36 36 0 0 0 95 88 A 36 36 0 0 1 33 88 Z" fill="#b87e24" stroke="none"/>
+    <circle cx="64" cy="72" r="36" fill="none"/>
+    <!-- Inner recessed gold ring -->
+    <circle cx="64" cy="72" r="27" fill="#c98f2c" stroke-width="3"/>
+    <!-- Bold oak leaf emblem in center -->
+    <path d="M 64 50 C 69 50 71 54 70 57 C 76 55 81 59 78 65 C 83 67 82 74 75 76 C 78 81 73 86 67 83 L 66 91 L 62 91 L 61 83 C 55 86 50 81 53 76 C 46 74 45 67 50 65 C 47 59 52 55 58 57 C 57 54 59 50 64 50 Z" fill="#63c46a"/>
+    <path d="M 64 55 L 64 89" fill="none" stroke-width="3"/>
+  </g>
+  <!-- Crisp bright highlight on medal rim -->
+  <path d="M 41 53 A 30 30 0 0 1 60 41" fill="none" stroke="#fff6d6" stroke-width="4.5" stroke-linecap="round"/>
+</svg>

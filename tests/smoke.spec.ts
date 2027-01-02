@@ -28,7 +28,8 @@ test('Hearthbound boots cleanly, enters Act 1, and opens core town drawers with 
 
   // Verify core HUD mounted cleanly
   await expect(page.getByRole('toolbar', { name: /Spell Action Bar/i })).toBeVisible();
-  await expect(page.getByRole('group', { name: /World Tier Difficulty/i })).toBeVisible();
+  // The tier row joins at level 3; Rowan sets tiers from the start
+  await expect(page.getByRole('group', { name: /World Tier Difficulty/i })).toHaveCount(0);
 
   // Open Character & Gear (C)
   await openFirstDrawer(page, 'c', page.getByRole('complementary', { name: /Character & Gear/i }));
@@ -168,7 +169,7 @@ test('Act 2: Sunken Lantern Ruins travel, Tinker-Smith Orin forging & rune socke
   expect(errors).toEqual([]);
 });
 
-test('Multi-slot named Level 1 character creation, Nightfall toggle, and Pause Save Now work with zero errors', async ({
+test('Multi-slot named Level 1 character creation and Pause Save Now work with zero errors', async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -187,11 +188,8 @@ test('Multi-slot named Level 1 character creation, Nightfall toggle, and Pause S
   await expect(page.getByText('Knight E2E')).toBeVisible();
   await expect(page.getByRole('toolbar', { name: /Spell Action Bar/i })).toBeVisible();
 
-  // Toggle Nightfall mode from Campfire Sanctuary
-  const nightBtn = page.getByRole('button', { name: /☀️ Day/i });
-  await nightBtn.click();
-  await expect(page.getByRole('button', { name: /🌙 Night/i })).toBeVisible();
-  await expect(page.getByText(/Lantern-Lit/i)).toBeVisible();
+  // Nightfall waits for level 5, so a new hero does not see it yet
+  await expect(page.getByRole('button', { name: /☀️ Day/i })).toHaveCount(0);
 
   // Open Pause Menu and test Save Now, Save As, and Autosave toggle persistence across reload
   await page.keyboard.press('Escape');
@@ -251,7 +249,7 @@ test('Orin Dye Vat (K) and Hearthside Cottage & Garden (N) work end-to-end with 
   await expect(orinDrawer.getByRole('button', { name: /✓ Hearth Amber/i })).toBeVisible();
 
   // Open Home drawer -> enter Cottage -> place furniture -> plant & water Garden Bed 1
-  await page.getByRole('button', { name: /🏡 Home/i }).click();
+  await page.getByRole('button', { name: /🏡 Cottage/i }).click();
   const housingDrawer = page.getByRole('complementary', { name: /Hearthside Cottage & Garden/i });
   await expect(housingDrawer).toBeVisible();
   await housingDrawer.getByRole('button', { name: /Visit Your Cottage Interior/i }).click();
@@ -387,6 +385,14 @@ test('Mossback Snail Mount (J) and Steeped Pasture Secret Level (M) work end-to-
   await expect(page.locator('canvas')).toBeVisible({ timeout: 10_000 });
   await page.getByRole('button', { name: /Continue/i }).click();
 
+  // Toggle Nightfall at Campfire Sanctuary
+  const nightBtn = page.getByRole('button', { name: /☀️ Day/i });
+  await nightBtn.click();
+  await expect(page.getByRole('button', { name: /🌙 Night/i })).toBeVisible();
+  await expect(page.getByText(/Lantern-Lit/i)).toBeVisible();
+  await page.getByRole('button', { name: /🌙 Night/i }).click();
+  await expect(nightBtn).toBeVisible();
+
   // Verify Mossback mount HUD button appears and pressing Z mounts & dismounts cleanly
   const mountBtn = page.getByRole('button', { name: /🐌 Ride \[Z\]/i });
   await expect(mountBtn).toBeVisible();
@@ -419,7 +425,7 @@ test('Mossback Snail Mount (J) and Steeped Pasture Secret Level (M) work end-to-
   await page.keyboard.press('c');
 
   // Verify Sovereign's Tea-Cosy Trophy is owned & placeable in Hearthside Cottage
-  await page.getByRole('button', { name: /🏡 Home/i }).click();
+  await page.getByRole('button', { name: /🏡 Cottage/i }).click();
   const housingDrawer = page.getByRole('complementary', { name: /Hearthside Cottage & Garden/i });
   await expect(housingDrawer).toBeVisible();
   await expect(housingDrawer.getByText(/Sovereign’s Tea-Cosy Trophy/i)).toBeVisible();

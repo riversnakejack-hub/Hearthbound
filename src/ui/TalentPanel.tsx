@@ -1,8 +1,12 @@
 import { useState } from 'react';
 import { SPELL_MORPHS_BY_CLASS } from '../data/morphs';
 import { BRANCHES_BY_CLASS, getTalentsForClass } from '../data/talents';
+import { getTalentIcon } from '../data/talentIcons';
 import { canAllocateTalent, getNextTalentPointLevel, getTalentLockReason } from '../sim/talents';
 import { getWaitingMorphs, isMorphUnlocked } from '../sim/morphs';
+import { toPaces } from '../sim/twists';
+import { STARTER_BUILDS } from '../data/starterBuilds';
+import type { ChangeLine } from '../sim/spellFacts';
 import { HelpTip } from './HelpTip';
 import type { HeroHudSnapshot, SpellMorphChoice, SpellMorphSlot, TalentId } from '../sim/types';
 
@@ -15,6 +19,10 @@ interface TalentPanelProps {
   onClose: () => void;
   onAllocate: (id: TalentId) => void;
   onResetTalents: () => void;
+  onTakeBack: (id: TalentId) => void;
+  onPreview: (id: TalentId) => ChangeLine[];
+  onFollowBuild: (buildId: string) => void;
+  onPreviewForm: (hotkey: string, choice: SpellMorphChoice) => { min: number; max: number; radius: number } | null;
   onSelectMorph: (slot: SpellMorphSlot, choice: SpellMorphChoice) => void;
 }
 
@@ -23,6 +31,10 @@ export function TalentPanel({
   onClose,
   onAllocate,
   onResetTalents,
+  onTakeBack,
+  onPreview,
+  onFollowBuild,
+  onPreviewForm,
   onSelectMorph,
 }: TalentPanelProps) {
   const waiting = getWaitingMorphs(hud.classId, hud.level, hud.spellMorphs);
@@ -36,6 +48,7 @@ export function TalentPanel({
   const shown =
     classTalents.find((t) => t.id === shownId) ?? classTalents.find((t) => canAllocateTalent(t.id, hud, hud.talents)) ?? classTalents[0];
   const shownRank = hud.talents[shown.id] ?? 0;
+  const changes = shownRank < shown.maxRank ? onPreview(shown.id) : [];
   const shownLock = shownRank >= shown.maxRank ? null : getTalentLockReason(shown.id, hud.level, hud.talents);
 
   return (
@@ -86,6 +99,17 @@ export function TalentPanel({
 
       {tab === 'talents' ? (
         <>
+          {hud.unspentTalents > 0 && (
+            <div className="hb-builds">
+              <span>Would rather play? Spend {hud.unspentTalents === 1 ? 'the point' : `all ${hud.unspentTalents} points`} on a plan:</span>
+              {STARTER_BUILDS[hud.classId].map((b) => (
+                <button key={b.id} type="button" className="hb-mini-btn" onClick={() => onFollowBuild(b.id)}>
+                  <strong>{b.name}</strong>
+                  {b.text}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="hb-talent-columns">
             {branches.map((meta) => (
               <div key={meta.branch} className="hb-talent-col">
@@ -114,12 +138,15 @@ export function TalentPanel({
                               setShownId(node.id);
                               if (open) onAllocate(node.id);
                             }}
+                            onContextMenu={(e) => {
+                              e.preventDefault();
+                              setShownId(node.id);
+                              if (rank > 0) onTakeBack(node.id);
+                            }}
                           >
-                            <img src={node.icon} alt="" className="hb-talent-icon" />
+                            <img src={getTalentIcon(node)} alt="" className="hb-talent-icon" />
                             {MARKS[tier] && <i className="hb-talent-mark">{MARKS[tier]}</i>}
-                            <span className="hb-talent-rank">
-                              {rank}/{node.maxRank}
-                            </span>
+                            {(node.maxRank > 1 || rank > 0) && <span className="hb-talent-rank">{node.maxRank > 1 ? `${rank}/${node.maxRank}` : '✓'}</span>}
                           </button>
                         );
                       })}
@@ -139,11 +166,25 @@ export function TalentPanel({
             </strong>
             <p>{shown.summary(shownRank || 1)}</p>
             {shownRank > 0 && shownRank < shown.maxRank && <p className="hb-talent-next">Next: {shown.summary(shownRank + 1)}</p>}
+            {changes.length > 0 && (
+              <ul className="hb-changes" aria-label="What one more point does for you">
+                {changes.map((c) => (
+                  <li key={c.label}>
+                    {c.label} {c.from} <b className={c.isBetter ? 'delta-up' : 'delta-down'}>→ {c.to}</b>
+                  </li>
+                ))}
+              </ul>
+            )}
             {shownLock ? (
               <p className="hb-talent-lock">{shownLock}</p>
             ) : shownRank < shown.maxRank ? (
               <p className="hb-talent-lock">{hud.unspentTalents > 0 ? 'Click to learn' : `Next point at level ${getNextTalentPointLevel(hud.level)}`}</p>
             ) : null}
+            {shownRank > 0 && (
+              <button type="button" className="hb-mini-btn" title="Free, any time. A right click on the talent does the same." onClick={() => onTakeBack(shown.id)}>
+                − Take a point back
+              </button>
+            )}
           </div>
         </>
       ) : (
@@ -162,6 +203,7 @@ export function TalentPanel({
                 <div className="hb-morph-options">
                   {group.options.map((opt) => {
                     const selected = activeChoice === opt.choice;
+                    const facts = onPreviewForm(group.hotkey, opt.choice);
                     return (
                       <button
                         key={opt.choice}
@@ -175,6 +217,11 @@ export function TalentPanel({
                           {opt.name}
                         </strong>
                         <span>{opt.description}</span>
+                        {facts && (
+                          <em>
+                            {facts.min}–{facts.max} a hit{facts.radius > 0 ? ` · ${toPaces(facts.radius)} paces` : ''}
+                          </em>
+                        )}
                       </button>
                     );
                   })}

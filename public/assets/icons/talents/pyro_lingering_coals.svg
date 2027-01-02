@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#4c3314"/>
+      <stop offset="100%" stop-color="#18100a"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <!-- Rising warm shimmer waves -->
+  <g fill="none" stroke="#ffcf6b" stroke-width="4" stroke-linecap="round" opacity="0.85">
+    <path d="M46,38 Q42,28 48,20"/>
+    <path d="M64,34 Q60,24 66,16"/>
+    <path d="M82,38 Q78,28 84,20"/>
+  </g>
+  <g stroke="#241710" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Chunky glowing red-orange coal mound piled high -->
+    <polygon points="34,74 44,50 60,54 56,74" fill="#e64926"/>
+    <polygon points="52,74 62,44 80,50 76,74" fill="#ff7d38"/>
+    <polygon points="72,74 84,52 96,64 90,74" fill="#e64926"/>
+    <!-- Bright molten coal cores -->
+    <circle cx="52" cy="60" r="6" fill="#ffd25a" stroke="none"/>
+    <circle cx="68" cy="56" r="7" fill="#fff3b8" stroke="none"/>
+    <circle cx="82" cy="63" r="5" fill="#ffb838" stroke="none"/>
+
+    <!-- Long iron pan handle extending left -->
+    <path d="M16,74 L36,76 L36,84 L16,84 Z" fill="#6f6d73"/>
+    <line x1="20" y1="77" x2="32" y2="78" stroke="#a3a0a8" stroke-width="2.5"/>
+
+    <!-- Lighter warm cast-iron pan body so silhouette pops against dark bg -->
+    <path d="M32,74 L98,74 L90,98 Q65,104 40,98 Z" fill="#5d5a61"/>
+    <path d="M36,79 L94,79" fill="none" stroke="#9b98a1" stroke-width="4"/>
+    <ellipse cx="65" cy="74" rx="34" ry="7" fill="#7c7882"/>
+    <ellipse cx="65" cy="74" rx="27" ry="4" fill="#ff6629" stroke="none"/>
+    <ellipse cx="65" cy="73" rx="16" ry="2.2" fill="#ffe899" stroke="none"/>
+  </g>
+</svg>

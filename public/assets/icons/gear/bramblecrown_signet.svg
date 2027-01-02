@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#3f2354"/>
+      <stop offset="55%" stop-color="#2c1a3a"/>
+      <stop offset="100%" stop-color="#140b1c"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#7ef29a" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#3fa856" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="64" cy="64" r="46" fill="url(#glow)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Golden ring band -->
+    <path fill-rule="evenodd" d="M 64 32 A 34 32 0 1 0 64.01 32 Z M 64 46 A 20 18 0 1 1 63.99 46 Z" fill="#e8ab2e"/>
+    <path d="M 41 44 A 28 26 0 0 1 87 44" fill="none" stroke="#ffd86b" stroke-width="4" stroke-linecap="round"/>
+    <!-- Woodland bramble leaves & vines wreathing the ring -->
+    <path d="M 32 54 C 22 44 26 30 40 34 C 46 36 47 46 38 54 Z" fill="#3da654"/>
+    <path d="M 96 54 C 106 44 102 30 88 34 C 82 36 81 46 90 54 Z" fill="#3da654"/>
+    <path d="M 30 78 C 18 82 22 98 36 96 C 44 95 46 86 38 78 Z" fill="#2d8743"/>
+    <path d="M 98 78 C 110 82 106 98 92 96 C 84 95 82 86 90 78 Z" fill="#2d8743"/>
+    <path d="M 52 34 C 50 22 60 18 64 26 C 68 18 78 22 76 34 Z" fill="#52c468"/>
+    <!-- Wrapping thorny vine strands -->
+    <path d="M 34 62 C 28 70 36 86 50 94" fill="none" stroke="#2d8743" stroke-width="6"/>
+    <path d="M 94 62 C 100 70 92 86 78 94" fill="none" stroke="#2d8743" stroke-width="6"/>
+    <!-- Three pink woodland blossoms -->
+    <g>
+      <circle cx="38" cy="40" r="10" fill="#ff7eb6"/>
+      <circle cx="38" cy="40" r="4" fill="#ffe169" stroke="none"/>
+      <circle cx="90" cy="40" r="10" fill="#ff7eb6"/>
+      <circle cx="90" cy="40" r="4" fill="#ffe169" stroke="none"/>
+      <circle cx="64" cy="96" r="11" fill="#ff66a6"/>
+      <circle cx="64" cy="96" r="4.5" fill="#ffe169" stroke="none"/>
+    </g>
+    <!-- Gold crown signet jewel at top -->
+    <polygon points="64,26 73,37 64,46 55,37" fill="#ffd95c"/>
+  </g>
+  <circle cx="62" cy="34" r="3.5" fill="#fff7d6"/>
+  <circle cx="35" cy="37" r="2.2" fill="#ffffff"/>
+</svg>

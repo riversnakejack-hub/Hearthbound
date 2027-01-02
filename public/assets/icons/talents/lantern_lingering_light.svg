@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#473918"/>
+      <stop offset="100%" stop-color="#17120a"/>
+    </radialGradient>
+    <linearGradient id="hgflame" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#fff5b8"/>
+      <stop offset="55%" stop-color="#ffd04d"/>
+      <stop offset="100%" stop-color="#e88220"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="64" cy="66" r="34" fill="#f7d56b" opacity="0.22"/>
+  <g stroke="#241710" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 42 30 L 86 30 C 86 48 73 57 70 64 C 73 71 86 80 86 98 L 42 98 C 42 80 55 71 58 64 C 55 57 42 48 42 30 Z" fill="#5e4b28"/>
+    <path d="M 64 43 C 73 54 78 65 76 79 C 74 88 69 92 64 92 C 57 92 52 86 52 76 C 52 64 58 53 64 43 Z" fill="url(#hgflame)"/>
+    <rect x="35" y="21" width="58" height="11" rx="5" fill="#d9a33b"/>
+    <rect x="35" y="96" width="58" height="11" rx="5" fill="#d9a33b"/>
+  </g>
+  <path d="M 61 62 C 59 69 60 76 63 80" fill="none" stroke="#fff6d6" stroke-width="4" stroke-linecap="round"/>
+</svg>

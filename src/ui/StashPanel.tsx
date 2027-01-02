@@ -1,3 +1,4 @@
+import { getItemIcon } from '../data/gearPictures';
 import { useEffect, useState } from 'react';
 import { SLOT_LABELS } from '../data/items';
 import { getLookClass } from '../sim/relics';
@@ -136,12 +137,12 @@ export function StashPanel({
                         else onWithdraw(item.id);
                       }}
                       tabIndex={0}
-                      aria-label={`Stored ${item.name} iLvl ${item.itemLevel}`}
+                      aria-label={`Stored ${item.name} Item Lv ${item.itemLevel}`}
                     >
-                      <img src={item.icon} alt={item.name} />
+                      <img src={getItemIcon(item)} alt={item.name} />
                       {isUp && (
                         <span className="hb-bag-up-badge">
-                          {up.isEmptySlot ? '▲NEW' : `▲+${up.percentDelta}%`}
+                          {up.isEmptySlot ? '▲' : `▲+${up.percentDelta}%`}
                         </span>
                       )}
                       {isLocked && <span className="hb-bag-lock-pip" title="Locked">🔒</span>}
@@ -181,12 +182,12 @@ export function StashPanel({
                         else onDeposit(item.id);
                       }}
                       tabIndex={0}
-                      aria-label={`Deposit ${item.name} iLvl ${item.itemLevel}`}
+                      aria-label={`Deposit ${item.name} Item Lv ${item.itemLevel}`}
                     >
-                      <img src={item.icon} alt={item.name} />
+                      <img src={getItemIcon(item)} alt={item.name} />
                       {isUp && (
                         <span className="hb-bag-up-badge">
-                          {up.isEmptySlot ? '▲NEW' : `▲+${up.percentDelta}%`}
+                          {up.isEmptySlot ? '▲' : `▲+${up.percentDelta}%`}
                         </span>
                       )}
                       {isLocked && <span className="hb-bag-lock-pip" title="Locked">🔒</span>}

@@ -27,7 +27,7 @@ export const ACTS: readonly ActDefinition[] = [
       '★ Honey Badger (Serpent Gate)',
       '★ Hollow Lantern Stalker (Secret N. Pocket)',
     ],
-    actBoss: '☠ Marcus De Rattlesnake (Lv 7 — 3 Phases & 3s Rattle)',
+    actBoss: '☠ Marcus De Rattlesnake (Lv 7, in his Sunken Sanctum)',
     chaseEpics: [
       "Marcus's Golden Rattle",
       "De Rattlesnake's Fangblade",
@@ -52,7 +52,7 @@ export const ACTS: readonly ActDefinition[] = [
       '★ Gilded Dredge-Crab (Secret Floodgate Vault)',
       '★ Admiral Billowbeak (Belfry Gate)',
     ],
-    actBoss: '☠ Bellkeeper Sentinel (Lv 20 — 3-Phase Toll Waves & Chime Pylons)',
+    actBoss: '☠ Bellkeeper Sentinel (Lv 20, at the Sunken Belfry)',
     chaseEpics: [
       "Bellkeeper's Clapper",
       'Chimebell Focus',
@@ -77,7 +77,7 @@ export const ACTS: readonly ActDefinition[] = [
       '★ The Lighthouse Wisp (Lens 2 · Signal Tower)',
       '★ Tide-Glass Kraken (Lens 3 · Barnacle Drydock)',
     ],
-    actBoss: '☠ Old Barnacle King (Lv 30 — 3-Phase Reef Shield & Maelstrom)',
+    actBoss: '☠ Old Barnacle King (Lv 30, at the Great Lighthouse)',
     chaseEpics: [
       'Tideglass Charm',
       'Harborlight Boots',

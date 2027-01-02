@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#3f2354"/>
+      <stop offset="55%" stop-color="#2c1a3a"/>
+      <stop offset="100%" stop-color="#140b1c"/>
+    </radialGradient>
+    <radialGradient id="charmglow" cx="50%" cy="64%" r="44%">
+      <stop offset="0%" stop-color="#ffd452" stop-opacity="0.45"/>
+      <stop offset="60%" stop-color="#45f2ff" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#1a8da8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="64" cy="76" r="46" fill="url(#charmglow)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Braided warm cord loop at top -->
+    <path d="M 55 46 C 46 28 53 19 64 19 C 75 19 82 28 73 46" fill="none" stroke="#c99658" stroke-width="7"/>
+    <path d="M 55 46 C 46 28 53 19 64 19 C 75 19 82 28 73 46" fill="none" stroke="#241710" stroke-width="2.4" stroke-dasharray="5 5"/>
+    <!-- Left glowing cyan sea-glass shard -->
+    <polygon points="56,52 34,64 26,87 44,97 56,74" fill="#3beaff"/>
+    <polygon points="52,58 38,67 34,83 45,88" fill="#a8fbff" stroke="none"/>
+    <!-- Right glowing cyan sea-glass shard -->
+    <polygon points="72,52 94,64 102,87 84,97 72,74" fill="#2bd2eb"/>
+    <polygon points="76,58 90,67 93,82 82,88" fill="#8cf6ff" stroke="none"/>
+    <!-- Central polished warm sun-amber crystal shard -->
+    <polygon points="64,48 80,68 74,98 64,108 54,98 48,68" fill="#ffad24"/>
+    <polygon points="64,53 74,69 69,95 64,101 58,95 54,69" fill="#ffd95c" stroke="none"/>
+    <!-- Braided cord binding wrap knot -->
+    <rect x="52" y="42" width="24" height="12" rx="5" fill="#d9a566"/>
+    <line x1="59" y1="43" x2="57" y2="53" stroke-width="3.2"/>
+    <line x1="69" y1="43" x2="71" y2="53" stroke-width="3.2"/>
+  </g>
+  <!-- Crisp highlights on amber & cyan shards -->
+  <path d="M 60 63 L 57 80" fill="none" stroke="#fff7d6" stroke-width="3.6" stroke-linecap="round"/>
+  <circle cx="38" cy="70" r="2.8" fill="#ffffff"/>
+</svg>

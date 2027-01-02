@@ -334,7 +334,7 @@ export function createHarborBuoys(bossPos: Vec2, level = 30, seq = 1): MobEntity
       isWave: true,
       tier: 'normal',
       name: `Harbor Shield Buoy ${idx + 1}`,
-      affix: 'Reef Shield (-50% Boss Dmg)',
+      affix: 'Shields the Barnacle King',
       level,
       nativeLevel: level,
       isElite: false,

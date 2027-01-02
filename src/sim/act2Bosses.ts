@@ -164,7 +164,7 @@ export function createChimePylons(center: Vec2, level: number): MobEntity[] {
     isWave: true,
     tier: 'normal',
     name: `Sunken Chime Pylon ${idx + 1}`,
-    affix: 'Shields Bellkeeper (-50% Dmg)',
+    affix: 'Shields the Bellkeeper',
     level,
     nativeLevel: level,
     isElite: false,

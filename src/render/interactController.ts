@@ -74,6 +74,8 @@ export interface InteractFindContext {
   getCoastPrompt: () => InteractPrompt;
   /** Doors to places that are not finished yet. */
   getQuestPrompt: () => InteractPrompt;
+  /** Foes are after the hero, so a window over half the screen is the last thing meant. */
+  isHunted: () => boolean;
   getTreasurePrompt: () => InteractPrompt;
   getCampLifePrompt: () => InteractPrompt;
   getNearestHomeCompanion: (pos: Vec2) => { id: HomeCompanionId; dist: number; asleep: boolean; isOn: string | null } | null;
@@ -83,6 +85,8 @@ export interface InteractExecuteContext {
   activeArea: AreaRuntimeState;
   onTradeMerchant: () => void;
   onClimbDownHatch: () => void;
+  onLightQuestSpot: () => void;
+  onGrabStar: () => void;
   onDigTreasure: () => void;
   onFish: () => void;
   onToggleDrawer: (drawer: 'character' | 'talents' | 'acts' | 'camp' | 'rowan' | 'stash' | 'orin' | 'travel' | 'quests' | 'housing' | ResidentId | null) => void;
@@ -143,7 +147,7 @@ function getGardenPrompt(heroPos: Vec2, housing: HousingState): InteractPrompt {
             : `Water ${seed.icon} ${seed.cropName}`,
       subtitle: !seed
         ? nextSeed
-          ? `Plant ${SEED_MAP[nextSeed].icon} ${SEED_MAP[nextSeed].cropName} (${housing.seeds[nextSeed]} left). Pick another in 🏡 Home`
+          ? `Plant ${SEED_MAP[nextSeed].icon} ${SEED_MAP[nextSeed].cropName} (${housing.seeds[nextSeed]} left). Pick another in 🏡 Cottage`
           : 'No seeds left. Open the garden window to buy some'
         : prog.ready
           ? `Collect +${seed.yieldCount} ${seed.cropName} for buff cooking`
@@ -323,7 +327,7 @@ export function findNearestInteractablePrompt(ctx: InteractFindContext): Interac
     const dStash = distance(heroPos, STASH_POS);
     if (
       !getSnailMount().mounted &&
-      dSnail < 110 &&
+      dSnail < 84 &&
       dSnail <= dCottage &&
       dSnail <= dKettle &&
       dSnail <= dRowan &&
@@ -336,7 +340,7 @@ export function findNearestInteractablePrompt(ctx: InteractFindContext): Interac
         title: sm.unlocked ? `Ride ${SNAIL_NAME}` : `Feed ${SNAIL_NAME} (${sm.feedings}/${SNAIL_FEEDINGS_REQUIRED})`,
         subtitle: sm.unlocked
           ? 'Hop aboard (+45% speed on roads · Hotkey Z)'
-          : `Offer 1 garden crop or ${SNAIL_DUST_TREAT_COST} Hearth Dust`,
+          : `1 garden crop or ${SNAIL_DUST_TREAT_COST} Dust a snack · After ${SNAIL_FEEDINGS_REQUIRED} he carries you`,
         kind: 'snail_npc',
       };
     }
@@ -380,7 +384,7 @@ export function findNearestInteractablePrompt(ctx: InteractFindContext): Interac
       return {
         keyLabel: 'E',
         title: 'The Deep Kettle (Endless Delve)',
-        subtitle: best > 0 ? `Enter Floor 1 · Personal Best: Floor ${best}` : 'Descend for rotating mutators, Brass & Bosses',
+        subtitle: rpg.mapScrolls?.held.length ? `Map scrolls to open: ${rpg.mapScrolls.held.length}` : best > 0 ? `Enter Floor 1 · Personal Best: Floor ${best}` : 'Descend for rotating mutators, Brass & Bosses',
         kind: 'kettle_hatch',
       };
     }
@@ -479,7 +483,7 @@ export function findNearestInteractablePrompt(ctx: InteractFindContext): Interac
         prompt: {
           keyLabel: 'E',
           title: 'The Deep Kettle (Endless Delve)',
-          subtitle: best > 0 ? `Enter Floor 1 · Personal Best: Floor ${best}` : 'Descend for rotating mutators, Brass & Bosses',
+          subtitle: rpg.mapScrolls?.held.length ? `Map scrolls to open: ${rpg.mapScrolls.held.length}` : best > 0 ? `Enter Floor 1 · Personal Best: Floor ${best}` : 'Descend for rotating mutators, Brass & Bosses',
           kind: 'kettle_hatch',
         },
       });
@@ -521,7 +525,7 @@ export function findNearestInteractablePrompt(ctx: InteractFindContext): Interac
   }
 
   const stone = WAYSTONES.find((w) => !w.home && w.act === activeAct && isOverworldArea(currentArea) && distance(heroPos, w.pos) < 105);
-  if (stone && getStops().some((s) => s.id === stone.id && s.lit)) {
+  if (stone && !ctx.isHunted() && getStops().some((s) => s.id === stone.id && s.lit)) {
     return { keyLabel: 'E', title: `${stone.name} Waystone`, subtitle: 'Travel to another lit waystone', kind: 'waystone' };
   }
 
@@ -583,6 +587,12 @@ export function executeInteraction(prompt: InteractPrompt, ctx: InteractExecuteC
       return;
     case 'hatch':
       ctx.onClimbDownHatch();
+      return;
+    case 'quest_light':
+      ctx.onLightQuestSpot();
+      return;
+    case 'star':
+      ctx.onGrabStar();
       return;
     case 'dig':
       ctx.onDigTreasure();

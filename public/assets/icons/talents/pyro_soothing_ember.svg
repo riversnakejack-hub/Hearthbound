@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#473918"/>
+      <stop offset="100%" stop-color="#17120a"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#241710" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Soft flame cradle at bottom -->
+    <path d="M 36 96 C 32 82 40 72 48 68 C 52 78 58 80 64 74 C 70 80 76 78 80 68 C 88 72 96 82 92 96 C 84 106 44 106 36 96 Z" fill="#f06824"/>
+    <path d="M 46 96 C 46 86 54 82 64 80 C 74 82 82 86 82 96 C 74 102 54 102 46 96 Z" fill="#ffcf54" stroke="none"/>
+    <!-- Small rising phoenix with spread wings -->
+    <path d="M 64 46 C 50 40 34 26 20 34 C 24 50 38 64 56 68 L 64 82 L 72 68 C 90 64 104 50 108 34 C 94 26 78 40 64 46 Z" fill="#ff9e2b"/>
+    <!-- Phoenix crested head -->
+    <path d="M 56 48 C 54 34 60 22 68 22 C 66 28 70 30 74 34 L 78 36 L 72 42 C 72 48 68 54 64 56 Z" fill="#ffd452"/>
+  </g>
+  <ellipse cx="64" cy="56" rx="6" ry="9" fill="#fff6d6"/>
+</svg>

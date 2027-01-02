@@ -106,25 +106,30 @@ export function Minimap({
         </div>
       </div>
 
-      <div className={`hb-quest-pill ${quest.step === 4 ? 'is-done' : ''}`}>
-        <div className="hb-quest-title">
-          <span>📜 {quest.title}</span>
-          {shrineActive && (
-            <span className="hb-shrine-tag">
-              🔥 Wave {shrineActive.wave}/{shrineActive.totalWaves}
-            </span>
-          )}
-        </div>
-        <div className="hb-quest-obj">{quest.objective}</div>
-      </div>
+      {/* At home the wall behind them is worth more: there are doors in it */}
+      {currentArea !== 'player_cottage' && (
+        <>
+          <div className={`hb-quest-pill ${quest.step === 4 ? 'is-done' : ''}`}>
+            <div className="hb-quest-title">
+              <span>📜 {quest.title}</span>
+              {shrineActive && (
+                <span className="hb-shrine-tag">
+                  🔥 Wave {shrineActive.wave}/{shrineActive.totalWaves}
+                </span>
+              )}
+            </div>
+            <div className="hb-quest-obj">{quest.objective}</div>
+          </div>
 
-      <button type="button" className={`hb-quest-pill hb-story-pill ${storyQuest.calling ? 'is-calling' : ''}`} onClick={onOpenQuests}>
-        <span className="hb-quest-title">
-          <span>{storyQuest.icon ?? '📖 '}{storyQuest.title}</span>
-          <kbd>J</kbd>
-        </span>
-        <span className="hb-quest-obj">{storyQuest.line}</span>
-      </button>
+          <button type="button" className={`hb-quest-pill hb-story-pill ${storyQuest.calling ? 'is-calling' : ''}`} onClick={onOpenQuests}>
+            <span className="hb-quest-title">
+              <span>{storyQuest.icon ?? '📖 '}{storyQuest.title}</span>
+              <kbd>J</kbd>
+            </span>
+            <span className="hb-quest-obj">{storyQuest.line}</span>
+          </button>
+        </>
+      )}
     </div>
   );
 }

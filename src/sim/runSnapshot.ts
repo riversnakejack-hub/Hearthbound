@@ -36,6 +36,7 @@ const AREA_ID_SET: Record<AreaId, true> = {
   sunken_stacks: true,
   deep_kettle: true,
   boss_rush: true,
+  map_scroll: true,
   player_cottage: true,
   steeped_pasture: true,
   act3_overworld: true,

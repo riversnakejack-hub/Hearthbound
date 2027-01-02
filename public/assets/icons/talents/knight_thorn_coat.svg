@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#193f27"/>
+      <stop offset="100%" stop-color="#0b1710"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Rounded shoulder pauldrons -->
+    <path d="M22,44 Q24,28 42,32 L42,56 Q24,58 22,44 Z" fill="#899aa6"/>
+    <path d="M106,44 Q104,28 86,32 L86,56 Q104,58 106,44 Z" fill="#6d7e8a"/>
+
+    <!-- Clean steel breastplate torso (no face-like eyes) -->
+    <path d="M38,32 Q64,42 90,32 L92,76 Q88,98 64,106 Q40,98 36,76 Z" fill="#9fb0bd"/>
+    <!-- Left sunlit armor sheen & right cool shadow -->
+    <path d="M42,38 L64,43 L64,100 Q45,94 40,75 Z" fill="#c2d2de" stroke="none"/>
+    <path d="M64,43 L86,38 L88,75 Q83,94 64,100 Z" fill="#778996" stroke="none"/>
+    <!-- Re-stroke cuirass & center ridge -->
+    <path d="M38,32 Q64,42 90,32 L92,76 Q88,98 64,106 Q40,98 36,76 Z" fill="none" stroke="#241710" stroke-width="4.4"/>
+    <line x1="64" y1="42" x2="64" y2="102" stroke="#4f606b" stroke-width="3.2"/>
+
+    <!-- Bold bright-green thorny briar vines wrapping diagonally across chest -->
+    <path d="M30,48 Q64,62 98,46" fill="none" stroke="#241710" stroke-width="11"/>
+    <path d="M30,48 Q64,62 98,46" fill="none" stroke="#5be083" stroke-width="5.5"/>
+    <path d="M32,76 Q64,90 96,74" fill="none" stroke="#241710" stroke-width="11"/>
+    <path d="M32,76 Q64,90 96,74" fill="none" stroke="#5be083" stroke-width="5.5"/>
+
+    <!-- Sharp outward-pointing bright green thorns -->
+    <polygon points="48,54 42,40 56,50" fill="#a8ffbe" stroke-width="3"/>
+    <polygon points="78,54 88,41 84,57" fill="#a8ffbe" stroke-width="3"/>
+    <polygon points="50,82 40,95 58,86" fill="#a8ffbe" stroke-width="3"/>
+    <polygon points="78,82 90,94 84,78" fill="#a8ffbe" stroke-width="3"/>
+    <polygon points="64,64 64,49 71,61" fill="#d9ffe2" stroke-width="2.8"/>
+  </g>
+</svg>

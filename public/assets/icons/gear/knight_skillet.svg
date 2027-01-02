@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#223a57"/>
+      <stop offset="55%" stop-color="#16263a"/>
+      <stop offset="100%" stop-color="#0b131e"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Heavy cast-iron diagonal handle extending bottom-left with worn brass hanging ring -->
+    <circle cx="24" cy="102" r="7" fill="none" stroke="#e5b43f" stroke-width="4.5"/>
+    <circle cx="24" cy="102" r="7" fill="none" stroke="#241710" stroke-width="2"/>
+    <path d="M26,95 L56,65 L65,74 L35,104 Z" fill="#687482"/>
+    <line x1="33" y1="92" x2="53" y2="72" stroke="#9eb0c2" stroke-width="3.2"/>
+    <!-- Handle grip hole -->
+    <circle cx="35" cy="94" r="3" fill="#16263a" stroke-width="2.4"/>
+
+    <!-- Twin side pour spouts on heavy cast-iron skillet rim -->
+    <polygon points="56,30 46,28 52,40" fill="#7c8a99"/>
+    <polygon points="96,70 100,80 86,76" fill="#525d69"/>
+
+    <!-- Deep seasoned cast-iron skillet exterior & raised wall -->
+    <circle cx="76" cy="52" r="31" fill="#5c6875"/>
+    <!-- Lighter metallic beveled iron rim -->
+    <circle cx="76" cy="52" r="27" fill="#7b8999" stroke-width="3.6"/>
+    <!-- Well-seasoned glossy inner cooking pan floor -->
+    <circle cx="76" cy="52" r="20" fill="#46505c" stroke-width="3.2"/>
+    <!-- Crisp bright seasoned-iron specular gleam so it pops unmistakably at 42px -->
+    <path d="M62,38 A17,17 0 0,1 88,36" fill="none" stroke="#dbe7f2" stroke-width="4.2"/>
+    <path d="M60,50 A16,16 0 0,1 66,40" fill="none" stroke="#ffffff" stroke-width="3"/>
+    <!-- Subtle warm hearth seasoning shimmer inside bottom -->
+    <path d="M68,62 Q78,66 88,58" fill="none" stroke="#8ea0b3" stroke-width="3"/>
+  </g>
+</svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#223a57"/>
+      <stop offset="55%" stop-color="#16263a"/>
+      <stop offset="100%" stop-color="#0b131e"/>
+    </radialGradient>
+    <radialGradient id="cinderGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff8a30" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#ff8a30" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="97" cy="60" r="26" fill="url(#cinderGlow)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Gentle curling smoke wisps rising from charred pom-pom -->
+    <path d="M 99 47 C 106 39 98 31 104 23" fill="none" stroke="#c8d4e0" stroke-width="3.6" opacity="0.85"/>
+    <path d="M 107 52 C 113 46 109 39 113 34" fill="none" stroke="#9eb0c2" stroke-width="2.8" opacity="0.7"/>
+    <!-- Floppy sleeping nightcap cone (striped blue & cream) -->
+    <path d="M 27 80 C 26 49 46 25 70 25 C 88 25 99 38 97 56 L 83 58 C 82 46 76 41 68 43 C 74 52 79 65 81 80 Z" fill="#4f83bd"/>
+    <!-- Alternating cream stripes across the cap -->
+    <path d="M 32 61 C 46 53 63 54 78 63 L 80 74 C 63 65 44 65 29 73 Z" fill="#f5ead2" stroke="none"/>
+    <path d="M 41 39 C 54 31 70 30 85 37 L 91 45 C 76 38 56 39 36 49 Z" fill="#f5ead2" stroke="none"/>
+    <!-- Soft shadow along inner flop -->
+    <path d="M 68 43 C 75 41 81 46 83 58 L 76 62 C 74 53 70 47 64 44 Z" fill="#325a8a" stroke="none"/>
+    <!-- Re-stroke cap outline cleanly over stripes -->
+    <path d="M 27 80 C 26 49 46 25 70 25 C 88 25 99 38 97 56 L 83 58 C 82 46 76 41 68 43 C 74 52 79 65 81 80 Z" fill="none"/>
+    <!-- Charred soot fade near the tip -->
+    <path d="M 83 50 C 89 49 95 50 97 56 L 83 58 Z" fill="#332c2a" stroke="none"/>
+    <!-- Head opening shadow underside so it reads clearly as a helm/cap -->
+    <ellipse cx="54" cy="95" rx="30" ry="7" fill="#18202b"/>
+    <!-- Thick cozy cream folded cuff -->
+    <path d="M 22 83 C 22 76 86 76 86 83 L 88 94 C 88 100 20 100 20 94 Z" fill="#f7eed9"/>
+    <path d="M 22 90 C 44 94 66 94 86 90 L 88 94 C 88 100 20 100 20 94 Z" fill="#d9cab0" stroke="none"/>
+    <!-- Cuff ribbing seams -->
+    <path d="M 38 80 L 37 96 M 54 79 L 54 97 M 70 80 L 71 96" stroke="#b5a488" stroke-width="2.6"/>
+    <!-- Charred black pom-pom tip -->
+    <path d="M 86 58 C 83 52 90 48 96 51 C 103 49 107 57 102 63 C 106 69 98 75 91 71 C 84 74 79 66 86 58 Z" fill="#2e2a29"/>
+    <!-- Still-glowing ember speck on charred pom-pom -->
+    <circle cx="96" cy="63" r="4.2" fill="#ff6b1a" stroke="none"/>
+    <circle cx="96" cy="63" r="2.2" fill="#ffe159" stroke="none"/>
+  </g>
+  <!-- Crisp crown & cuff highlights -->
+  <path d="M 39 43 C 47 34 57 30 67 30" fill="none" stroke="#fff7d6" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M 30 82 L 46 81" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

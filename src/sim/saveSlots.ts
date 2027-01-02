@@ -1,4 +1,5 @@
 import { CLASSES } from '../data/classes';
+import { createStarterGear } from '../data/items';
 import { clearRpgState, createDefaultSaveState, loadRpgState, saveRpgState } from './save';
 import { parseRpgSaveWithZod } from './saveSchema';
 import type { ActId, ClassId, PersistentRpgState, WorldTier } from './types';
@@ -179,6 +180,7 @@ export function getActiveSaveSlot(vault: SaveVault): SaveSlotRecord | null {
 export function createFreshCharacterState(classId: ClassId, worldTier: WorldTier): PersistentRpgState {
   const fresh = createDefaultSaveState();
   fresh.classId = classId;
+  fresh.equipped = createStarterGear(classId);
   fresh.worldTier = worldTier;
   return fresh;
 }

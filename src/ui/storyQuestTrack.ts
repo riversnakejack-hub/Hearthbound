@@ -17,7 +17,11 @@ export function getQuestTrack(hud: HeroHudSnapshot): QuestTrack {
   if (hud.favorNote) return { ...hud.favorNote, icon: '', calling: true };
   const giver = QUEST_GIVERS[hud.actNumber];
   const quest = getCurrentQuest(hud.storyQuests, hud.actNumber);
-  if (!quest) return { title: 'Every story told', line: 'All six quests of this act are finished.', calling: false };
+  if (!quest) {
+    const [plan] = hud.eveningPlans;
+    if (plan) return { title: plan.name, icon: plan.icon, line: `${plan.how}.`, calling: false };
+    return { title: 'Every story told', line: 'All six quests of this act are finished.', calling: false };
+  }
   switch (getQuestStatus(hud.storyQuests, quest, hud.level)) {
     case 'offered':
       return { title: quest.title, line: `${giver.name} wants a word at ${giver.home}.`, calling: true };

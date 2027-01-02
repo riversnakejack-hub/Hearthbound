@@ -1,3 +1,5 @@
+import { getShownParts } from '../sim/newcomer';
+import { countWaitingAtHome } from '../sim/homeSteps';
 import { describeVows } from '../sim/vows';
 import { useState } from 'react';
 import { SPELL_MAP } from '../data/spells';
@@ -65,6 +67,7 @@ export function UnitFrames({
 }: UnitFramesProps) {
   const [showsSpells, setShowsSpells] = useState(false);
   const campClaims = hud.claimableBounties + countClaimableChapters(hud.codex);
+  const waitingAtHome = countWaitingAtHome(hud.housing, hud.trips, Date.now());
   const hpPct = Math.round((hud.hp / hud.maxHp) * 100);
   const lowHpDanger = hud.hp > 0 && hpPct <= 28;
   const xpPct = Math.round((hud.xp / hud.xpToNext) * 100);
@@ -72,10 +75,15 @@ export function UnitFrames({
   // One bar for one boss. Its own frame is only for when the big bar makes room for a banner or a warning
   const isBossInBar = hud.activeBossBar !== null && hud.activeBossBar.mobId === hud.target?.id && !hud.bossWarning && !hud.areaBanner;
   const waitingMorphs = getWaitingMorphs(hud.classId, hud.level, hud.spellMorphs).length;
+  const shown = getShownParts({ level: hud.level, worldTier: hud.worldTier, tea: hud.activeTea, isNight: hud.nightfall.active, act1Completed: hud.act1Completed });
   return (
     <>
       {lowHpDanger && <div className="hb-low-hp-vignette" aria-hidden="true" />}
-      <header className="hb-top-hud">
+      <header
+        className={`hb-top-hud ${hud.activeBossBar ? 'is-boss-fight' : ''}`}
+        // A clicked button keeps the focus, and then Space would press it again instead of hopping
+        onClick={(e) => e.detail > 0 && (document.activeElement as HTMLElement | null)?.blur()}
+      >
         <div className="hb-left-stack">
           <div className="hb-frame hb-player-frame">
             <div className="hb-frame-head">
@@ -128,7 +136,7 @@ export function UnitFrames({
             </div>
             <div className="hb-sub-badges">
               <span className="hb-pill-badge" title="Lantern Glow increases Magic Find & XP as you clear camps">
-                🏮 Glow ×{hud.lanternGlowStacks} (+{hud.magicFindPct}% MF)
+                🏮 ×{hud.lanternGlowStacks} · Magic Find +{hud.magicFindPct}%
               </span>
               <span className="hb-pill-badge">✨ {hud.hearthDust} Dust</span>
               {hud.lanternsLit > 0 && (
@@ -194,51 +202,58 @@ export function UnitFrames({
             </div>
           </div>
 
-          <div className="hb-frame hb-tea-bar" role="group" aria-label="Campfire Tea Run Moods">
-            <span className="hb-tea-title">Kettle:</span>
-            {TEA_ORDER.map((teaId) => {
-              const tea = CAMPFIRE_TEAS[teaId];
-              return (
-                <button
-                  key={teaId}
-                  type="button"
-                  className={`hb-tea-btn ${hud.activeTea === teaId ? 'is-active' : ''}`}
-                  onClick={() => onBrewTea(teaId)}
-                  title={`${tea.name} — ${tea.effectSummary}`}
-                >
-                  <span>{tea.icon}</span>
-                </button>
-              );
-            })}
-            <span className="hb-tea-active-label">{CAMPFIRE_TEAS[hud.activeTea].name}</span>
-          </div>
+          {shown.kettle && (
+            <div className="hb-frame hb-tea-bar" role="group" aria-label="Campfire Tea Run Moods">
+              <span className="hb-tea-title">Kettle:</span>
+              {TEA_ORDER.map((teaId) => {
+                const tea = CAMPFIRE_TEAS[teaId];
+                return (
+                  <button
+                    key={teaId}
+                    type="button"
+                    className={`hb-tea-btn ${hud.activeTea === teaId ? 'is-active' : ''}`}
+                    onClick={() => onBrewTea(teaId)}
+                    aria-label={`${tea.name}: ${tea.effectSummary}`}
+                    data-tip={`${tea.name}\n${tea.effectSummary}`}
+                  >
+                    <span>{tea.icon}</span>
+                  </button>
+                );
+              })}
+              <span className="hb-tea-active-label">{CAMPFIRE_TEAS[hud.activeTea].name}</span>
+            </div>
+          )}
 
-          <div className="hb-frame hb-tier-strip" role="group" aria-label="World Tier Difficulty">
-            <span className="hb-tea-title">Tier:</span>
-            {(['cozy', 'adventurer', 'heroic'] as WorldTier[]).map((t) => (
-              <button
-                key={t}
-                type="button"
-                className={`hb-tier-pill-btn ${hud.worldTier === t ? 'is-active' : ''}`}
-                onClick={() => onSetWorldTier(t)}
-                title={WORLD_TIERS[t].description}
-              >
-                {WORLD_TIERS[t].badge}
-              </button>
-            ))}
-            <button
-              type="button"
-              className={`hb-tier-pill-btn hb-night-btn ${hud.nightfall.active ? 'is-active' : ''}`}
-              onClick={onToggleNightfall}
-              title={
-                hud.nightfall.active
-                  ? 'Nightfall Active (+15% foe dmg, +25% MF, 1.25× Epics; lit road lanterns grant +10% Haste). Click at Camp to return to Day.'
-                  : 'Shift to Nightfall at Campfire Sanctuary or The Dry Pier (+25% MF, 1.25× Epics, glowing road lanterns).'
-              }
-            >
-              {hud.nightfall.active ? '🌙 Night' : '☀️ Day'}
-            </button>
-          </div>
+          {shown.tiers && (
+            <div className="hb-frame hb-tier-strip" role="group" aria-label="World Tier Difficulty">
+              <span className="hb-tea-title">Tier:</span>
+              {(['cozy', 'adventurer', 'heroic'] as WorldTier[]).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  className={`hb-tier-pill-btn ${hud.worldTier === t ? 'is-active' : ''}`}
+                  onClick={() => onSetWorldTier(t)}
+                  data-tip={`${WORLD_TIERS[t].badge.split(' ').slice(1).join(' ')}\n${WORLD_TIERS[t].description}`}
+                >
+                  {WORLD_TIERS[t].badge.split(' ')[0]} <span>{WORLD_TIERS[t].badge.split(' ').slice(1).join(' ')}</span>
+                </button>
+              ))}
+              {shown.nightfall && (
+                <button
+                  type="button"
+                  className={`hb-tier-pill-btn hb-night-btn ${hud.nightfall.active ? 'is-active' : ''}`}
+                  onClick={onToggleNightfall}
+                  title={
+                    hud.nightfall.active
+                      ? 'Nightfall Active (foes hit 15% harder, +25% Magic Find, 1.25× Epics; lit road lanterns grant +10% Haste). Click at Camp to return to Day.'
+                      : 'Shift to Nightfall at Campfire Sanctuary or The Dry Pier (+25% Magic Find, 1.25× Epics, glowing road lanterns).'
+                  }
+                >
+                  {hud.nightfall.active ? '🌙 Night' : '☀️ Day'}
+                </button>
+              )}
+            </div>
+          )}
 
           {hud.nightfall.active && hud.nightfall.inLanternLight && (
             <div className="hb-debuff-pill is-lantern-lit" role="status">
@@ -475,8 +490,8 @@ export function UnitFrames({
               onClick={() => onToggleDrawer('housing')}
               title="Hearthside Cottage & Garden — Decorate freely, grow crops & cook buff dishes"
             >
-              🏡 Home
-              {hud.gardenReadyCount > 0 && <span className="hb-badge-dot is-gold">{hud.gardenReadyCount}</span>}
+              🏡 Cottage
+              {waitingAtHome > 0 && <span className="hb-badge-dot is-gold">{waitingAtHome}</span>}
             </button>
             <button
               type="button"
@@ -493,7 +508,6 @@ export function UnitFrames({
               title="Open 48-Slot Campfire Vault Stash (V)"
             >
               Vault <kbd>V</kbd>
-              {hud.stash.length > 0 && <span className="hb-badge-dot">{hud.stash.length}</span>}
             </button>
             <button
               type="button"
@@ -612,8 +626,8 @@ export function UnitFrames({
           <div className="hb-cinematic-boss-head">
             <strong>{hud.activeBossBar.name}</strong>
             <span>
-              {isBossInBar && hud.target?.marked ? '✨ Marked +20% · ' : ''}
-              {hud.activeBossBar.phase > 1 ? `🔥 PHASE ${hud.activeBossBar.phase} · ` : ''}
+              {isBossInBar && hud.target?.marked ? '✨ Marked · ' : ''}
+              {hud.activeBossBar.phase > 1 ? `Part ${hud.activeBossBar.phase} · ` : ''}
               {hud.activeBossBar.subtitle}
             </span>
           </div>

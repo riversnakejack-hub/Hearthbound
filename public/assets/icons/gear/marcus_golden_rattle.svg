@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#3f2354"/>
+      <stop offset="55%" stop-color="#2c1a3a"/>
+      <stop offset="100%" stop-color="#140b1c"/>
+    </radialGradient>
+    <radialGradient id="goldglow" cx="52%" cy="52%" r="48%">
+      <stop offset="0%" stop-color="#ffe169" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#e89c1c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="64" cy="64" r="46" fill="url(#goldglow)"/>
+  <!-- Motion-shake arcs around hovering rattle -->
+  <g fill="none" stroke="#ffe580" stroke-width="4" stroke-linecap="round">
+    <path d="M 33 44 C 28 53 28 63 33 72"/>
+    <path d="M 23 50 C 20 56 20 62 23 68" stroke-opacity="0.65"/>
+    <path d="M 95 56 C 100 65 100 75 95 84"/>
+    <path d="M 105 62 C 108 68 108 74 105 80" stroke-opacity="0.65"/>
+  </g>
+  <!-- Stacked gleaming golden rattlesnake tail segments -->
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Base tail collar segment (bottom-left) -->
+    <path d="M 36 96 C 34 86 46 80 57 86 C 63 90 61 102 50 105 C 42 106 37 102 36 96 Z" fill="#c97d14"/>
+    <!-- Segment 2 -->
+    <ellipse cx="53" cy="83" rx="16" ry="11" transform="rotate(-34 53 83)" fill="#e89e1e"/>
+    <!-- Segment 3 -->
+    <ellipse cx="62" cy="68" rx="15" ry="10.5" transform="rotate(-30 62 68)" fill="#f5b82e"/>
+    <!-- Segment 4 -->
+    <ellipse cx="70" cy="53" rx="13.5" ry="9.5" transform="rotate(-24 70 53)" fill="#ffcf47"/>
+    <!-- Segment 5 -->
+    <ellipse cx="77" cy="39" rx="11.5" ry="8" transform="rotate(-18 77 39)" fill="#ffdc66"/>
+    <!-- Tip button -->
+    <circle cx="83" cy="27" r="7.5" fill="#ffe885"/>
+    <!-- Inner golden sheen facets -->
+    <path d="M 46 80 C 50 77 56 76 60 78" fill="none" stroke="#b36a0e" stroke-width="3"/>
+    <path d="M 55 66 C 60 63 66 62 70 64" fill="none" stroke="#b36a0e" stroke-width="3"/>
+    <path d="M 64 51 C 69 49 74 48 78 50" fill="none" stroke="#b36a0e" stroke-width="3"/>
+  </g>
+  <!-- Crisp bright highlights -->
+  <ellipse cx="57" cy="64" rx="5.5" ry="2.6" transform="rotate(-32 57 64)" fill="#fff7d6"/>
+  <ellipse cx="66" cy="49" rx="5" ry="2.4" transform="rotate(-26 66 49)" fill="#fff7d6"/>
+  <circle cx="81" cy="25" r="2.8" fill="#ffffff"/>
+</svg>

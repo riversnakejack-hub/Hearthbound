@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#473918"/>
+      <stop offset="100%" stop-color="#17120a"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#241710" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Left burning footprint (lower-left) -->
+    <path d="M 38 48 C 48 46 56 54 55 68 C 54 78 46 82 38 80 C 30 78 27 68 29 58 C 30 52 33 49 38 48 Z" fill="#ff7d26"/>
+    <ellipse cx="44" cy="96" rx="11" ry="10" fill="#e64b1e"/>
+    <!-- Right burning footprint (upper-right) -->
+    <path d="M 80 22 C 90 20 98 28 97 42 C 96 52 88 56 80 54 C 72 52 69 42 71 32 C 72 26 75 23 80 22 Z" fill="#ff9e2e"/>
+    <ellipse cx="86" cy="70" rx="11" ry="10" fill="#ff6a22"/>
+    <!-- Flame wisps licking off prints -->
+    <path d="M 28 52 C 22 44 26 36 32 42" fill="none" stroke="#ffbd3d" stroke-width="4"/>
+    <path d="M 98 34 C 106 26 108 38 100 44" fill="none" stroke="#ffbd3d" stroke-width="4"/>
+  </g>
+  <ellipse cx="82" cy="36" rx="5" ry="9" fill="#fff6d6"/>
+  <ellipse cx="41" cy="63" rx="4.5" ry="8" fill="#ffe28a"/>
+</svg>

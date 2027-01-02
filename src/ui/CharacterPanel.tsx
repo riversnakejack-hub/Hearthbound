@@ -1,17 +1,27 @@
+import { getItemIcon } from '../data/gearPictures';
 import { useEffect, useRef, useState } from 'react';
 import { ALL_LOOKS, ALL_LOOK_IDS } from '../data/epicLooks';
 import { SLOT_ICONS, SLOT_LABELS } from '../data/items';
 import { ENCHANT_DUST_COST, getSalvageDustValue } from '../sim/loot';
-import { evaluateItemUpgrade } from '../sim/stats';
+import { evaluateItemUpgrade, HP_PER_VITALITY } from '../sim/stats';
 import { getItemLook, getLookClass, getRunePairs, getSetProgress, isCollectible } from '../sim/relics';
-import { MAX_BUILD_LOADOUTS } from '../sim/loadouts';
+import { isJunk, MAX_BUILD_LOADOUTS } from '../sim/loadouts';
 import { orderBag, type BagOrder } from '../sim/inventory';
-import type { BagDeed, ChasePassiveId, GearItem, GearSlot, HeroHudSnapshot, LookId, LootFilterMode, MobKind } from '../sim/types';
+import type { BagDeed, ChasePassiveId, GearItem, GearSlot, HeroHudSnapshot, LookId, LootFilterMode, MobKind, StatKey } from '../sim/types';
 import { HelpTip } from './HelpTip';
 import { InspectorFlyout } from './InspectorFlyout';
 import { ItemTooltip } from './ItemTooltip';
 import { MARKS_FULL } from '../data/powerBook';
 import { PowerBookPage } from './PowerBookPage';
+
+const STAT_ROWS: ReadonlyArray<{ key: StatKey; label: string; text: string; show: (s: HeroHudSnapshot['stats']) => string; isGold?: boolean }> = [
+  { key: 'power', label: 'Power', text: 'Every hit and every heal grows with it.', show: (s) => `${s.power}` },
+  { key: 'vitality', label: 'Vitality', text: `Each point is ${HP_PER_VITALITY} more health.`, show: (s) => `${s.vitality}` },
+  { key: 'critChance', label: 'Crit', text: 'How often a hit or heal lands much harder.', show: (s) => `${s.critPct}%` },
+  { key: 'haste', label: 'Haste', text: 'Your spells come back sooner.', show: (s) => `${s.hastePct}%` },
+  { key: 'moveSpeed', label: 'Speed', text: 'How much faster you walk.', show: (s) => `+${s.moveSpeedPct}%` },
+  { key: 'magicFind', label: 'Magic Find', text: 'Rare and epic gear drops more often.', show: (s) => `+${s.magicFindPct}%`, isGold: true },
+];
 
 interface CharacterPanelProps {
   hud: HeroHudSnapshot;
@@ -79,9 +89,7 @@ export function CharacterPanel({
   const unlockedSet = new Set(hud.unlockedTransmogs);
   const hexCss = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 
-  const junkCount = hud.bag.filter(
-    (i) => !lockSet.has(i.id) && (i.rarity === 'common' || i.rarity === 'uncommon'),
-  ).length;
+  const junkCount = hud.bag.filter((i) => isJunk(i, hud.equipped, hud.classId, hud.lockedItemIds)).length;
   const upgradeCount = hud.bag.filter(
     (item) => evaluateItemUpgrade(item, hud.equipped[item.slot], hud.classId, hud.equipped).verdict === 'upgrade',
   ).length;
@@ -104,7 +112,8 @@ export function CharacterPanel({
   };
 
   const hasFullBar = Object.values(hud.powerBook.marks).some((n) => n >= MARKS_FULL);
-  const sets = getSetProgress(hud.equipped);
+  /** One piece alone does nothing yet, and its own card says what it belongs to. */
+  const sets = getSetProgress(hud.equipped).filter((s) => s.two);
   const pairs = getRunePairs(new Set(Object.values(hud.equipped).flatMap((i) => (i?.runeId ? [i.runeId] : []))));
 
   // Clear hover if the inspected item was equipped/salvaged out of existence
@@ -273,6 +282,17 @@ export function CharacterPanel({
                 </button>
               </div>
 
+              {Object.values(hud.equipped).some((i) => i?.rarity === 'epic' && i.passiveId) && (
+                <div className="hb-hint-switch">
+                  <label>
+                    <input type="checkbox" role="switch" checked={hud.showEpicLooks} onChange={(e) => onSetLooks(e.target.checked)} />
+                    <span>
+                      <strong>Show worn epics</strong>
+                      <em>Every Chase Epic changes how you look.</em>
+                    </span>
+                  </label>
+                </div>
+              )}
               <div className="hb-wardrobe-slots" role="tablist" aria-label="Wardrobe Slots">
                 {SLOTS.map((slot) => (
                   <button
@@ -346,12 +366,12 @@ export function CharacterPanel({
               return (
                 <div
                   key={slot}
-                  className={`hb-gear-row ${rarityClass} ${hovered?.item.id === item?.id ? 'is-inspected' : ''}`}
+                  className={`hb-gear-row ${rarityClass} ${item && hovered?.item.id === item.id ? 'is-inspected' : ''}`}
                   onMouseEnter={(e) => item && inspectItem(item, 'equipped', e.currentTarget)}
                   onMouseLeave={() => setHovered(null)}
                 >
                   <div className={`hb-gear-icon-box ${rarityClass}`}>
-                    <img src={item?.icon ?? SLOT_ICONS[slot]} alt={SLOT_LABELS[slot]} />
+                    <img src={item ? getItemIcon(item) : SLOT_ICONS[slot]} alt={SLOT_LABELS[slot]} />
                     {item?.enchanted && <span className="hb-enchant-pip">✦</span>}
                   </div>
                   <div className="hb-gear-meta">
@@ -382,53 +402,30 @@ export function CharacterPanel({
               );
             })}
           </section>
-          {Object.values(hud.equipped).some((i) => i?.rarity === 'epic' && i.passiveId) && (
-            <div className="hb-hint-switch">
-              <label>
-                <input type="checkbox" role="switch" checked={hud.showEpicLooks} onChange={(e) => onSetLooks(e.target.checked)} />
-                <span>
-                  <strong>Show worn epics</strong>
-                  <em>Every Chase Epic changes how you look.</em>
-                </span>
-              </label>
-            </div>
-          )}
 
           <section className="hb-stat-grid">
-            <div>
-              <span>Power</span>
-              <strong>{hud.stats.power}</strong>
-            </div>
-            <div>
-              <span>Vitality</span>
-              <strong>{hud.stats.vitality}</strong>
-            </div>
-            <div>
-              <span>Crit</span>
-              <strong>{hud.stats.critPct}%</strong>
-            </div>
-            <div>
-              <span>Haste</span>
-              <strong>{hud.stats.hastePct}%</strong>
-            </div>
-            <div>
-              <span>Speed</span>
-              <strong>+{hud.stats.moveSpeedPct}%</strong>
-            </div>
-            <div>
-              <span>Magic Find</span>
-              <strong className="hb-gold-val">+{hud.stats.magicFindPct}%</strong>
-            </div>
+            {STAT_ROWS.map(({ key, label, text, show, isGold }) => {
+              const isFull = hud.stats.full.includes(key);
+              return (
+                <div key={key} title={isFull ? `${text} This is as high as it goes: more of it on gear does nothing.` : text}>
+                  <span>{label}</span>
+                  <strong className={isGold ? 'hb-gold-val' : ''}>
+                    {show(hud.stats)}
+                    {isFull && <em className="hb-stat-full">most</em>}
+                  </strong>
+                </div>
+              );
+            })}
           </section>
 
           {(sets.length > 0 || pairs.length > 0) && (
             <section className="hb-powers" aria-label="Active sets and rune pairs">
-              {sets.map(({ set, worn, two, four }) => (
-                <div key={set.id} className={two ? 'is-lit' : ''}>
+              {sets.map(({ set, worn, four }) => (
+                <div key={set.id} className="is-lit">
                   <strong>
                     {set.icon} {set.name} {worn.length}/4
                   </strong>
-                  <span>{four ? set.fourText : two ? `2 more for: ${set.fourText}` : 'Wear 2 pieces for its first bonus.'}</span>
+                  <span>{four ? set.fourText : `2 more for: ${set.fourText}`}</span>
                 </div>
               ))}
               {pairs.map((p) => (
@@ -441,16 +438,6 @@ export function CharacterPanel({
               ))}
             </section>
           )}
-
-          <section className="hb-pouch" aria-label="Keys and maps">
-            <span title="Opens brass chests. Named elites and finished quests give them.">🔑 {hud.chestKeys.brass} Brass</span>
-            <span title="Opens royal chests. Act bosses always have one.">👑 {hud.chestKeys.royal} Royal</span>
-            {hud.treasureHints.map((t) => (
-              <p key={t.act}>
-                🗺️ Act {t.act}: “{t.hint}” Look for the red X on your map.
-              </p>
-            ))}
-          </section>
 
           <section className="hb-bag-section">
             <div className="hb-bag-head">
@@ -474,7 +461,7 @@ export function CharacterPanel({
                 className="hb-mini-btn"
                 disabled={junkCount === 0}
                 onClick={onSalvageJunk}
-                title="Salvage unlocked Common & Uncommon items"
+                title="Salvage plain Common & Uncommon pieces (keeps whatever is better than what you wear)"
               >
                 Salvage Junk {junkCount > 0 ? `(${junkCount})` : ''}
               </button>
@@ -496,8 +483,8 @@ export function CharacterPanel({
                 >
                   <option value="off">Off</option>
                   <option value="common">Common</option>
-                  <option value="uncommon">≤ Uncommon</option>
-                  <option value="rare">≤ Plain rare</option>
+                  <option value="uncommon">Up to uncommon</option>
+                  <option value="rare">Up to plain rare</option>
                 </select>
               </label>
               <label className="hb-filter-select">
@@ -541,7 +528,7 @@ export function CharacterPanel({
             )}
 
             {hud.bag.length === 0 ? (
-              <div className="hb-bag-empty">Defeat mobs, shrines, or Mini-Bosses for Smart-Loot drops!</div>
+              <div className="hb-bag-empty">Nothing here yet. Beat foes and open chests: what drops fits your class.</div>
             ) : (
               <div className="hb-bag-grid" role="list" aria-label="Backpack Loot Grid">
                 {shownBag.map((item) => {
@@ -568,7 +555,7 @@ export function CharacterPanel({
                         else onSalvageItem(item.id);
                       }}
                       tabIndex={0}
-                      aria-label={`${item.name} iLvl ${item.itemLevel}${isLocked ? ' locked' : ''}${isUp ? ` +${up.percentDelta}% upgrade` : ''}`}
+                      aria-label={`${item.name} Item Lv ${item.itemLevel}${isLocked ? ' locked' : ''}${isUp ? ` +${up.percentDelta}% upgrade` : ''}`}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
@@ -577,10 +564,10 @@ export function CharacterPanel({
                         }
                       }}
                     >
-                      <img src={item.icon} alt={item.name} />
+                      <img src={getItemIcon(item)} alt={item.name} />
                       {isUp && (
                         <span className="hb-bag-up-badge">
-                          {up.isEmptySlot ? '▲NEW' : `▲+${up.percentDelta}%`}
+                          {up.isEmptySlot ? '▲' : `▲+${up.percentDelta}%`}
                         </span>
                       )}
                       {isLocked && <span className="hb-bag-lock-pip" title="Locked (Shift+Click to unlock)">🔒</span>}
@@ -590,6 +577,16 @@ export function CharacterPanel({
                 })}
               </div>
             )}
+          </section>
+
+          <section className="hb-pouch" aria-label="Keys and maps">
+            <span title="Opens brass chests. Named elites and finished quests give them.">🔑 {hud.chestKeys.brass} Brass</span>
+            <span title="Opens royal chests. Act bosses always have one.">👑 {hud.chestKeys.royal} Royal</span>
+            {hud.treasureHints.map((t) => (
+              <p key={t.act}>
+                🗺️ Act {t.act}: “{t.hint}” Look for the red X on your map.
+              </p>
+            ))}
           </section>
             </>
           )}

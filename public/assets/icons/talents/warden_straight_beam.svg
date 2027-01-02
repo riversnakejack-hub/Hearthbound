@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#473918"/>
+      <stop offset="100%" stop-color="#17120a"/>
+    </radialGradient>
+    <linearGradient id="tealbeam" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22b8ad"/>
+      <stop offset="50%" stop-color="#5bf2e6"/>
+      <stop offset="100%" stop-color="#b8fff8"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <line x1="25" y1="103" x2="103" y2="25" stroke="#46e8d8" stroke-width="20" stroke-linecap="round" opacity="0.28"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 27 77 C 35 69 49 77 51 91" stroke="#241710" stroke-width="11"/>
+    <path d="M 27 77 C 35 69 49 77 51 91" stroke="#d9a33b" stroke-width="5.5"/>
+    <path d="M 43 61 C 51 53 65 61 67 75" stroke="#241710" stroke-width="11"/>
+    <path d="M 43 61 C 51 53 65 61 67 75" stroke="#e6b447" stroke-width="5.5"/>
+    <path d="M 59 45 C 67 37 81 45 83 59" stroke="#241710" stroke-width="11"/>
+    <path d="M 59 45 C 67 37 81 45 83 59" stroke="#f0c456" stroke-width="5.5"/>
+    <path d="M 75 29 C 83 21 97 29 99 43" stroke="#241710" stroke-width="11"/>
+    <path d="M 75 29 C 83 21 97 29 99 43" stroke="#f7d56b" stroke-width="5.5"/>
+  </g>
+  <line x1="24" y1="104" x2="104" y2="24" stroke="#241710" stroke-width="16" stroke-linecap="round"/>
+  <line x1="24" y1="104" x2="104" y2="24" stroke="url(#tealbeam)" stroke-width="10" stroke-linecap="round"/>
+  <line x1="29" y1="99" x2="99" y2="29" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 51 91 C 43 99 29 91 27 77" stroke="#241710" stroke-width="11"/>
+    <path d="M 51 91 C 43 99 29 91 27 77" stroke="#f7d56b" stroke-width="5.5"/>
+    <path d="M 67 75 C 59 83 45 75 43 61" stroke="#241710" stroke-width="11"/>
+    <path d="M 67 75 C 59 83 45 75 43 61" stroke="#f7d56b" stroke-width="5.5"/>
+    <path d="M 83 59 C 75 67 61 59 59 45" stroke="#241710" stroke-width="11"/>
+    <path d="M 83 59 C 75 67 61 59 59 45" stroke="#f7d56b" stroke-width="5.5"/>
+    <path d="M 99 43 C 91 51 77 43 75 29" stroke="#241710" stroke-width="11"/>
+    <path d="M 99 43 C 91 51 77 43 75 29" stroke="#ffe585" stroke-width="5.5"/>
+  </g>
+</svg>

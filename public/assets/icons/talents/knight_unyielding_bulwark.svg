@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#1a354a"/>
+      <stop offset="100%" stop-color="#0b131b"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#241710" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Tall armored tower shield on the right -->
+    <path d="M 58 26 C 68 20 88 20 98 26 L 98 94 C 98 102 88 108 78 110 C 68 108 58 102 58 94 Z" fill="#82c8f5"/>
+    <!-- Right half darker steel shading -->
+    <path d="M 78 21 C 86 21 93 23 98 26 L 98 94 C 98 102 88 108 78 110 Z" fill="#4f8fc2" stroke="none"/>
+    <!-- Gold rim & center bar -->
+    <path d="M 58 26 C 68 20 88 20 98 26 L 98 94 C 98 102 88 108 78 110 C 68 108 58 102 58 94 Z" fill="none"/>
+    <rect x="73" y="24" width="10" height="82" fill="#e0a952" stroke-width="3.5"/>
+    <!-- Top snapping arrow breaking cleanly in two against left edge -->
+    <line x1="25" y1="40" x2="42" y2="50" stroke="#c98e4b" stroke-width="9"/>
+    <line x1="25" y1="40" x2="42" y2="50" stroke="#241710" stroke-width="3.5"/>
+    <polygon points="23,36 33,36 28,46" fill="#e8e2d5" stroke-width="3.5"/>
+    <polygon points="44,50 58,48 52,58" fill="#d4dde3" stroke-width="3.5"/>
+    <!-- Bottom snapping arrow breaking cleanly in two -->
+    <line x1="22" y1="84" x2="40" y2="76" stroke="#c98e4b" stroke-width="9"/>
+    <line x1="22" y1="84" x2="40" y2="76" stroke="#241710" stroke-width="3.5"/>
+    <polygon points="20,80 30,80 26,90" fill="#e8e2d5" stroke-width="3.5"/>
+    <polygon points="44,76 58,80 48,88" fill="#d4dde3" stroke-width="3.5"/>
+    <!-- Bright impact sparks at snap points -->
+    <polygon points="50,42 56,52 46,56 42,46" fill="#ffd966" stroke-width="3"/>
+    <polygon points="48,68 56,74 47,82 42,74" fill="#ffd966" stroke-width="3"/>
+  </g>
+  <!-- Crisp bright highlight on tower shield -->
+  <path d="M 65 32 L 65 70" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+</svg>

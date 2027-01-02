@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#3f2354"/>
+      <stop offset="55%" stop-color="#2c1a3a"/>
+      <stop offset="100%" stop-color="#140b1c"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Dark stone collar recess -->
+    <path d="M 46 31 Q 64 25 82 31 L 78 46 L 50 46 Z" fill="#3a4047"/>
+    <!-- Carved grey stone breastplate torso -->
+    <path d="M 38 40 L 90 40 L 94 74 L 84 102 L 64 108 L 44 102 L 34 74 Z" fill="#8b949e"/>
+    <!-- Darker shaded lower/side stone bevel -->
+    <path d="M 64 44 L 88 44 L 91 74 L 82 99 L 64 105 Z" fill="#6d7680" stroke="none"/>
+    <!-- Carved stone chest ridge & rune lines -->
+    <path d="M 42 74 L 64 81 L 86 74 M 64 46 L 64 104" fill="none" stroke="#4c535c" stroke-width="3.6"/>
+    <!-- Blocky carved-stone left & right pauldrons -->
+    <path d="M 19 36 L 47 30 L 47 64 L 22 68 Z" fill="#9ea8b3"/>
+    <path d="M 109 36 L 81 30 L 81 64 L 106 68 Z" fill="#838d96"/>
+    <!-- Stone chisel notch lines -->
+    <line x1="25" y1="50" x2="42" y2="48" stroke="#59626b" stroke-width="3.2"/>
+    <line x1="86" y1="48" x2="103" y2="50" stroke="#59626b" stroke-width="3.2"/>
+    <!-- Lush green moss draped across shoulders and chest -->
+    <path d="M 20 35 C 28 27 42 28 49 34 C 52 42 46 50 40 48 C 37 56 30 57 27 48 C 21 50 18 42 20 35 Z" fill="#4cc45a"/>
+    <path d="M 80 31 C 90 27 104 30 108 38 C 107 47 99 52 94 46 C 90 54 83 51 82 43 Z" fill="#3da64b"/>
+    <path d="M 44 62 C 52 57 62 61 65 69 C 60 76 54 84 49 77 C 44 82 38 74 44 62 Z" fill="#5ad466"/>
+  </g>
+  <!-- Crisp highlights on stone edge & moss -->
+  <path d="M 25 38 C 30 33 38 33 43 35" fill="none" stroke="#fff7d6" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="48" y1="47" x2="58" y2="47" stroke="#e3edf5" stroke-width="3.4" stroke-linecap="round"/>
+</svg>

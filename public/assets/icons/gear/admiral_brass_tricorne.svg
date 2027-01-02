@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#3f2354"/>
+      <stop offset="55%" stop-color="#2c1a3a"/>
+      <stop offset="100%" stop-color="#140b1c"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Big crisp white sea-gull feather sweeping up to upper-right -->
+    <path d="M 52 56 C 58 34 80 21 107 24 C 102 42 88 55 68 61 Z" fill="#f7f9fc"/>
+    <path d="M 60 56 C 74 44 88 35 103 26" fill="none" stroke="#b8c9db" stroke-width="3.2"/>
+    <!-- Navy admiral tricorne crown dome behind folded brim -->
+    <path d="M 38 66 C 40 46 50 38 64 38 C 78 38 88 46 90 66 Z" fill="#1d3566"/>
+    <!-- Wide folded navy tricorne brim (classic 3-point silhouette) -->
+    <path d="M 18 76 C 24 59 42 54 64 56 C 86 54 104 59 110 76 C 95 92 78 98 64 98 C 50 98 33 92 18 76 Z" fill="#25427d"/>
+    <!-- Turned-up front-left & front-right navy flaps -->
+    <path d="M 20 75 C 32 64 49 67 64 82 C 79 67 96 64 108 75 C 96 90 80 96 64 96 C 48 96 32 90 20 75 Z" fill="#1a305c"/>
+    <!-- Bright golden-brass trim piping along the folded brim -->
+    <path d="M 22 74 C 34 62 50 65 64 80 C 78 65 94 62 106 74" fill="none" stroke="#f0b63a" stroke-width="6.5"/>
+    <!-- Brass admiral button & cockade fastening the feather -->
+    <circle cx="48" cy="64" r="7.5" fill="#f0b63a"/>
+    <circle cx="48" cy="64" r="3" fill="#b87616" stroke="none"/>
+  </g>
+  <!-- Crisp highlights on white gull feather and brass trim -->
+  <path d="M 66 39 C 77 31 89 27 99 26" fill="none" stroke="#ffffff" stroke-width="3.8" stroke-linecap="round"/>
+  <circle cx="46" cy="62" r="2.2" fill="#fff7d6"/>
+</svg>

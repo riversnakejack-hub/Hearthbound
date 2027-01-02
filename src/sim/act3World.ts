@@ -514,7 +514,7 @@ export function createAct3WorldMobs(): MobEntity[] {
   return [
     makeAct3Mob('act3-target-dummy', 'target_dummy', 'normal', 'Harbor Training Dummy', 21, ACT3_DUMMY_POS.x, ACT3_DUMMY_POS.y, 999999, 0.5, {
       isDummy: true,
-      affix: 'DPS Test Dummy · Never Dies',
+      affix: 'Hit it all you like',
     }),
 
     // === Zone 3A: Sunlit Driftwood Piers (Lv 21–23 · 12 mobs) ===

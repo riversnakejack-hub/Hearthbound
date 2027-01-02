@@ -1,3 +1,4 @@
+import { buildScrollSpec, dealScrollFoes, type MapScroll } from '../sim/mapScrolls';
 import { createFrontierChests, createFrontierHerbs, createFrontierMobs } from '../sim/act2Frontier';
 import { createAdmiral } from '../sim/admiral';
 import { ACT2_INTERIOR_AREAS } from '../sim/act2Dungeons';
@@ -73,9 +74,27 @@ export const ALL_INTERIOR_SPECS: Record<Exclude<AreaId, OutdoorAreaId>, Interior
   ...ACT3_INTERIOR_SPECS,
   deep_kettle: DEEP_KETTLE_SPEC,
   boss_rush: BOSS_RUSH_SPEC,
+  // Redrawn by every scroll that is opened
+  map_scroll: buildScrollSpec({ id: 1, dungeon: 'mossy_burrow', rules: [], reward: { kind: 'keepsakes' } }, 1),
   player_cottage: PLAYER_COTTAGE_SPEC,
   steeped_pasture: STEEPED_PASTURE_SPEC,
 };
+
+/** Lays the scroll's dungeon out. Whoever stood in the last one is gone. */
+export function openScrollArea(areas: AreasMap, scroll: MapScroll, backTo: ActId, heroLevel: number, worldTier: WorldTier): InteriorAreaSpec {
+  const spec = buildScrollSpec(scroll, backTo);
+  ALL_INTERIOR_SPECS.map_scroll = spec;
+  areas.map_scroll = {
+    id: 'map_scroll',
+    mobs: dealScrollFoes(scroll, heroLevel, worldTier),
+    herbs: spec.createHerbs(),
+    chests: spec.createChests(),
+    groundLootEntities: [],
+    portals: spec.portals,
+    sporeTraps: spec.sporeTraps,
+  };
+  return spec;
+}
 
 export function isAct2Area(areaId: AreaId): boolean {
   return (
@@ -103,7 +122,7 @@ export function isOverworldArea(areaId: AreaId): areaId is OutdoorAreaId {
 }
 
 type Act3AreaId = 'act3_overworld' | Act3InteriorId;
-type Act1AreaId = 'overworld' | 'mossy_burrow' | 'thornback_hollow' | 'mill_cellar' | 'keepers_cellar' | 'rootway_deep' | 'marcus_sanctum' | 'deep_kettle' | 'boss_rush' | 'player_cottage' | 'steeped_pasture';
+type Act1AreaId = 'overworld' | 'mossy_burrow' | 'thornback_hollow' | 'mill_cellar' | 'keepers_cellar' | 'rootway_deep' | 'marcus_sanctum' | 'deep_kettle' | 'boss_rush' | 'map_scroll' | 'player_cottage' | 'steeped_pasture';
 
 /** An act's areas and surprises, dealt from its own seed so that one act can start over without the other. */
 export interface ActRun {
@@ -174,6 +193,7 @@ function createActAreaStates(act: ActId, heroLevel: number, worldTier: WorldTier
       rootway_deep: buildInterior(SECOND_FLOORS.rootway_deep),
       deep_kettle: buildInterior(DEEP_KETTLE_SPEC),
       boss_rush: buildInterior(BOSS_RUSH_SPEC),
+      map_scroll: { id: 'map_scroll', mobs: [], herbs: [], chests: [], groundLootEntities: [], portals: [], sporeTraps: [] },
       player_cottage: buildInterior(PLAYER_COTTAGE_SPEC),
       steeped_pasture: buildInterior(STEEPED_PASTURE_SPEC),
     } satisfies Pick<AreasMap, Act1AreaId>;

@@ -1,6 +1,7 @@
+import { getEpicIcon } from '../data/gearPictures';
 import { useState } from 'react';
 import { findFoePage } from '../sim/bestiary';
-import { RARITY_META, SLOT_ICONS, SLOT_LABELS } from '../data/items';
+import { RARITY_META, SLOT_LABELS } from '../data/items';
 import { MARKS_FULL } from '../data/powerBook';
 import { EPIC_PAGES, getEpicChoices, getEpicOfPower, getWinsLeft } from '../sim/powerBook';
 import type { ActId, ChasePassiveId, HeroHudSnapshot, MobKind } from '../sim/types';
@@ -49,7 +50,7 @@ export function PowerBookPage({ hud, onWear, onClaim }: PowerBookPageProps) {
           <strong>🏅 {findFoePage(kind)?.name ?? 'The boss'} gives in. Choose one:</strong>
           {getEpicChoices(kind).map((e) => (
             <button key={e.key} type="button" className="hb-power-pick" onClick={() => onClaim(kind, e.key)}>
-              <img src={SLOT_ICONS[e.slot]} alt={SLOT_LABELS[e.slot]} />
+              <img src={getEpicIcon(e)} alt={SLOT_LABELS[e.slot]} />
               <span>
                 <b>{e.name}</b>
                 {plain(e.passiveText)}
@@ -74,7 +75,7 @@ export function PowerBookPage({ hud, onWear, onClaim }: PowerBookPageProps) {
           const wins = getWinsLeft(have, hud.worldTier);
           return (
             <div key={epic.key} className={`hb-power-row ${isKnown ? 'is-known' : ''}`}>
-              <img src={SLOT_ICONS[epic.slot]} alt={SLOT_LABELS[epic.slot]} />
+              <img src={getEpicIcon(epic)} alt={SLOT_LABELS[epic.slot]} />
               <div>
                 <strong style={{ color: RARITY_META.epic.color }}>{epic.name}</strong>
                 <p>{plain(epic.passiveText)}</p>

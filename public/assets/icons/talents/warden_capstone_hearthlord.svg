@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#4d2b16"/>
+      <stop offset="100%" stop-color="#180f0a"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#ffe680"/>
+      <stop offset="100%" stop-color="#cc8624"/>
+    </linearGradient>
+    <linearGradient id="crownfire" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#ffe77a"/>
+      <stop offset="55%" stop-color="#ff8524"/>
+      <stop offset="100%" stop-color="#d43915"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="64" cy="64" r="56" fill="none" stroke="#f0c85a" stroke-width="2.8" opacity="0.85"/>
+  <circle cx="64" cy="54" r="28" fill="#ff942e" opacity="0.25"/>
+  <g stroke="#241710" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 64 22 C 77 35 84 49 81 65 C 79 74 72 80 64 80 C 55 80 48 73 47 63 C 46 50 55 34 64 22 Z" fill="url(#crownfire)"/>
+    <path d="M 27 52 L 44 68 L 64 56 L 84 68 L 101 52 L 94 94 L 34 94 Z" fill="url(#gold)"/>
+    <rect x="32" y="84" width="64" height="12" rx="4" fill="#d9972e"/>
+    <circle cx="64" cy="76" r="6" fill="#ff6a24"/>
+  </g>
+  <path d="M 61 42 C 59 48 59 54 62 58" fill="none" stroke="#fff6d6" stroke-width="4" stroke-linecap="round"/>
+</svg>

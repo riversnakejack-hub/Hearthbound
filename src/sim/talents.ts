@@ -1,3 +1,4 @@
+import type { StarterBuild } from '../data/starterBuilds';
 import { TALENT_MAP } from '../data/talents';
 import type { PersistentRpgState, TalentAllocations, TalentId } from './types';
 
@@ -93,6 +94,16 @@ export function allocateTalentPoint(
   };
 }
 
+/** Takes one point back out. The tree stays as it was when another talent leans on that point. */
+export function takeBackTalentPoint(talentId: TalentId, level: number, allocations: TalentAllocations): TalentAllocations {
+  const rank = allocations[talentId] ?? 0;
+  if (rank <= 0) return allocations;
+  const { [talentId]: _, ...rest } = allocations;
+  const next: TalentAllocations = rank > 1 ? { ...rest, [talentId]: rank - 1 } : rest;
+  const holds = (Object.entries(next) as Array<[TalentId, number]>).every(([id, r]) => r <= 0 || getTalentLockReason(id, level, next) === null);
+  return holds ? next : allocations;
+}
+
 /**
  * A saved tree that today's rules would not allow comes back empty, so every point it is owed can be spent again.
  * Trees that still fit are left exactly as they were.
@@ -105,4 +116,17 @@ export function refundTalentsIfOutdated(progress: TalentProgress, allocations: T
       return rank <= 0 || (def && rank <= def.maxRank && getTalentLockReason(id, progress.level, allocations) === null);
     });
   return fits ? allocations : {};
+}
+
+/**
+ * Spends every open point along a plan. What is learned already stays, and the plan goes on from there; points it has no
+ * use for are left for the player.
+ */
+export function followBuild(build: Pick<StarterBuild, 'wants'>, progress: TalentProgress, allocations: TalentAllocations): TalentAllocations {
+  let tree = allocations;
+  for (;;) {
+    const next = build.wants.find(([id, rank]) => (tree[id] ?? 0) < rank && canAllocateTalent(id, progress, tree));
+    if (!next) return tree;
+    tree = allocateTalentPoint(next[0], progress, tree);
+  }
 }

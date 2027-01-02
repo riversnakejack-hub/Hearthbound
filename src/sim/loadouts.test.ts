@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   applyBuildLoadout,
   deleteBuildLoadout,
+  isJunk,
   sanitizeBuildLoadouts,
   sanitizeLootFilterMode,
   saveBuildLoadout,
@@ -49,6 +50,15 @@ describe('Cozy Loot Filter & Build Loadouts (Phase 1C)', () => {
     expect(shouldAutoSalvageDrop(epicDrop, 'uncommon', STRONG_EQ, 'hearth_warden')).toBe(false);
     expect(sanitizeLootFilterMode('uncommon')).toBe('uncommon');
     expect(sanitizeLootFilterMode('bogus')).toBe('off');
+  });
+
+  it('never calls an upgrade junk, nor what fills an empty slot', () => {
+    const isIt = (item: GearItem, locked: string[] = []) => isJunk(item, STRONG_EQ, 'ember_pyromancer', locked);
+    expect(isIt(mkItem({ id: 'up', slot: 'weapon', stats: { power: 90 } }))).toBe(false);
+    expect(isIt(mkItem({ id: 'first', slot: 'boots', stats: { power: 1 } }))).toBe(false);
+    expect(isIt(mkItem({ id: 'rare', slot: 'weapon', rarity: 'rare', stats: { power: 1 } }))).toBe(false);
+    expect(isIt(mkItem({ id: 'old', slot: 'weapon', stats: { power: 1 } }))).toBe(true);
+    expect(isIt(mkItem({ id: 'old', slot: 'weapon', stats: { power: 1 } }), ['old'])).toBe(false);
   });
 
   it('saves, swaps, preserves item uniqueness, and deletes build loadouts cleanly', () => {

@@ -11,6 +11,7 @@ import type {
   WorldTier,
 } from './types';
 import { xpForLevel } from './combat';
+import { JOB_NOTES, type JobNote } from '../data/jobNotes';
 import { getJobCount, hasHardJobs } from './standing';
 
 export interface CampUpgradeDefinition {
@@ -248,6 +249,16 @@ export function advanceBounties(
     if (b.claimed || b.kind !== kind) return b;
     return { ...b, progress: Math.min(b.goal, b.progress + amount) };
   });
+}
+
+/** The jobs that were not finished before and are now. */
+export const getFinishedJobs = (before: readonly BountyEntry[], after: readonly BountyEntry[]): BountyEntry[] =>
+  after.filter((b) => b.progress >= b.goal && before.some((old) => old.id === b.id && old.progress < old.goal));
+
+/** Who pinned this job up. It goes by the job's number, so it reads the same after a reload and the next one of its kind differs. */
+export function getJobNote({ id, kind }: Pick<BountyEntry, 'id' | 'kind'>): JobNote {
+  const notes = JOB_NOTES[kind];
+  return notes[Number(id.replace(/\D/g, '') || 0) % notes.length];
 }
 
 /** Who is asking for a new job, and what for. */

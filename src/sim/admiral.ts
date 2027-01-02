@@ -87,7 +87,7 @@ export function shouldCallDeckhands(hp: number, maxHp: number, calls: number): b
 /** Asleep on top of the gate until someone tries it. */
 export function createAdmiral(): MobEntity {
   return makeAct2Mob(ADMIRAL_ID, 'admiral_pelican', 'miniboss', 'Admiral Billowbeak', 19, BELFRY_GATE_X, BELFRY_GATE_Y, 10500, 0.66, {
-    affix: 'Gate Ambush · Bombing Runs · The Big Gulp',
+    affix: 'Bombs from above · Swallows you whole',
     dormant: true,
   });
 }

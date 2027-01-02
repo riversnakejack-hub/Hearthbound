@@ -90,7 +90,7 @@ const ACT2_BOSS_STAGES: readonly BossRushStage[] = [
     kind: 'clockwork_mosskeeper',
     tier: 'miniboss',
     name: 'Clockwork Mosskeeper',
-    affix: 'Cogwheel Burst · Steam Surge',
+    affix: 'Throws cogs · Blows steam',
     nativeLevel: 14,
     baseHp: 7000,
     scale: 0.68,
@@ -102,7 +102,7 @@ const ACT2_BOSS_STAGES: readonly BossRushStage[] = [
     kind: 'mire_lantern_frog',
     tier: 'miniboss',
     name: 'Mire-Lantern Frog',
-    affix: 'Tongue Yank · Croak Shockwave · Belly Flop',
+    affix: 'Long tongue · Loud croak · Belly flop',
     nativeLevel: 16,
     baseHp: 11000,
     scale: 0.72,
@@ -113,7 +113,7 @@ const ACT2_BOSS_STAGES: readonly BossRushStage[] = [
     kind: 'archivist_veyra',
     tier: 'miniboss',
     name: 'Archivist Veyra',
-    affix: 'Mirror Illusions · Spilled Ink',
+    affix: 'Copies herself · The real lantern is dark',
     nativeLevel: 18,
     baseHp: 11500,
     scale: 0.68,
@@ -125,7 +125,7 @@ const ACT2_BOSS_STAGES: readonly BossRushStage[] = [
     kind: 'gilded_dredge_crab',
     tier: 'miniboss',
     name: 'Dredge-King Crab',
-    affix: 'Jeweled Shell · Tidal Scuttle (Bait a Pillar!)',
+    affix: 'Hard shell · Crash it into a pillar',
     nativeLevel: 19,
     baseHp: 10500,
     scale: 0.72,
@@ -136,7 +136,7 @@ const ACT2_BOSS_STAGES: readonly BossRushStage[] = [
     kind: 'bellkeeper_sentinel',
     tier: 'actboss',
     name: 'Bellkeeper Sentinel',
-    affix: '3-Phase · Toll Shockwaves · Chime Pylons',
+    affix: 'Rings his bell · Chimes shield him',
     nativeLevel: 20,
     baseHp: 12000,
     scale: 0.78,
@@ -145,10 +145,10 @@ const ACT2_BOSS_STAGES: readonly BossRushStage[] = [
 ];
 
 const ACT3_BOSS_STAGES: readonly BossRushStage[] = [
-  { id: 'captain_clackclaw', act: 3, kind: 'captain_clackclaw', tier: 'miniboss', name: 'Captain Clackclaw', affix: 'Anchor Drag (Bait a Pillar!) · Sea-Glass Shell', nativeLevel: 24, baseHp: 15500, scale: 0.72 },
-  { id: 'lighthouse_wisp', act: 3, kind: 'lighthouse_wisp', tier: 'miniboss', name: 'The Lighthouse Wisp', affix: 'Searchlight · Blinding Flash (Hide!)', nativeLevel: 26, baseHp: 17500, scale: 0.68 },
-  { id: 'tideglass_kraken', act: 3, kind: 'tideglass_kraken', tier: 'miniboss', name: 'Tide-Glass Kraken', affix: 'Whirlpool · Comes Up From Below', nativeLevel: 28, baseHp: 20000, scale: 0.76 },
-  { id: 'old_barnacle_king', act: 3, kind: 'old_barnacle_king', tier: 'actboss', name: 'Old Barnacle King', affix: '3-Phase · Storms · Buoys · The Great Lamp', nativeLevel: 30, baseHp: 30000, scale: 0.84, extras: { bossPhase: 1 } },
+  { id: 'captain_clackclaw', act: 3, kind: 'captain_clackclaw', tier: 'miniboss', name: 'Captain Clackclaw', affix: 'Drags an anchor · Crash him into a crystal', nativeLevel: 24, baseHp: 15500, scale: 0.72 },
+  { id: 'lighthouse_wisp', act: 3, kind: 'lighthouse_wisp', tier: 'miniboss', name: 'The Lighthouse Wisp', affix: 'Sweeping light · Hide behind a pillar', nativeLevel: 26, baseHp: 17500, scale: 0.68 },
+  { id: 'tideglass_kraken', act: 3, kind: 'tideglass_kraken', tier: 'miniboss', name: 'Tide-Glass Kraken', affix: 'Arms from below · Pulls you in', nativeLevel: 28, baseHp: 20000, scale: 0.76 },
+  { id: 'old_barnacle_king', act: 3, kind: 'old_barnacle_king', tier: 'actboss', name: 'Old Barnacle King', affix: 'Buoys shield him · Stand in the green', nativeLevel: 30, baseHp: 30000, scale: 0.84, extras: { bossPhase: 1 } },
 ];
 
 export const BOSS_RUSH_ROSTER: Record<BossRushMode, readonly BossRushStage[]> = {

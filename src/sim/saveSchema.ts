@@ -1,3 +1,5 @@
+import { cleanFellTo } from './fallLesson';
+import { cleanMapScrolls } from './mapScrolls';
 import { cleanPotRecipes } from './potRecipes';
 import { cleanSights } from './sights';
 import { cleanGiants } from './giants';
@@ -97,6 +99,7 @@ const RawSaveSchema = z
     giants: z.unknown().optional(),
     sights: z.unknown().optional(),
     potRecipes: z.unknown().optional(),
+    mapScrolls: z.unknown().optional(),
     pets: z.unknown().optional(),
     daily: z.unknown().optional(),
     nightfallMode: z.unknown().optional(),
@@ -269,6 +272,7 @@ export function parseRpgSaveWithZod(rawJson: unknown, defaults: PersistentRpgSta
     giants: cleanGiants(parsed.giants),
     sights: cleanSights(parsed.sights),
     potRecipes: cleanPotRecipes(parsed.potRecipes),
+    mapScrolls: cleanMapScrolls(parsed.mapScrolls),
     stall: cleanStall(parsed.stall, cleanGearOrNull),
     pets: cleanPets(parsed.pets),
     daily: cleanDaily(parsed.daily),
@@ -295,6 +299,7 @@ export function parseRpgSaveWithZod(rawJson: unknown, defaults: PersistentRpgSta
       lessons: cleanStrings(parsed.codex?.lessons),
       chaptersClaimed: cleanStrings(parsed.codex?.chaptersClaimed),
       bossBook: cleanBossBook(parsed.codex?.bossBook),
+      fellTo: cleanFellTo(parsed.codex?.fellTo),
     },
     totalKills: cleanNonNegInt(parsed.totalKills, defaults.totalKills, 0),
     bossKills: cleanNonNegInt(parsed.bossKills, defaults.bossKills, 0),

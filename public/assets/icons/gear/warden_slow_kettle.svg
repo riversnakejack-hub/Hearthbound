@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#223a57"/>
+      <stop offset="55%" stop-color="#16263a"/>
+      <stop offset="100%" stop-color="#0b131e"/>
+    </radialGradient>
+    <radialGradient id="warmth" cx="50%" cy="52%" r="48%">
+      <stop offset="0%" stop-color="#ffbb5c" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#ffbb5c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="64" cy="64" r="46" fill="url(#warmth)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Cozy rising kettle steam wisps -->
+    <path d="M 46 31 C 41 24 49 18 45 13" fill="none" stroke="#eef5fa" stroke-width="3.4" opacity="0.85"/>
+    <path d="M 64 26 C 69 20 61 14 66 10" fill="none" stroke="#fff7d6" stroke-width="3.6" opacity="0.92"/>
+    <path d="M 82 31 C 87 24 79 18 84 14" fill="none" stroke="#eef5fa" stroke-width="3.4" opacity="0.85"/>
+    <!-- Chunky cable-knit sweater body on stand (shoulders, short plump sleeves, torso) -->
+    <path d="M 45 36 L 26 44 C 20 47 17 55 19 65 L 25 80 L 38 76 L 38 99 C 38 103 42 106 47 106 L 81 106 C 86 106 90 103 90 99 L 90 76 L 103 80 L 109 65 C 111 55 108 47 102 44 L 83 36 Z" fill="#e09438"/>
+    <!-- Soft 2-tone shading on sleeves & right flank -->
+    <path d="M 81 40 L 101 46 C 106 49 108 56 106 64 L 101 77 L 90 74 L 88 103 L 76 103 L 78 52 Z" fill="#ba7122" stroke="none"/>
+    <path d="M 27 46 L 39 51 L 37 74 L 26 77 L 21 63 C 20 55 22 49 27 46 Z" fill="#c77d28" stroke="none"/>
+    <!-- Ribbed sleeve cuffs & waist hem -->
+    <path d="M 24 74 L 38 70 L 39 78 L 26 82 Z" fill="#c77b24"/>
+    <path d="M 104 74 L 90 70 L 89 78 L 102 82 Z" fill="#a86219"/>
+    <rect x="38" y="94" width="52" height="12" rx="4" fill="#c77b24"/>
+    <!-- Thick rolled turtleneck collar -->
+    <path d="M 45 33 C 45 27 83 27 83 33 L 85 45 C 85 50 43 50 43 45 Z" fill="#f0ab4a"/>
+    <path d="M 48 34 C 58 37 70 37 80 34" fill="none" stroke="#9e5a16" stroke-width="2.8"/>
+    <!-- Chunky cable-knit braids down the torso -->
+    <path d="M 64 52 C 57 57 57 63 64 68 C 71 73 71 79 64 84 C 57 88 57 92 64 94" fill="none" stroke="#f7c873" stroke-width="5.2"/>
+    <path d="M 64 52 C 71 57 71 63 64 68 C 57 73 57 79 64 84 C 71 88 71 92 64 94" fill="none" stroke="#8c4e12" stroke-width="2.6"/>
+    <!-- Side vertical knit ridges -->
+    <path d="M 49 54 L 49 90 M 79 54 L 79 90" fill="none" stroke="#9e5a16" stroke-width="2.8"/>
+    <!-- Hem ribbing ticks -->
+    <path d="M 48 96 L 48 104 M 58 96 L 58 104 M 70 96 L 70 104 M 80 96 L 80 104" stroke="#7d4310" stroke-width="2.4"/>
+  </g>
+  <!-- Bright warm highlight on collar & shoulder -->
+  <path d="M 49 32 C 57 30 66 30 73 32" fill="none" stroke="#fff7d6" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M 28 49 C 33 46 38 44 43 44" fill="none" stroke="#fff7d6" stroke-width="3.2" stroke-linecap="round" opacity="0.85"/>
+</svg>

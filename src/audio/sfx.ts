@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import type { HitLevel } from '../sim/combatFeel';
 import type { ItemRarity, SpellId, TeaId } from '../sim/types';
 import { loadAudioSettings, toGain, type AudioSettings } from './audioSettings';
 import { MusicPlayer } from './music';
@@ -207,10 +208,12 @@ class CozyAudioEngine {
     this.playNoise(freq * (0.85 + Math.random() * 0.3), sec, volume, { endFreq, q: 0.8 });
   }
 
-  /** A spell landing on somebody. Soft, for it happens all the time. */
-  public playHit(isCrit: boolean): void {
-    this.playNoise(isCrit ? 1300 : 800, isCrit ? 0.11 : 0.07, isCrit ? 0.11 : 0.065, { endFreq: 190, q: 0.6 });
-    if (isCrit) this.playTone(175, 0.1, 'triangle', 0.06, 82);
+  /** A spell landing on somebody: a tap, a hit, a whack or a thump. A critical also cracks. */
+  public playHit(isCrit: boolean, level: HitLevel): void {
+    const [freq, sec, volume] = [[1150, 0.045, 0.035], [820, 0.07, 0.065], [640, 0.11, 0.1], [480, 0.18, 0.15]][level];
+    this.playNoise(freq, sec, volume, { endFreq: 190 - level * 25, q: 0.6 });
+    if (level >= 2) this.playTone(level === 3 ? 120 : 165, level === 3 ? 0.2 : 0.1, 'triangle', level === 3 ? 0.13 : 0.065, level === 3 ? 46 : 80);
+    if (isCrit) this.playNoise(2300, 0.04, 0.04, { endFreq: 1300, q: 0.9 });
   }
 
   /** A puff, and something small is gone. Bigger foes go with a thump. */
@@ -642,9 +645,11 @@ class CozyAudioEngine {
     this.duckMusic(0.3);
   }
 
-  public playHeroHurt(): void {
-    this.playNoise(420, 0.13, 0.1, { endFreq: 150, q: 0.6 });
-    this.playTone(150, 0.14, 'triangle', 0.07, 92);
+  /** From a nibble to a blow that takes a good part of the health. */
+  public playHeroHurt(level: HitLevel): void {
+    const [freq, sec, volume] = [[620, 0.07, 0.05], [420, 0.13, 0.1], [340, 0.18, 0.14], [260, 0.3, 0.19]][level];
+    this.playNoise(freq, sec, volume, { endFreq: 150 - level * 20, q: 0.6 });
+    if (level > 0) this.playTone(160 - level * 20, 0.1 + level * 0.07, 'triangle', 0.045 + level * 0.035, 92 - level * 16);
   }
 
   public playLootDrop(rarity: ItemRarity): void {

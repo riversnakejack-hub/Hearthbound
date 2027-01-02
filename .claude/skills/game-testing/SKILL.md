@@ -9,7 +9,7 @@ Grow the one tool in `tools/playtest/` before writing a new one. Write down here
 
 ## Never
 - Never open port 5173 or touch the player's saves ("Main Expedition", "aurelius"). The tool uses a browser of its own.
-- Never edit the project while the player is playing: every source edit reloads their game. Work in a copy, sync finished work once.
+- Never edit the project while the player is playing: every source edit reloads their game. Work in a copy (`python tools/workcopy.py make <folder>`), sync finished work once.
 - Never commit or push without their word.
 
 ## The tool
@@ -28,6 +28,7 @@ node tools/playtest/play.mjs boss=king hero=all tier=heroic skill=good runs=3
 | `shots=8` | pictures on the way, folder printed at the end |
 | `live=1` | prints every fight as it ends, so a long table can be read while it runs |
 | `boss=floors`, `boss=giants` | the elites of the second floors, and the six roaming giants |
+| `scroll=full_house+thin_glass` | the boss's whole dungeon as a map scroll, from the door, small foes and all |
 | `wear=song:<id>,set:<id>,pair:<id>,rare:<id>` | the same fights in different outfits, side by side, with `none` to compare |
 | `heals=1` | where a hero's healing came from |
 | `level`, `gear=none`, `max` | another level, no gear, longest fight in game seconds |
@@ -35,6 +36,18 @@ node tools/playtest/play.mjs boss=king hero=all tier=heroic skill=good runs=3
 The hero has the level and the gear of a first playthrough, and every talent point and spell form used. Where those numbers come from:
 `node tools/playtest/journey.mjs tier=cozy` plays the whole story on paper and prints level, power, health and guessed fight time at every boss.
 Run it after touching XP, drops or a boss's health, and bring `src/dev/startingPoints.ts` in line.
+
+## The other tools
+| Tool | For |
+|---|---|
+| `stories.mjs [act=2]` | every story from start to reward, in two minutes |
+| `windows.mjs sizes=1366x768 preset=act2-entry only=Forge,Rowan` | pictures of every window, and what is covered, cut off or too small |
+| `loot.mjs` | thousands of drops: what is worth wearing, and Dust earned against everything there is to buy |
+| `journey.mjs` | the whole story on paper: level, power, health at every boss |
+| `speed.mjs prof` | what costs time in a frame |
+| `lab.mjs` | not a tool but a start for your own small checks: any hero, any save, with the inside of the game in `window.__…`. Read its head |
+
+After touching quests: `node tools/playtest/stories.mjs port=5287 [act=2]` plays every story from start to reward (it jumps and hits with one blow, so it judges nothing but whether they can be finished).
 
 ## Starting points for play by hand
 `http://localhost:5287/?preset=act1-boss-adventurer` (any dev server), then press Continue.
@@ -71,6 +84,8 @@ Read "what hurt": most health should go to moves that were seen and not dodged, 
 - A bot that loses may be a bad player. Check whether it ran, hopped and used its points before changing the game.
 - Talents live in the save twice (`talents` and `talentsByClass`); a made-up save needs both, or the hero comes without any.
 - Do not edit source while browser tests run on the same dev server: the page reloads under them.
+- Launch test browsers with `channel: 'chromium'`. The plain headless one has no graphics card and runs five times slower.
+- Copying work into the project reloads every open game there, Antigravity's too: a run of its first hour was lost to that. Ask whether somebody is playing first.
 - Two browser pages at once is the most, and not together with the full tests or a build.
 - The full gate is in `AGENTS.md` section 4. Rewards that do nothing yet are marked `soon`; codex tips must stay true.
 - **Let bots fight in a frozen copy.** Editing source while a table runs reloads its page and spoils the numbers. Copy `src`, `public` and `player.js` to a second folder first.

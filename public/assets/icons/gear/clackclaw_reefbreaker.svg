@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#3f2354"/>
+      <stop offset="55%" stop-color="#2c1a3a"/>
+      <stop offset="100%" stop-color="#140b1c"/>
+    </radialGradient>
+    <radialGradient id="foamglow" cx="65%" cy="48%" r="44%">
+      <stop offset="0%" stop-color="#5cf5ea" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#1d9ea8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="74" cy="56" r="46" fill="url(#foamglow)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Wide curved steel pirate cutlass blade -->
+    <path d="M 43 72 C 62 56 80 39 94 21 C 107 24 107 40 96 55 C 84 71 71 79 56 86 Z" fill="#d4e0e8"/>
+    <!-- Brighter steel cutting belly edge -->
+    <path d="M 55 82 C 70 75 83 66 93 52 C 101 41 102 31 96 24 C 105 29 104 42 94 55 C 83 69 70 78 56 85 Z" fill="#f0f7fc" stroke="none"/>
+    <!-- Bright coral-red jagged reef ridges along the blade spine -->
+    <path d="M 42 70 L 49 54 L 58 58 L 62 41 L 72 45 L 77 29 L 87 33 L 94 21 C 85 37 68 55 50 75 Z" fill="#f54d42"/>
+    <path d="M 48 68 L 57 59 L 68 47 L 80 36" fill="none" stroke="#ff968a" stroke-width="3"/>
+    <!-- Pirate grip & brass basket knuckle-guard -->
+    <polygon points="36,79 44,87 30,102 22,94" fill="#6b3e24"/>
+    <circle cx="24" cy="100" r="6.5" fill="#e8ab2e"/>
+    <path d="M 33 65 L 60 92 C 53 103 39 109 28 103 C 39 100 47 93 50 86 L 39 75 Z" fill="#e8ab2e"/>
+  </g>
+  <!-- Turquoise seafoam sparks along the curved cutting edge -->
+  <path d="M 96 63 L 99 69 L 105 72 L 99 75 L 96 81 L 93 75 L 87 72 L 93 69 Z" fill="#5cf7ea"/>
+  <path d="M 79 80 L 81 85 L 86 87 L 81 89 L 79 94 L 77 89 L 72 87 L 77 85 Z" fill="#ffffff"/>
+  <path d="M 65 73 C 77 66 87 56 95 43" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/>
+</svg>

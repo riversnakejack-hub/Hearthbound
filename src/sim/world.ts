@@ -267,7 +267,7 @@ export function createAct1WorldMobs(): MobEntity[] {
     // Campfire Sanctuary Training Dummy (never dies, excluded from run clear count)
     mobBase('campfire-target-dummy', 'target_dummy', 'normal', 'Campfire Training Dummy', 1, DUMMY_POS.x, DUMMY_POS.y, 999999, 0.5, {
       isDummy: true,
-      affix: 'DPS Test Dummy · Never Dies',
+      affix: 'Hit it all you like',
     }),
     // === ZONE 1A: LANTERN OUTSKIRTS (Lv 1–3) — 3 Cozy Packs ===
     // Pack 1 (Entrance Slimes)
@@ -293,7 +293,7 @@ export function createAct1WorldMobs(): MobEntity[] {
 
     // Secret Northern Moonlit Pocket Mini-Boss: ★ Hollow Lantern Stalker
     mobBase('hollow-lantern-stalker', 'hollow_stalker', 'miniboss', 'Hollow Lantern Stalker', 6, 1620, 295, 2000, 0.56, {
-      affix: 'Triple Volley · Secret Boss',
+      affix: 'Secret boss · Three shots at once',
       specialCooldown: 3.8,
     }),
 

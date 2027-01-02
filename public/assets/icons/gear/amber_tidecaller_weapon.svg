@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#472a1c"/>
+      <stop offset="55%" stop-color="#311c13"/>
+      <stop offset="100%" stop-color="#170d09"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="62%" cy="38%" r="42%">
+      <stop offset="0%" stop-color="#ffbe55" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#472a1c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="80" cy="48" r="42" fill="url(#glow)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Slender bronze diagonal caster rod -->
+    <path d="M 24 98 L 70 52 L 77 59 L 31 105 Z" fill="#9c6533"/>
+    <!-- Turquoise glass grip & collar bands -->
+    <path d="M 32 90 L 44 78 L 51 85 L 39 97 Z" fill="#52d1c4"/>
+    <path d="M 62 60 L 70 52 L 77 59 L 69 67 Z" fill="#52d1c4"/>
+    <!-- Bronze cradling prongs around prism -->
+    <path d="M 64 46 C 68 38 78 32 88 28 L 72 52 Z" fill="#9c6533" stroke-width="3.6"/>
+    <path d="M 82 64 C 90 60 96 50 100 40 L 76 56 Z" fill="#9c6533" stroke-width="3.6"/>
+    <!-- Large glowing faceted sun-amber diamond prism crown -->
+    <polygon points="99,20 106,44 82,56 72,46 84,22" fill="#f29b38"/>
+    <polygon points="99,20 106,44 82,56 89,37" fill="#c96e1c" stroke="none"/>
+    <polygon points="99,20 84,22 72,46 89,37" fill="#ffbe55" stroke="none"/>
+    <polygon points="99,20 106,44 82,56 72,46 84,22" fill="none"/>
+    <!-- Facet cut lines -->
+    <polyline points="84,22 89,37 106,44" fill="none" stroke="#241710" stroke-width="2.6" stroke-opacity="0.5"/>
+    <line x1="72" y1="46" x2="89" y2="37" stroke="#241710" stroke-width="2.6" stroke-opacity="0.5"/>
+    <!-- Floating turquoise sea-glass bead near tip -->
+    <circle cx="56" cy="40" r="5" fill="#52d1c4" stroke-width="3"/>
+  </g>
+  <!-- Bright prism highlight -->
+  <polygon points="94,25 86,27 81,37 88,34" fill="#fff7d6"/>
+</svg>

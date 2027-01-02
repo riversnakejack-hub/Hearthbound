@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#433119"/>
+      <stop offset="100%" stop-color="#17120c"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#241710" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Haft -->
+    <path d="M 27 101 L 79 49 L 87 57 L 35 109 Z" fill="#9c6b3b"/>
+    <path d="M 31 105 L 83 53 L 87 57 L 35 109 Z" fill="#704824" stroke="none"/>
+    <path d="M 27 101 L 79 49 L 87 57 L 35 109 Z" fill="none"/>
+    <!-- Pommel cap -->
+    <circle cx="29" cy="105" r="7" fill="#d49b4b"/>
+    <!-- Warhammer bark-covered head (angled 45 deg) -->
+    <g transform="rotate(45 78 48)">
+      <!-- Main chunky bark head -->
+      <rect x="46" y="28" width="64" height="38" rx="9" fill="#8b5a2b"/>
+      <!-- Lower shadow half of head -->
+      <path d="M 48 48 L 108 48 L 108 58 C 108 62 104 64 100 64 L 56 64 C 52 64 48 62 48 58 Z" fill="#5e3a1a" stroke="none"/>
+      <!-- Iron end caps -->
+      <rect x="44" y="26" width="12" height="42" rx="4" fill="#c7bba8"/>
+      <rect x="100" y="26" width="12" height="42" rx="4" fill="#9c907f"/>
+      <!-- Outer head outline re-stroke -->
+      <rect x="46" y="28" width="64" height="38" rx="9" fill="none"/>
+      <!-- Bold bark grooves -->
+      <path d="M 64 31 L 67 45 L 63 62" fill="none" stroke-width="3.5"/>
+      <path d="M 80 31 L 77 48 L 82 62" fill="none" stroke-width="3.5"/>
+      <path d="M 92 33 L 90 50" fill="none" stroke-width="3.5"/>
+      <!-- Central golden iron band -->
+      <rect x="72" y="26" width="12" height="42" rx="2" fill="#e0a952"/>
+      <!-- Crisp bright highlight -->
+      <path d="M 52 33 L 96 33" stroke="#fff6d6" stroke-width="4" fill="none"/>
+    </g>
+  </g>
+</svg>

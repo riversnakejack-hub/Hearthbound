@@ -336,7 +336,7 @@ export const TALENTS: readonly TalentDefinition[] = [
     maxRank: 1,
     requires: 'pyro_ash_scavenger',
     icon: ART_MANIFEST.icons.soothe_flame,
-    summary: () => 'Soothe Flame heals +38% more health when purifying Venom.',
+    summary: () => 'Soothe Flame heals +38% more health.',
   },
   {
     id: 'pyro_capstone_solar_bell',
@@ -570,7 +570,7 @@ export const TALENTS: readonly TalentDefinition[] = [
     maxRank: 1,
     requires: 'knight_relic_hunter',
     icon: ART_MANIFEST.icons.hearth_rally,
-    summary: () => 'Permanently reduces non-enrage damage taken by 18% and boosts Hearth Rally healing by +35%.',
+    summary: () => 'You take 18% less damage, and Hearth Rally heals +35% more. Marcus’s Enrage Rattle still hits in full.',
   },
   {
     id: 'knight_capstone_aegis_titan',
@@ -699,7 +699,7 @@ export const TALENTS: readonly TalentDefinition[] = [
     maxRank: 1,
     requires: 'knight_guarded_stance',
     icon: ART_MANIFEST.icons.hearth_rally,
-    summary: () => 'When Hearth Rally’s guard ends it bursts for 60% of your Power, plus 1.2x the damage you took while it was up.',
+    summary: () => 'When Hearth Rally’s guard ends it bursts for 60% of your Power, plus 1.2x the damage you took while it was up (at most 250% of your Power).',
   },
   // === MASTERIES (level 21 and up) ===
   {
@@ -810,13 +810,13 @@ export const TALENT_MAP: Record<TalentId, TalentDefinition> = Object.fromEntries
 export const BRANCHES_BY_CLASS: Record<ClassId, readonly { branch: TalentBranch; title: string; subtitle: string; accent: string }[]> = {
   hearth_warden: [
     { branch: 'ember', title: 'Ember', subtitle: 'Power & Crit', accent: '#f5a142' },
-    { branch: 'briar', title: 'Briar', subtitle: 'AoE & Haste', accent: '#5be083' },
-    { branch: 'lantern', title: 'Lantern', subtitle: 'Sustain & MF', accent: '#f7d56b' },
+    { branch: 'briar', title: 'Briar', subtitle: 'Wide hits & Haste', accent: '#5be083' },
+    { branch: 'lantern', title: 'Lantern', subtitle: 'Healing & Loot', accent: '#f7d56b' },
   ],
   ember_pyromancer: [
     { branch: 'wildfire', title: 'Wildfire', subtitle: 'Fire Power & Crit', accent: '#ff7d45' },
-    { branch: 'mortar', title: 'Mortar', subtitle: 'Haste & Patches', accent: '#ffbf47' },
-    { branch: 'hearth', title: 'Hearth', subtitle: 'Kiting & MF', accent: '#f7d56b' },
+    { branch: 'mortar', title: 'Mortar', subtitle: 'Haste & Burning ground', accent: '#ffbf47' },
+    { branch: 'hearth', title: 'Hearth', subtitle: 'Safety & Loot', accent: '#f7d56b' },
   ],
   ironbark_knight: [
     { branch: 'oakblade', title: 'Oakblade', subtitle: 'Hammer & Crit', accent: '#e0a952' },

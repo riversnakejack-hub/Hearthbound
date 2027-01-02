@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#223a57"/>
+      <stop offset="55%" stop-color="#16263a"/>
+      <stop offset="100%" stop-color="#0b131e"/>
+    </radialGradient>
+    <radialGradient id="soft" cx="50%" cy="52%" r="46%">
+      <stop offset="0%" stop-color="#fff0cf" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#fff0cf" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="64" cy="64" r="44" fill="url(#soft)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Back folded layer of handkerchief -->
+    <path d="M 26 60 L 66 24 C 72 28 79 26 84 31 L 106 58 L 62 104 L 22 68 Z" fill="#dfd2b8"/>
+    <!-- Front neatly folded handkerchief with waving top-right corner -->
+    <path d="M 24 66 C 35 53 49 41 64 31 C 74 26 87 22 99 24 C 102 33 95 45 99 58 L 62 102 C 47 93 34 81 24 66 Z" fill="#f7eed9"/>
+    <!-- Soft fold crease shadow -->
+    <path d="M 64 33 L 52 72 L 62 99 L 96 58 C 82 54 71 45 64 33 Z" fill="#e5d7bb" stroke="none"/>
+    <!-- Delicate blue embroidered inner stitch line -->
+    <path d="M 35 66 L 62 41 M 46 78 L 76 49" fill="none" stroke="#5a88b8" stroke-width="2.6" stroke-dasharray="4 5"/>
+    <!-- Playful little wave arcs next to lifted corner -->
+    <path d="M 105 25 C 110 28 110 34 106 38" fill="none" stroke="#fff7d6" stroke-width="3" opacity="0.85"/>
+    <!-- Warm crimson ribbon wrapping diagonally across the folded cloth -->
+    <path d="M 41 49 C 52 57 65 69 77 81 L 70 90 C 58 78 46 66 34 57 Z" fill="#c93b3b"/>
+    <path d="M 59 64 C 66 70 72 76 77 81 L 70 90 C 65 85 59 79 53 73 Z" fill="#9c2626" stroke="none"/>
+    <!-- Ribbon bow loops & tails -->
+    <path d="M 58 63 C 46 53 48 40 59 44 C 65 47 64 56 61 62 Z" fill="#e04848"/>
+    <path d="M 62 66 C 74 58 86 64 80 74 C 76 80 68 74 62 69 Z" fill="#e04848"/>
+    <path d="M 57 69 L 44 87 L 53 89 L 61 73 Z" fill="#c93b3b"/>
+    <path d="M 63 72 L 66 95 L 74 91 L 67 71 Z" fill="#b32d2d"/>
+    <circle cx="61" cy="66" r="6" fill="#e04848"/>
+  </g>
+  <!-- Crisp linen & ribbon highlights -->
+  <path d="M 73 32 C 81 28 89 27 94 28" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/>
+  <circle cx="59" cy="64" r="2.4" fill="#fff7d6"/>
+</svg>

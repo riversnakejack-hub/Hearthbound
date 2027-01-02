@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#223a57"/>
+      <stop offset="55%" stop-color="#16263a"/>
+      <stop offset="100%" stop-color="#0b131e"/>
+    </radialGradient>
+    <radialGradient id="tideGlow" cx="62%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#4de0cf" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#4de0cf" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="72" cy="60" r="46" fill="url(#tideGlow)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Chunky weathered driftwood handle angled bottom-left -->
+    <path d="M 21 96 L 46 71 L 57 82 L 32 107 C 27 110 18 101 21 96 Z" fill="#a88864"/>
+    <path d="M 26 101 L 51 76 L 56 81 L 31 106 Z" fill="#7d6245" stroke="none"/>
+    <!-- Sailor twine wrap around driftwood bolster -->
+    <path d="M 38 79 L 49 90 M 43 74 L 54 85" stroke="#e6d3ad" stroke-width="3.4"/>
+    <!-- Heavy broad rectangular sea-weathered cleaver blade -->
+    <path d="M 41 59 L 76 24 C 79 21 85 21 89 25 L 107 43 C 110 46 110 51 107 55 L 70 92 C 65 96 59 95 55 90 L 42 75 C 37 69 37 63 41 59 Z" fill="#7a8c99"/>
+    <!-- Sea-weathered darker slate spine face -->
+    <path d="M 42 60 L 77 25 C 80 23 84 23 87 26 L 94 33 L 52 75 L 42 65 Z" fill="#596975" stroke="none"/>
+    <!-- Wavy turquoise-tide gleaming cutting edge along bottom-right blade -->
+    <path d="M 55 88 C 63 85 68 78 75 73 C 82 68 88 61 95 55 C 100 50 103 44 106 42 L 107 44 C 110 47 110 51 107 55 L 70 92 C 65 96 59 95 55 90 Z" fill="#3cd6c4" stroke="none"/>
+    <path d="M 60 91 C 68 87 74 80 81 74 C 88 68 95 62 103 52 L 107 55 L 70 92 C 66 95 62 94 60 91 Z" fill="#9bf7eb" stroke="none"/>
+    <!-- Crisp wave line separating weathered steel and tide edge -->
+    <path d="M 56 85 C 64 82 69 75 76 70 C 83 65 89 58 96 52 C 100 48 102 45 104 42" fill="none" stroke="#1e5e59" stroke-width="2.6"/>
+    <!-- Re-stroke broad cleaver silhouette cleanly -->
+    <path d="M 41 59 L 76 24 C 79 21 85 21 89 25 L 107 43 C 110 46 110 51 107 55 L 70 92 C 65 96 59 95 55 90 L 42 75 C 37 69 37 63 41 59 Z" fill="none"/>
+    <!-- Classic butcher/deck cleaver hanging hole near upper spine -->
+    <circle cx="80" cy="37" r="5.5" fill="#16263a" stroke-width="3.6"/>
+    <!-- Brass handle rivet -->
+    <circle cx="31" cy="96" r="2.8" fill="#e6b84c" stroke-width="2.4"/>
+  </g>
+  <!-- Bright seafoam tide-edge highlight & water droplets -->
+  <path d="M 67 89 L 98 58" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>
+  <circle cx="105" cy="65" r="2.8" fill="#9bf7eb"/>
+  <circle cx="88" cy="86" r="2.4" fill="#fff7d6"/>
+</svg>

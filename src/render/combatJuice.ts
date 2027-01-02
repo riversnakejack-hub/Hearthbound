@@ -1,4 +1,5 @@
 import { Container, Graphics } from 'pixi.js';
+import type { HitLevel } from '../sim/combatFeel';
 import type { MobKind } from '../sim/types';
 
 interface DeathParticle {
@@ -116,9 +117,14 @@ export class CombatJuiceLayer {
   }
 }
 
+/** How far a hit squashes its foe, by weight. */
+const SQUASH: Record<HitLevel, number> = { 0: 0.05, 1: 0.12, 2: 0.2, 3: 0.32 };
+/** How long a foe stays squashed, by weight. */
+export const HIT_FLASH_SEC: Record<HitLevel, number> = { 0: 0.1, 1: 0.15, 2: 0.18, 3: 0.24 };
+
 /** Computes crisp squash-and-stretch recoil scale from a mob's hitFlash timer (0..0.24). */
-export function computeHitRecoilScale(hitFlash: number): { sx: number; sy: number } {
+export function computeHitRecoilScale(hitFlash: number, level: HitLevel = 1): { sx: number; sy: number } {
   if (hitFlash <= 0.005) return { sx: 1, sy: 1 };
   const t = Math.min(1, hitFlash / 0.16);
-  return { sx: 1 + t * 0.16, sy: 1 - t * 0.13 };
+  return { sx: 1 + t * SQUASH[level], sy: 1 - t * SQUASH[level] * 0.8 };
 }

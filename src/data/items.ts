@@ -1,4 +1,4 @@
-import type { ChasePassiveId, ClassId, GearItem, GearSlot, ItemRarity, StatBlock } from '../sim/types';
+import type { ChasePassiveId, ClassId, EquipmentMap, GearItem, GearSlot, ItemRarity, StatBlock } from '../sim/types';
 import { ART_MANIFEST } from './art-manifest';
 
 export const SLOT_ICONS: Record<GearSlot, string> = {
@@ -90,7 +90,7 @@ export const ACT1_CHASE_EPICS: readonly ChaseEpicTemplate[] = [
     minLevel: 7,
     stats: { power: 15, critChance: 0.1, magicFind: 0.15 },
     passiveId: 'rattle_shockwave',
-    passiveText: 'Unique: Critical hits unleash a rattling shockwave for 35% bonus AoE damage.',
+    passiveText: 'Unique: Critical hits unleash a rattling shockwave for 35% extra damage to everyone close by.',
     sourceLabel: 'Act 1 Boss Chase Epic · Marcus De Rattlesnake',
   },
   {
@@ -110,7 +110,7 @@ export const ACT1_CHASE_EPICS: readonly ChaseEpicTemplate[] = [
     minLevel: 6,
     stats: { power: 13, moveSpeed: 0.1, critChance: 0.07 },
     passiveId: 'eclipse_decoy',
-    passiveText: 'Unique: Space Dodge-Hop leaves an exploding ember decoy for heavy AoE damage.',
+    passiveText: 'Unique: Space Dodge-Hop leaves an exploding ember decoy that hits hard all around.',
     sourceLabel: 'Secret Mini-Boss Chase Epic · Hollow Lantern Stalker',
   },
   {
@@ -130,7 +130,7 @@ export const ACT1_CHASE_EPICS: readonly ChaseEpicTemplate[] = [
     minLevel: 6,
     stats: { power: 12, moveSpeed: 0.1, haste: 0.07 },
     passiveId: 'badger_erupt',
-    passiveText: 'Unique: Space Dodge-Hop erupts in a dirt shockwave for AoE damage and extends hop.',
+    passiveText: 'Unique: Space Dodge-Hop erupts in a dirt shockwave that hits all around, and extends hop.',
     sourceLabel: 'Act 1 Chase Epic · Honey Badger',
   },
   {
@@ -317,12 +317,18 @@ export const ALL_CHASE_EPICS: readonly ChaseEpicTemplate[] = [
   ...ACT3_CHASE_EPICS,
 ];
 
-const STARTER_NAMES: Record<ClassId, string> = { hearth_warden: 'Apprentice Hearthblade', ember_pyromancer: 'Apprentice Ember Staff', ironbark_knight: 'Apprentice Briar Mace' };
+type StarterSlot = 'weapon' | 'chest' | 'boots';
+const STARTER_NAMES: Record<ClassId, Record<StarterSlot, string>> = {
+  hearth_warden: { weapon: 'Novice Hearthblade', chest: 'Novice Tunic', boots: 'Novice Boots' },
+  ember_pyromancer: { weapon: 'Novice Ember Staff', chest: 'Novice Robe', boots: 'Novice Slippers' },
+  ironbark_knight: { weapon: 'Novice Briar Mace', chest: 'Novice Jerkin', boots: 'Novice Stompers' },
+};
+const STARTER_IDS: Record<StarterSlot, string> = { weapon: 'starter-hearth-blade', chest: 'starter-chest', boots: 'starter-boots' };
 
 export function createStarterWeapon(classId: ClassId = 'hearth_warden'): GearItem {
   return {
-    id: 'starter-hearth-blade',
-    name: STARTER_NAMES[classId],
+    id: STARTER_IDS.weapon,
+    name: STARTER_NAMES[classId].weapon,
     slot: 'weapon',
     rarity: 'common',
     itemLevel: 1,
@@ -330,6 +336,30 @@ export function createStarterWeapon(classId: ClassId = 'hearth_warden'): GearIte
     stats: { power: 4, vitality: 2 },
     sourceLabel: 'Starter Camp Gear',
   };
+}
+
+/**
+ * What a new hero wears. Helm and trinket stay empty: filling a bare slot is the best part of the first finds. The rest is weaker
+ * than what drops, so the first real find for it is a step up.
+ */
+export function createStarterGear(classId: ClassId = 'hearth_warden'): EquipmentMap {
+  const plain = (slot: 'chest' | 'boots', vitality: number): GearItem => ({
+    id: STARTER_IDS[slot],
+    name: STARTER_NAMES[classId][slot],
+    slot,
+    rarity: 'common',
+    itemLevel: 1,
+    icon: SLOT_ICONS[slot],
+    stats: { vitality },
+    sourceLabel: 'Starter Camp Gear',
+  });
+  return { weapon: createStarterWeapon(classId), helm: null, chest: plain('chest', 1), boots: plain('boots', 1), trinket: null };
+}
+
+/** Starter gear goes by the class that wears it: a mage has no use for a novice's blade. Everything else stays as it is. */
+export function fitStarterGear(equipped: EquipmentMap, classId: ClassId): EquipmentMap {
+  const fit = (item: GearItem | null, slot: StarterSlot): GearItem | null => (item?.id === STARTER_IDS[slot] ? { ...item, name: STARTER_NAMES[classId][slot] } : item);
+  return { ...equipped, weapon: fit(equipped.weapon, 'weapon'), chest: fit(equipped.chest, 'chest'), boots: fit(equipped.boots, 'boots') };
 }
 
 /** What an epic does, looked up by its passive so items found long ago read right too. */

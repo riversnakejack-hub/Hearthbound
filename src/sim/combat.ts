@@ -29,6 +29,9 @@ export function applyHasteToCooldown(baseSec: number, haste: number): number {
   return Number(Math.max(0.35, baseSec / (1 + clamped)).toFixed(2));
 }
 
+/** How much of a hero's Power goes into every hit and heal. */
+export const POWER_SHARE = 0.65;
+
 export function rollSpellEffect(
   spell: SpellDefinition,
   rank: SpellRank,
@@ -39,7 +42,7 @@ export function rollSpellEffect(
 ): SpellRollResult {
   const spec = getSpellRankSpec(spell, rank);
   const spread = spec.maxValue - spec.minValue;
-  const baseRoll = (spec.minValue + rng() * spread + spellPower * 0.65) * bonusMultiplier;
+  const baseRoll = (spec.minValue + rng() * spread + spellPower * POWER_SHARE) * bonusMultiplier;
   const isCrit = rng() < critChance;
   const finalAmount = Math.max(1, Math.round(isCrit ? baseRoll * CRIT_MULTIPLIER : baseRoll));
   return {

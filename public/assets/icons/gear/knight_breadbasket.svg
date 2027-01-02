@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#223a57"/>
+      <stop offset="55%" stop-color="#16263a"/>
+      <stop offset="100%" stop-color="#0b131e"/>
+    </radialGradient>
+    <radialGradient id="crustGlow" cx="50%" cy="54%" r="48%">
+      <stop offset="0%" stop-color="#f2bd5c" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#f2bd5c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="64" cy="64" r="46" fill="url(#crustGlow)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Sturdy knight breastplate torso woven from golden wicker basketry -->
+    <path d="M 44 31 L 26 39 L 22 57 L 35 61 L 37 92 L 64 105 L 91 92 L 93 61 L 106 57 L 102 39 L 84 31 C 77 41 51 41 44 31 Z" fill="#dfa750"/>
+    <!-- Right-side basket shading -->
+    <path d="M 78 36 L 100 41 L 103 56 L 92 60 L 90 91 L 64 103 L 64 42 Z" fill="#b88130" stroke="none"/>
+    <!-- Braided wicker basketry weave lines across cuirass -->
+    <path d="M 38 56 L 90 56 M 38 69 L 90 69 M 39 82 L 89 82" stroke="#855618" stroke-width="2.8"/>
+    <path d="M 48 42 L 48 94 M 64 44 L 64 102 M 80 42 L 80 94" stroke="#855618" stroke-width="2.8"/>
+    <!-- Re-stroke cuirass body outline cleanly -->
+    <path d="M 44 31 L 26 39 L 22 57 L 35 61 L 37 92 L 64 105 L 91 92 L 93 61 L 106 57 L 102 39 L 84 31 C 77 41 51 41 44 31 Z" fill="none"/>
+    <!-- Riveted steel shoulder pauldrons & chest straps -->
+    <path d="M 44 29 L 23 38 C 19 45 19 54 22 60 L 38 56 L 44 38 Z" fill="#92a1ad"/>
+    <path d="M 84 29 L 105 38 C 109 45 109 54 106 60 L 90 56 L 84 38 Z" fill="#6f7f8c"/>
+    <path d="M 43 32 C 52 44 76 44 85 32" fill="none" stroke="#b0bfc9" stroke-width="5"/>
+    <path d="M 43 32 C 52 44 76 44 85 32" fill="none" stroke="#241710" stroke-width="2.6"/>
+    <!-- Braided golden wicker waist belt rim -->
+    <path d="M 36 88 L 64 98 L 92 88 L 91 95 L 64 106 L 37 95 Z" fill="#f0c167"/>
+    <!-- Warm crusty hearth-bread loaf crest embossed on center of breastplate! -->
+    <path d="M 46 72 C 46 57 55 52 64 52 C 73 52 82 57 82 72 C 82 78 76 80 64 80 C 52 80 46 78 46 72 Z" fill="#c9792b"/>
+    <path d="M 49 71 C 49 60 56 56 64 56 C 72 56 79 60 79 71 Z" fill="#e69a42" stroke="none"/>
+    <!-- Baker's diagonal crust slashes on the loaf crest -->
+    <path d="M 54 61 L 59 69 M 63 59 L 68 69 M 72 61 L 75 68" stroke="#783d10" stroke-width="2.8"/>
+    <!-- Steel rivets on pauldrons -->
+    <circle cx="31" cy="46" r="2.2" fill="#241710" stroke="none"/>
+    <circle cx="97" cy="46" r="2.2" fill="#241710" stroke="none"/>
+  </g>
+  <!-- Crisp highlights on steel shoulder & golden loaf -->
+  <path d="M 27 42 L 38 37" stroke="#fff7d6" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M 55 58 C 60 56 66 56 71 58" fill="none" stroke="#fff7d6" stroke-width="3" stroke-linecap="round"/>
+</svg>

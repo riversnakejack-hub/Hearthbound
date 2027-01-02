@@ -279,7 +279,7 @@ export const GARDEN_SEEDS: readonly SeedDef[] = [
     yieldCount: 2,
     color: 0xd98648,
     accent: 0xf7cfa0,
-    hint: 'Hearty · Used for +15% Max HP & -8% Dmg Taken Pie',
+    hint: 'Hearty · Used for +15% Max HP & -8% Damage Taken Pie',
   },
   {
     id: 'star_berry',
@@ -339,7 +339,7 @@ export const GARDEN_SEEDS: readonly SeedDef[] = [
     yieldCount: 1,
     color: 0xf4c44e,
     accent: 0xfff6c7,
-    hint: 'Act 3 rare bloom · Used for Lighthouse Elixir (+25% XP, +14% Haste & +35% MF)',
+    hint: 'Act 3 rare bloom · Used for Lighthouse Elixir (+25% XP, +14% Haste & +35% Magic Find)',
   },
   // Not for sale: see `garden.ts` for where they come from. Slow on purpose, for the time away from the game
   { id: 'amber_corn', name: 'Amber Corn Kernels', cropName: 'Amber Corn', icon: '🌽', dustCost: 0, growSec: 1200, yieldCount: 3, color: 0xf2b53c, accent: 0xffe9a0, hint: 'Foes and bosses of the Pinewood carry some' },
@@ -384,7 +384,7 @@ export const GARDEN_RECIPES: readonly GardenRecipeDef[] = [
     name: 'Ironroot Shepherd’s Pie',
     icon: '🥘',
     durationSec: 900,
-    effectText: '+15% Max HP & -8% Dmg Taken (15m)',
+    effectText: '+15% Max HP & -8% Damage Taken (15m)',
     recipe: { iron_root: 2 },
     line: 'Sticks to the ribs like oak bark.',
   },
@@ -402,7 +402,7 @@ export const GARDEN_RECIPES: readonly GardenRecipeDef[] = [
     name: 'Grand Hearthbound Feast',
     icon: '🍽️',
     durationSec: 1200,
-    effectText: '+20% XP, +10% Power, +10% Haste & +25% MF (20m)',
+    effectText: '+20% XP, +10% Power, +10% Haste & +25% Magic Find (20m)',
     recipe: { golden_truffle: 1, sunpetal: 1, ember_pepper: 1 },
     line: 'The pride of the cottage garden. Worth every muddy boot.',
   },
@@ -411,7 +411,7 @@ export const GARDEN_RECIPES: readonly GardenRecipeDef[] = [
     name: 'Tidecoast Kelp Chowder',
     icon: '🥣',
     durationSec: 960,
-    effectText: '+15% Max HP, -10% Dmg Taken & +12% Speed (16m)',
+    effectText: '+15% Max HP, -10% Damage Taken & +12% Speed (16m)',
     recipe: { sea_kelp: 2 },
     line: 'Warm sea-breeze in a bowl—sailors swear by it.',
   },
@@ -429,14 +429,14 @@ export const GARDEN_RECIPES: readonly GardenRecipeDef[] = [
     name: 'Lighthouse Prism Elixir',
     icon: '🧪',
     durationSec: 1200,
-    effectText: '+25% XP, +12% Power, +14% Haste & +35% MF (20m)',
+    effectText: '+25% XP, +12% Power, +14% Haste & +35% Magic Find (20m)',
     recipe: { amber_lotus: 1, sea_kelp: 1, sun_fig: 1 },
     line: 'Glows like the Great Amber Lighthouse at dusk.',
   },
   // From the slow crops: they last longer, they do not hit harder
   { id: 'harvest_stew', name: 'Long Road Stew', icon: '🫕', durationSec: 2400, effectText: '+10% Power & +10% Max HP (40m)', recipe: { lantern_gourd: 1, amber_corn: 2 }, line: 'There is a whole evening in this pot.' },
   { id: 'moonlight_tea', name: 'Night Lily Tea', icon: '🫖', durationSec: 2400, effectText: '+15% XP & +10% Haste (40m)', recipe: { night_lily: 1, moon_mint: 2 }, line: 'Smells like the hour when everyone else is asleep.' },
-  { id: 'melon_cooler', name: 'Salt Melon Cooler', icon: '🍹', durationSec: 2400, effectText: '+20% Magic Find, +10% Speed & -6% Dmg Taken (40m)', recipe: { salt_melon: 1, tide_kelp: 1 }, line: 'The little umbrella is load-bearing.' },
+  { id: 'melon_cooler', name: 'Salt Melon Cooler', icon: '🍹', durationSec: 2400, effectText: '+20% Magic Find, +10% Speed & -6% Damage Taken (40m)', recipe: { salt_melon: 1, tide_kelp: 1 }, line: 'The little umbrella is load-bearing.' },
 ];
 
 export const GARDEN_RECIPE_MAP = Object.fromEntries(GARDEN_RECIPES.map((r) => [r.id, r])) as Record<GardenBuffId, GardenRecipeDef>;

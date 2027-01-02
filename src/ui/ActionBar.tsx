@@ -1,6 +1,8 @@
+import { getItemIcon } from '../data/gearPictures';
 import { getFlask } from '../sim/flask';
 import { SPELL_MORPHS_BY_CLASS } from '../data/morphs';
 import { getActiveMorph } from '../sim/morphs';
+import { getTalentsOnSpell } from '../sim/spellFacts';
 import { toPaces } from '../sim/twists';
 import { getSpellsForClass } from '../data/spells';
 import { applyHasteToCooldown, getSpellRankSpec } from '../sim/combat';
@@ -44,7 +46,7 @@ export function ActionBar({ hud, onCast, onTabTarget, onUseFlask, onInteract }: 
             className={`hb-loot-toast rarity-${lootItem.rarity} ${getLookClass(lootItem)}`}
             style={{ borderColor: getItemLook(lootItem).color }}
           >
-            <img src={lootItem.icon} alt="" />
+            <img src={getItemIcon(lootItem)} alt="" />
             <div>
               <strong style={{ color: getItemLook(lootItem).color }}>
                 {lootItem.rarity === 'epic' ? '★ EPIC DROP: ' : isCollectible(lootItem) ? `✦ ${getItemLook(lootItem).label.toUpperCase()}: ` : ''}
@@ -55,7 +57,7 @@ export function ActionBar({ hud, onCast, onTabTarget, onUseFlask, onInteract }: 
                   </span>
                 )}
               </strong>
-              <span>iLvl {lootItem.itemLevel} · Press C to inspect</span>
+              <span>Item Lv {lootItem.itemLevel} · Press C to inspect</span>
             </div>
           </div>
         );
@@ -130,6 +132,9 @@ export function ActionBar({ hud, onCast, onTabTarget, onUseFlask, onInteract }: 
           const isFar = reach.range > 0 && hud.target !== null && hud.target.distance > reach.range;
           const isProcEmpowered = hud.classProc.readySec > 0 && hud.classProc.empoweredSpells.includes(spell.id);
           const tipId = `spell-tip-${spell.id}`;
+          const numbers = hud.spellNumbers[spell.id];
+          const isHeal = spell.targetMode === 'self';
+          const helpers = getTalentsOnSpell(spell.name, hud.talents);
 
           return (
             <div key={spell.id} className="hb-slot-wrap">
@@ -169,18 +174,22 @@ export function ActionBar({ hud, onCast, onTabTarget, onUseFlask, onInteract }: 
                   <span>{effectiveCd.toFixed(1)}s cooldown</span>
                 </div>
                 <p className="hb-tip-desc">{spell.summary}</p>
-                <p className="hb-tip-num">
-                  {spell.targetMode === 'self' ? 'Restores' : 'Deals'} {spec.minValue}–{spec.maxValue} (+Power){' '}
-                  {spell.school} {spell.targetMode === 'self' ? 'health' : 'damage'}.
-                </p>
+                {numbers && !isUlt && (
+                  <p className="hb-tip-num">
+                    {isHeal ? `Gives back ${numbers.min}–${numbers.max} health` : `Hits for ${numbers.min}–${numbers.max}`}
+                    {hud.stats.critPct > 0 && <em> · {hud.stats.critPct}% chance of a critical {isHeal ? 'heal' : 'hit'}</em>}
+                  </p>
+                )}
                 {activeMorph && (
                   <p className="hb-tip-morph">
                     ✦ Morph: {activeMorph.name} — {activeMorph.description}
                   </p>
                 )}
+                {helpers.length > 0 && <p className="hb-tip-talents">✦ Your talents: {helpers.join(', ')}</p>}
                 {rank < 5 && (
                   <p className="hb-tip-next">
-                    Next Rank unlocks at Level {rank === 1 ? 3 : rank === 2 ? 6 : rank === 3 ? 12 : 24}.
+                    Rank {ROMAN[(rank + 1) as 2 | 3 | 4 | 5]} at level {rank === 1 ? 3 : rank === 2 ? 6 : rank === 3 ? 12 : 24}
+                    {numbers && !isUlt && numbers.nextPct > 0 ? `: ${numbers.nextPct}% stronger` : ''}.
                   </p>
                 )}
               </div>

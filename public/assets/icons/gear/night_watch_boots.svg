@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#262e42"/>
+      <stop offset="55%" stop-color="#1a2030"/>
+      <stop offset="100%" stop-color="#0e121c"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="54%" r="45%">
+      <stop offset="0%" stop-color="#5876b8" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#262e42" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="64" cy="68" r="45" fill="url(#glow)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Left boot (slightly back) -->
+    <path d="M 32 30 L 60 30 L 58 76 L 62 96 L 22 96 C 20 86 24 80 34 76 Z" fill="#28385c"/>
+    <rect x="29" y="28" width="33" height="15" rx="4" fill="#3c5280"/>
+    <path d="M 22 90 L 61 90 L 61 98 L 22 98 Z" fill="#182033"/>
+    <!-- Left gold ankle strap & buckle -->
+    <line x1="34" y1="68" x2="58" y2="68" stroke="#c9962c" stroke-width="4.6"/>
+    <rect x="40" y="63" width="10" height="10" rx="2" fill="#f0c454" stroke-width="3.2"/>
+
+    <!-- Right boot (foreground) -->
+    <path d="M 62 34 L 90 34 L 90 76 C 102 80 108 88 106 102 L 60 102 L 62 76 Z" fill="#3c5280"/>
+    <!-- Shading on heel/back of right boot -->
+    <path d="M 62 46 L 74 46 L 74 96 L 60 96 Z" fill="#28385c" stroke="none"/>
+    <!-- Re-outline right boot -->
+    <path d="M 62 34 L 90 34 L 90 76 C 102 80 108 88 106 102 L 60 102 L 62 76 Z" fill="none"/>
+    <!-- Right sole -->
+    <path d="M 60 94 L 106 94 L 106 103 L 60 103 Z" fill="#182033"/>
+    <!-- Right folded cuff -->
+    <rect x="59" y="32" width="34" height="16" rx="4" fill="#506ba3"/>
+    <line x1="62" y1="45" x2="90" y2="45" stroke="#f0c454" stroke-width="3.6"/>
+    <!-- Right gold strap & buckle -->
+    <line x1="62" y1="73" x2="90" y2="73" stroke="#c9962c" stroke-width="4.6"/>
+    <rect x="74" y="68" width="11" height="10" rx="2" fill="#f0c454" stroke-width="3.2"/>
+    <!-- Signature golden crescent stud on cuff -->
+    <path d="M 80 34 A 6.5 6.5 0 1 0 80 45 A 4.8 4.8 0 1 1 80 34 Z" fill="#f0c454" stroke-width="2.8"/>
+  </g>
+  <!-- Bright highlight on right toe -->
+  <path d="M 91 83 C 96 84 99 87 100 90" fill="none" stroke="#fff7d6" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

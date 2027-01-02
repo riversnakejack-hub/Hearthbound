@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#3b1f29"/>
+      <stop offset="55%" stop-color="#29151d"/>
+      <stop offset="100%" stop-color="#140a0e"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="56%" cy="46%" r="44%">
+      <stop offset="0%" stop-color="#e3b244" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#3b1f29" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="70" cy="58" r="44" fill="url(#glow)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Polished charcoal-wood diagonal walking cane shaft -->
+    <path d="M 24 98 L 78 44 L 86 52 L 32 106 Z" fill="#3e3a42"/>
+    <!-- Brass ferrule tip at bottom-left -->
+    <path d="M 22 100 L 30 92 L 38 100 L 30 108 Z" fill="#e3b244"/>
+    <!-- Burgundy decorative collar wrap -->
+    <path d="M 65 57 L 75 47 L 83 55 L 73 65 Z" fill="#753547"/>
+    <!-- Ornate curved brass crook handle -->
+    <path d="M 75 47 C 82 34 86 24 96 24 C 106 24 108 35 101 44 C 96 50 90 48 92 41 C 94 37 92 34 89 35 C 85 37 83 45 83 55 Z" fill="#e3b244"/>
+    <!-- Brass collar ring -->
+    <line x1="72" y1="45" x2="86" y2="59" stroke="#e3b244" stroke-width="6"/>
+    <line x1="72" y1="45" x2="86" y2="59" stroke="#241710" stroke-width="4.4" stroke-opacity="0"/>
+    <path d="M 71 48 L 83 60" stroke="#b88524" stroke-width="4.6"/>
+    <!-- Signature brass cogwheel wind-up key tucked at shaft neck -->
+    <g transform="translate(88 70)">
+      <polygon points="0,-13 4,-10 10,-10 10,-4 13,0 10,4 10,10 4,10 0,13 -4,10 -10,10 -10,4 -13,0 -10,-4 -10,-10 -4,-10" fill="#e3b244" stroke-width="3.2"/>
+      <circle cx="0" cy="0" r="4.5" fill="#753547" stroke-width="2.8"/>
+    </g>
+  </g>
+  <!-- Bright highlight along brass handle & shaft -->
+  <path d="M 88 29 C 93 27 98 28 100 31" fill="none" stroke="#fff7d6" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="40" y1="86" x2="62" y2="64" stroke="#fff7d6" stroke-width="2.6" stroke-linecap="round" stroke-opacity="0.7"/>
+</svg>

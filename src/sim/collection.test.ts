@@ -1,3 +1,4 @@
+import { SCROLL_DUNGEONS } from '../data/mapScrolls';
 import { POT_RECIPES } from '../data/potRecipes';
 import { SIGHTS } from '../data/sights';
 import { describe, expect, it } from 'vitest';
@@ -9,9 +10,10 @@ import { GEAR_SETS, NAMED_RARES } from '../data/relics';
 import { STORY_QUESTS } from '../data/storyQuests';
 import { SOUVENIRS } from '../data/trips';
 import { DEEP_ELITES, NAMED_ELITES } from '../data/wilds';
+import { ACTS } from '../data/acts';
 import { ALL_CHASE_EPICS } from '../data/items';
 import { runCampAction } from './campActions';
-import { BOSS_MEDALS, BOSS_PAGES, cleanBossBook, countMedals, formatFightTime, getCollection, getCollectionGifts, getCollectionShare, noteBossWin, type BossWin } from './collection';
+import { BOSS_MEDALS, BOSS_PAGES, cleanBossBook, countMedals, formatFightTime, getActBosses, getActFinds, getCollection, getCollectionGifts, getCollectionShare, noteBossWin, type BossWin } from './collection';
 import { createDefaultSaveState } from './save';
 import type { CodexState } from './types';
 
@@ -71,6 +73,7 @@ describe('the collection', () => {
       trips: { ...save.trips!, souvenirs: SOUVENIRS.map((s) => s.id) },
       sights: SIGHTS.map((x) => x.id),
       potRecipes: POT_RECIPES.map((r) => r.id),
+      mapScrolls: { held: [], seq: 10, done: 10, inked: SCROLL_DUNGEONS.map((d) => d.id) },
       pets: { ...save.pets!, friends: PETS.map((p) => p.id) },
       storyQuests: { ...save.storyQuests, done: STORY_QUESTS.map((q) => q.id) },
     };
@@ -83,5 +86,27 @@ describe('the collection', () => {
     expect(res.patch.keepsakes).toBe(full.keepsakes + 20);
     expect(getCollectionGifts({ ...full, ...res.patch })).toBe(0);
     expect(runCampAction({ ...full, ...res.patch }, { kind: 'collection' }, 0, 1).ok).toBe(false);
+  });
+});
+
+describe('the World Map', () => {
+  it('knows every boss and epic it lists', () => {
+    for (const act of ACTS.filter((a) => a.actNumber <= 3)) {
+      for (const boss of getActBosses(act, empty)) expect(boss.kind, boss.text).not.toBeNull();
+      for (const name of act.chaseEpics) expect(ALL_CHASE_EPICS.some((e) => e.name === name), name).toBe(true);
+    }
+  });
+
+  it('counts the same finds as the whole collection, act by act', () => {
+    const s = { ...createDefaultSaveState(), sights: ['stump_house'] };
+    const acts = ([1, 2, 3] as const).map((a) => getActFinds(a, s));
+    const sum = (id: string, key: 'have' | 'need') => acts.flat().filter((p) => p.id === id).reduce((n, p) => n + p[key], 0);
+    for (const id of ['stories', 'sights', 'fish']) expect(sum(id, 'need'), id).toBe(getCollection(s).find((p) => p.id === id)!.need);
+    expect(acts.map((a) => a.find((p) => p.id === 'sights')!.have)).toEqual([1, 0, 0]);
+  });
+
+  it('ticks off the beaten ones', () => {
+    const bosses = getActBosses(ACTS[0], { ...empty, killsByKind: { honey_badger: 2 } });
+    expect(bosses.filter((b) => b.isBeaten).map((b) => b.kind)).toEqual(['honey_badger']);
   });
 });

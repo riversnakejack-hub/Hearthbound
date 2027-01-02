@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#3f2354"/>
+      <stop offset="55%" stop-color="#2c1a3a"/>
+      <stop offset="100%" stop-color="#140b1c"/>
+    </radialGradient>
+    <radialGradient id="tealglow" cx="64%" cy="36%" r="44%">
+      <stop offset="0%" stop-color="#45ffe8" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#169e94" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="80" cy="48" r="44" fill="url(#tealglow)"/>
+  <!-- Glowing teal acoustic hum arcs -->
+  <g fill="none" stroke="#4efce8" stroke-width="4" stroke-linecap="round">
+    <path d="M 52 24 A 34 34 0 0 1 104 38"/>
+    <path d="M 105 62 A 34 34 0 0 1 78 82" stroke-opacity="0.8"/>
+    <path d="M 60 17 A 42 42 0 0 1 110 34" stroke-opacity="0.5"/>
+  </g>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Diagonal bronze scepter shaft (bottom-left to top-right) -->
+    <polygon points="56,64 64,72 30,106 22,98" fill="#a86b32"/>
+    <line x1="29" y1="99" x2="58" y2="70" stroke="#d99b52" stroke-width="3" stroke-linecap="round"/>
+    <!-- Pommel & neck collar -->
+    <circle cx="25" cy="103" r="7" fill="#d99938"/>
+    <ellipse cx="59" cy="69" rx="10" ry="6" transform="rotate(45 59 69)" fill="#d99938"/>
+    <!-- Outer concentric bronze chime ring -->
+    <path fill-rule="evenodd" d="M 80 23 A 25 25 0 1 0 80.01 23 Z M 80 31 A 17 17 0 1 1 79.99 31 Z" fill="#d99338"/>
+    <!-- Inner concentric bronze chime ring -->
+    <path fill-rule="evenodd" d="M 80 34 A 14 14 0 1 0 80.01 34 Z M 80 40 A 8 8 0 1 1 79.99 40 Z" fill="#f0b64a"/>
+    <!-- Hanging resonant chime bell core -->
+    <circle cx="80" cy="48" r="7.5" fill="#4efce8"/>
+  </g>
+  <!-- Crisp highlights -->
+  <circle cx="78" cy="46" r="3" fill="#ffffff"/>
+  <path d="M 65 32 A 21 21 0 0 1 84 27" fill="none" stroke="#fff7d6" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

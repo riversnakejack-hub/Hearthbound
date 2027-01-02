@@ -170,8 +170,8 @@ const CHARGES: Partial<Record<MobKind, ChargeSpec>> = {
     dashSec: 0.4,
     slowSec: 1.4,
     radius: 86,
-    damage: 38,
-    cooldownSec: 4.3,
+    damage: 28,
+    cooldownSec: 5.4,
     label: 'Matriarch Thorn Rush',
     color: 0xff914d,
   },
@@ -261,3 +261,7 @@ export function getSealProgress(seal: BossSeal, areaMobs: readonly MobEntity[]):
     open: (slain >= seal.requiredKills && !guarded) || boss?.alive === false,
   };
 }
+
+/** A secret boss close to the first road leaves newcomers alone, unless they start it. */
+const SECRET_BOSS_MIN_LEVEL = 4;
+export const ignoresBeginner = (kind: MobKind, heroLevel: number): boolean => kind === 'hollow_stalker' && heroLevel < SECRET_BOSS_MIN_LEVEL;

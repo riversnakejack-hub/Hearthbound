@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#3b1f29"/>
+      <stop offset="55%" stop-color="#29151d"/>
+      <stop offset="100%" stop-color="#140a0e"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="54%" r="45%">
+      <stop offset="0%" stop-color="#e3b244" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#3b1f29" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="64" cy="68" r="45" fill="url(#glow)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Top chain ring & crown stem -->
+    <circle cx="60" cy="27" r="9" fill="none" stroke="#e3b244" stroke-width="4.6"/>
+    <rect x="54" y="34" width="12" height="9" rx="2" fill="#b88524"/>
+    <!-- Burgundy tassel hanging right from ring -->
+    <path d="M 69 29 C 80 30 88 38 90 50" fill="none" stroke="#e3b244" stroke-width="3.4"/>
+    <path d="M 85 50 L 96 50 L 101 66 C 95 70 86 70 81 66 Z" fill="#753547" stroke-width="3.6"/>
+    <rect x="85" y="47" width="11" height="6" rx="2" fill="#e3b244" stroke-width="3"/>
+    <!-- Open brass pocket watch case -->
+    <circle cx="60" cy="72" r="32" fill="#e3b244"/>
+    <path d="M 60 40 A 32 32 0 0 1 60 104 A 24 32 0 0 0 60 40 Z" fill="#b88524" stroke="none"/>
+    <circle cx="60" cy="72" r="32" fill="none"/>
+    <!-- Cream clock dial -->
+    <circle cx="60" cy="72" r="24" fill="#f5ebd4" stroke-width="3.6"/>
+    <!-- Dial ticks -->
+    <line x1="60" y1="53" x2="60" y2="57" stroke-width="3"/>
+    <line x1="60" y1="87" x2="60" y2="91" stroke-width="3"/>
+    <line x1="41" y1="72" x2="45" y2="72" stroke-width="3"/>
+    <line x1="75" y1="72" x2="79" y2="72" stroke-width="3"/>
+    <!-- Clock hands -->
+    <polyline points="60,58 60,72 72,72" fill="none" stroke="#3e3a42" stroke-width="4"/>
+    <circle cx="60" cy="72" r="3.4" fill="#753547" stroke-width="2.6"/>
+    <!-- Signature tiny brass cogwheel overlapping bottom-right rim -->
+    <g transform="translate(86 92)">
+      <polygon points="0,-12 4,-9 9,-9 9,-4 12,0 9,4 9,9 4,9 0,12 -4,9 -9,9 -9,4 -12,0 -9,-4 -9,-9 -4,-9" fill="#e3b244" stroke-width="3.2"/>
+      <circle cx="0" cy="0" r="4" fill="#753547" stroke-width="2.6"/>
+    </g>
+  </g>
+  <!-- Bright metallic highlight on bezel -->
+  <path d="M 38 56 C 42 50 47 47 53 45" fill="none" stroke="#fff7d6" stroke-width="3.4" stroke-linecap="round"/>
+</svg>

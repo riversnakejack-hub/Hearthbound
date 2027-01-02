@@ -147,9 +147,9 @@ export function computeHeroStats(
     maxHp,
     power: Math.round(power),
     vitality: Math.round(vitality),
-    critChance: Math.min(0.75, critChance),
-    haste: Math.min(passives.has('tideglass_haste') ? 0.62 : 0.5, haste),
-    moveSpeedBonus: Math.min(0.55, moveSpeedBonus),
+    critChance: Math.min(CRIT_CAP, critChance),
+    haste: Math.min(getHasteCap(passives), haste),
+    moveSpeedBonus: Math.min(SPEED_CAP, moveSpeedBonus),
     magicFind,
     xpBonusPct,
     emberBonusPct,
@@ -168,6 +168,20 @@ export function computeHeroStats(
     runePairs: new Set(pairs.map((p) => p.id)),
     runeSongs: new Set(song ? [song.id] : []),
   };
+}
+
+/** As high as these go from gear and talents together. */
+export const CRIT_CAP = 0.75;
+export const SPEED_CAP = 0.55;
+export const getHasteCap = (passives: ReadonlySet<ChasePassiveId>): number => (passives.has('tideglass_haste') ? 0.62 : 0.5);
+
+/** The stats that cannot grow any further, so more of them on gear would be lost. */
+export function getFullStats(stats: Pick<HeroComputedStats, 'critChance' | 'haste' | 'moveSpeedBonus' | 'passives'>): StatKey[] {
+  const full: StatKey[] = [];
+  if (stats.critChance >= CRIT_CAP) full.push('critChance');
+  if (stats.haste >= getHasteCap(stats.passives)) full.push('haste');
+  if (stats.moveSpeedBonus >= SPEED_CAP) full.push('moveSpeed');
+  return full;
 }
 
 export interface StatDeltaEntry {

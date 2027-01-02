@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#193f27"/>
+      <stop offset="100%" stop-color="#0b1710"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <!-- Soft emerald glow in center -->
+  <circle cx="64" cy="64" r="36" fill="#5be083" opacity="0.16"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <!-- Thick outlined green spiral opening outward -->
+    <path d="M 64 64 C 64 56 74 56 74 64 C 74 78 52 80 50 64 C 48 44 78 38 88 58 C 98 78 78 102 52 98 C 28 94 20 68 28 46 C 35 28 58 20 82 24" fill="none" stroke="#241710" stroke-width="17"/>
+    <path d="M 64 64 C 64 56 74 56 74 64 C 74 78 52 80 50 64 C 48 44 78 38 88 58 C 98 78 78 102 52 98 C 28 94 20 68 28 46 C 35 28 58 20 82 24" fill="none" stroke="#36b55d" stroke-width="9"/>
+    <!-- Brighter inner sweep along outer curve -->
+    <path d="M 52 98 C 28 94 20 68 28 46 C 35 28 58 20 82 24" fill="none" stroke="#5be083" stroke-width="6.5"/>
+    <!-- Outward arrowhead tip expanding at top-right -->
+    <polygon points="78,14 102,28 74,36" fill="#5be083" stroke="#241710" stroke-width="4.5"/>
+    <!-- Outward directional flare ticks -->
+    <polygon points="104,64 114,72 99,76" fill="#5be083" stroke="#241710" stroke-width="4"/>
+    <!-- Crisp bright highlight -->
+    <path d="M 32 42 C 40 27 60 22 76 24" fill="none" stroke="#fff6d6" stroke-width="3.5"/>
+  </g>
+</svg>

@@ -17,7 +17,8 @@ interface StepBase {
 
 export type QuestStep =
   /** Walk up to each spot to light it. */
-  | (StepBase & { kind: 'light'; prop: QuestProp; spots: readonly Vec2[] })
+  /** `words` are read one by one as the lights go on, in whatever order the hero comes by. */
+  | (StepBase & { kind: 'light'; prop: QuestProp; spots: readonly Vec2[]; words: readonly string[] })
   /** Each spot is guarded: beat what springs out to get what lies there. */
   | (StepBase & { kind: 'recover'; prop: QuestProp; item: string; spots: readonly Vec2[]; guards: readonly QuestCast[] })
   /** Nothing marks the exact spot, only the area to look in. */
@@ -84,6 +85,12 @@ export const STORY_QUESTS: readonly StoryQuest[] = [
         prop: 'post',
         objective: 'Light the old way-posts',
         done: 'The road is lit, all the way to the Outskirts.',
+        words: [
+          '‘First post. Mind the dog.’ There has been no dog here for twenty years.',
+          '‘Second post. Halfway to soup.’',
+          '‘Third post. Sing here, it echoes.’',
+          '‘Last post. Somebody is always glad you came.’',
+        ],
         spots: [
           { x: 700, y: 985 },
           { x: 840, y: 870 },
@@ -238,6 +245,11 @@ export const STORY_QUESTS: readonly StoryQuest[] = [
         prop: 'lamp',
         objective: 'Light the lamps in the Keeper’s Cellar',
         done: 'The lamps catch. Something on the shelves does not like it.',
+        words: [
+          'A row of boots on the shelf, each pair smaller than the last.',
+          'A tea cup, still on its saucer, set out for a guest.',
+          'The third lamp finds a lot of small eyes.',
+        ],
         spots: [
           { x: 420, y: 230 },
           { x: 420, y: 560 },
@@ -348,6 +360,12 @@ export const STORY_QUESTS: readonly StoryQuest[] = [
         prop: 'post',
         objective: 'Light the Causeway beacons',
         done: 'Four beacons, burning blue over the water.',
+        words: [
+          'Scratched into the brass: ‘W. was here’.',
+          'Scratched into the brass: ‘W. was here AGAIN’.',
+          'Scratched into the brass: ‘O. says to stop it’.',
+          'Scratched into the brass, very neatly: ‘I miss it. O.’',
+        ],
         spots: [
           { x: 800, y: 1330 },
           { x: 960, y: 1080 },
@@ -739,6 +757,11 @@ export const STORY_QUESTS: readonly StoryQuest[] = [
         prop: 'post',
         objective: 'Light the braziers on the Causeway',
         done: 'Three lights in a row. Out by the shoal, someone stands up.',
+        words: [
+          'Far out on the shoal, something grey lifts its head.',
+          'It is a person. She is counting the lights.',
+          'She folds her blanket, very carefully.',
+        ],
         spots: [
           { x: 2900, y: 1540 },
           { x: 3240, y: 1540 },

@@ -66,7 +66,7 @@ export const HELP: Record<HelpTopic, { title: string; lines: readonly string[] }
   },
   relics: {
     title: 'How Mystery Relics work',
-    lines: ['Pay Dust for a surprise item in the slot you choose. It always suits your class, and can be very rare.'],
+    lines: ['Pay Dust for a surprise item in the slot you choose. It always suits your class, and can be very rare. Better gear costs more, so the price grows with your level.'],
   },
   tiers: {
     title: 'How World Tiers work',
@@ -92,7 +92,7 @@ export const HELP: Record<HelpTopic, { title: string; lines: readonly string[] }
   camp: {
     title: 'How the camp works',
     lines: [
-      'Bounties are small jobs that fill up as you play. Claim them here for Dust and XP. Do not like one? Swap it, as often as you want.',
+      'Jobs are notes that people pinned up. They fill up as you play. Collect here for Dust and XP. Do not like one? Swap it, as often as you want.',
       'Everything you do for others raises your standing with the camp: jobs, hunts, garden orders, favors, trips and gifts. It never goes down.',
       'Upgrades cost 🎗️ Keepsakes, which only bosses leave behind. They last for good, on every class.',
       'Every different epic you find adds 5% Magic Find, for good. Magic Find makes better drops more likely.',

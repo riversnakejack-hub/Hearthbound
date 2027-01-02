@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#473918"/>
+      <stop offset="100%" stop-color="#17120a"/>
+    </radialGradient>
+    <radialGradient id="graceorb" cx="42%" cy="40%" r="58%">
+      <stop offset="0%" stop-color="#fffbe0"/>
+      <stop offset="50%" stop-color="#ffd966"/>
+      <stop offset="100%" stop-color="#e39224"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="64" cy="49" r="34" fill="#ffe175" opacity="0.28"/>
+  <g stroke="#241710" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="64" cy="48" r="22" fill="url(#graceorb)"/>
+    <path d="M 22 66 C 24 61 32 61 36 67 L 48 80 L 63 84 L 63 102 C 44 102 30 93 24 78 C 21 73 20 69 22 66 Z" fill="#e6b07c"/>
+    <path d="M 106 66 C 104 61 96 61 92 67 L 80 80 L 65 84 L 65 102 C 84 102 98 93 104 78 C 107 73 108 69 106 66 Z" fill="#d49863"/>
+  </g>
+  <circle cx="57" cy="41" r="6.5" fill="#ffffff"/>
+</svg>

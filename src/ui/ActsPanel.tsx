@@ -1,5 +1,7 @@
 import { ACTS } from '../data/acts';
 import { CLASSES } from '../data/classes';
+import { getActBosses, getActFinds } from '../sim/collection';
+import { getShownParts } from '../sim/newcomer';
 import { HelpTip } from './HelpTip';
 import type { ActId, ClassId, HeroHudSnapshot } from '../sim/types';
 
@@ -12,12 +14,15 @@ interface ActsPanelProps {
 }
 
 export function ActsPanel({ hud, onClose, onSwitchClass, onTravelAct, onToggleNightfall }: ActsPanelProps) {
+  const shown = getShownParts({ level: hud.level, worldTier: hud.worldTier, tea: hud.activeTea, isNight: hud.nightfall.active, act1Completed: hud.act1Completed });
+  // Where the hero stands comes first
+  const acts = [...ACTS].sort((a, b) => Number(b.actNumber === hud.actNumber) - Number(a.actNumber === hud.actNumber));
   return (
     <aside className="hb-drawer hb-drawer-right" aria-label="Acts & World Codex">
       <div className="hb-drawer-head">
         <div>
-          <h2>World Map · Acts 1–5</h2>
-          <p className="hb-drawer-sub">Active: Act {hud.actNumber} — {hud.actName}</p>
+          <h2>World Map</h2>
+          <p className="hb-drawer-sub">You are in Act {hud.actNumber}: {hud.actName}</p>
         </div>
         <button type="button" className="hb-close-btn" onClick={onClose} aria-label="Close World Map">
           ✕
@@ -26,24 +31,36 @@ export function ActsPanel({ hud, onClose, onSwitchClass, onTravelAct, onToggleNi
 
       <HelpTip topic="map" />
 
-      <div className={`hb-nightfall-card ${hud.nightfall.active ? 'is-night' : ''}`}>
-        <div>
-          <strong>{hud.nightfall.active ? '🌙 Nightfall Active' : '☀️ Daytime Expedition'}</strong>
-          <p>
-            {hud.nightfall.active
-              ? 'Road lanterns carve warm +10% Haste safe pools through the dark · +25% MF · 1.25× Epics · +15% foe dmg.'
-              : 'Shift to twilight at any act’s campfire for glowing lantern pools and richer loot.'}
-          </p>
+      {shown.nightfall && (
+        <div className={`hb-nightfall-card ${hud.nightfall.active ? 'is-night' : ''}`}>
+          <div>
+            <strong>{hud.nightfall.active ? '🌙 Nightfall Active' : '☀️ Daytime Expedition'}</strong>
+            <p>
+              {hud.nightfall.active
+                ? 'Road lanterns carve warm +10% Haste safe pools through the dark · +25% Magic Find · 1.25× Epics · foes hit 15% harder.'
+                : 'Shift to twilight at any act’s campfire for glowing lantern pools and richer loot.'}
+            </p>
+          </div>
+          <button type="button" className="hb-mini-btn is-play" onClick={onToggleNightfall}>
+            {hud.nightfall.active ? '☀️ Return to Day' : '🌙 Begin Nightfall'}
+          </button>
         </div>
-        <button type="button" className="hb-mini-btn is-play" onClick={onToggleNightfall}>
-          {hud.nightfall.active ? '☀️ Return to Day' : '🌙 Begin Nightfall'}
-        </button>
-      </div>
+      )}
 
       <div className="hb-acts-list">
-        {ACTS.map((act) => {
+        {acts.map((act) => {
           const isPlayableAct = act.actNumber <= 3;
           const isCurrent = hud.actNumber === act.actNumber;
+          const bosses = getActBosses(act, hud.codex);
+          const found = act.chaseEpics.filter((name) => hud.codex.discoveredEpics.includes(name));
+          const beaten = bosses.filter((x) => x.isBeaten).length;
+          const finds = isPlayableAct
+            ? getActFinds(act.actNumber as ActId, hud).map((p) => (
+                <i key={p.id} className={p.have >= p.need ? 'is-done' : ''} title={p.where}>
+                  {p.icon} {p.name} {p.have}/{p.need}
+                </i>
+              ))
+            : null;
           const act2Ready = act.actNumber === 2 && (hud.act1Completed || hud.level >= 10);
           const canTravel = act.actNumber === 1 || act2Ready || (act.actNumber === 3 && hud.act2Completed);
           return (
@@ -60,17 +77,41 @@ export function ActsPanel({ hud, onClose, onSwitchClass, onTravelAct, onToggleNi
                 </span>
               </div>
               <p className="hb-act-desc">{act.description}</p>
+              {isCurrent && (
               <div className="hb-act-meta">
                 <span>
-                  <strong>Mini-Bosses:</strong> {act.miniBosses.join(', ')}
-                </span>
-                <span>
-                  <strong>Act Boss:</strong> {act.actBoss}
+                  <strong>Bosses {beaten}/{bosses.length}:</strong>
+                  {bosses.map((x) => (
+                    <i key={x.text} className={x.isBeaten ? 'is-done' : ''}>
+                      {x.isBeaten ? '✓ ' : ''}
+                      {x.text}
+                    </i>
+                  ))}
                 </span>
                 <span className="hb-epic-line">
-                  <strong>Chase Epics:</strong> {act.chaseEpics.join(' · ')}
+                  <strong>Chase Epics {found.length}/{act.chaseEpics.length}:</strong>
+                  {act.chaseEpics.map((name) => (
+                    <i key={name} className={found.includes(name) ? 'is-done' : ''}>
+                      {found.includes(name) ? '✓ ' : ''}
+                      {name}
+                    </i>
+                  ))}
+                </span>
+                <span>
+                  <strong>Also here:</strong>
+                  {finds}
                 </span>
               </div>
+              )}
+              {!isCurrent && isPlayableAct && canTravel && (
+                <div className="hb-act-meta">
+                  <span>
+                    <i className={beaten === bosses.length ? 'is-done' : ''}>☠ Bosses {beaten}/{bosses.length}</i>
+                    <i className={found.length === act.chaseEpics.length ? 'is-done' : ''}>💜 Epics {found.length}/{act.chaseEpics.length}</i>
+                    {finds}
+                  </span>
+                </div>
+              )}
               {isPlayableAct && !isCurrent && (
                 <div className="hb-act-travel-row">
                   <button

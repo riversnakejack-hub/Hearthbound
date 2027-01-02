@@ -280,7 +280,7 @@ export function createAct2WorldMobs(): MobEntity[] {
   return [
     makeAct2Mob('act2-target-dummy', 'target_dummy', 'normal', 'Pier Training Dummy', 11, ACT2_DUMMY_POS.x, ACT2_DUMMY_POS.y, 999999, 0.5, {
       isDummy: true,
-      affix: 'DPS Test Dummy · Never Dies',
+      affix: 'Hit it all you like',
     }),
     // === Zone 2A: Drowned Causeway (Lv 11–13) ===
     makeAct2Mob('a2-golem-1', 'moss_golem', 'normal', 'Moss Golem', 11, 1080, 960, 290, 0.48),

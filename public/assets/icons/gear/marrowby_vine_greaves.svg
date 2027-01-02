@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#3f2354"/>
+      <stop offset="55%" stop-color="#2c1a3a"/>
+      <stop offset="100%" stop-color="#140b1c"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Left pumpkin-armored greave -->
+    <path d="M 26 28 C 36 22 48 22 57 28 L 55 78 L 59 97 L 20 97 C 18 86 24 77 28 71 Z" fill="#eb731c"/>
+    <!-- Pumpkin vertical ribs on left greave -->
+    <path d="M 35 26 C 32 48 32 72 34 95" fill="none" stroke="#b34409" stroke-width="3.6"/>
+    <path d="M 46 26 C 48 48 48 72 46 95" fill="none" stroke="#b34409" stroke-width="3.6"/>
+    <path d="M 20 91 L 59 91 L 59 99 L 20 99 Z" fill="#6e3616"/>
+    <!-- Curling green pumpkin vines wrapping left greave -->
+    <path d="M 24 44 C 35 50 47 46 57 54" fill="none" stroke="#45bd4b" stroke-width="6"/>
+    <path d="M 26 68 C 37 74 47 68 56 76" fill="none" stroke="#45bd4b" stroke-width="6"/>
+    <path d="M 24 38 C 16 32 22 21 31 27 Z" fill="#5cd65c"/>
+
+    <!-- Right pumpkin-armored greave -->
+    <path d="M 71 28 C 80 22 92 22 102 28 L 100 71 C 104 77 110 86 108 97 L 69 97 L 73 78 Z" fill="#eb731c"/>
+    <!-- Pumpkin vertical ribs on right greave -->
+    <path d="M 82 26 C 80 48 80 72 82 95" fill="none" stroke="#b34409" stroke-width="3.6"/>
+    <path d="M 93 26 C 96 48 96 72 94 95" fill="none" stroke="#b34409" stroke-width="3.6"/>
+    <path d="M 69 91 L 108 91 L 108 99 L 69 99 Z" fill="#6e3616"/>
+    <!-- Curling green pumpkin vines wrapping right greave -->
+    <path d="M 104 44 C 93 50 81 46 71 54" fill="none" stroke="#45bd4b" stroke-width="6"/>
+    <path d="M 102 68 C 91 74 81 68 72 76" fill="none" stroke="#45bd4b" stroke-width="6"/>
+    <path d="M 104 38 C 112 32 106 21 97 27 Z" fill="#5cd65c"/>
+  </g>
+  <!-- Crisp warm highlights on pumpkin ribs -->
+  <path d="M 41 31 L 41 44" fill="none" stroke="#fff7d6" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M 87 31 L 87 44" fill="none" stroke="#fff7d6" stroke-width="3.4" stroke-linecap="round"/>
+</svg>

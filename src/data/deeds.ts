@@ -61,7 +61,8 @@ export type DeedId =
   | 'shopkeeper'
   | 'giant_hunter'
   | 'sightseer'
-  | 'pot_whisperer';
+  | 'pot_whisperer'
+  | 'mapmaker';
 
 export interface Deed {
   id: DeedId;
@@ -143,4 +144,5 @@ export const DEEDS: readonly Deed[] = [
   { id: 'giant_hunter', title: 'Taller Than They Look', task: 'Find and beat 6 giants' },
   { id: 'sightseer', title: 'Wish You Were Here', task: 'Bring home every postcard' },
   { id: 'pot_whisperer', title: 'Stirs Clockwise', task: 'Work out every secret of the Old Pot' },
+  { id: 'mapmaker', title: 'Mapmaker', task: 'Finish a map scroll in every one of the ten dungeons' },
 ];

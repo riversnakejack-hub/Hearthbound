@@ -1,10 +1,11 @@
+import type { Lair } from './sim/lairs';
 import type { VowRanks } from './data/vows';
 import { createVowState, isShrineAwake } from './sim/vows';
 import { createStallState } from './sim/stall';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { loadAudioSettings, saveAudioSettings, type AudioSettings } from './audio/audioSettings';
 import { cozyAudio } from './audio/sfx';
-import { createStarterWeapon } from './data/items';
+import { createStarterGear } from './data/items';
 import { createPowerBook } from './sim/powerBook';
 import type { GardenAction } from './sim/gardenActions';
 import type { CampAction } from './sim/campActions';
@@ -128,6 +129,7 @@ const INITIAL_HUD: HeroHudSnapshot = {
   openLetter: null,
   awayNews: [],
   nearGoals: [],
+  eveningPlans: [],
   runesOwned: {},
   floodgatesOpened: 0,
   lanternGlowStacks: 0,
@@ -143,7 +145,6 @@ const INITIAL_HUD: HeroHudSnapshot = {
   unlockedTransmogs: [],
   dyes: createDefaultDyeState(),
   housing: createDefaultHousingState(),
-  gardenReadyCount: 0,
   placingFurnitureId: null,
   deletingFurniture: null,
   cottageRoom: 'main',
@@ -156,6 +157,7 @@ const INITIAL_HUD: HeroHudSnapshot = {
   stall: createStallState(),
   sights: [],
   potRecipes: [],
+  mapScrolls: { held: [], seq: 0, done: 0, inked: [] },
   pets: createPetState(),
   favors: createFavorState(),
   sunAmber: 0,
@@ -166,13 +168,7 @@ const INITIAL_HUD: HeroHudSnapshot = {
   treasureHints: [],
   bagCount: 0,
   bagMax: BAG_MAX_SLOTS,
-  equipped: {
-    weapon: createStarterWeapon(),
-    helm: null,
-    chest: null,
-    boots: null,
-    trinket: null,
-  },
+  equipped: createStarterGear(),
   bag: [],
   stash: [],
   stashMax: STASH_MAX_SLOTS,
@@ -227,6 +223,7 @@ const INITIAL_HUD: HeroHudSnapshot = {
   bossWarning: null,
   minimapBlips: [],
   spellReach: {},
+  spellNumbers: {},
   stats: {
     power: 14,
     vitality: 6,
@@ -234,6 +231,7 @@ const INITIAL_HUD: HeroHudSnapshot = {
     hastePct: 0,
     moveSpeedPct: 0,
     magicFindPct: 0,
+    full: [],
   },
   unlockedSpellRank: 1,
   gcdRemaining: 0,
@@ -412,6 +410,15 @@ export function App() {
     setDrawer(null);
   }, []);
   const handleAllocateTalent = useCallback((id: TalentId) => bridgeRef.current?.allocateTalent(id), []);
+  const handleTakeBackTalent = useCallback((id: TalentId) => bridgeRef.current?.takeBackTalent(id), []);
+  const handleFindLair = useCallback((kind: MobKind) => bridgeRef.current?.findLair(kind) ?? null, []);
+  const handlePinLair = ({ x, y, area }: Lair) => {
+    setPinned({ x, y, area });
+    if (area === hud.currentArea) setDrawer('map');
+  };
+  const handlePreviewTalent = useCallback((id: TalentId) => bridgeRef.current?.previewTalent(id) ?? [], []);
+  const handleFollowBuild = useCallback((id: string) => bridgeRef.current?.followBuild(id), []);
+  const handlePreviewForm = useCallback((hotkey: string, choice: SpellMorphChoice) => bridgeRef.current?.previewForm(hotkey, choice) ?? null, []);
   const handleResetTalents = useCallback(() => bridgeRef.current?.resetTalents(), []);
   const handleSelectMorph = useCallback(
     (slot: SpellMorphSlot, choice: SpellMorphChoice) => bridgeRef.current?.selectMorph(slot, choice),
@@ -514,6 +521,11 @@ export function App() {
 
   const handleToggleNightfall = useCallback(() => {
     bridgeRef.current?.toggleNightfall();
+  }, []);
+
+  const handleOpenScroll = useCallback((id: number) => {
+    setKettleModalOpen(false);
+    bridgeRef.current?.openMapScroll(id);
   }, []);
 
   const handleStartKettleFloor = useCallback((floor: number) => {
@@ -629,6 +641,7 @@ export function App() {
         paused={paused || kettleModalOpen || bossRushModalOpen}
         isHomePanelOpen={drawer === 'housing'}
         onTitle={showTitle}
+        isReading={drawer !== null}
         onEscape={handleEscape}
         onToggleDrawer={handleToggleDrawer}
         onOpenKettleModal={() => setKettleModalOpen(true)}
@@ -705,6 +718,10 @@ export function App() {
                 onClose={() => setDrawer(null)}
                 onAllocate={handleAllocateTalent}
                 onResetTalents={handleResetTalents}
+                onTakeBack={handleTakeBackTalent}
+                onPreview={handlePreviewTalent}
+                onPreviewForm={handlePreviewForm}
+                onFollowBuild={handleFollowBuild}
                 onSelectMorph={handleSelectMorph}
               />
             )}
@@ -718,6 +735,8 @@ export function App() {
                 onClaimCollection={handleClaimCollection}
                 onBuyUpgrade={handleBuyUpgrade}
                 onClaimChapter={handleClaimChapter}
+                findLair={handleFindLair}
+                onPinLair={handlePinLair}
                 onWearTitle={handleWearTitle}
               />
             )}
@@ -843,6 +862,9 @@ export function App() {
                 bestFloor={hud.deepKettle.bestFloor}
                 totalFloorsCleared={hud.deepKettle.totalFloorsCleared}
                 onStartFloor={handleStartKettleFloor}
+                scrolls={hud.mapScrolls}
+                onOpenScroll={handleOpenScroll}
+                onDropScroll={(id) => bridgeRef.current?.dropMapScroll(id)}
                 onClose={() => setKettleModalOpen(false)}
               />
             )}

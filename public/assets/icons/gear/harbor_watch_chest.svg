@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#223632"/>
+      <stop offset="55%" stop-color="#172623"/>
+      <stop offset="100%" stop-color="#0b1412"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="52%" r="46%">
+      <stop offset="0%" stop-color="#e8b838" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#223632" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="64" cy="64" r="46" fill="url(#glow)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Dropped hood silhouette peeking behind collar on stand -->
+    <path d="M 44 30 C 48 18 80 18 84 30 Z" fill="#bf8c1b"/>
+    <!-- Bright storm-yellow hooded fisherman's slicker raincoat -->
+    <path d="M 44 30 L 84 30 L 106 46 L 100 72 L 88 68 L 94 104 C 74 108 54 108 34 104 L 40 68 L 28 72 L 22 46 Z" fill="#e8b838"/>
+    <!-- Right-side shadow -->
+    <path d="M 66 32 L 84 30 L 106 46 L 100 72 L 88 68 L 94 104 C 84 106 74 107 66 107 Z" fill="#bf8c1b" stroke="none"/>
+    <!-- Sea-navy storm collar & cuff trim -->
+    <path d="M 44 30 L 64 46 L 84 30 L 82 44 L 64 56 L 46 44 Z" fill="#2d4a5e"/>
+    <path d="M 24 62 L 39 60 L 38 69 L 27 71 Z" fill="#2d4a5e" stroke-width="3.4"/>
+    <path d="M 89 60 L 104 62 L 101 71 L 90 69 Z" fill="#2d4a5e" stroke-width="3.4"/>
+    <!-- Navy center storm placket -->
+    <rect x="59" y="48" width="10" height="58" fill="#2d4a5e" stroke-width="3.6"/>
+    <!-- Re-outline outer slicker -->
+    <path d="M 44 30 L 84 30 L 106 46 L 100 72 L 88 68 L 94 104 C 74 108 54 108 34 104 L 40 68 L 28 72 L 22 46 Z" fill="none"/>
+    <!-- Brass toggle clasps across placket -->
+    <line x1="53" y1="62" x2="75" y2="62" stroke="#e8b838" stroke-width="5"/>
+    <line x1="53" y1="78" x2="75" y2="78" stroke="#e8b838" stroke-width="5"/>
+    <line x1="53" y1="94" x2="75" y2="94" stroke="#e8b838" stroke-width="5"/>
+    <!-- Signature brass anchor badge on left chest -->
+    <g transform="translate(80 56)">
+      <circle cx="0" cy="0" r="10.5" fill="#2d4a5e" stroke-width="3.2"/>
+      <line x1="0" y1="-5.5" x2="0" y2="5.5" stroke="#e8b838" stroke-width="2.8"/>
+      <line x1="-4" y1="-2.5" x2="4" y2="-2.5" stroke="#e8b838" stroke-width="2.6"/>
+      <path d="M -5.5 1.5 C -5.5 6.5 5.5 6.5 5.5 1.5" fill="none" stroke="#e8b838" stroke-width="2.8"/>
+    </g>
+  </g>
+  <!-- Bright oilskin shine -->
+  <line x1="34" y1="46" x2="46" y2="39" stroke="#fff7d6" stroke-width="3.4" stroke-linecap="round"/>
+</svg>

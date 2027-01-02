@@ -11,6 +11,7 @@ import {
   getOpenerDelays,
   getSealProgress,
   getSeparationPush,
+  ignoresBeginner,
   LEASH_RADIUS,
   leadTarget,
   stepCharge,
@@ -186,4 +187,10 @@ describe('Fight length', () => {
       expect(seconds(mob, 15, 'heroic', 320)).toBeLessThan(11);
     }
   });
+});
+
+it('lets newcomers walk past the secret boss by the first road', () => {
+  expect(ignoresBeginner('hollow_stalker', 2)).toBe(true);
+  expect(ignoresBeginner('hollow_stalker', 4)).toBe(false);
+  expect(ignoresBeginner('moss_slime', 1)).toBe(false);
 });

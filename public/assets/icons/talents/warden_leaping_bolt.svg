@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#4d2b16"/>
+      <stop offset="100%" stop-color="#180f0a"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#241710" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Left round bullseye target -->
+    <circle cx="34" cy="84" r="19" fill="#d9c6a5"/>
+    <circle cx="34" cy="84" r="12" fill="#c94b34" stroke-width="3"/>
+    <circle cx="34" cy="84" r="5" fill="#fff2cc" stroke="none"/>
+
+    <!-- Right round bullseye target -->
+    <circle cx="94" cy="84" r="19" fill="#d9c6a5"/>
+    <circle cx="94" cy="84" r="12" fill="#c94b34" stroke-width="3"/>
+    <circle cx="94" cy="84" r="5" fill="#fff2cc" stroke="none"/>
+
+    <!-- Blazing fire-bolt bounce arc jumping from left target to right target -->
+    <path d="M36,66 Q64,14 90,56" fill="none" stroke="#ff7a2e" stroke-width="14"/>
+    <path d="M36,66 Q64,14 90,56" fill="none" stroke="#ffd25a" stroke-width="7"/>
+    <path d="M40,60 Q64,22 86,52" fill="none" stroke="#fff7d6" stroke-width="3"/>
+
+    <!-- Sharp blazing fire-bolt arrowhead slamming into right target -->
+    <polygon points="78,56 102,48 96,74 88,61" fill="#ff9436"/>
+    <polygon points="84,56 97,52 94,66" fill="#fff6cc" stroke="none"/>
+
+    <!-- Impact burst sparks at left bounce point -->
+    <polygon points="34,56 38,63 45,65 38,68 34,74 30,68 23,65 30,63" fill="#ffe680" stroke-width="2.6"/>
+  </g>
+</svg>

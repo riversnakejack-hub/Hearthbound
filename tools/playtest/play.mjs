@@ -2,6 +2,7 @@
  * One play-test tool for the whole game. See .claude/skills/game-testing/SKILL.md.
  *   node tools/playtest/play.mjs boss=king hero=warden,knight tier=heroic skill=good runs=3
  * Options: boss hero tier skill (lists, or "all") · heals · wear=song:long_night,none · runs · speed · level · gear=none · stand · watch · shots=4 · pages=2
+ * scroll=full_house+thin_glass plays that boss's whole dungeon as a map scroll with those rules, small foes and all
  * Plays in a browser of its own, so no save of yours is ever touched.
  */
 import { mkdirSync } from 'node:fs';
@@ -30,7 +31,7 @@ const eyes = {
     return code
       .replace('fightMeter.hurt(amount);', '$& (window as any).__hb?.blows?.push([sourceName, Math.round((100 * amount) / stats.maxHp)]);')
       .replace(hurt, `$1 const b = (window as any).__hb; if (b) { const list = (b.hits ??= []); list.push([sourceName, heroState.hp]); if (list.length === 1) queueMicrotask(() => { b.hits = []; list.forEach(([why, from]: [string, number], i: number) => { const lost = from - (list[i + 1]?.[1] ?? heroState.hp); if (lost > 0) b.onHurt?.(why, lost); }); }); }`)
-      .replace(enter, `$& (window as any).__hb ??= { hero: heroState, rpg, enter: enterArea, mobs: () => activeArea.mobs, area: () => currentArea, time: () => elapsed, maxHp: () => getStats().maxHp, classId: () => rpg.classId, telegraphs: () => telegraphs, waves: () => shockwaves, shots: () => projectiles.filter((p: any) => p.targetHero), puddles: () => puddles, traps: () => activeArea.sporeTraps, rocks: () => getFightRoom().rocks, bounds: () => getFightRoom().bounds, act3Fight: (kind: string) => (act3Fights as any).fights[kind], raid: () => raidMoves as any, ticker: pixiApp.ticker, chests: () => activeArea.chests, quest: getQuestState };`);
+      .replace(enter, `$& (window as any).__hb ??= { hero: heroState, rpg, enter: enterArea, scroll: (dungeon: any, rules: any) => { rpg.mapScrolls = { held: [{ id: 1, dungeon, rules, reward: { kind: 'keepsakes' } }], seq: 1, done: 0, inked: [] }; startMapScroll(1); }, mobs: () => activeArea.mobs, area: () => currentArea, time: () => elapsed, maxHp: () => getStats().maxHp, classId: () => rpg.classId, telegraphs: () => telegraphs, waves: () => shockwaves, shots: () => projectiles.filter((p: any) => p.targetHero), puddles: () => puddles, traps: () => activeArea.sporeTraps, rocks: () => getFightRoom().rocks, bounds: () => getFightRoom().bounds, act3Fight: (kind: string) => (act3Fights as any).fights[kind], raid: () => raidMoves as any, ticker: pixiApp.ticker, chests: () => activeArea.chests, quest: getQuestState };`);
   },
 };
 const server = await createServer({ root: ROOT, cacheDir: path.join(tmpdir(), 'hearthbound-playtest-cache'), logLevel: 'error', plugins: [eyes], server: { port: Number(opt.port ?? 5286), strictPort: true, hmr: false, watch: null } });
@@ -77,9 +78,9 @@ async function play(boss, hero, tier, skill, wear, run) {
   // A rare belongs to one class, so the other two have nothing to try
   if (!page) return;
   try {
-    await page.evaluate(([area]) => { const { hero, enter, maxHp } = window.__hb; enter(area, 400, 560, { silent: true }); hero.hp = maxHp(); hero.flaskCharges = 3; }, [area]);
+    await page.evaluate(([area, rules]) => { const { hero, enter, scroll, maxHp } = window.__hb; if (rules) scroll(area, rules); else enter(area, 400, 560, { silent: true }); hero.hp = maxHp(); hero.flaskCharges = 3; }, [area, opt.scroll?.split('+')]);
     await page.waitForTimeout(300);
-    const fight = page.evaluate(fightBoss, { kind, skill: SKILLS[skill], stand: Boolean(opt.stand), isFloor: boss in FLOOR_STARTS, isGiant: boss in GIANT_STARTS, heals: Boolean(opt.heals), maxSec: Number(opt.max ?? 240) });
+    const fight = page.evaluate(fightBoss, { kind, skill: SKILLS[skill], stand: Boolean(opt.stand), isFloor: boss in FLOOR_STARTS, isGiant: boss in GIANT_STARTS, isScroll: Boolean(opt.scroll), heals: Boolean(opt.heals), maxSec: Number(opt.max ?? 240) });
     for (let i = 0; i < Number(opt.shots ?? 0); i++) { await page.waitForTimeout(2500); await page.screenshot({ path: path.join(shots, `${boss}-${hero}-${tier}-${i}.png`) }); }
     const r = await fight;
     rows.push({ boss, hero, tier, skill, wear, level, ...r });

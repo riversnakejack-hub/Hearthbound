@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#262e42"/>
+      <stop offset="55%" stop-color="#1a2030"/>
+      <stop offset="100%" stop-color="#0e121c"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="46%">
+      <stop offset="0%" stop-color="#5876b8" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#262e42" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="64" cy="64" r="46" fill="url(#glow)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Stand post top -->
+    <path d="M 56 26 L 64 20 L 72 26" fill="none" stroke="#c9962c" stroke-width="4.2"/>
+    <circle cx="64" cy="21" r="4" fill="#f0c454" stroke-width="3.4"/>
+    <!-- Heavy double-breasted greatcoat silhouette -->
+    <path d="M 46 28 L 82 28 L 106 42 L 100 66 L 88 64 L 92 104 C 74 108 54 108 36 104 L 40 64 L 28 66 L 22 42 Z" fill="#3c5280"/>
+    <!-- Right-side shadow tone -->
+    <path d="M 65 34 L 82 28 L 106 42 L 100 66 L 88 64 L 92 104 C 82 106 72 107 65 107 Z" fill="#28385c" stroke="none"/>
+    <!-- High watchman collar & lapels -->
+    <path d="M 46 28 L 64 44 L 82 28 L 79 44 L 64 56 L 49 44 Z" fill="#506ba3"/>
+    <path d="M 52 28 L 64 40 L 76 28 Z" fill="#182033"/>
+    <!-- Gold hem & cuff trim -->
+    <line x1="25" y1="60" x2="39" y2="59" stroke="#f0c454" stroke-width="4.6"/>
+    <line x1="89" y1="59" x2="103" y2="60" stroke="#f0c454" stroke-width="4.6"/>
+    <path d="M 38 98 C 55 102 73 102 90 98" fill="none" stroke="#f0c454" stroke-width="4.4"/>
+    <!-- Outer contour -->
+    <path d="M 46 28 L 82 28 L 106 42 L 100 66 L 88 64 L 92 104 C 74 108 54 108 36 104 L 40 64 L 28 66 L 22 42 Z" fill="none"/>
+    <!-- Belt -->
+    <rect x="40" y="70" width="48" height="10" rx="2" fill="#28385c"/>
+    <rect x="57" y="68" width="14" height="14" rx="2" fill="#f0c454" stroke-width="3.6"/>
+    <!-- Double-breasted gold buttons -->
+    <circle cx="53" cy="56" r="3.4" fill="#f0c454" stroke-width="2.8"/>
+    <circle cx="75" cy="56" r="3.4" fill="#f0c454" stroke-width="2.8"/>
+    <circle cx="52" cy="88" r="3.4" fill="#f0c454" stroke-width="2.8"/>
+    <circle cx="76" cy="88" r="3.4" fill="#f0c454" stroke-width="2.8"/>
+    <!-- Signature crescent-moon brooch at collar -->
+    <path d="M 67 42 A 7.5 7.5 0 1 0 67 55 A 5.4 5.4 0 1 1 67 42 Z" fill="#f0c454" stroke-width="3.2"/>
+  </g>
+  <!-- Bright highlight -->
+  <line x1="33" y1="43" x2="45" y2="36" stroke="#fff7d6" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

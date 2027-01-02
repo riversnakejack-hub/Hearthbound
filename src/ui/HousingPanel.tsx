@@ -31,9 +31,10 @@ import type { GardenAction } from '../sim/gardenActions';
 import { describeWish } from '../sim/visitors';
 import { CropJournal, GardenTools, OrdersPage } from './GardenPages';
 import { FriendsPage, TripsPage } from './TripPages';
-import type { CampAction } from '../sim/campActions';
+import { getTripWorld, type CampAction } from '../sim/campActions';
 import { PotPage } from './PotPage';
 import { countTripsHome } from '../sim/trips';
+import { getHomeStep } from '../sim/homeSteps';
 import type { BuiltRoomId, DyeId, FurnitureId, GardenBuffId, HeroHudSnapshot, HomeRoomId, SeedId } from '../sim/types';
 
 type HousingTab = 'decorate' | 'dye' | 'garden' | 'orders' | 'cook' | 'rooms' | 'trips' | 'friends';
@@ -129,6 +130,7 @@ export function HousingPanel({
   const fillable = countFillableOrders(housing);
   const tripsHome = countTripsHome(hud.trips, Date.now());
   const home = getHomeCompanions(hud);
+  const step = getHomeStep(housing, hud.trips, getTripWorld(hud), hud.hearthDust, Date.now());
   const room = inCottage ? hud.cottageRoom : 'main';
   // Nothing stands out in the garden, so from there the main room is the one to arrange
   const furnished = room === 'garden' ? 'main' : room;
@@ -264,17 +266,15 @@ export function HousingPanel({
         )}
       </div>
 
-      <div className="hb-comfort" title="Every different piece in your house counts once. Comfort makes garden dishes last longer.">
-        <div className="hb-plot-head">
-          <strong>🛋️ {comfort.level.name} home</strong>
-          <span>{comfort.level.mealBonus > 0 ? `Dishes last ${Math.round(comfort.level.mealBonus * 100)}% longer` : 'Put up different pieces to make dishes last longer'}</span>
-        </div>
-        <div className="hb-plot-bar">
-          <div style={{ width: `${comfort.next ? Math.round((comfort.points / comfort.next.points) * 100) : 100}%` }} />
-        </div>
-        <span className="hb-camp-note">
-          {comfort.next ? `${comfort.points}/${comfort.next.points} different pieces to ${comfort.next.name}` : `${comfort.points} different pieces. As cozy as it gets`}
+      <div className="hb-home-step">
+        <span>
+          {step ? step.icon : '☕'} {step ? step.text : 'Everything at home is looked after. Sit down for a while.'}
         </span>
+        {step && step.tab !== tab && (
+          <button type="button" className="hb-mini-btn is-play" onClick={() => changeTab(step.tab)}>
+            Show me
+          </button>
+        )}
       </div>
 
       {housing.visitor && (
@@ -345,6 +345,18 @@ export function HousingPanel({
       <div className="hb-drawer-scroll">
         {tab === 'decorate' && (
           <section className="hb-hub-list" aria-label="Cottage Furniture">
+            <div className="hb-comfort" title="Every different piece in your house counts once. Comfort makes garden dishes last longer.">
+              <div className="hb-plot-head">
+                <strong>🛋️ {comfort.level.name} home</strong>
+                <span>{comfort.level.mealBonus > 0 ? `Dishes last ${Math.round(comfort.level.mealBonus * 100)}% longer` : 'Put up different pieces to make dishes last longer'}</span>
+              </div>
+              <div className="hb-plot-bar">
+                <div style={{ width: `${comfort.next ? Math.round((comfort.points / comfort.next.points) * 100) : 100}%` }} />
+              </div>
+              <span className="hb-camp-note">
+                {comfort.next ? `${comfort.points}/${comfort.next.points} different pieces to ${comfort.next.name}` : `${comfort.points} different pieces. As cozy as it gets`}
+              </span>
+            </div>
             {hud.placingFurnitureId && (
               <div className="hb-cottage-banner">
                 <span>

@@ -1,5 +1,6 @@
 import type { Container } from 'pixi.js';
 import { cozyAudio } from '../audio/sfx';
+import { getLiesSec } from '../sim/dropNotice';
 import { CHESTS, getChestKind, getLandingSpot, HOP_GAP_SEC, HOP_HEIGHT, HOP_SEC, isMimic, planChest, RARITY_RANK, type ChestPlan } from '../sim/chests';
 import { createMimic, getMimicId } from '../sim/mimic';
 import { getItemLook } from '../sim/relics';
@@ -269,7 +270,7 @@ export class ChestRuntime {
 
   /** Moves loot that is still hopping. Returns false until it can be picked up. */
   stepLoot(entity: GroundLootEntity, visual: Container): boolean {
-    if (!entity.from) return entity.age > 0.45;
+    if (!entity.from) return entity.age > getLiesSec(entity.item);
     visual.visible = entity.age >= 0;
     if (entity.age < 0) return false;
     const t = Math.min(1, entity.age / HOP_SEC);

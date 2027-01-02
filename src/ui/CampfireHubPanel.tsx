@@ -1,3 +1,4 @@
+import type { Lair } from '../sim/lairs';
 import { useState } from 'react';
 import { ACT1_CHASE_EPICS, ACT2_CHASE_EPICS, ACT3_CHASE_EPICS } from '../data/items';
 import { CLASSES } from '../data/classes';
@@ -12,12 +13,13 @@ import {
   CAMP_UPGRADES,
   canBuyCampUpgrade,
   getCampUpgradeCost,
+  getJobNote,
 } from '../sim/bounties';
 import { countClaimableChapters } from '../sim/bestiary';
 import { BestiaryPages } from './BestiaryPages';
 import { DeedsList } from './DeedsList';
 import { HelpTip } from './HelpTip';
-import type { CampUpgradeId, HeroHudSnapshot } from '../sim/types';
+import type { MobKind, CampUpgradeId, HeroHudSnapshot } from '../sim/types';
 
 interface CampfireHubPanelProps {
   hud: HeroHudSnapshot;
@@ -27,6 +29,8 @@ interface CampfireHubPanelProps {
   onClaimCollection: () => void;
   onBuyUpgrade: (upgradeId: CampUpgradeId) => void;
   onClaimChapter: (id: BestiaryChapterId) => void;
+  findLair: (kind: MobKind) => Lair | null;
+  onPinLair: (lair: Lair) => void;
   onWearTitle: (id: DeedId) => void;
 }
 
@@ -59,10 +63,14 @@ export function CampfireHubPanel({
   onClaimCollection,
   onBuyUpgrade,
   onClaimChapter,
+  findLair,
+  onPinLair,
   onWearTitle,
 }: CampfireHubPanelProps) {
   const [tab, setTab] = useState<HubTab>('bounties');
   const fullChapters = countClaimableChapters(hud.codex);
+  // What can be collected comes first; the others keep their places
+  const jobs = [...hud.bounties].sort((a, b) => Number(b.progress >= b.goal) - Number(a.progress >= a.goal));
 
   return (
     <aside className="hb-drawer hb-drawer-right" aria-label="Campfire Hub">
@@ -70,7 +78,7 @@ export function CampfireHubPanel({
         <div>
           <h2>Campfire Hub</h2>
           <p className="hb-drawer-sub">
-            🎗️ <strong>{hud.keepsakes} Keepsake{hud.keepsakes === 1 ? '' : 's'}</strong> · ✨ {hud.hearthDust} Dust · Codex MF:{' '}
+            🎗️ <strong>{hud.keepsakes} Keepsake{hud.keepsakes === 1 ? '' : 's'}</strong> · ✨ {hud.hearthDust} Dust · Magic Find from the Codex:{' '}
             <strong className="hb-gold-val">+{hud.codex.discoveredEpics.length * 5}%</strong>
           </p>
         </div>
@@ -89,7 +97,7 @@ export function CampfireHubPanel({
           className={`hb-tab-btn ${tab === 'bounties' ? 'is-active' : ''}`}
           onClick={() => setTab('bounties')}
         >
-          Bounties {hud.claimableBounties > 0 ? `(${hud.claimableBounties})` : ''}
+          Jobs {hud.claimableBounties > 0 ? `(${hud.claimableBounties})` : ''}
         </button>
         <button
           type="button"
@@ -140,10 +148,10 @@ export function CampfireHubPanel({
 
       {tab === 'bounties' && (
         <div className="hb-hub-list">
-          <Standing points={hud.camp.standing} />
-          {hud.bounties.map((b) => {
+          {jobs.map((b) => {
             const pct = Math.min(100, Math.round((b.progress / b.goal) * 100));
             const ready = b.progress >= b.goal;
+            const note = getJobNote(b);
             return (
               <div key={b.id} className={`hb-bounty-card ${ready ? 'is-ready' : ''} ${b.hard ? 'is-hard' : ''}`}>
                 <div className="hb-bounty-top">
@@ -151,13 +159,20 @@ export function CampfireHubPanel({
                     {b.hard ? '★ ' : ''}
                     {b.title}
                   </strong>
-                  <span>
-                    {b.progress} / {b.goal}
-                  </span>
+                  {b.goal > 1 && (
+                    <span>
+                      {b.progress} / {b.goal}
+                    </span>
+                  )}
                 </div>
-                <div className="hb-bar hb-bar-bounty">
-                  <div className="hb-bar-fill" style={{ width: `${pct}%` }} />
-                </div>
+                <p className="hb-job-note">
+                  {note.ask} <span>— {note.who}</span>
+                </p>
+                {b.goal > 1 && !ready && (
+                  <div className="hb-bar hb-bar-bounty">
+                    <div className="hb-bar-fill" style={{ width: `${pct}%` }} />
+                  </div>
+                )}
                 <div className="hb-bounty-foot">
                   <span>
                     +{Math.round(b.dustReward * getJobDustMult(hud.camp.standing))} Dust · +{b.xpReward} XP
@@ -165,12 +180,13 @@ export function CampfireHubPanel({
                     {b.hard ? ' · 🎗️ 1' : ''}
                   </span>
                   <button type="button" className={`hb-mini-btn ${ready ? 'hb-claim-btn' : ''}`} onClick={() => (ready ? onClaimBounty(b.id) : onSwapBounty(b.id))}>
-                    {ready ? 'Claim!' : '↻ Swap'}
+                    {ready ? 'Collect!' : '↻ Swap'}
                   </button>
                 </div>
               </div>
             );
           })}
+          <Standing points={hud.camp.standing} />
         </div>
       )}
 
@@ -223,7 +239,7 @@ export function CampfireHubPanel({
         </div>
       )}
 
-      {tab === 'foes' && <BestiaryPages codex={hud.codex} onClaimChapter={onClaimChapter} />}
+      {tab === 'foes' && <BestiaryPages codex={hud.codex} marks={hud.powerBook.marks} worldTier={hud.worldTier} currentArea={hud.currentArea} findLair={findLair} onPinLair={onPinLair} onClaimChapter={onClaimChapter} />}
 
       {tab === 'deeds' && <DeedsList hud={hud} onWearTitle={onWearTitle} />}
 
@@ -232,7 +248,7 @@ export function CampfireHubPanel({
           <CollectionCard hud={hud} onClaim={onClaimCollection} />
           {[ACT1_CHASE_EPICS, ACT2_CHASE_EPICS, ACT3_CHASE_EPICS.filter((e) => !e.soon)].filter((epics) => epics.length > 0).map((epics, i) => (
             <div key={i} className="hb-codex-section">
-              <h3>Act {i + 1} Chase Epics (+5% Permanent MF Each)</h3>
+              <h3>Act {i + 1} Chase Epics (+5% Magic Find each, for good)</h3>
               <div className="hb-epic-shelf">
                 {epics.map((ep) => {
                   const found = hud.codex.discoveredEpics.includes(ep.name);

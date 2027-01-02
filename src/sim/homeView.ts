@@ -40,3 +40,9 @@ export function getHomeView(screen: { width: number; height: number }, room: Hom
   };
   return { zoom, x: along(box.x, box.w, free.x, free.w, screen.width, hero.x), y: along(box.y, box.h, free.y, free.h, screen.height, hero.y) };
 }
+
+/** The window the fights were made for. */
+const FIELD = { w: 1536, h: 864, minZoom: 0.8 } as const;
+
+/** Steps back a little on a small screen, so a laptop sees as much of the woods as a big monitor and bosses stay clear of the frames. */
+export const getFieldZoom = (screen: { width: number; height: number }): number => Math.max(FIELD.minZoom, Math.min(1, screen.width / FIELD.w, screen.height / FIELD.h));

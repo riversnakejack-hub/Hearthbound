@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#3f2354"/>
+      <stop offset="55%" stop-color="#2c1a3a"/>
+      <stop offset="100%" stop-color="#140b1c"/>
+    </radialGradient>
+    <radialGradient id="visor" cx="38%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#c9faff"/>
+      <stop offset="55%" stop-color="#4fd2e6"/>
+      <stop offset="100%" stop-color="#1f7b91"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Spinning golden brass cogwheel halo behind helmet (8 chunky teeth) -->
+    <path d="M 56 17 L 72 17 L 74 28 A 33 33 0 0 1 83 32 L 93 26 L 103 36 L 97 46 A 33 33 0 0 1 101 55 L 111 57 L 111 73 L 101 75 A 33 33 0 0 1 97 84 L 103 94 L 93 104 L 83 98 A 33 33 0 0 1 74 102 L 72 108 L 56 108 L 54 102 A 33 33 0 0 1 45 98 L 35 104 L 25 94 L 31 84 A 33 33 0 0 1 27 75 L 17 73 L 17 57 L 27 55 A 33 33 0 0 1 31 46 L 25 36 L 35 26 L 45 32 A 33 33 0 0 1 54 28 Z" fill="#edb332"/>
+    <!-- Inner recessed cog ring -->
+    <circle cx="64" cy="64" r="30" fill="#b87816"/>
+    <!-- Domed brass diver/knight helmet foreground -->
+    <path d="M 38 98 L 38 64 C 38 45 50 36 64 36 C 78 36 90 45 90 64 L 90 98 C 74 103 54 103 38 98 Z" fill="#d4932c"/>
+    <!-- Neck collar flange -->
+    <rect x="34" y="91" width="60" height="12" rx="5" fill="#a86b1a"/>
+    <!-- Riveted circular porthole visor -->
+    <circle cx="64" cy="66" r="18" fill="#ebb238"/>
+    <circle cx="64" cy="66" r="12.5" fill="url(#visor)"/>
+    <!-- Brass visor crossbar -->
+    <line x1="52" y1="66" x2="76" y2="66" stroke-width="3.6"/>
+    <line x1="64" y1="54" x2="64" y2="78" stroke-width="3.6"/>
+    <!-- Chunky helmet rivets -->
+    <circle cx="48" cy="48" r="2.6" fill="#fff0ad" stroke="none"/>
+    <circle cx="80" cy="48" r="2.6" fill="#fff0ad" stroke="none"/>
+    <circle cx="46" cy="97" r="2.6" fill="#fff0ad" stroke="none"/>
+    <circle cx="82" cy="97" r="2.6" fill="#fff0ad" stroke="none"/>
+  </g>
+  <!-- Crisp highlights on dome & glass visor -->
+  <path d="M 52 43 Q 64 39 74 43" fill="none" stroke="#fff7d6" stroke-width="3.4" stroke-linecap="round"/>
+  <circle cx="58" cy="60" r="3.4" fill="#ffffff"/>
+</svg>

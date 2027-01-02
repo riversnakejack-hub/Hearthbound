@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#4d2b16"/>
+      <stop offset="100%" stop-color="#180f0a"/>
+    </radialGradient>
+    <radialGradient id="burst" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#fff4b8"/>
+      <stop offset="55%" stop-color="#ffa236"/>
+      <stop offset="100%" stop-color="#e04819"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="82" cy="64" r="30" fill="#ff8929" opacity="0.28"/>
+  <g stroke="#241710" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <polygon points="27,53 31,60 38,64 31,68 27,75 23,68 16,64 23,60" fill="#f5a142"/>
+    <polygon points="50,47 55,58 65,64 55,70 50,81 45,70 35,64 45,58" fill="#ffb84d"/>
+    <polygon points="83,26 89,48 108,42 95,59 111,71 92,74 99,94 83,81 67,94 74,74 55,71 71,59 58,42 77,48" fill="url(#burst)"/>
+  </g>
+  <circle cx="83" cy="63" r="8" fill="#fff6d6"/>
+</svg>

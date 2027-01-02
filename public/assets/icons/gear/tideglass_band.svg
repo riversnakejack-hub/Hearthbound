@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#3f2354"/>
+      <stop offset="55%" stop-color="#2c1a3a"/>
+      <stop offset="100%" stop-color="#140b1c"/>
+    </radialGradient>
+    <radialGradient id="waterglow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#4df5ff" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#1c9eb8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="64" cy="64" r="48" fill="url(#waterglow)"/>
+  <!-- Luminous cyan water-orbit swirl ring -->
+  <ellipse cx="64" cy="64" rx="42" ry="26" transform="rotate(-24 64 64)" fill="none" stroke="#5cf5ff" stroke-width="4" stroke-opacity="0.55" stroke-dasharray="18 10"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Sea-silver ring band -->
+    <path fill-rule="evenodd" d="M 64 38 A 28 26 0 1 0 64.01 38 Z M 64 50 A 16 14 0 1 1 63.99 50 Z" fill="#b8ccd9"/>
+    <path d="M 44 50 A 23 21 0 0 1 84 50" fill="none" stroke="#e6f4fa" stroke-width="4" stroke-linecap="round"/>
+    <!-- 5 luminous cyan tidewater droplets orbiting around the band -->
+    <path d="M 64 18 C 64 18 74 29 74 34 A 10 10 0 1 1 54 34 C 54 29 64 18 64 18 Z" fill="#47f2ff"/>
+    <path d="M 103 42 C 103 42 110 52 110 56 A 8.5 8.5 0 1 1 93 56 C 93 52 103 42 103 42 Z" fill="#32d9f2"/>
+    <path d="M 92 84 C 92 84 100 94 100 98 A 8 8 0 1 1 84 98 C 84 94 92 84 92 84 Z" fill="#47f2ff"/>
+    <path d="M 35 84 C 35 84 43 94 43 98 A 8 8 0 1 1 27 98 C 27 94 35 84 35 84 Z" fill="#32d9f2"/>
+    <path d="M 25 44 C 25 44 33 54 33 58 A 8.5 8.5 0 1 1 16 58 C 16 54 25 44 25 44 Z" fill="#5cf7ff"/>
+  </g>
+  <!-- Crisp bright water highlights -->
+  <circle cx="61" cy="33" r="3" fill="#ffffff"/>
+  <circle cx="22" cy="56" r="2.4" fill="#ffffff"/>
+  <circle cx="100" cy="55" r="2.4" fill="#ffffff"/>
+  <circle cx="90" cy="96" r="2.2" fill="#ffffff"/>
+</svg>

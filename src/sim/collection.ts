@@ -1,9 +1,11 @@
+import type { ActDefinition } from '../data/acts';
 import { ACT1_CHASE_EPICS, ACT2_CHASE_EPICS, ACT3_CHASE_EPICS } from '../data/items';
 import { FOE_PAGES, type BestiaryChapterId } from '../data/bestiary';
 import { FISH } from '../data/camp';
 import { FURNITURE_CATALOG, GARDEN_SEEDS } from '../data/housing';
 import { PETS } from '../data/pets';
 import { GEAR_SETS, NAMED_RARES } from '../data/relics';
+import { SCROLL_DUNGEONS } from '../data/mapScrolls';
 import { POT_RECIPES } from '../data/potRecipes';
 import { SIGHTS } from '../data/sights';
 import { STORY_QUESTS } from '../data/storyQuests';
@@ -12,7 +14,7 @@ import { DEEP_ELITES, NAMED_ELITES } from '../data/wilds';
 import { getPageStage } from './bestiary';
 import { countSights } from './sights';
 import { countGrownKinds } from './garden';
-import type { BossMedal, BossRecord, CodexState, MobKind, PersistentRpgState, WorldTier } from './types';
+import type { ActId, BossMedal, BossRecord, CodexState, MobKind, PersistentRpgState, WorldTier } from './types';
 
 export const BOSS_MEDALS: ReadonlyArray<{ id: BossMedal; icon: string; name: string; task: string }> = [
   { id: 'heroic', icon: '🔥', name: 'Heroic', task: 'Beat it on Heroic' },
@@ -22,6 +24,14 @@ export const BOSS_MEDALS: ReadonlyArray<{ id: BossMedal; icon: string; name: str
 
 const isBossChapter = (id: BestiaryChapterId) => id.endsWith('_bosses');
 export const BOSS_PAGES = FOE_PAGES.filter((p) => isBossChapter(p.chapter));
+/** The bosses of an act as the World Map lists them, and which are beaten. */
+export function getActBosses(act: Pick<ActDefinition, 'miniBosses' | 'actBoss'>, codex: CodexState): Array<{ text: string; kind: MobKind | null; isBeaten: boolean }> {
+  return [...act.miniBosses, act.actBoss].map((line) => {
+    const text = line.replace(/^[★☠]\s*/u, '');
+    const kind = BOSS_PAGES.find((p) => text.startsWith(p.name))?.kind ?? null;
+    return { text, kind, isBeaten: kind !== null && (codex.killsByKind[kind] ?? 0) > 0 };
+  });
+}
 const TIER_RANK: Record<WorldTier, number> = { cozy: 0, adventurer: 1, heroic: 2 };
 
 export interface BossWin {
@@ -64,7 +74,7 @@ export function cleanBossBook(raw: unknown): CodexState['bossBook'] {
   return book;
 }
 
-export type Collector = Pick<PersistentRpgState, 'codex' | 'camp' | 'housing' | 'trips' | 'pets' | 'storyQuests' | 'sights' | 'potRecipes'>;
+export type Collector = Pick<PersistentRpgState, 'codex' | 'camp' | 'housing' | 'trips' | 'pets' | 'storyQuests' | 'sights' | 'potRecipes' | 'mapScrolls'>;
 
 export interface CollectionPart {
   id: string;
@@ -109,7 +119,21 @@ export function getCollection(s: Collector): CollectionPart[] {
     { id: 'souvenirs', icon: '🎐', name: 'Souvenirs', ...count(SOUVENIRS, (x) => s.trips?.souvenirs.includes(x.id) ?? false), where: 'Trips bring them home' },
     { id: 'sights', icon: '🖼️', name: 'Postcards', have: countSights(s.sights), need: SIGHTS.length, where: 'Odd places far from the roads, in every act' },
     { id: 'pot', icon: '🫕', name: 'Secrets of the Old Pot', have: s.potRecipes?.length ?? 0, need: POT_RECIPES.length, where: 'Three things in the pot at home. Read the riddles' },
+    { id: 'scrolls', icon: '🧭', name: 'The redrawn map', have: s.mapScrolls?.inked.length ?? 0, need: SCROLL_DUNGEONS.length, where: 'Map scrolls from bosses, opened at the Deep Kettle' },
     { id: 'pets', icon: '🐾', name: 'Small friends', ...count(PETS, (p) => s.pets?.friends.includes(p.id) ?? false), where: 'Look for a “?” by the fire' },
+  ];
+}
+
+/** What one act still keeps, for its card on the World Map. Bosses and epics have lines of their own there. */
+export function getActFinds(act: ActId, s: Pick<Collector, 'codex' | 'camp' | 'storyQuests' | 'sights'>): CollectionPart[] {
+  const pages = FOE_PAGES.filter((p) => p.chapter.startsWith(`act${act}_`));
+  const stories = STORY_QUESTS.filter((q) => q.act === act);
+  const fish = FISH.filter((f) => f.act === act);
+  return [
+    { id: 'stories', icon: '📜', name: 'Stories', have: stories.filter((q) => s.storyQuests.done.includes(q.id)).length, need: stories.length, where: 'Finished for Rowan, Orin and the others' },
+    { id: 'sights', icon: '🖼️', name: 'Postcards', have: countSights(s.sights, act), need: SIGHTS.filter((x) => x.act === act).length, where: 'Odd places far from the roads' },
+    { id: 'fish', icon: '🐟', name: 'Fish', have: fish.filter((f) => (s.camp.bestCm[f.id] ?? 0) > 0).length, need: fish.length, where: 'Kinds caught in the waters here' },
+    { id: 'foes', icon: '📖', name: 'Full pages', have: pages.filter((p) => getPageStage(s.codex, p) === 'full').length, need: pages.length, where: 'Foes and bosses you know by heart, under Camp, Foes' },
   ];
 }
 

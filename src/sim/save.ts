@@ -1,3 +1,4 @@
+import { createMapScrollState } from './mapScrolls';
 import { createGiantState } from './giants';
 import { createVowState } from './vows';
 import { createStallState } from './stall';
@@ -9,7 +10,7 @@ import { createHintState } from './hints';
 import { createDefaultHousingState } from './housing';
 import { createDefaultJokeLevelState } from './jokeLevel';
 import { createDefaultSnailMountState } from './mount';
-import { createStarterWeapon } from '../data/items';
+import { createStarterGear } from '../data/items';
 import { createDefaultCampUpgrades, createDefaultCodex, createInitialBounties } from './bounties';
 import { parseRpgSaveWithZod } from './saveSchema';
 import { createClassQuestState } from './classQuests';
@@ -37,13 +38,7 @@ export function createDefaultSaveState(): PersistentRpgState {
     keepsakes: 0,
     runesOwned: {},
     activeTea: 'pine_classic',
-    equipped: {
-      weapon: createStarterWeapon(),
-      helm: null,
-      chest: null,
-      boots: null,
-      trinket: null,
-    },
+    equipped: createStarterGear(),
     bag: [],
     stash: [],
     lockedItemIds: [],
@@ -66,6 +61,7 @@ export function createDefaultSaveState(): PersistentRpgState {
     giants: createGiantState(),
     sights: [],
     potRecipes: [],
+    mapScrolls: createMapScrollState(),
     stall: createStallState(),
     pets: createPetState(),
     daily: createDailyState(),

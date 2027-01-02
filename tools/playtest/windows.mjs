@@ -2,7 +2,7 @@
  * Opens every window and tab of the game at several screen sizes, takes a picture of each, and reports what a person would stumble
  * over: buttons under something else, text cut off, text too small to read, and windows reaching past the screen.
  *
- *   node tools/playtest/windows.mjs port=5173 [preset=act3-entry-adventurer] [sizes=1280x640,1366x768,1920x1080] [only=Camp] [text=larger] [out=folder]
+ *   node tools/playtest/windows.mjs [port=5287] [preset=act3-entry-adventurer] [sizes=1280x640,1366x768,1920x1080] [only=Camp] [text=larger] [out=folder]
  *
  * Needs a dev server. The hero lives in memory only (?preset=), so no save is touched.
  */
@@ -10,7 +10,7 @@ import { mkdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
 const opt = Object.fromEntries(process.argv.slice(2).map((a) => a.split(/=(.*)/s).slice(0, 2)));
-const port = opt.port ?? 5173;
+const port = opt.port ?? 5287;
 const out = opt.out ?? 'test-results/windows';
 const sizes = (opt.sizes ?? '1280x640,1366x768,1920x1080').split(',').map((s) => s.split('x').map(Number));
 mkdirSync(out, { recursive: true });
@@ -81,8 +81,8 @@ for (const [width, height] of sizes) {
     if (problems.length > 0) console.log(`\n${width}x${height} ${name}\n  ${problems.slice(0, 12).join('\n  ')}${problems.length > 12 ? `\n  … and ${problems.length - 12} more` : ''}`);
   };
   if (!opt.only) await look('screen');
-  for (const [name, key] of Object.entries({ Gear: 'c', Talents: 'n', Camp: 'b', Forge: 'o', Vault: 'v', Rowan: 'r', Acts: 'm', Travel: 't', Quests: 'j', Map: 'l', Home: '', Rush: '', Sound: '', Pause: 'Escape' })) {
-    if (opt.only && opt.only !== name) continue;
+  for (const [name, key] of Object.entries({ Gear: 'c', Talents: 'n', Camp: 'b', Forge: 'o', Vault: 'v', Rowan: 'r', Acts: 'm', Travel: 't', Quests: 'j', Map: 'l', Cottage: '', Rush: '', Sound: '', Pause: 'Escape' })) {
+    if (opt.only && !opt.only.split(',').includes(name)) continue;
     if (key) await page.keyboard.press(key);
     else await page.getByRole('button', { name: new RegExp(name, 'i') }).first().click();
     // The first time, a window still has to be fetched

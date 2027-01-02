@@ -33,6 +33,23 @@ export function findFreeRow(box: LabelBox, others: readonly LabelBox[], height: 
   return box.y;
 }
 
+/** News of a fall stays this long even for somebody who runs straight back out. */
+const FALL_NEWS_SEC = 7.5;
+
+interface BannerTime {
+  subtitle: string;
+  timestamp: number;
+  /** Stays as long as the hero stands here. */
+  until?: { x: number; y: number };
+}
+
+export function isBannerUp(banner: BannerTime | null, hero: { x: number; y: number }, nowMs: number): boolean {
+  if (!banner) return false;
+  const { until } = banner;
+  if (until && Math.hypot(hero.x - until.x, hero.y - until.y) < 40) return true;
+  return nowMs - banner.timestamp < getReadSec(banner.subtitle, until ? FALL_NEWS_SEC : 3.2, until ? 10 : 8) * 1000;
+}
+
 /** How long a message stays: short ones clear off, long ones can be read to the end. */
 export function getReadSec(text: string, minSec: number, maxSec: number): number {
   return Math.min(maxSec, Math.max(minSec, 1 + text.length * 0.055));

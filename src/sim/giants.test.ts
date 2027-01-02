@@ -80,3 +80,15 @@ describe('giants', () => {
     expect(cleanGiants(null)).toEqual(createGiantState());
   });
 });
+
+describe('giants and camps', () => {
+  it('never walk where they could see a hero resting', () => {
+    for (const giant of GIANTS) {
+      const camp = ACT_HOMES[giant.act].pos;
+      for (let run = 0; run < 25; run += 1) {
+        const mob = createGiant(giant, [], [], 8, 'heroic', run * 977);
+        for (const p of [{ x: mob.homeX, y: mob.homeY }, ...(mob.patrol?.points ?? [])]) expect(Math.hypot(p.x - camp.x, p.y - camp.y)).toBeGreaterThan(700);
+      }
+    }
+  });
+});

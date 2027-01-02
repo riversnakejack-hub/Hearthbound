@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#4d2b16"/>
+      <stop offset="100%" stop-color="#180f0a"/>
+    </radialGradient>
+    <linearGradient id="roar" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#ffe77a"/>
+      <stop offset="55%" stop-color="#ff8520"/>
+      <stop offset="100%" stop-color="#d43915"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#241710" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 24 98 L 24 62 C 24 36 42 22 64 22 C 86 22 104 36 104 62 L 104 98 Z" fill="#827870"/>
+    <path d="M 38 98 L 38 66 C 38 49 50 38 64 38 C 78 38 90 49 90 66 L 90 98 Z" fill="#2e1810"/>
+    <line x1="24" y1="62" x2="38" y2="62"/>
+    <line x1="90" y1="62" x2="104" y2="62"/>
+    <line x1="48" y1="26" x2="53" y2="40"/>
+    <line x1="80" y1="26" x2="75" y2="40"/>
+    <rect x="20" y="94" width="88" height="12" rx="4" fill="#9c9288"/>
+    <path d="M 44 94 C 39 79 44 63 52 54 C 52 62 55 64 57 56 C 60 44 66 36 70 46 C 72 52 75 49 77 56 C 85 65 88 80 84 94 Z" fill="url(#roar)"/>
+    <path d="M 52 94 C 50 82 56 70 64 60 C 72 70 78 82 76 94 Z" fill="#ffda66" stroke="none"/>
+  </g>
+  <path d="M 62 72 C 60 79 61 85 64 88" fill="none" stroke="#fff6d6" stroke-width="4" stroke-linecap="round"/>
+</svg>

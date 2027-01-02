@@ -33,7 +33,7 @@ export const SPELL_MORPHS_BY_CLASS: Record<ClassId, readonly SpellMorphGroup[]> 
       unlockLevel: 5,
       options: [
         { choice: 'a', name: 'Mending Meadow', description: 'Every foe hit by Briar Nova mends 1.5% of your health.' },
-        { choice: 'b', name: 'Wild Overgrowth', description: 'Reaches 5 paces wider, and +18% Briar Nova damage.' },
+        { choice: 'b', name: 'Wild Overgrowth', description: 'Reaches wider, and +18% Briar Nova damage.' },
       ],
     },
     {
@@ -76,7 +76,7 @@ export const SPELL_MORPHS_BY_CLASS: Record<ClassId, readonly SpellMorphGroup[]> 
       unlockLevel: 5,
       options: [
         { choice: 'a', name: 'Cinder Leech', description: 'Every foe caught in Kindle Ring mends 1.5% of your health.' },
-        { choice: 'b', name: 'Wildfire Ring', description: 'Burns 5 paces wider, and +18% Kindle Ring damage.' },
+        { choice: 'b', name: 'Wildfire Ring', description: 'Burns wider, and +18% Kindle Ring damage.' },
         { choice: 'c', name: 'Hearth Moat', description: 'Burns around you, needs no target, deals +10% damage and shoves ordinary foes back.' },
       ],
     },
@@ -119,7 +119,7 @@ export const SPELL_MORPHS_BY_CLASS: Record<ClassId, readonly SpellMorphGroup[]> 
       unlockLevel: 5,
       options: [
         { choice: 'a', name: 'Siphoning Thorns', description: 'Every foe sliced by Thorn Whirlwind mends 1.5% of your health.' },
-        { choice: 'b', name: 'Oak Tempest', description: 'Spins 5 paces wider, and +18% Thorn Whirlwind damage.' },
+        { choice: 'b', name: 'Oak Tempest', description: 'Spins wider, and +18% Thorn Whirlwind damage.' },
       ],
     },
     {

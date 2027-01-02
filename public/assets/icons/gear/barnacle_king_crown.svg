@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#3f2354"/>
+      <stop offset="55%" stop-color="#2c1a3a"/>
+      <stop offset="100%" stop-color="#140b1c"/>
+    </radialGradient>
+    <radialGradient id="beaconglow" cx="50%" cy="30%" r="44%">
+      <stop offset="0%" stop-color="#fff099" stop-opacity="0.72"/>
+      <stop offset="60%" stop-color="#ffaa2b" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#e07014" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="64" cy="36" r="46" fill="url(#beaconglow)"/>
+  <!-- Glowing amber lighthouse beacon beams fanning left & right -->
+  <polygon points="56,36 16,22 16,48 56,42" fill="#ffe169" fill-opacity="0.45"/>
+  <polygon points="72,36 112,22 112,48 72,42" fill="#ffe169" fill-opacity="0.45"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Miniature lighthouse turret topping the crown -->
+    <polygon points="53,68 56,46 72,46 75,68" fill="#f5eedc"/>
+    <polygon points="55,54 73,54 74,62 54,62" fill="#d93838" stroke="none"/>
+    <!-- Glowing amber beacon glass lantern house -->
+    <rect x="54" y="31" width="20" height="15" rx="2" fill="#ffdf5e"/>
+    <!-- Domed lighthouse roof cap -->
+    <path d="M 51 32 C 53 21 60 18 64 18 C 68 18 75 21 77 32 Z" fill="#d93838"/>
+    <!-- Sea-carved golden crown base -->
+    <path d="M 24 62 L 42 74 L 54 58 L 64 66 L 74 58 L 86 74 L 104 62 L 97 98 C 75 104 53 104 31 98 Z" fill="#e6a324"/>
+    <!-- Lower golden rim band shading -->
+    <path d="M 32 88 C 53 93 75 93 96 88 L 95 96 C 75 102 53 102 33 96 Z" fill="#ad6e10" stroke="none"/>
+    <path d="M 31 88 C 53 93 75 93 97 88" fill="none"/>
+    <!-- Pale bone-white sea barnacles studded along the crown -->
+    <path d="M 32 87 L 37 73 L 44 73 L 48 87 Z" fill="#e8e1d1"/>
+    <path d="M 57 89 L 61 74 L 67 74 L 71 89 Z" fill="#f0eadc"/>
+    <path d="M 80 87 L 84 73 L 91 73 L 96 87 Z" fill="#e8e1d1"/>
+    <circle cx="40.5" cy="76" r="2.2" fill="#3a2c24" stroke="none"/>
+    <circle cx="64" cy="77" r="2.2" fill="#3a2c24" stroke="none"/>
+    <circle cx="87.5" cy="76" r="2.2" fill="#3a2c24" stroke="none"/>
+  </g>
+  <!-- Brilliant beacon core highlight -->
+  <circle cx="64" cy="38" r="5.5" fill="#ffffff"/>
+</svg>

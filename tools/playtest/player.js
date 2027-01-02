@@ -11,7 +11,7 @@ export const SKILLS = {
 };
 
 /** Fights one boss to the end. Handed to page.evaluate, so it can use nothing from outside. */
-export async function fightBoss({ kind, skill, stand, maxSec, isFloor, isGiant, heals }) {
+export async function fightBoss({ kind, skill, stand, maxSec, isFloor, isGiant, isScroll, heals }) {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const press = (k) => { for (const type of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(type, { key: k, code: k === ' ' ? 'Space' : /\d/.test(k) ? `Digit${k}` : `Key${k.toUpperCase()}`, bubbles: true })); };
   const hb = window.__hb;
@@ -20,10 +20,10 @@ export async function fightBoss({ kind, skill, stand, maxSec, isFloor, isGiant, 
   const boss = hb.mobs().find((m) => m.kind === kind && (!isGiant || m.eventId === 'giant') && (!isFloor || m.wildRank === 'named'));
   if (!boss) return { error: `no ${kind} in ${hb.area()}` };
   // On a second floor the helpers are part of the fight
-  const isHelper = (m) => isFloor && Math.hypot(m.x - boss.x, m.y - boss.y) < 260;
+  const isHelper = (m) => isScroll || isFloor && Math.hypot(m.x - boss.x, m.y - boss.y) < 260;
   for (const m of hb.mobs()) if (m !== boss && !m.isDummy && !isHelper(m)) m.alive = false;
-  boss.dormant = false; boss.asleep = false; boss.aggroTimer = 20;
-  me.x = boss.x - 200; me.y = boss.y + 5;
+  // A scroll is played from the door on, like a person would
+  if (!isScroll) { boss.dormant = false; boss.asleep = false; boss.aggroTimer = 20; me.x = boss.x - 200; me.y = boss.y + 5; }
   await wait(150);
   const room = hb.area(), isMelee = hb.classId() !== 'ember_pyromancer';
   const t0 = hb.time(), real0 = performance.now();
@@ -56,7 +56,7 @@ export async function fightBoss({ kind, skill, stand, maxSec, isFloor, isGiant, 
     out.bossLow = Math.min(out.bossLow, boss.hp / boss.maxHp);
     if (me.hp < max * skill.flask && now - flaskAt > 1.5) { const had = me.flaskCharges; press('q'); flaskAt = now; if (me.flaskCharges < had) out.flasks++; }
     const extras = hb.mobs().filter((m) => m.alive && m !== boss && !m.isDummy && !m.dormant);
-    const piece = extras.filter((m) => gap(me.x, me.y, m) < 620 && m.kind !== 'veyra_illusion').sort((a, b) => gap(me.x, me.y, a) - gap(me.x, me.y, b))[0];
+    const piece = extras.filter((m) => (isScroll || gap(me.x, me.y, m) < 620) && m.kind !== 'veyra_illusion').sort((a, b) => gap(me.x, me.y, a) - gap(me.x, me.y, b))[0];
     const aim = piece || boss;
     me.selectedMobId = aim.id;
     // A wound spring hits back, once the player has noticed

@@ -103,7 +103,7 @@ export const ACT2_INTERIOR_AREAS: Record<Act2InteriorId, InteriorAreaSpec> = {
       makeDungeonMob('cistern-clock-2', 'tide_clock_automaton', 'normal', 'Cistern Gearguard', 13, 840, 750, 345, 0.46),
       makeDungeonMob('cistern-golem-2', 'moss_golem', 'normal', 'Valve Golem', 13, 980, 560, 365, 0.49),
       makeDungeonMob('clockwork-mosskeeper', 'clockwork_mosskeeper', 'miniboss', 'Clockwork Mosskeeper', 14, 1465, 560, 7000, 0.68, {
-        affix: 'Plated · Lure Over Steam Valves · Cogwheel Burst',
+        affix: 'Plated · Steam valves crack it open',
         plated: true,
       }),
     ],
@@ -156,7 +156,7 @@ export const ACT2_INTERIOR_AREAS: Record<Act2InteriorId, InteriorAreaSpec> = {
       makeDungeonMob('grotto-leech-2', 'lantern_leech', 'normal', 'Glow-Mire Leech', 15, 875, 790, 280, 0.43),
       makeDungeonMob('grotto-sprite-1', 'ruin_sprite', 'normal', 'Bog Lantern Sprite', 15, 940, 440, 320, 0.44),
       makeDungeonMob('mire-lantern-frog', 'mire_lantern_frog', 'miniboss', 'Mire-Lantern Frog', 16, 1465, 560, 11000, 0.72, {
-        affix: 'Tongue Yank · Croak Shockwave · Belly Flop',
+        affix: 'Long tongue · Loud croak · Belly flop',
       }),
     ],
     createHerbs: () => [
@@ -218,7 +218,7 @@ export const ACT2_INTERIOR_AREAS: Record<Act2InteriorId, InteriorAreaSpec> = {
       makeDungeonMob('scrip-golem-1', 'moss_golem', 'normal', 'Marble Book-Golem', 17, 845, 670, 455, 0.5),
       makeDungeonMob('scrip-leech-1', 'lantern_leech', 'normal', 'Aether Leech', 17, 980, 560, 320, 0.43),
       makeDungeonMob('archivist-veyra', 'archivist_veyra', 'miniboss', 'Archivist Wraith Veyra', 18, 1465, 560, 11500, 0.68, {
-        affix: 'Mirror Illusions (Spot the Unlit Lantern!) · Spilled Ink',
+        affix: 'Copies herself · The real lantern is dark',
         veyraSplits: 0,
       }),
     ],
@@ -267,7 +267,7 @@ export const ACT2_INTERIOR_AREAS: Record<Act2InteriorId, InteriorAreaSpec> = {
       makeDungeonMob('vault-clock-1', 'tide_clock_automaton', 'normal', 'Vault Dredge-Guard', 18, 560, 440, 470, 0.49),
       makeDungeonMob('vault-clock-2', 'tide_clock_automaton', 'normal', 'Vault Dredge-Guard', 18, 560, 590, 470, 0.49),
       makeDungeonMob('gilded-dredge-crab', 'gilded_dredge_crab', 'miniboss', 'Gilded Dredge-Crab', 19, 1140, 510, 10500, 0.72, {
-        affix: 'Jeweled Shell · Tidal Scuttle (Bait a Pillar!)',
+        affix: 'Hard shell · Crash it into a pillar',
       }),
     ],
     createHerbs: () => [
@@ -311,7 +311,7 @@ export const ACT2_INTERIOR_AREAS: Record<Act2InteriorId, InteriorAreaSpec> = {
     sporeTraps: [],
     createMobs: () => [
       makeDungeonMob('bellkeeper-sentinel', 'bellkeeper_sentinel', 'actboss', 'Bellkeeper Sentinel', 20, 1020, 520, 12000, 0.78, {
-        affix: '3-Phase · Toll Shockwaves · Chime Pylons',
+        affix: 'Rings his bell · Chimes shield him',
         bossPhase: 1,
         bellPeals: 0,
       }),

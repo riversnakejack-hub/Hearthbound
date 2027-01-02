@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#452e16"/>
+      <stop offset="55%" stop-color="#301f0e"/>
+      <stop offset="100%" stop-color="#170f08"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Apron neck loop strap -->
+    <path d="M46,44 C46,24 82,24 82,44" fill="none" stroke="#d9c094" stroke-width="6.5"/>
+    <path d="M46,44 C46,24 82,24 82,44" fill="none" stroke="#f2e2be" stroke-width="3"/>
+
+    <!-- Cheerful fluttering waist tie-strings extending left & right so it reads unmistakably as an apron! -->
+    <path d="M36,64 Q20,66 18,78 Q28,76 36,72 Z" fill="#e6cfa3"/>
+    <path d="M92,64 Q108,66 110,78 Q100,76 92,72 Z" fill="#d4b98a"/>
+
+    <!-- Full hanging kitchen apron bib & flared skirt -->
+    <path d="M42,42 L86,42 L88,62 L98,104 Q64,110 30,104 L40,62 Z" fill="#f2e2be"/>
+    <!-- Warm right cloth shade & sunlit left hem -->
+    <path d="M66,44 L84,44 L86,62 L95,102 Q80,105 66,105 Z" fill="#dec89e" stroke="none"/>
+    <path d="M42,42 L86,42 L88,62 L98,104 Q64,110 30,104 L40,62 Z" fill="none" stroke="#241710" stroke-width="4.4"/>
+
+    <!-- Cream waist band & stitched front pocket -->
+    <rect x="38" y="60" width="52" height="8" rx="3" fill="#e8cfa0" stroke-width="3.2"/>
+    <path d="M46,74 L82,74 L82,92 Q64,97 46,92 Z" fill="#fff3d6" stroke-width="3.4"/>
+
+    <!-- Rich glossy golden honey splash & dripping honey glob on bib and pocket -->
+    <path d="M46,44 L78,44 Q78,56 71,54 Q66,52 65,60 Q64,66 59,64 Q56,62 56,54 Q51,58 47,52 Z" fill="#f5b532" stroke-width="3.2"/>
+    <path d="M51,48 Q58,47 64,49" fill="none" stroke="#fff4bd" stroke-width="2.6"/>
+
+    <!-- Shared Honey Thief emblem: plump golden honey drop on the front pocket -->
+    <path d="M64,76 C70,83 71,90 64,92 C57,90 58,83 64,76 Z" fill="#f5b532" stroke-width="3"/>
+    <circle cx="62" cy="86" r="2" fill="#fff6cc" stroke="none"/>
+  </g>
+</svg>

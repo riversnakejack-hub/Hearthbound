@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#193f27"/>
+      <stop offset="100%" stop-color="#0b1710"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <!-- Speed lines trailing left -->
+  <line x1="18" y1="44" x2="40" y2="44" stroke="#5be083" stroke-width="5.5" stroke-linecap="round"/>
+  <line x1="16" y1="62" x2="36" y2="62" stroke="#9ef5b7" stroke-width="5.5" stroke-linecap="round"/>
+  <line x1="20" y1="80" x2="42" y2="80" stroke="#5be083" stroke-width="5.5" stroke-linecap="round"/>
+  <g stroke="#241710" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Heavy armored boot angled forward -->
+    <path d="M 48 28 L 74 28 L 76 66 L 104 72 C 110 74 112 80 110 88 L 106 96 L 44 96 L 44 68 Z" fill="#a8b8b0"/>
+    <!-- Boot lower/sole shadow -->
+    <path d="M 44 84 L 110 84 L 106 96 L 44 96 Z" fill="#63736b" stroke="none"/>
+    <path d="M 62 28 L 74 28 L 76 66 L 62 66 Z" fill="#7c8f86" stroke="none"/>
+    <!-- Boot outer outline -->
+    <path d="M 48 28 L 74 28 L 76 66 L 104 72 C 110 74 112 80 110 88 L 106 96 L 44 96 L 44 68 Z" fill="none"/>
+    <!-- Knee cuff plate -->
+    <rect x="44" y="26" width="34" height="12" rx="4" fill="#c9d6cf"/>
+    <!-- Briar vine band with bold thorns wrapped around boot -->
+    <path d="M 42 54 L 78 62 M 42 74 L 90 78" fill="none" stroke="#3eb862" stroke-width="6"/>
+    <!-- Big outward thorns -->
+    <polygon points="75,44 91,37 81,54" fill="#5be083"/>
+    <polygon points="44,49 30,42 43,60" fill="#5be083"/>
+    <polygon points="84,67 100,56 94,72" fill="#5be083"/>
+  </g>
+  <!-- Crisp bright highlight on shin -->
+  <path d="M 53 42 L 53 66" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+</svg>

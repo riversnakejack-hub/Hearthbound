@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#1a354a"/>
+      <stop offset="100%" stop-color="#0b131b"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#241710" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Heap of treasure mounded inside the turned-over shield bowl -->
+    <!-- Back gold coins -->
+    <circle cx="48" cy="54" r="12" fill="#e0a236"/>
+    <circle cx="80" cy="54" r="12" fill="#e0a236"/>
+    <!-- Bright sky-blue / sapphire faceted gem perched at center peak -->
+    <polygon points="64,26 80,44 72,62 56,62 48,44" fill="#82c8f5"/>
+    <polygon points="64,26 80,44 72,62 64,62" fill="#4f99cc" stroke="none"/>
+    <polygon points="64,26 80,44 72,62 56,62 48,44" fill="none"/>
+    <!-- Front row of chunky gold coins -->
+    <circle cx="38" cy="64" r="11" fill="#ffd257"/>
+    <circle cx="58" cy="62" r="11" fill="#ffbf47"/>
+    <circle cx="76" cy="63" r="11" fill="#ffd257"/>
+    <circle cx="90" cy="64" r="10" fill="#e8a838"/>
+    <!-- Round shield flipped upside down like a wide bowl -->
+    <path d="M 18 66 C 20 96 42 106 64 106 C 86 106 108 96 110 66 Z" fill="#6b9cc2"/>
+    <!-- Lower curved bowl shadow -->
+    <path d="M 24 80 C 34 98 50 105 64 105 C 86 105 106 94 110 66 L 94 66 C 90 88 76 96 58 96 C 42 96 30 90 24 80 Z" fill="#436e91" stroke="none"/>
+    <path d="M 18 66 C 20 96 42 106 64 106 C 86 106 108 96 110 66 Z" fill="none"/>
+    <!-- Thick golden rim of the overturned shield -->
+    <rect x="16" y="61" width="96" height="11" rx="5" fill="#d9a14a"/>
+    <!-- Shield center boss on bottom -->
+    <path d="M 52 104 C 55 110 73 110 76 104 Z" fill="#d9a14a"/>
+  </g>
+  <!-- Crisp bright gem sparkle highlight -->
+  <path d="M 58 37 L 64 31 L 66 43" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

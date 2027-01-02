@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#223632"/>
+      <stop offset="55%" stop-color="#172623"/>
+      <stop offset="100%" stop-color="#0b1412"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="54%" cy="50%" r="45%">
+      <stop offset="0%" stop-color="#e8b838" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#223632" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="66" cy="62" r="44" fill="url(#glow)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Stout diagonal ship's belaying pin (hardwood & storm-yellow/brass bands) -->
+    <!-- Lower tapered pin tail (bottom-left) -->
+    <path d="M 24 98 L 54 68 L 62 76 L 32 106 C 27 108 22 103 24 98 Z" fill="#8f5b2e"/>
+    <!-- Flanged brass & navy collar ring -->
+    <ellipse cx="61" cy="67" rx="14" ry="8" transform="rotate(45 61 67)" fill="#e8b838"/>
+    <!-- Thick turned storm-yellow & hardwood upper club grip -->
+    <path d="M 60 56 C 72 44 82 32 94 26 C 102 22 108 28 104 36 C 98 48 86 58 74 70 Z" fill="#e8b838"/>
+    <!-- Shading on underside of club -->
+    <path d="M 67 63 C 79 51 91 41 100 32 C 104 28 106 31 104 36 C 98 48 86 58 74 70 Z" fill="#bf8c1b" stroke="none"/>
+    <path d="M 60 56 C 72 44 82 32 94 26 C 102 22 108 28 104 36 C 98 48 86 58 74 70 Z" fill="none"/>
+    <!-- Sea-navy rope wrap grip around middle of handle -->
+    <path d="M 68 48 L 80 60 L 72 68 L 60 56 Z" fill="#2d4a5e"/>
+    <line x1="65" y1="53" x2="77" y2="65" stroke="#1c3140" stroke-width="3.2"/>
+    <!-- Pommel cap -->
+    <circle cx="98" cy="30" r="8" fill="#2d4a5e"/>
+    <!-- Signature brass anchor stud on lower-right badge/flange -->
+    <g transform="translate(88 84)">
+      <circle cx="0" cy="0" r="14" fill="#2d4a5e" stroke-width="3.6"/>
+      <line x1="0" y1="-8" x2="0" y2="8" stroke="#e8b838" stroke-width="3.4"/>
+      <line x1="-5" y1="-4" x2="5" y2="-4" stroke="#e8b838" stroke-width="3.2"/>
+      <path d="M -8 2 C -8 9 8 9 8 2" fill="none" stroke="#e8b838" stroke-width="3.4"/>
+      <circle cx="0" cy="-8" r="2.2" fill="#e8b838" stroke="none"/>
+    </g>
+  </g>
+  <!-- Bright metallic/oilskin highlight -->
+  <path d="M 75 42 C 81 36 86 32 91 29" fill="none" stroke="#fff7d6" stroke-width="3.4" stroke-linecap="round"/>
+</svg>

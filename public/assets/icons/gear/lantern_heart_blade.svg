@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#3f2354"/>
+      <stop offset="55%" stop-color="#2c1a3a"/>
+      <stop offset="100%" stop-color="#140b1c"/>
+    </radialGradient>
+    <radialGradient id="fireglow" cx="55%" cy="58%" r="48%">
+      <stop offset="0%" stop-color="#ffbe3b" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#ff6a14" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="blade" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff8c1a"/>
+      <stop offset="55%" stop-color="#ffd147"/>
+      <stop offset="100%" stop-color="#fff0a6"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="64" cy="64" r="48" fill="url(#fireglow)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Stout shortblade with fiery amber edges -->
+    <path d="M 48 64 L 84 28 L 105 23 L 100 44 L 64 80 Z" fill="url(#blade)"/>
+    <!-- Steel inner fuller face -->
+    <path d="M 55 68 L 87 36 L 96 32 L 92 41 L 60 73 Z" fill="#cfc7be" stroke="none"/>
+    <line x1="60" y1="68" x2="90" y2="38" stroke="#7d736c" stroke-width="3.2"/>
+    <!-- Wrapped handle & round gold pommel -->
+    <polygon points="39,81 47,89 32,104 24,96" fill="#6b3e26"/>
+    <circle cx="26" cy="102" r="7" fill="#d99726"/>
+    <!-- Flared bronze-gold crossguard arms -->
+    <path d="M 33 61 L 46 68 L 60 82 L 67 95 L 55 93 L 45 83 L 35 73 Z" fill="#b8761c"/>
+    <!-- Glowing lantern core built right into the hilt -->
+    <circle cx="51" cy="77" r="14" fill="#d99726"/>
+    <circle cx="51" cy="77" r="9.5" fill="#ff941a" stroke="none"/>
+    <path d="M 51 69 C 56 73 57 79 51 84 C 45 79 46 73 51 69 Z" fill="#ffea78" stroke="none"/>
+    <!-- Lantern cage crossbars -->
+    <line x1="42" y1="68" x2="60" y2="86" stroke="#241710" stroke-width="3"/>
+    <line x1="60" y1="68" x2="42" y2="86" stroke="#241710" stroke-width="3"/>
+  </g>
+  <!-- Bright highlights -->
+  <circle cx="49" cy="74" r="3.6" fill="#fff7d6"/>
+  <path d="M 88 33 L 98 28" fill="none" stroke="#fff7d6" stroke-width="3.6" stroke-linecap="round"/>
+</svg>

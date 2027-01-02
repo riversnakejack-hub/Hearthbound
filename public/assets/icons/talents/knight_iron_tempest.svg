@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#193f27"/>
+      <stop offset="100%" stop-color="#0b1710"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#241710" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Small iron-grey whirlwind funnel built from 4 bold swirling tiers -->
+    <!-- Bottom tip -->
+    <path d="M 52 94 C 58 104 68 106 72 104 C 66 98 68 92 74 88 Z" fill="#6f7c82"/>
+    <!-- Lower mid tier -->
+    <path d="M 40 76 C 42 86 84 86 86 76 C 84 70 42 70 40 76 Z" fill="#8b989e"/>
+    <!-- Upper mid tier -->
+    <path d="M 30 56 C 32 70 96 70 98 56 C 94 46 34 46 30 56 Z" fill="#a8b4ba"/>
+    <!-- Shadow accent on right of upper mid -->
+    <path d="M 68 48 C 86 49 95 52 97 56 C 95 65 78 67 66 66 Z" fill="#7c898f" stroke="none"/>
+    <path d="M 30 56 C 32 70 96 70 98 56 C 94 46 34 46 30 56 Z" fill="none"/>
+    <!-- Top wide spinning crown -->
+    <ellipse cx="64" cy="36" rx="40" ry="13" fill="#c7d1d6"/>
+    <ellipse cx="64" cy="36" rx="22" ry="6" fill="#727f85" stroke-width="3.5"/>
+    <!-- Orbiting iron shard blades -->
+    <polygon points="20,44 30,39 27,51" fill="#d9e2e6" stroke-width="3.5"/>
+    <polygon points="108,74 96,70 100,82" fill="#c7d1d6" stroke-width="3.5"/>
+  </g>
+  <!-- Crisp bright steel highlight -->
+  <path d="M 32 32 C 42 25 60 24 72 25" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#522115"/>
+      <stop offset="100%" stop-color="#180b0b"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#ffe085" stroke-linecap="round" opacity="0.9"><circle cx="64" cy="64" r="55" fill="none" stroke="#f0c85a" stroke-width="2.8"/><line x1="64" y1="3" x2="64" y2="9" stroke-width="2.8"/><line x1="64" y1="119" x2="64" y2="125" stroke-width="2.8"/><line x1="3" y1="64" x2="9" y2="64" stroke-width="2.8"/><line x1="119" y1="64" x2="125" y2="64" stroke-width="2.8"/><line x1="21" y1="21" x2="25.5" y2="25.5" stroke-width="2.4"/><line x1="102.5" y1="102.5" x2="107" y2="107" stroke-width="2.4"/><line x1="107" y1="21" x2="102.5" y2="25.5" stroke-width="2.4"/><line x1="25.5" y1="102.5" x2="21" y2="107" stroke-width="2.4"/></g>
+  <g stroke="#241710" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Leaning blazing flame blown right -->
+    <path d="M 70 96 C 60 80 64 60 76 46 C 78 54 84 52 88 34 C 98 48 106 62 104 80 C 102 94 88 102 70 96 Z" fill="#e84f20"/>
+    <path d="M 74 92 C 70 80 74 68 84 58 C 92 66 96 76 92 88 C 88 94 80 96 74 92 Z" fill="#ffc43d" stroke="none"/>
+    <!-- Paper folding fan -->
+    <path d="M 32 94 L 22 44 C 38 34 56 38 68 54 L 32 94 Z" fill="#f0ddb6"/>
+    <line x1="32" y1="94" x2="36" y2="41" stroke="#b38852" stroke-width="3"/>
+    <line x1="32" y1="94" x2="52" y2="45" stroke="#b38852" stroke-width="3"/>
+    <path d="M 32 94 L 22 44 C 38 34 56 38 68 54 L 32 94 Z" fill="none"/>
+    <circle cx="32" cy="94" r="5" fill="#7d4a26"/>
+  </g>
+  <path d="M 56 68 Q 66 64 72 68" fill="none" stroke="#fff6d6" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M 50 82 Q 60 79 66 82" fill="none" stroke="#fff6d6" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

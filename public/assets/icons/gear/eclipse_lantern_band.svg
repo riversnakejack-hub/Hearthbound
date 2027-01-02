@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#3f2354"/>
+      <stop offset="55%" stop-color="#2c1a3a"/>
+      <stop offset="100%" stop-color="#140b1c"/>
+    </radialGradient>
+    <radialGradient id="corona" cx="50%" cy="40%" r="42%">
+      <stop offset="0%" stop-color="#ffdd66" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#ff7b1c" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#ff5500" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="64" cy="50" r="46" fill="url(#corona)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Dark bronze ring band in lower half -->
+    <path fill-rule="evenodd" d="M 64 56 A 32 25 0 1 0 64.01 56 Z M 64 68 A 20 14 0 1 1 63.99 68 Z" fill="#7d5336"/>
+    <path d="M 39 87 A 28 21 0 0 0 89 87" fill="none" stroke="#4f321f" stroke-width="4"/>
+    <!-- Burning solar corona burst atop the ring -->
+    <polygon points="64,17 70,29 82,22 81,35 95,35 86,46 97,55 83,59 87,72 74,67 64,77 54,67 41,72 45,59 31,55 42,46 33,35 47,35 46,22 58,29" fill="#ff9a24"/>
+    <!-- Bright inner golden corona ring -->
+    <circle cx="64" cy="48" r="20" fill="#ffe266"/>
+    <!-- Pitch-black solar eclipse core disc -->
+    <circle cx="64" cy="48" r="14.5" fill="#170d1f"/>
+    <!-- Bronze bezel prongs gripping the eclipse -->
+    <path d="M 46 61 L 52 57 L 54 67 Z" fill="#9c6a44"/>
+    <path d="M 82 61 L 76 57 L 74 67 Z" fill="#9c6a44"/>
+  </g>
+  <!-- Brilliant diamond-ring eclipse highlight -->
+  <path d="M 73 35 A 16 16 0 0 1 80 48" fill="none" stroke="#fff7d6" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="76" cy="36" r="4" fill="#ffffff"/>
+</svg>

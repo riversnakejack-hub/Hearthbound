@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#4c3314"/>
+      <stop offset="100%" stop-color="#18100a"/>
+    </radialGradient>
+    <radialGradient id="lava" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff6d6"/>
+      <stop offset="45%" stop-color="#ffbb33"/>
+      <stop offset="100%" stop-color="#e84b1a"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <!-- Glowing magma base visible through cracks -->
+  <circle cx="64" cy="64" r="43" fill="url(#lava)" stroke="#241710" stroke-width="4.5"/>
+  <!-- Cracked black ground plates -->
+  <g stroke="#241710" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" fill="#2e2626">
+    <polygon points="62,21 30,30 21,58 50,58 58,48"/>
+    <polygon points="72,22 98,32 107,56 76,56 68,46"/>
+    <polygon points="22,68 48,68 58,78 52,105 30,94"/>
+    <polygon points="78,66 106,66 98,94 70,106 66,80"/>
+  </g>
+  <!-- Crisp molten center highlight -->
+  <polygon points="64,53 71,62 64,73 57,62" fill="#fff6d6"/>
+</svg>

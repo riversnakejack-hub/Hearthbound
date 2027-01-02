@@ -80,10 +80,10 @@ export function TitleScreen({
         {muted ? '🔇' : '🔊'} Sound
       </button>
       <div className="hb-title-panel">
-        <div className="hb-title-crest">🔥 ACTS 1 &amp; 2 · MISTY PINEWOOD, SUNKEN LANTERN RUINS &amp; THE DEEP KETTLE</div>
+        <div className="hb-title-crest">🔥 Misty Pinewood · Sunken Lantern Ruins · Amber Tidecoast</div>
         <h1 className="hb-title-logo">Hearthbound</h1>
         <p className="hb-title-sub">
-          Cozy Solo-MMO Action-RPG · Named Character Saves · 3 Playable Classes · Endless Deep Kettle Delve
+          A cozy adventure for one: three heroes, three lands, and a cottage to come home to
         </p>
 
         {hasProgress && (

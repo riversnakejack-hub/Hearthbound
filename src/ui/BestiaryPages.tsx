@@ -1,3 +1,4 @@
+import { getEpicIcon } from '../data/gearPictures';
 import { BOSS_MOVES, type BossMove } from '../data/bossMoves';
 import { useState } from 'react';
 import { ART_MANIFEST } from '../data/art-manifest';
@@ -5,7 +6,11 @@ import { BESTIARY_CHAPTERS, FOE_PAGES, type BestiaryChapterId, type FoePage } fr
 import { DEEP_ELITES, NAMED_ELITES } from '../data/wilds';
 import { getChapterProgress, getPageStage, knowsTip } from '../sim/bestiary';
 import { BOSS_MEDALS, BOSS_PAGES, formatFightTime } from '../sim/collection';
-import type { BossRecord, CodexState, MobKind } from '../sim/types';
+import type { Lair } from '../sim/lairs';
+import type { AreaId, BossRecord, CodexState, MobKind, WorldTier } from '../sim/types';
+import { EPIC_PAGES, getWinsLeft } from '../sim/powerBook';
+import { MARKS_FULL } from '../data/powerBook';
+import { SLOT_LABELS } from '../data/items';
 
 const TIER_NAME = { cozy: 'Cozy', adventurer: 'Adventurer', heroic: 'Heroic' } as const;
 const NAMED_FOES = [...NAMED_ELITES, ...Object.values(DEEP_ELITES)];
@@ -16,6 +21,60 @@ const showPage = (el: HTMLDivElement | null) => el?.scrollIntoView({ block: 'nea
 interface BestiaryPagesProps {
   codex: CodexState;
   onClaimChapter: (id: BestiaryChapterId) => void;
+  /** How far the hero is toward choosing a boss's epic. */
+  marks: Partial<Record<MobKind, number>>;
+  worldTier: WorldTier;
+  currentArea: AreaId;
+  findLair: (kind: MobKind) => Lair | null;
+  /** Opens the map with a pin in it, or keeps the pin for when the hero gets there. */
+  onPinLair: (lair: Lair) => void;
+}
+
+/** The way to a boss, for a player who has met it and forgot the road. */
+function LairButton({ kind, currentArea, findLair, onPinLair }: { kind: MobKind } & Pick<BestiaryPagesProps, 'currentArea' | 'findLair' | 'onPinLair'>) {
+  const [isPinned, setPinned] = useState(false);
+  const lair = findLair(kind);
+  if (!lair) return null;
+  if (isPinned) return <p className="hb-foe-pinned">📌 Pinned. You will see it on the map once you are outdoors in Act {lair.act}.</p>;
+  return (
+    <button
+      type="button"
+      className="hb-mini-btn"
+      onClick={() => {
+        onPinLair(lair);
+        if (lair.area !== currentArea) setPinned(true);
+      }}
+    >
+      🗺️ Show me where
+    </button>
+  );
+}
+
+/** What a boss can leave behind, and how soon the hero may simply choose. */
+function BossEpics({ kind, codex, marks, worldTier }: { kind: MobKind } & Pick<BestiaryPagesProps, 'codex' | 'marks' | 'worldTier'>) {
+  const epics = EPIC_PAGES.filter((p) => p.boss === kind).map((p) => p.epic);
+  if (epics.length === 0) return null;
+  const have = marks[kind] ?? 0;
+  const wins = getWinsLeft(have, worldTier);
+  return (
+    <div className="hb-boss-epics">
+      <b>What it guards</b>
+      {epics.map((e) => {
+        const isFound = codex.discoveredEpics.includes(e.name);
+        return (
+          <span key={e.key} className={isFound ? 'is-found' : ''} title={e.passiveText}>
+            <img src={getEpicIcon(e)} alt={SLOT_LABELS[e.slot]} />
+            {isFound ? '✓ ' : ''}
+            {e.name}
+          </span>
+        );
+      })}
+      <div className="hb-power-bar" title={`${have} of ${MARKS_FULL}`}>
+        <i style={{ width: `${Math.min(100, (have / MARKS_FULL) * 100)}%` }} />
+        <span>{have >= MARKS_FULL ? 'Full: choose your epic in the Book of Powers (C)' : `${wins} more ${wins === 1 ? 'win' : 'wins'} without it, and you may choose`}</span>
+      </div>
+    </div>
+  );
 }
 
 /** What is left to prove against a boss that is beaten already. */
@@ -39,14 +98,15 @@ function Medals({ record }: { record: BossRecord | undefined }) {
   );
 }
 
-function Moves({ moves }: { moves: readonly BossMove[] }) {
+function Moves({ moves, fellTo }: { moves: readonly BossMove[]; fellTo: string | undefined }) {
   return (
     <ul className="hb-boss-moves">
       {moves.map((m) => (
-        <li key={m.name}>
+        <li key={m.name} className={m.name === fellTo ? 'is-nemesis' : ''}>
           <strong>
             {m.name}
             {m.from && <em>{m.from === 'heroic' ? 'Heroic only' : 'Adventurer and up'}</em>}
+            {m.name === fellTo && <b>Got you last time</b>}
           </strong>
           <span>{m.sign}</span>
           <span className="hb-boss-answer">{m.answer}</span>
@@ -56,7 +116,7 @@ function Moves({ moves }: { moves: readonly BossMove[] }) {
   );
 }
 
-function OpenPage({ page, codex }: { page: FoePage; codex: CodexState }) {
+function OpenPage({ page, codex, marks, worldTier, ...lair }: { page: FoePage } & Omit<BestiaryPagesProps, 'onClaimChapter'>) {
   const stage = getPageStage(codex, page);
   const wins = codex.killsByKind[page.kind] ?? 0;
   const moves = BOSS_MOVES[page.kind];
@@ -75,6 +135,7 @@ function OpenPage({ page, codex }: { page: FoePage; codex: CodexState }) {
         {page.place} · beaten {wins} time{wins === 1 ? '' : 's'}
       </span>
       <p className="hb-foe-lore">{page.lore}</p>
+      {BOSS_PAGES.includes(page) && <LairButton kind={page.kind} {...lair} />}
       {BOSS_PAGES.includes(page) && <Medals record={codex.bossBook?.[page.kind]} />}
       <p>
         <b>What it does</b> {page.does}
@@ -88,12 +149,13 @@ function OpenPage({ page, codex }: { page: FoePage; codex: CodexState }) {
           {page.need === 1 ? 'Beat it once to work out how. Losing to it teaches you too.' : `Beat ${page.need - wins} more to work out how to handle it.`}
         </p>
       )}
-      {moves && knowsTip(codex, page) && <Moves moves={moves} />}
+      <BossEpics kind={page.kind} codex={codex} marks={marks} worldTier={worldTier} />
+      {moves && knowsTip(codex, page) && <Moves moves={moves} fellTo={codex.fellTo?.[page.kind]} />}
     </div>
   );
 }
 
-export function BestiaryPages({ codex, onClaimChapter }: BestiaryPagesProps) {
+export function BestiaryPages({ codex, onClaimChapter, marks, worldTier, ...lair }: BestiaryPagesProps) {
   const [openKind, setOpenKind] = useState<MobKind | null>(null);
   const met = codex.namedElites ?? [];
   return (
@@ -136,7 +198,7 @@ export function BestiaryPages({ codex, onClaimChapter }: BestiaryPagesProps) {
                 );
               })}
             </div>
-            {open && <OpenPage key={open.kind} page={open} codex={codex} />}
+            {open && <OpenPage key={open.kind} page={open} codex={codex} marks={marks} worldTier={worldTier} {...lair} />}
           </section>
         );
       })}

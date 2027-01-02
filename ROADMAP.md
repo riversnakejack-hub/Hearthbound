@@ -143,9 +143,9 @@ More ideas, to take in this order once everything above is done ("anything else 
 - [x] **1C. Cozy Loot Filter & Saved Build Loadouts:** (done 2027-01-02)
   - Pure headless **Auto-Salvage Loot Filter** (`src/sim/loadouts.ts`: `off` | `common` | `uncommon`) in Bag actions (auto-dusts non-upgrade, non-collectible, non-epic drops when slot is filled).
   - **3 Saved Build Loadouts** per class (`CharacterPanel.tsx` → `⚡ Loadouts`): save & 1-click swap Gear (Equipped/Bag), Talents, Spell Morphs, and Wardrobe Transmog.
-- [ ] **1D. Steeped Pasture Speed Medals & 2nd-Floor Balance Verification:**
+- [x] **1D. Steeped Pasture Speed Medals & 2nd-Floor Balance Verification:**
   - [x] Bronze / Silver / Gold **Teacup Speed-Clear Medals** (`getJokeLevelMedal`) on the Strange Portal & Steeped Pasture HUD.
-  - [ ] Verify all 3 classes across 2nd-floor dungeons (`Rootway Below`, `Engine Deeps`, `Sunken Stacks`) on Adventurer & Heroic.
+  - [x] (36 of 36 won by the play-test tool, 2027-01-02) Verify all 3 classes across 2nd-floor dungeons (`Rootway Below`, `Engine Deeps`, `Sunken Stacks`) on Adventurer & Heroic.
 
 ### Phase 2 — Pre-Act 3 Architecture Refactor *(Zero Behavior Change)*
 - [x] (done 2027-01-02) Extracted 4 cohesive controllers out of `src/render/HearthboundCanvas.tsx` (`interactController.ts`, `heroInputController.ts`, `hudSnapshotBuilder.ts`, `bossAiController.ts` — ~1,210 net lines removed), verified by `typecheck` (0 errors), Vitest (487/487), `build`, and Playwright E2E (5/5).
@@ -204,6 +204,113 @@ Order after Act 3 (asked for 2027-01-01): garden, loot, quests, difficulty, then
 - [x] Rested bonus: time by the fire or at home stores bonus XP for the road (World of Warcraft)
 - [x] The day's challenge: one seeded run rule a day, with a small reward (Spelunky, Slay the Spire): became the challenge shelf at the vow shrine, which never runs out
 
+### P. Polish first (asked for 2027-01-02: "what we have isn't fully ready")
+New content waits until the player asks for it again. What is there gets better first.
+- [x] Every one of the 69 talents cast live with and without it: all do what they say. Two texts put right
+- [x] A fall names the boss move that cost the most and its answer, and the Codex marks it until the boss is beaten
+- [x] Spell tooltips show what the spell does for this hero, which talents change it, and what the next rank brings
+- [x] Take back one talent point (right click), not only the whole tree
+- [x] The stats explain themselves and say when one is as high as it goes
+- [x] The World Map ticks off beaten bosses and found epics. Fewer short forms (MF, AoE, iLvl)
+- [x] Supernova Cataclysm falls on the nearest foe, not on one across the map. The Matriarch's rush hits less hard
+- [x] A picture for each of the 67 epics, set pieces and named rares, drawn by Antigravity (`public/assets/icons/gear/`, listed in `src/data/gearPictures.ts`)
+- [x] A picture for every talent, all 69, drawn by Antigravity (`public/assets/icons/talents/`, listed in `src/data/talentIcons.ts`)
+- [x] Before a point is spent: "Cinder Dart 162-192, then 170-201"
+- [x] Three starter builds per class to follow or ignore, for players who do not want to read 23 talents
+- [x] Spell forms show their damage and width side by side (swapping is free, so the dummy does the rest)
+- [x] Codex page of a boss: its epics and the bar toward them
+- [x] Codex page of a boss: a button that shows its lair on the map, or pins it for later when it is in another act
+- [x] World Map: stories, postcards, fish and full pages counted for each act
+- [x] Boss fights: quest cards, kettle and tier strip make room, the map shrinks on a laptop, and boss texts are plain words
+- [x] News of a fall cannot be covered by other news, and held keys no longer waste an ultimate on the dummy
+- [x] Giants keep 780 steps away from every camp
+- [x] Antigravity's second play test (`assets-raw/reports/playtest-2.md`): venom and class buffs end with a fall, the training dummy is let go sooner, the Hollow Lantern Stalker leaves heroes below level 4 alone, the boss bar moves over for a drawer, Space no longer presses a clicked button, Home is called Cottage
+- [x] From the same report: on a small screen the camera steps back a little (`getFieldZoom`), and the kettle and tier rows are slimmer, so the frames cover less of the camp
+- [ ] Idea from the report, to weigh: a flask sip back when a Heroic boss changes phase
+- [x] The Matriarch rests 5.4 s between rushes: an average Warden on Heroic went from 0 of 7 to 2 of 4, good players won 12 of 12
+- [x] Gear cards: say in words what is gained and lost, not only a score
+- [x] One look at every window with a new hero. The kettle and tier rows wait for level 3, Nightfall for level 5, and Rowan no longer says "welcome back" to a stranger
+
+### Q. The next stretch (asked for 2027-01-02: "what would a world class game dev do next?")
+No new talents, no new garden or house content for now. What is there has to feel finished first.
+
+The prompt to work from:
+
+> You are the lead designer of Hearthbound in the last weeks before release. The game has enough in it. Your job is to make every
+> minute of it clear, lively and worth coming back for. Add no new systems, currencies, bosses or talents.
+>
+> Work through the passes below in order. In each pass:
+> 1. **Play first.** Play it as the player it is meant for, with the play-test tool or by hand. Write down each moment that confuses,
+>    drags, or passes without a reaction, and the minute it happens.
+> 2. **Pick the three worst.** Fix those at the root. Take something away before you add something.
+> 3. **Play it again** the same way, and compare. Keep a change only when the second run is better.
+> 4. **Ask four questions of everything you touch:** Does the player know what to do next? Does the game answer what they just did?
+>    Is there a choice with two good answers? Is something nearly finished when they stop?
+>
+> Rules: plain words, few of them. Show a thing when it starts to matter. Nothing is lost or punished by the clock. Old saves keep
+> working. Every foe stays beatable by dodging, for all three heroes on all three tiers. All tests pass before a pass is ticked.
+
+- [ ] **Q1. The first hour.** A new hero of each class, level 1 to the first dungeon boss. Goal: a fight within one minute, a better
+  piece of gear within five, a real choice within ten, and never more than one new idea at a time
+  - [x] Played by Antigravity with all three heroes (`playtest-3.md`): first fight at 0:40, first better piece at 0:52 to 3:21, first choice at 3:36 to 4:31, no stretch over two minutes without something happening
+  - [x] “Salvage Junk” took upgrades with it. Now junk is only what is worse than the piece worn (`isJunk`)
+  - [x] The news of a fall went by unread when somebody ran straight on. It stays 7.5 seconds now, and hints wait for it
+  - [x] `E` by the road: it lights way-posts and catches the falling star, the waystone keeps its window shut while foes are near, and Mossback asks before he eats Dust
+  - [x] Nobody new attacks while the hero stands still and reads a window
+  - [x] The secret boss by the first road joined in when a stray spark hit it. Below level 4 it now has to be picked on purpose
+  - [x] The backpack is in view on a laptop, tea and tier buttons say what they do, quest boxes no longer cover the doors at home
+  - [ ] Play the first hour once more and compare (Antigravity's job 6, `assets-raw/reports/BRIEF-4-replay.md`)
+- [ ] **Q2. Fight feel.** Every spell and every foe's hit: picture, sound and timing together. Goal: with the numbers switched off you can still tell a big hit from a small one
+  - [x] Every hit felt the same unless it was a critical: now four weights, by picture, sound, push and number
+  - [x] Losing 3% or half of your health looked and sounded the same: now a nibble is a nibble, and a real blow turns the edges red
+  - [x] The screen shook at every critical, so at high critical chance it never stood still: now only heavy hits shake it
+  - [x] Every boss once per hero on Adventurer with an average player: 47 of 48 won (the King twice more), Acts 2 and 3 about as long as they should be
+  - [ ] Act 1 bosses end too soon there: 17 to 32 s where 35 to 80 is the aim, Marcus 41 to 60 s. Play three or more each before touching their health
+  - [ ] Listen to it: only the code and the pictures were checked, so a pair of ears has to judge the sounds
+- [ ] **Q3. Loot.** An hour of drops per act through the loot simulator, then by hand. Goal: most visits to the bag end in a decision,
+  few in tidying up
+  - [x] Measured (`loot.mjs` prints it): about 19 finds a run. Act 1: 11 to wear at once, 1 to think about, 6 for Dust. Act 3: 4, 3 and 12. Healthy, so the drops stay as they are
+  - [x] Auto-Dust does the tidying but was off and nobody spoke of it. A hint now tells of it once eight worse finds sit in the bag
+  - [x] Dust measured: a trip through an act brings about 460, 760 and 900, a whole first trip some 2,800. Buying everything once costs about 4,000, and forging five pieces 1,250. Not too much early on
+  - [x] Found on the way: at level 30 a relic for boots or helm paid for itself when salvaged, so epics were free for whoever kept clicking. Its price now grows with the hero (`getRelicCost`)
+  - [x] New heroes wear a plain Novice chest and boots next to their weapon, named for their class. Helm and trinket stay empty for the first finds. Measured: 11 to 12 finds worth wearing in Act 1, as before
+  - [x] Drops on the ground: whoever stood close picked an epic up after half a second and never saw it. Now the better the piece, the longer it lies (`src/sim/dropNotice.ts`), its light fades into the sky, and a green arrow marks what beats the gear worn
+  - [x] The card of an epic is no longer wiped away by the boot picked up after it
+- [x] **Q4. Quests and boards.** Every story quest, job and favor in a row. Goal: each has one thing in it you would tell a friend
+  - [x] Stories and favors hold up. Only lighting posts was four poles and a count: now each light has a few words to read, and they hint at what is coming
+  - [x] Jobs on the board were “Defeat 3 Foes” from nobody: now each is a note somebody pinned up, with a thank-you (`src/data/jobNotes.ts`)
+  - [x] A finished job said nothing at all. Now it does, whatever finished it
+  - [x] Jobs come before your standing, finished ones first, and they are called jobs everywhere, no longer sometimes bounties
+- [x] **Q5. Garden, house and fishing.** Only with what is already built. Goal: each of them always has one clear next step, and what
+  you grow, cook or catch helps on your next run
+  - [x] The cottage window has eight pages and never said what to do: one line at the top now names the next useful thing and a button goes there (`src/sim/homeSteps.ts`). Packing a dish for the next run is one of its steps
+  - [x] The same line at Barnaby's: a rod you can use, a fish still missing here, or the big one
+  - [x] The number on the Cottage button counted ripe beds only: now also orders you can fill and friends who are back
+- [x] **Q6. Calmer windows.** Every window on a laptop screen. Goal: the most important thing is the biggest, nothing needs reading twice, and no window shows more than it must
+  - [x] All 35 or so pages photographed at 1366×768. Most hold up; four hid what you came for, and now show it at once:
+  - [x] Forge: a speech, a “come back later” card and two help lines pushed the Forge button off the screen
+  - [x] Rowan: relics first, world tiers below (they also have their buttons on the left)
+  - [x] World map: the act you are in comes first and in full, the others in one line of numbers
+  - [x] Quest log: the story at hand first, then what can be started, then what is nearly there. Of the locked ones only the next
+  - [x] The Vault button no longer counts what you own: a number on a button now always means something is waiting
+- [x] **Q7. The last stretch.** What a hero at level 30 does on an evening: Heroic, vows, Deep Kettle, scrolls, collections. Goal: three good reasons to
+  play on, and the game names them
+  - [x] The reasons were there, but after the last story the game only said “Every story told”. Now the quest log names three things good for an evening, and the tracker the first of them: today's giant, the next medal, a scroll in the pocket, a vow from the shelf, the next start of the Deep Kettle (`src/sim/evening.ts`)
+  - [x] The mix changes from day to day, and whatever is left comes round again. Nothing runs out
+
+### R. The pond behind the garden (the player's idea, 2027-01-02; not before part Q is done)
+Home keeps unfolding as you walk, like a house in Pokemon: the cottage fills the screen, the garden lies behind its door, and a gate at
+the far end of the garden opens onto a big pond with a dock.
+- [ ] The gate stands in the garden wall, in line with the cottage door, so you find it by walking on. At first it is stuck or locked, and opening it is a small moment of its own
+- [ ] The pond fills the whole screen, like the cottage and the garden do. Dock, reeds, frogs, and the time of day on the water
+- [ ] Fish on the dock with what is there already: the bobber, the skill from 1 to 300, rods and bait
+- [ ] Fish that live only here: some by time of day, some by skill. They join the fish book and the wall plaques
+- [ ] Now and then another fisherman sits down beside you. They trade lures (more skill for a while) and, rarely, a piece of fishing gear you keep (more skill for good). Each has a name, a story and a favorite fish
+- [ ] They come for having fished, not by the clock, and stay until you have spoken with them. Nobody is ever missed
+- [ ] Fishing gear gets its own small place beside the rod, so it never competes with fighting gear or fills the bag
+- [ ] Pictures by Antigravity (the player's wish): plenty of fish, the pond, the dock, the gate, the visiting fishermen, lures and gear, and a few matching pieces for the house in the same batch (a fishing net, a rod rack, a little boat). Settle the fish list first, then write the prompt with names, sizes and the style
+- [ ] Old saves: the pond is a place of its own. Cottage and garden keep their size, and every piece of furniture stays where it is
+
 ### B2. The story board: send rescued friends on trips (done 2027-01-02)
 Like the mission tables in World of Warcraft, but small and cozy.
 - [x] A board in the cottage. Send Barnaby, Hattie, Pemberton and others you have rescued.
@@ -217,7 +324,7 @@ Like the mission tables in World of Warcraft, but small and cozy.
 
 ### B3. Borrowed from games people love
 - [x] **Pets (Pokemon):** eight small foes get curious, and three treats make a friend. One follows you and digs things up, the others live in the garden
-- [ ] **Map scrolls (Path of Exile 2):** a scroll opens a dungeon you know, remixed, with its own rule and its own reward
+- [x] **Map scrolls (Path of Exile 2):** a scroll opens a dungeon you know, remixed, with its own rule and its own reward (ten dungeons, six rules, opened at the Deep Kettle)
 - [x] **Secret recipes (Diablo 2):** the Old Pot at home (Cook). Ten recipes of three things each, a riddle for every one, and a wrong try costs nothing (`src/data/potRecipes.ts`)
 - [x] **A roaming giant (World of Warcraft):** one big foe somewhere in the acts each day. It waits until you find it (six giants, two per act)
 - [x] **A book of looks (World of Warcraft):** the wardrobe at Orin's does this already: every epic ever found, and looks earned on the way
@@ -226,7 +333,7 @@ Like the mission tables in World of Warcraft, but small and cozy.
 ### B4. From the research
 - [x] **Second Journey (Kingdom of Loathing):** replay an act under a chosen vow for a lasting keepsake. Always optional, never wipes the hero (this is what the lantern vows do)
 - [x] **Boons in the Deep Kettle (Hades, Vampire Survivors):** pick one of three every few floors, for that run only (kettle sips, among them one for each class)
-- [ ] **Trophy hall (Animal Crossing's museum):** fish, relics and bosses fill one room at home
+- [ ] **Trophy hall (Animal Crossing's museum):** fish, relics and bosses fill one room at home. On hold for the polish round; eight more trophies are drawn and checked in `assets-raw/trophies/`
 - [x] **Supper before the road (Dave the Diver):** already there as dishes and the lunchbox
 - [x] **Challenge shelf instead of a daily:** seeded challenges that stay playable, so there is no missed day (six at the vow shrine)
 - [x] **Keep saves safe:** ask the browser to keep them, and now and then remind the player to export one

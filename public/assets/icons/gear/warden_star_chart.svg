@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#223a57"/>
+      <stop offset="55%" stop-color="#16263a"/>
+      <stop offset="100%" stop-color="#0b131e"/>
+    </radialGradient>
+    <radialGradient id="starGlow" cx="50%" cy="56%" r="48%">
+      <stop offset="0%" stop-color="#ffd966" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#ffd966" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="64" cy="66" r="46" fill="url(#starGlow)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Left deep-navy sailor boot -->
+    <path d="M 30 33 L 55 33 L 55 95 L 22 95 C 18 95 17 87 22 82 C 26 78 30 75 30 68 Z" fill="#23426e"/>
+    <path d="M 45 35 L 53 35 L 53 93 L 44 93 Z" fill="#172c4d" stroke="none"/>
+    <!-- Left turned-down sailor cuff & thick leather sole -->
+    <path d="M 27 30 L 58 30 L 57 44 L 28 44 Z" fill="#2f568c"/>
+    <path d="M 20 93 L 56 93 L 56 102 C 56 104 54 105 51 105 L 23 105 C 20 105 19 102 20 93 Z" fill="#523626"/>
+    <!-- Right deep-navy sailor boot -->
+    <path d="M 70 36 L 95 36 L 95 70 C 95 78 100 81 105 85 C 110 89 109 98 103 98 L 70 98 Z" fill="#23426e"/>
+    <path d="M 71 38 L 79 38 L 79 96 L 71 96 Z" fill="#172c4d" stroke="none"/>
+    <!-- Right turned-down sailor cuff & thick leather sole -->
+    <path d="M 67 33 L 98 33 L 97 47 L 68 47 Z" fill="#2f568c"/>
+    <path d="M 69 95 L 107 95 C 108 100 107 105 101 105 L 72 105 C 70 105 69 103 69 95 Z" fill="#523626"/>
+    <!-- Golden brass cuff trim stripes -->
+    <path d="M 29 41 L 56 41 M 69 44 L 96 44" stroke="#f2c44e" stroke-width="3"/>
+    <!-- Dotted golden star-chart constellation lines across both boots -->
+    <path d="M 38 56 L 47 68 L 34 83" fill="none" stroke="#ffd966" stroke-width="2.4" stroke-dasharray="2.5 4"/>
+    <path d="M 79 58 L 89 71 L 98 87 M 89 71 L 78 86" fill="none" stroke="#ffd966" stroke-width="2.4" stroke-dasharray="2.5 4"/>
+  </g>
+  <!-- Bright golden constellation stars on left & right boots -->
+  <polygon points="38,50 40,54 44,56 40,58 38,62 36,58 32,56 36,54" fill="#fff7d6"/>
+  <circle cx="47" cy="68" r="2.8" fill="#ffd966"/>
+  <polygon points="34,78 36,81 39,83 36,85 34,88 32,85 29,83 32,81" fill="#ffd966"/>
+  <polygon points="79,52 81,56 85,58 81,60 79,64 77,60 73,58 77,56" fill="#fff7d6"/>
+  <polygon points="89,66 91,69 94,71 91,73 89,76 87,73 84,71 87,69" fill="#ffd966"/>
+  <circle cx="98" cy="87" r="2.8" fill="#fff7d6"/>
+  <circle cx="78" cy="86" r="2.4" fill="#ffd966"/>
+  <!-- Floating compass twinkle star above boots -->
+  <polygon points="63,21 65,25 69,27 65,29 63,33 61,29 57,27 61,25" fill="#fff7d6"/>
+</svg>

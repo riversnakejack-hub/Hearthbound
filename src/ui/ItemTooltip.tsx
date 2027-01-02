@@ -3,6 +3,7 @@ import { PASSIVE_TEXTS, SLOT_LABELS } from '../data/items';
 import { CLASSES } from '../data/classes';
 import { getEffectiveItemStats, HEARTH_RUNE_MAP } from '../sim/forging';
 import { compareItemStats, computeItemDpsScore, evaluateItemUpgrade, formatStatValue, getStatLabel } from '../sim/stats';
+import { getSwapPowers } from '../sim/swapWords';
 import { getItemLook, getLookClass, getSetProgress, getSpellPower, NAMED_RARE_MAP, SET_MAP } from '../sim/relics';
 import type { ClassId, EquipmentMap, GearItem, GearSlot, StatKey } from '../sim/types';
 
@@ -22,6 +23,7 @@ export function ItemTooltip({ item, classId, equippedInSlot, equipped, actionHin
   const showCompare = equippedInSlot !== undefined && equippedInSlot?.id !== item.id;
   const deltas = showCompare ? compareItemStats(item, equippedInSlot ?? null) : [];
   const evalUpgrade = showCompare ? evaluateItemUpgrade(item, equippedInSlot ?? null, classId, equipped) : null;
+  const swap = showCompare && equipped ? getSwapPowers(item, equipped, classId) : { won: [], lost: [] };
   const itemScore = computeItemDpsScore(item, classId);
   const forgeRank = item.forgeRank ?? 0;
   const power = item.spellPower ? NAMED_RARE_MAP[item.spellPower] : undefined;
@@ -35,13 +37,13 @@ export function ItemTooltip({ item, classId, equippedInSlot, equipped, actionHin
           {item.name}
           {forgeRank > 0 && <span className="hb-item-forge-tag"> +{forgeRank}</span>}
         </span>
-        <span className="hb-item-card-ilvl">iLvl {item.itemLevel}</span>
+        <span className="hb-item-card-ilvl">Item Lv {item.itemLevel}</span>
       </div>
       <div className="hb-item-card-sub">
         <span>
           {rarity.label} {SLOT_LABELS[item.slot]}
         </span>
-        <span>DPS Score {itemScore}</span>
+        <span title="How much this piece helps your class, in one number">Score {itemScore}</span>
       </div>
 
       <ul className="hb-item-stat-list">
@@ -75,20 +77,22 @@ export function ItemTooltip({ item, classId, equippedInSlot, equipped, actionHin
           <div className={`hb-upgrade-banner is-${evalUpgrade.verdict}`}>
             <strong>
               {evalUpgrade.isEmptySlot
-                ? '▲ +100% Upgrade (Empty Slot)'
+                ? '▲ Nothing worn here yet'
                 : evalUpgrade.verdict === 'upgrade'
-                  ? `▲ +${evalUpgrade.percentDelta}% DPS Upgrade`
+                  ? `▲ ${evalUpgrade.percentDelta}% better for your ${CLASSES[classId].name}`
                   : evalUpgrade.verdict === 'downgrade'
-                    ? `▼ ${evalUpgrade.percentDelta}% DPS Downgrade`
-                    : '◆ 0% Sidegrade'}
+                    ? `▼ ${-evalUpgrade.percentDelta}% worse for your ${CLASSES[classId].name}`
+                    : '◆ Just as good'}
             </strong>
             <span>
-              {evalUpgrade.candidateScore} vs {evalUpgrade.equippedScore} · {evalUpgrade.priorityLabel}
+              Score {evalUpgrade.candidateScore}, now {evalUpgrade.equippedScore}
             </span>
           </div>
           <div className="hb-item-deltas-title">
-            {equippedInSlot ? `vs. ${equippedInSlot.name}` : 'Empty Slot — Direct Upgrade'}
+            {equippedInSlot ? `Instead of ${equippedInSlot.name}` : 'The slot is empty'}
           </div>
+          {swap.lost.length > 0 && <p className="hb-swap-lost">You would lose {swap.lost.join(', ')}.</p>}
+          {swap.won.length > 0 && <p className="hb-swap-won">You would gain {swap.won.join(', ')}.</p>}
           {deltas.length === 0 ? (
             <span className="delta-neutral">No stat change</span>
           ) : (

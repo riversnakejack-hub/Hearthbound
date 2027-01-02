@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#433119"/>
+      <stop offset="100%" stop-color="#17120c"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#241710" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Hammer on left-lower diagonal -->
+    <path d="M 30 96 L 56 62 L 64 68 L 38 102 Z" fill="#9c6b3b"/>
+    <g transform="rotate(36 58 58)">
+      <rect x="36" y="42" width="44" height="28" rx="6" fill="#d9a14a"/>
+      <path d="M 38 57 L 78 57 L 78 64 C 78 67 76 68 73 68 L 43 68 C 40 68 38 67 38 64 Z" fill="#a8732c" stroke="none"/>
+      <rect x="36" y="42" width="44" height="28" rx="6" fill="none"/>
+    </g>
+    <!-- Two bold beamed music notes on right/upper-right -->
+    <path d="M 74 74 L 74 38 L 100 32 L 100 66" fill="none" stroke="#241710" stroke-width="11"/>
+    <path d="M 74 74 L 74 38 L 100 32 L 100 66" fill="none" stroke="#ffcf5c" stroke-width="5"/>
+    <!-- Top beam fill -->
+    <polygon points="71,34 103,27 103,37 71,44" fill="#ffcf5c"/>
+    <!-- Note heads -->
+    <ellipse cx="66" cy="77" rx="10.5" ry="8" transform="rotate(-20 66 77)" fill="#ffcf5c"/>
+    <ellipse cx="93" cy="69" rx="10.5" ry="8" transform="rotate(-20 93 69)" fill="#f0b03c"/>
+  </g>
+  <!-- Crisp bright highlight -->
+  <path d="M 75 38 L 97 33" stroke="#fff6d6" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

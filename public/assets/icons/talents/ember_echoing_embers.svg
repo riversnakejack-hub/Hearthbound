@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#4d2b16"/>
+      <stop offset="100%" stop-color="#180f0a"/>
+    </radialGradient>
+    <linearGradient id="mainflame" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#ffe473"/>
+      <stop offset="55%" stop-color="#ff8a24"/>
+      <stop offset="100%" stop-color="#d63f16"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#241710" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" opacity="0.38">
+    <path d="M 38 34 C 48 48 54 60 51 77 C 49 87 43 92 36 92 C 26 92 20 84 21 72 C 22 59 31 46 38 34 Z" fill="#f58b38"/>
+  </g>
+  <g stroke="#241710" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round" opacity="0.65">
+    <path d="M 59 28 C 71 44 79 58 76 77 C 73 89 66 95 57 95 C 46 95 39 86 40 72 C 41 57 51 42 59 28 Z" fill="#ff9836"/>
+  </g>
+  <g stroke="#241710" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 82 22 C 97 41 107 58 103 80 C 100 94 91 101 80 101 C 66 101 58 91 59 75 C 60 58 72 39 82 22 Z" fill="url(#mainflame)"/>
+    <path d="M 82 47 C 90 58 94 69 91 81 C 89 89 84 93 79 93 C 73 93 69 87 69 78 C 69 68 76 57 82 47 Z" fill="#ffd966" stroke="none"/>
+  </g>
+  <path d="M 76 62 C 74 70 75 78 78 83" fill="none" stroke="#fff6d6" stroke-width="4" stroke-linecap="round"/>
+</svg>

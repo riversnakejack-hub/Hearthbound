@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#452e16"/>
+      <stop offset="55%" stop-color="#301f0e"/>
+      <stop offset="100%" stop-color="#170f08"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="54%" cy="48%" r="44%">
+      <stop offset="0%" stop-color="#f5b532" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#452e16" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="68" cy="60" r="44" fill="url(#glow)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Diagonal wooden dipper handle -->
+    <path d="M 24 98 L 62 60 L 70 68 L 32 106 C 27 109 21 103 24 98 Z" fill="#c78a47"/>
+    <!-- Cream linen wrap grip with bee stripe -->
+    <path d="M 32 90 L 42 80 L 50 88 L 40 98 Z" fill="#f2e2be"/>
+    <line x1="36" y1="86" x2="44" y2="94" stroke="#3d2514" stroke-width="4"/>
+    <!-- Chunky ribbed honey dipper head (diagonal ovals) -->
+    <ellipse cx="70" cy="58" rx="11" ry="19" transform="rotate(-45 70 58)" fill="#a86a2d"/>
+    <ellipse cx="79" cy="49" rx="12" ry="22" transform="rotate(-45 79 49)" fill="#c78a47"/>
+    <ellipse cx="88" cy="40" rx="12" ry="21" transform="rotate(-45 88 40)" fill="#a86a2d"/>
+    <ellipse cx="96" cy="32" rx="10" ry="15" transform="rotate(-45 96 32)" fill="#c78a47"/>
+    <!-- Rich glossy golden honey coating & drips -->
+    <path d="M 61 52 C 68 38 82 26 94 24 C 103 23 106 32 102 42 C 98 52 92 60 88 68 C 86 76 78 76 78 68 C 78 63 74 63 72 70 C 70 78 62 76 64 67 C 66 60 58 58 61 52 Z" fill="#f5b532"/>
+    <!-- Darker honey shade -->
+    <path d="M 88 34 C 98 34 100 44 92 54 C 88 60 86 68 83 70 C 81 62 84 52 88 34 Z" fill="#d48817" stroke="none"/>
+    <path d="M 61 52 C 68 38 82 26 94 24 C 103 23 106 32 102 42 C 98 52 92 60 88 68 C 86 76 78 76 78 68 C 78 63 74 63 72 70 C 70 78 62 76 64 67 C 66 60 58 58 61 52 Z" fill="none"/>
+    <!-- Signature falling golden honey drop -->
+    <path d="M 84 82 C 84 82 92 92 92 97 A 8 8 0 1 1 76 97 C 76 92 84 82 84 82 Z" fill="#f5b532" stroke-width="3.8"/>
+  </g>
+  <!-- Bright glossy highlight -->
+  <path d="M 73 41 C 78 35 84 31 90 30" fill="none" stroke="#fff7d6" stroke-width="3.6" stroke-linecap="round"/>
+  <circle cx="81" cy="95" r="2.2" fill="#fff7d6"/>
+</svg>

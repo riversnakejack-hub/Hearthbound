@@ -20,7 +20,7 @@ export const CLASSES: Record<ClassId, ClassDefinition> = {
     name: 'Hearth Warden',
     archetype: 'Cozy Spellblade',
     playable: true,
-    blurb: 'Balances warm ember strikes, woodland briar AoE, and lantern healing.',
+    blurb: 'Balances warm ember strikes, woodland briars that hit all around, and lantern healing.',
     baseHp: 140,
     hpPerLevel: 14,
     basePower: 10,

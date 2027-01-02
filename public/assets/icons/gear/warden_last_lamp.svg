@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#223a57"/>
+      <stop offset="55%" stop-color="#16263a"/>
+      <stop offset="100%" stop-color="#0b131e"/>
+    </radialGradient>
+    <radialGradient id="lampBeam" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff4a3" stop-opacity="0.9"/>
+      <stop offset="45%" stop-color="#ffcf4a" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#ffaa2b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <!-- Warm glowing headlamp halo -->
+  <circle cx="64" cy="60" r="52" fill="url(#lampBeam)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Subtle dark head-opening shadow under helmet brim -->
+    <ellipse cx="64" cy="91" rx="34" ry="9" fill="#18202b"/>
+    <!-- Practical domed leather miner/warden cap -->
+    <path d="M 27 80 C 26 47 41 28 64 28 C 87 28 102 47 101 80 Z" fill="#8c5a32"/>
+    <!-- Right-side leather shading -->
+    <path d="M 66 30 C 86 31 99 48 99 78 L 76 78 C 77 52 73 37 66 30 Z" fill="#633c1e" stroke="none"/>
+    <!-- Center brass crown reinforcing strap -->
+    <path d="M 56 28 C 61 27 67 27 72 28 L 74 47 L 54 47 Z" fill="#d9a43d"/>
+    <!-- Sturdy leather side ear-flaps -->
+    <path d="M 26 78 L 24 94 C 25 99 33 99 36 93 L 38 82 Z" fill="#734826"/>
+    <path d="M 102 78 L 104 94 C 103 99 95 99 92 93 L 90 82 Z" fill="#59351a"/>
+    <!-- Curved leather front visor/brim -->
+    <path d="M 20 80 C 37 72 91 72 108 80 C 109 87 101 92 91 91 C 74 87 54 87 37 91 C 27 92 19 87 20 80 Z" fill="#6e4322"/>
+    <!-- Riveted brass headband -->
+    <path d="M 26 67 C 46 61 82 61 102 67 L 102 76 C 82 70 46 70 26 76 Z" fill="#c99332"/>
+    <circle cx="34" cy="70" r="2.2" fill="#241710" stroke="none"/>
+    <circle cx="94" cy="70" r="2.2" fill="#241710" stroke="none"/>
+    <!-- ONE big blazing brass-bezeled glass headlamp mounted on the brow -->
+    <circle cx="64" cy="59" r="19" fill="#e6b245"/>
+    <circle cx="64" cy="59" r="13.5" fill="#ffe97d" stroke-width="3.2"/>
+    <circle cx="64" cy="59" r="8" fill="#fffdf0" stroke="none"/>
+  </g>
+  <!-- Crisp golden light rays around the headlamp -->
+  <path d="M 64 22 L 64 16 M 34 33 L 28 28 M 94 33 L 100 28 M 20 56 L 14 55 M 108 56 L 114 55" stroke="#fff7d6" stroke-width="3.2" stroke-linecap="round" opacity="0.85"/>
+  <!-- Glass lens glint & leather sheen -->
+  <circle cx="59" cy="54" r="3.6" fill="#ffffff"/>
+  <path d="M 38 44 C 42 38 48 34 54 33" fill="none" stroke="#d9a87a" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+</svg>

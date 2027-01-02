@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#1a354a"/>
+      <stop offset="100%" stop-color="#0b131b"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#ffe085" stroke-linecap="round" opacity="0.9">
+    <circle cx="64" cy="64" r="55" fill="none" stroke="#f0c85a" stroke-width="2.8"/>
+    <line x1="64" y1="3" x2="64" y2="9" stroke-width="2.8"/>
+    <line x1="64" y1="119" x2="64" y2="125" stroke-width="2.8"/>
+    <line x1="3" y1="64" x2="9" y2="64" stroke-width="2.8"/>
+    <line x1="119" y1="64" x2="125" y2="64" stroke-width="2.8"/>
+    <line x1="21" y1="21" x2="25.5" y2="25.5" stroke-width="2.4"/>
+    <line x1="102.5" y1="102.5" x2="107" y2="107" stroke-width="2.4"/>
+    <line x1="107" y1="21" x2="102.5" y2="25.5" stroke-width="2.4"/>
+    <line x1="25.5" y1="102.5" x2="21" y2="107" stroke-width="2.4"/>
+  </g>
+  <g stroke="#241710" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Cream parchment sealed letter envelope -->
+    <rect x="26" y="46" width="70" height="48" rx="6" fill="#f5e7c9"/>
+    <!-- Lower subtle parchment shade -->
+    <path d="M 28 84 L 94 84 L 94 90 C 94 92 92 94 90 94 L 32 94 C 30 94 28 92 28 90 Z" fill="#d9c49e" stroke="none"/>
+    <rect x="26" y="46" width="70" height="48" rx="6" fill="none"/>
+    <!-- Envelope top flap V -->
+    <polygon points="26,46 61,73 96,46" fill="#e8d4ad"/>
+    <!-- Crimson wax seal in center of flap -->
+    <circle cx="61" cy="70" r="10.5" fill="#d9453a"/>
+    <circle cx="61" cy="70" r="4.5" fill="#ff8473" stroke="none"/>
+    <circle cx="61" cy="70" r="10.5" fill="none"/>
+    <!-- Bold U-turn return arrow sweeping cleanly back over the top -->
+    <path d="M 86 74 C 104 74 106 38 84 33 L 49 33" fill="none" stroke="#241710" stroke-width="15"/>
+    <path d="M 86 74 C 104 74 106 38 84 33 L 49 33" fill="none" stroke="#82c8f5" stroke-width="7.5"/>
+    <!-- Return arrowhead pointing left -->
+    <polygon points="30,33 53,22 53,44" fill="#82c8f5"/>
+  </g>
+  <!-- Crisp bright highlight on return arrow -->
+  <path d="M 55 30 L 82 30" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#223a57"/>
+      <stop offset="55%" stop-color="#16263a"/>
+      <stop offset="100%" stop-color="#0b131e"/>
+    </radialGradient>
+    <radialGradient id="spinGlow" cx="50%" cy="54%" r="48%">
+      <stop offset="0%" stop-color="#ffcf54" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#ffcf54" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="64" cy="64" r="46" fill="url(#spinGlow)"/>
+  <!-- Back circular motion spin arcs -->
+  <path d="M 22 60 C 20 47 41 37 68 38 C 91 39 107 47 106 58" fill="none" stroke="#ffe49e" stroke-width="3.2" stroke-linecap="round" opacity="0.65"/>
+  <g transform="rotate(14 64 64)" stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Gleaming steel spinning point at bottom -->
+    <polygon points="57,92 71,92 64,108" fill="#c7d3de"/>
+    <polygon points="64,92 71,92 64,108" fill="#8b9aa8" stroke="none"/>
+    <!-- Chunky painted wooden spinning top body -->
+    <path d="M 32 58 C 32 45 48 39 64 39 C 80 39 96 45 96 58 C 96 67 84 82 71 93 L 57 93 C 44 82 32 67 32 58 Z" fill="#d93b30"/>
+    <!-- Painted bright gold waist band -->
+    <path d="M 33 56 C 46 64 82 64 95 56 C 95 62 90 69 85 74 C 72 80 56 80 43 74 C 38 69 33 62 33 56 Z" fill="#f5bd38" stroke="none"/>
+    <!-- Painted cream pinstripe along lower cone -->
+    <path d="M 45 77 C 56 82 72 82 83 77 L 78 84 C 69 88 59 88 50 84 Z" fill="#f7ebd2" stroke="none"/>
+    <!-- Soft 2-tone right-side shadow -->
+    <path d="M 73 41 C 86 43 95 49 95 58 C 95 67 83 82 70 92 L 64 92 C 74 80 80 65 73 41 Z" fill="#99231b" opacity="0.45" stroke="none"/>
+    <!-- Crisp painted band divider strokes -->
+    <path d="M 34 57 C 48 65 80 65 94 57" fill="none" stroke="#241710" stroke-width="3.2"/>
+    <path d="M 42 73 C 54 79 74 79 86 73" fill="none" stroke="#241710" stroke-width="3.2"/>
+    <!-- Outer body outline re-stroked cleanly -->
+    <path d="M 32 58 C 32 45 48 39 64 39 C 80 39 96 45 96 58 C 96 67 84 82 71 93 L 57 93 C 44 82 32 67 32 58 Z" fill="none"/>
+    <!-- Turned dark wooden handle peg on top -->
+    <path d="M 56 41 L 58 24 C 58 20 70 20 70 24 L 72 41 C 67 43 61 43 56 41 Z" fill="#94582f"/>
+    <ellipse cx="64" cy="23" rx="8" ry="4.5" fill="#b5713f"/>
+  </g>
+  <!-- Front sweeping motion arcs around waist & tip -->
+  <path d="M 20 65 C 24 78 52 85 83 80 C 99 77 109 70 107 62" fill="none" stroke="#fff7d6" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M 34 99 C 43 106 66 108 81 102" fill="none" stroke="#ffe49e" stroke-width="2.8" stroke-linecap="round" opacity="0.85"/>
+  <!-- Glossy enamel top highlight -->
+  <path d="M 45 47 C 50 44 56 43 62 43" fill="none" stroke="#fff7d6" stroke-width="3.8" stroke-linecap="round"/>
+</svg>

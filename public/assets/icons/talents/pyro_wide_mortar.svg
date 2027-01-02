@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#4c3314"/>
+      <stop offset="100%" stop-color="#18100a"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#241710" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Wide cracked yellow brimstone ring -->
+    <path d="M 64 24 C 92 24 110 42 110 64 C 110 86 92 104 64 104 C 36 104 18 86 18 64 C 18 42 36 24 64 24 Z" fill="#f5c63b"/>
+    <path d="M 64 38 C 86 38 104 52 104 70 C 104 88 86 102 64 102 C 42 102 24 88 24 70 C 24 52 42 38 64 38 Z" fill="#c98b1e" stroke="none"/>
+    <!-- Inner crater hole -->
+    <ellipse cx="64" cy="64" rx="20" ry="15" fill="#2b170e"/>
+    <!-- Bold radial brimstone cracks -->
+    <path d="M 46 27 L 54 50" fill="none"/>
+    <path d="M 88 30 L 76 52" fill="none"/>
+    <path d="M 106 68 L 84 66" fill="none"/>
+    <path d="M 80 101 L 72 78" fill="none"/>
+    <path d="M 38 96 L 52 76" fill="none"/>
+    <path d="M 20 60 L 44 62" fill="none"/>
+  </g>
+  <path d="M 38 36 Q 58 29 78 34" fill="none" stroke="#fff6d6" stroke-width="4" stroke-linecap="round"/>
+</svg>

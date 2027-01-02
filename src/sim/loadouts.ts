@@ -48,6 +48,10 @@ export function shouldAutoSalvageDrop(
   return true;
 }
 
+/** What “Salvage Junk” takes: common and uncommon pieces that are neither better than what is worn nor part of something. */
+export const isJunk = (item: GearItem, equipped: EquipmentMap, classId: ClassId, lockedIds: readonly string[]): boolean =>
+  !lockedIds.includes(item.id) && shouldAutoSalvageDrop(item, 'uncommon', equipped, classId);
+
 export function sanitizeLootFilterMode(raw: unknown): LootFilterMode {
   return raw === 'common' || raw === 'uncommon' || raw === 'rare' ? raw : 'off';
 }

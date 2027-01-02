@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#3f2354"/>
+      <stop offset="55%" stop-color="#2c1a3a"/>
+      <stop offset="100%" stop-color="#140b1c"/>
+    </radialGradient>
+    <radialGradient id="venomglow" cx="65%" cy="48%" r="45%">
+      <stop offset="0%" stop-color="#45ff82" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#16a34a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="72" cy="54" r="46" fill="url(#venomglow)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Serpentine S-curved ivory & steel fang blade -->
+    <path d="M 45 73 C 54 55 70 55 78 40 C 85 28 96 22 106 22 C 102 36 93 48 80 57 C 69 65 65 76 55 83 Z" fill="#f0e5cc"/>
+    <!-- Steel inner beveled underside -->
+    <path d="M 52 78 C 61 68 68 61 80 53 C 91 45 99 35 103 25 C 96 40 87 52 76 60 C 66 67 62 76 55 83 Z" fill="#8fa0ab" stroke="none"/>
+    <!-- Glowing emerald venom coating blade edge -->
+    <path d="M 56 80 C 66 71 74 63 85 54 C 95 46 101 35 105 24 C 100 38 92 50 81 59 C 71 67 66 75 56 82 Z" fill="#35e86b" stroke="none"/>
+    <!-- Hilt grip & serpent pommel -->
+    <polygon points="36,80 44,88 30,103 22,95" fill="#4f5e36"/>
+    <circle cx="24" cy="101" r="6.5" fill="#d9a130"/>
+    <!-- Curved twin-fang bronze crossguard -->
+    <path d="M 33 66 C 41 66 47 71 53 77 C 59 83 63 90 61 97 C 53 93 47 88 42 83 C 37 78 34 73 33 66 Z" fill="#c78b24"/>
+    <!-- Dripping bright glowing emerald venom drops -->
+    <path d="M 96 49 C 96 49 104 60 104 65 A 8 8 0 1 1 88 65 C 88 60 96 49 96 49 Z" fill="#3df575"/>
+    <path d="M 79 71 C 79 71 86 81 86 85 A 7 7 0 1 1 72 85 C 72 81 79 71 79 71 Z" fill="#2bd660"/>
+  </g>
+  <!-- Crisp bright highlights -->
+  <path d="M 60 58 C 70 52 78 44 86 33" fill="none" stroke="#fff7d6" stroke-width="3.6" stroke-linecap="round"/>
+  <circle cx="94" cy="64" r="2.6" fill="#ffffff"/>
+  <circle cx="77" cy="84" r="2.2" fill="#ffffff"/>
+</svg>

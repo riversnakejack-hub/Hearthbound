@@ -1,4 +1,5 @@
 import type { PotRecipeId } from '../data/potRecipes';
+import type { MapScrollState } from './mapScrolls';
 import type { GiantState } from './giants';
 import type { VowState } from './vows';
 import type { StallState } from './stall';
@@ -481,6 +482,7 @@ export type AreaId =
   | 'sunken_stacks'
   | 'deep_kettle'
   | 'boss_rush'
+  | 'map_scroll'
   | 'player_cottage'
   | 'steeped_pasture'
   | 'act3_overworld'
@@ -742,6 +744,8 @@ export interface CodexState {
   chaptersClaimed?: string[];
   /** Best time and medals for every boss beaten. */
   bossBook?: Partial<Record<MobKind, BossRecord>>;
+  /** The move that last brought the hero down, by boss, until that boss is beaten. */
+  fellTo?: Partial<Record<MobKind, string>>;
 }
 
 export type BossMedal = 'heroic' | 'dry' | 'untouched';
@@ -896,6 +900,8 @@ export interface MobEntity {
   alive: boolean;
   respawnTimer: number;
   hitFlash: number;
+  /** How heavy the last hit was, 0 to 3 (see `combatFeel.ts`). */
+  hitLevel?: 0 | 1 | 2 | 3;
   knockVx: number;
   knockVy: number;
   wanderPhase: number;
@@ -1296,6 +1302,8 @@ export interface PersistentRpgState {
   sights?: string[];
   /** Secrets of the Old Pot that were worked out. */
   potRecipes?: PotRecipeId[];
+  /** Scrolls that open a known dungeon with rules of its own. */
+  mapScrolls?: MapScrollState;
   /** Roadmap Item G: Nightfall twilight/night expedition mode. */
   nightfallMode?: boolean;
   /** Total foes slain while Nightfall mode is active (tracks Nightfall deeds). */
@@ -1427,8 +1435,12 @@ export interface HeroHudSnapshot {
   /** What happened while nobody was playing, until it is read. */
   awayNews: readonly string[];
   nearGoals: readonly NearGoal[];
+  /** For heroes who have seen the last act through. */
+  eveningPlans: ReadonlyArray<{ icon: string; name: string; how: string }>;
   /** How far and how wide each spell reaches right now. */
   spellReach: Partial<Record<SpellId, { range: number; radius: number }>>;
+  /** What one cast really does for this hero. */
+  spellNumbers: Partial<Record<SpellId, { min: number; max: number; nextPct: number }>>;
   /** The first-time hint on screen, if any. */
   hint: { id: string; icon: string; title: string; text: string } | null;
   hintsOn: boolean;
@@ -1438,7 +1450,6 @@ export interface HeroHudSnapshot {
   unlockedTransmogs: LookId[];
   dyes: DyeState;
   housing: HousingState;
-  gardenReadyCount: number;
   placingFurnitureId: FurnitureId | null;
   /** The piece in hand that the game is asking about: really delete it? */
   deletingFurniture: { id: FurnitureId; loss: 'copy' | 'free' | 'gone' } | null;
@@ -1455,6 +1466,7 @@ export interface HeroHudSnapshot {
   pets: PetState;
   sights: string[];
   potRecipes: PotRecipeId[];
+  mapScrolls: MapScrollState;
   favors: FavorState;
   sunAmber: number;
   /** Share of a level that foes still pay half again for. */
@@ -1553,7 +1565,7 @@ export interface HeroHudSnapshot {
     keyLabel: string;
     title: string;
     subtitle: string;
-    kind: 'rowan' | 'portal' | 'stash' | 'gate' | 'orin' | 'floodgate' | 'skiff' | 'bell_shrine' | 'merchant' | 'waystone' | 'hatch' | 'dig' | 'fish' | 'resident' | 'kettle_hatch' | 'kettle_descend' | 'kettle_exit' | 'cottage_gate' | 'cottage_exit' | 'cottage_workbench' | 'garden_plot' | 'orders_board' | 'garden_door' | 'home_companion' | 'cottage_door' | 'visitor' | 'furniture' | 'snail_npc' | 'strange_portal' | 'chest' | 'flask_well' | 'vow_shrine' | 'market_stall' | 'favor' | 'pile' | 'harbor' | 'parcel' | 'pet' | 'story_board' | 'joke_exit' | 'drift_bottle' | 'harbor_skiff' | 'foghorn_shrine';
+    kind: 'rowan' | 'portal' | 'stash' | 'gate' | 'orin' | 'floodgate' | 'skiff' | 'bell_shrine' | 'merchant' | 'waystone' | 'hatch' | 'dig' | 'fish' | 'resident' | 'kettle_hatch' | 'kettle_descend' | 'kettle_exit' | 'cottage_gate' | 'cottage_exit' | 'cottage_workbench' | 'garden_plot' | 'orders_board' | 'garden_door' | 'home_companion' | 'cottage_door' | 'visitor' | 'furniture' | 'snail_npc' | 'strange_portal' | 'chest' | 'flask_well' | 'vow_shrine' | 'market_stall' | 'favor' | 'pile' | 'harbor' | 'parcel' | 'pet' | 'story_board' | 'joke_exit' | 'drift_bottle' | 'quest_light' | 'star' | 'harbor_skiff' | 'foghorn_shrine';
     portalId?: string;
     targetId?: string;
   } | null;
@@ -1601,6 +1613,8 @@ export interface HeroHudSnapshot {
     vitality: number;
     critPct: number;
     hastePct: number;
+    /** Stats that cannot grow any further. */
+    full: StatKey[];
     moveSpeedPct: number;
     magicFindPct: number;
   };

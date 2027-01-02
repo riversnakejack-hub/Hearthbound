@@ -1,3 +1,4 @@
+import { getItemIcon } from '../data/gearPictures';
 import { useState } from 'react';
 import { DYE_CHANNELS, DYES } from '../data/dyes';
 import { SLOT_ICONS, SLOT_LABELS } from '../data/items';
@@ -82,10 +83,6 @@ export function OrinForgePanel({
           ✕
         </button>
       </div>
-
-      <blockquote className="hb-rowan-quote">
-        “Bring me Sunken Brass from the ruins and I’ll temper your gear to +5—100% guaranteed, never breaks, with a 15% Masterwork Crit for an extra bonus stat!”
-      </blockquote>
 
       {QUEST_GIVERS[hud.actNumber].id === 'orin' && <StoryQuestCard hud={hud} {...questActions} />}
 
@@ -185,7 +182,6 @@ export function OrinForgePanel({
       ) : (
         <>
       <HelpTip topic="forge" />
-      <HelpTip topic="runes" />
 
       <div className="hb-orin-slots" role="tablist" aria-label="Select Equipped Slot to Forge">
         {SLOTS.map((slot) => {
@@ -200,7 +196,7 @@ export function OrinForgePanel({
               className={`hb-orin-slot-btn ${selectedSlot === slot ? 'is-active' : ''}`}
               onClick={() => setSelectedSlot(slot)}
             >
-              <img src={item?.icon ?? SLOT_ICONS[slot]} alt={SLOT_LABELS[slot]} />
+              <img src={item ? getItemIcon(item) : SLOT_ICONS[slot]} alt={SLOT_LABELS[slot]} />
               <span>{SLOT_LABELS[slot]}</span>
               {r > 0 && <strong className="hb-forge-pip">+{r}</strong>}
             </button>
@@ -292,6 +288,7 @@ export function OrinForgePanel({
               🔮 Hearth Rune Socket{' '}
               {!isSocketableSlot(selectedSlot) && <span className="hb-rowan-hint">(Weapon, Chest &amp; Trinket only)</span>}
             </h3>
+            <HelpTip topic="runes" />
             {isSocketableSlot(selectedSlot) && (
               <div className="hb-rune-grid">
                 {HEARTH_RUNES.map((rune) => {

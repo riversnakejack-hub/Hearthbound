@@ -241,7 +241,7 @@ export function runCampAction(rpg: PersistentRpgState, action: CampAction, nowMs
         patch: { ...paid, pets: fed.pets },
         ok: true,
         message: fed.isFriend ? `${def.icon} ${def.friend}` : `${def.icon} Gone in one bite. It looks at you, then at your bag.`,
-        ...(fed.isFriend ? { banner: { title: `${def.icon} ${def.name} wants to stay`, subtitle: 'A new friend! Pick who comes along in 🏡 Home' } } : {}),
+        ...(fed.isFriend ? { banner: { title: `${def.icon} ${def.name} wants to stay`, subtitle: 'A new friend! Pick who comes along in 🏡 Cottage' } } : {}),
       };
     }
     case 'gift': {

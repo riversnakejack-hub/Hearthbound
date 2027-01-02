@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#262e42"/>
+      <stop offset="55%" stop-color="#1a2030"/>
+      <stop offset="100%" stop-color="#0e121c"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <g stroke="#241710" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Pointed drooping watchman's cloth hood cowl with draped shoulders -->
+    <path d="M22,94 Q28,74 36,64 C32,42 46,24 68,24 C86,24 98,36 104,48 C96,50 92,54 90,64 Q98,74 106,94 Q86,104 64,104 Q42,104 22,94 Z" fill="#3c5280"/>
+    <!-- Left sunlit cloth fold & right deep indigo shade -->
+    <path d="M40,62 C36,44 48,28 68,28 C58,36 52,50 48,68 Z" fill="#5570a8" stroke="none"/>
+    <path d="M84,32 C94,38 99,45 102,48 C94,50 88,56 86,66 L102,92 Q86,100 68,101 L76,66 Z" fill="#29395c" stroke="none"/>
+    <!-- Re-stroke crisp hood silhouette -->
+    <path d="M22,94 Q28,74 36,64 C32,42 46,24 68,24 C86,24 98,36 104,48 C96,50 92,54 90,64 Q98,74 106,94 Q86,104 64,104 Q42,104 22,94 Z" fill="none" stroke="#241710" stroke-width="4.4"/>
+
+    <!-- Deep shadowed face opening inside the hood (reads immediately as wearable hood!) -->
+    <path d="M44,72 C42,52 50,40 64,40 C78,40 86,52 84,72 C80,82 72,86 64,86 C56,86 48,82 44,72 Z" fill="#131929"/>
+    <!-- Crisp gold embroidered hood rim framing the face -->
+    <path d="M44,72 C42,52 50,40 64,40 C78,40 86,52 84,72" fill="none" stroke="#f0c454" stroke-width="4.2"/>
+    <!-- Gold hem trim along cowl bottom -->
+    <path d="M28,92 Q64,102 100,92" fill="none" stroke="#f0c454" stroke-width="4"/>
+
+    <!-- Warm cloth highlight curve across brow -->
+    <path d="M44,36 Q56,28 72,30" fill="none" stroke="#89a6db" stroke-width="3.2"/>
+
+    <!-- Shared Night Watch emblem: golden crescent-moon clasp at throat -->
+    <circle cx="64" cy="91" r="8.5" fill="#263659" stroke-width="3.2"/>
+    <path d="M67,85 A6.5,6.5 0 1,0 67,97 A5,5 0 1,1 67,85 Z" fill="#ffe07d" stroke="#241710" stroke-width="2"/>
+  </g>
+</svg>

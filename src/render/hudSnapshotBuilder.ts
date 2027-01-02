@@ -1,3 +1,8 @@
+import { getSpellNumbers } from '../sim/spellFacts';
+import { getFullStats } from '../sim/stats';
+import { SPELL_MORPHS_BY_CLASS } from '../data/morphs';
+import { getActiveMorph } from '../sim/morphs';
+import { createMapScrollState } from '../sim/mapScrolls';
 import { createVowState } from '../sim/vows';
 import { createStallState } from '../sim/stall';
 import { createFavorState } from '../sim/favors';
@@ -22,7 +27,7 @@ import { isKettleBossFloor, type KettleMutator } from '../sim/deepKettle';
 import { getOffBalanceMult } from '../sim/difficulty';
 import type { FallingStarEvent } from '../sim/fallingStars';
 import { getFinaleBeat, isFinaleLocked, type FinaleState } from '../sim/finale';
-import { countReadyGardenPlots, getDeleteLoss } from '../sim/housing';
+import { getDeleteLoss } from '../sim/housing';
 import { getSnailSpeedBonus } from '../sim/mount';
 import { canToggleNightfall, isHeroInLanternLight, type NightLightSource } from '../sim/nightfall';
 import { computeDpsMeterSnapshot, type DamageEvent } from '../sim/inventory';
@@ -60,7 +65,7 @@ import type {
   WildEvent,
 } from '../sim/types';
 import { ALL_INTERIOR_SPECS, getActRunMobs, getAreaDimensions, isOverworldArea, type AreaRuntimeState, type AreasMap } from './areaRuntime';
-import { getReadSec } from './labelSpots';
+import { isBannerUp } from './labelSpots';
 
 const ACT_EPIC_NAMES: Record<ActId, ReadonlySet<string>> = {
   1: new Set(ACT1_CHASE_EPICS.map((e) => e.name)),
@@ -80,6 +85,7 @@ export interface HudBuilderHeroState {
   selectedMobId: string | null;
   recentLootBanner: { item: GearItem; timestamp: number } | null;
   areaBanner: HeroHudSnapshot['areaBanner'];
+  fallBanner: HeroHudSnapshot['areaBanner'];
   lastGambledItem: GearItem | null;
   poisonDebuff: PoisonDebuff | null;
   ironbarkWardTimer: number;
@@ -152,6 +158,7 @@ export interface HudSnapshotContext {
   openLetter: HeroHudSnapshot['openLetter'];
   awayNews: HeroHudSnapshot['awayNews'];
   nearGoals: HeroHudSnapshot['nearGoals'];
+  eveningPlans: HeroHudSnapshot['eveningPlans'];
   offBalanceHits: number;
   offBalanceTimer: number;
   ultimateState: HeroHudSnapshot['activeUltimate'];
@@ -196,14 +203,10 @@ export function buildHudSnapshot(ctx: HudSnapshotContext): HeroHudSnapshot {
       ? heroState.recentLootBanner
       : null;
 
-  const isBannerUp = () => {
-    const banner = heroState.areaBanner;
-    if (!banner) return false;
-    if (banner.until && distance(heroState, banner.until) < 40) return true;
-    return now - banner.timestamp < getReadSec(banner.subtitle, 3.2, 8) * 1000;
-  };
-  ctx.popQueuedFindBanner(isBannerUp());
-  const areaBanner = isBannerUp() ? heroState.areaBanner : null;
+  const isUp = (banner: HeroHudSnapshot['areaBanner']) => isBannerUp(banner, heroState, now);
+  const isFallNews = isUp(heroState.fallBanner);
+  ctx.popQueuedFindBanner(isFallNews || isUp(heroState.areaBanner));
+  const areaBanner = isFallNews ? heroState.fallBanner : isUp(heroState.areaBanner) ? heroState.areaBanner : null;
 
   const rattleTel = ctx.telegraphs.find((t) => t.data.isRattleEnrage);
   const bossWarning = rattleTel
@@ -231,7 +234,7 @@ export function buildHudSnapshot(ctx: HudSnapshotContext): HeroHudSnapshot {
   const activeBossBar = bossCandidate
     ? {
         mobId: bossCandidate.id,
-        name: `${bossCandidate.tier === 'actboss' ? '☠ ' : '★ '}${bossCandidate.name}`,
+        name: `${bossCandidate.tier === 'actboss' ? '☠ ' : '★ '}${bossCandidate.name.replace(/^[☠★] */u, '')}`,
         subtitle: bossCandidate.enraged
           ? '🔥 FURIOUS: faster, but takes more damage'
           : bossCandidate.scattered
@@ -242,15 +245,15 @@ export function buildHudSnapshot(ctx: HudSnapshotContext): HeroHudSnapshot {
                 ? '🛡️ WARDED: beat its friends first!'
                 : (bossCandidate.shellTimer ?? 0) > 0
                   ? bossCandidate.kind === 'captain_clackclaw'
-                    ? '🛡️ SEA-GLASS SHELL (-65% dmg): crash him into a crystal!'
-                    : '🛡️ JEWELED SHELL: -65% damage taken!'
+                    ? '🛡️ SHELL: takes a third of the damage. Crash him into a crystal!'
+                    : '🛡️ SHELL: takes a third of the damage'
                   : bossCandidate.kind === 'clockwork_mosskeeper' && bossCandidate.plated !== false
-                    ? '⚙️ PLATED (-40% dmg): lure onto a Steam Valve!'
+                    ? '⚙️ PLATED: takes less damage. Lure it over a steam valve!'
                     : bossCandidate.kind === 'bellkeeper_sentinel' &&
                         areaActiveMobs.some((m) => m.kind === 'chime_pylon' && m.alive)
-                      ? '🔔 PYLON SHIELD (-50% dmg): shatter the Chime Pylons!'
+                      ? '🔔 SHIELDED: takes half damage. Break the chimes!'
                       : bossCandidate.kind === 'old_barnacle_king' && areaActiveMobs.some((m) => m.kind === 'harbor_buoy' && m.alive)
-                        ? '🛟 REEF SHIELD (-50% dmg): break the buoys!'
+                        ? '🛟 SHIELDED: takes half damage. Break the buoys!'
                       : bossCandidate.dazed
                         ? '💫 DAZED: takes 50% more damage!'
                         : bossCandidate.affix ?? `Lv ${bossCandidate.level} Boss`,
@@ -385,6 +388,7 @@ export function buildHudSnapshot(ctx: HudSnapshotContext): HeroHudSnapshot {
     openLetter: ctx.openLetter,
     awayNews: ctx.awayNews,
     nearGoals: ctx.nearGoals,
+    eveningPlans: ctx.eveningPlans,
     runesOwned: { ...rpg.runesOwned },
     floodgatesOpened: ctx.openedFloodgates.size,
     lanternGlowStacks: heroState.lanternGlowStacks,
@@ -406,7 +410,6 @@ export function buildHudSnapshot(ctx: HudSnapshotContext): HeroHudSnapshot {
     unlockedTransmogs: getUnlockedTransmogs(rpg),
     dyes: { unlocked: [...dyes.unlocked], applied: { ...dyes.applied } },
     housing,
-    gardenReadyCount: countReadyGardenPlots(housing),
     placingFurnitureId: ctx.placingFurnitureId,
     deletingFurniture: ctx.askedDelete && {
       id: ctx.askedDelete.id,
@@ -426,6 +429,7 @@ export function buildHudSnapshot(ctx: HudSnapshotContext): HeroHudSnapshot {
     pets: rpg.pets ?? createPetState(),
     sights: rpg.sights ?? [],
     potRecipes: rpg.potRecipes ?? [],
+    mapScrolls: rpg.mapScrolls ?? createMapScrollState(),
     favors: rpg.favors ?? createFavorState(),
     sunAmber: rpg.sunAmber ?? 0,
     rest: rpg.daily?.rest ?? 0,
@@ -497,6 +501,7 @@ export function buildHudSnapshot(ctx: HudSnapshotContext): HeroHudSnapshot {
       hastePct: Math.round(stats.haste * 100),
       moveSpeedPct: Math.round(stats.moveSpeedBonus * 100),
       magicFindPct: Math.round(stats.magicFind * 100),
+      full: getFullStats(stats),
     },
     unlockedSpellRank: getUnlockedSpellRank(rpg.level),
     gcdRemaining: heroState.gcdRemaining,
@@ -504,6 +509,12 @@ export function buildHudSnapshot(ctx: HudSnapshotContext): HeroHudSnapshot {
     cooldowns: { ...heroState.cooldowns },
     activeUltimate: ctx.ultimateState ? { ...ctx.ultimateState } : null,
     spellReach: Object.fromEntries(getSpellsForClass(rpg.classId).map((s) => [s.id, ctx.getReach(s, stats)])),
+    spellNumbers: Object.fromEntries(
+      getSpellsForClass(rpg.classId).map((s) => {
+        const slot = SPELL_MORPHS_BY_CLASS[rpg.classId].find((g) => g.hotkey === s.hotkey)?.slot;
+        return [s.id, getSpellNumbers(s, getUnlockedSpellRank(rpg.level), stats, slot && getActiveMorph(rpg.classId, slot, rpg.level, rpg.spellMorphs))];
+      }),
+    ),
     target: targetMob
       ? {
           id: targetMob.id,

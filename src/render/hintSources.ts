@@ -1,3 +1,4 @@
+import { shouldAutoSalvageDrop } from '../sim/loadouts';
 import { getPantry } from '../sim/potRecipes';
 import type { HintId } from '../data/hints';
 import { CHESTS, getChestKind } from '../sim/chests';
@@ -101,6 +102,8 @@ export interface HintMoment {
   playedSec: number;
 }
 
+/** So many worse finds in the bag that clearing them by hand gets old. */
+const TIRESOME_DUST = 8;
 /** Enough for a first relic with something left over. */
 const DUST_WORTH_SPENDING = 60;
 
@@ -123,14 +126,17 @@ export function collectHintMoments(now: HintMoment): Set<HintId> {
     ['keepsake', rpg.keepsakes > 0],
     ['bounty', now.bountyDone],
     ['collectible', gear.some(isCollectible)],
+    ['auto_dust', (rpg.lootFilter ?? 'off') === 'off' && rpg.bag.filter((i) => shouldAutoSalvageDrop(i, 'rare', rpg.equipped, rpg.classId)).length >= TIRESOME_DUST],
     ['key', rpg.chestKeys.brass + rpg.chestKeys.royal > 0],
     ['map', Object.keys(rpg.treasureMaps).length > 0],
     ['rune', Object.values(rpg.runesOwned).some((n) => (n ?? 0) > 0)],
     ['blessing', now.blessed],
-    ['kettle', now.playedSec > 300],
+    ['kettle', rpg.level >= 3 && now.playedSec > 60],
+    ['nightfall', rpg.level >= 5 && now.atCamp],
     ['next_tier', rpg.act1Completed && rpg.worldTier === 'cozy' && now.atCamp],
     ['trips', now.atCamp && !rpg.trips?.done && !rpg.trips?.away.length && getTripFolk(getTripWorld(rpg)).length > 0],
     ['harbor', rpg.act2Completed && !!rpg.harbor?.timber && rpg.harbor.fixed.length === 0],
+    ['map_scroll', !rpg.mapScrolls?.done && Boolean(rpg.mapScrolls?.held.length)],
     ['old_pot', now.atCamp && !rpg.potRecipes?.length && getPantry(rpg).length >= 3],
     ['run_clear', now.cleared > 0.75],
   ];
