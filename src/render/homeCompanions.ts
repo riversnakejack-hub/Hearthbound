@@ -1,5 +1,5 @@
 import { Container, Graphics, Sprite, Text, type Texture } from 'pixi.js';
-import { createHomeCompanion, petCompanion, PET_RANGE, stepHomeCompanion, type HomeCompanion } from '../sim/cottageLife';
+import { createHomeCompanion, getBedToPet, petCompanion, PET_RANGE, stepHomeCompanion, type HomeCompanion } from '../sim/cottageLife';
 import type { Rng } from '../sim/rng';
 import type { HomeCompanionId, HomeRoomId, PlacedFurniture, Vec2 } from '../sim/types';
 
@@ -127,11 +127,16 @@ export class HomeCompanions {
     }
   }
 
-  getNearest(hero: Vec2): { id: HomeCompanionId; dist: number; asleep: boolean } | null {
-    let best: { id: HomeCompanionId; dist: number; asleep: boolean } | null = null;
+  /** The hero sat down: whoever is awake comes over to sit along. */
+  comeOver(): void {
+    for (const pet of this.pets.values()) if (pet.state.mode !== 'sleep') pet.state = { ...pet.state, mode: 'greet', modeSec: 0 };
+  }
+
+  getNearest(hero: Vec2): { id: HomeCompanionId; dist: number; asleep: boolean; isOn: string | null } | null {
+    let best: { id: HomeCompanionId; dist: number; asleep: boolean; isOn: string | null } | null = null;
     for (const { state } of this.pets.values()) {
       const dist = Math.hypot(state.x - hero.x, state.y - hero.y);
-      if (dist < PET_RANGE && (!best || dist < best.dist)) best = { id: state.id, dist, asleep: state.mode === 'sleep' };
+      if (dist < PET_RANGE && (!best || dist < best.dist)) best = { id: state.id, dist, asleep: state.mode === 'sleep', isOn: getBedToPet(state) };
     }
     return best;
   }

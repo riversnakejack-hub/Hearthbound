@@ -301,6 +301,7 @@ const DRESSINGS: Partial<Record<AreaId, Dressing>> = {
   sunken_stacks: { surface: 'flagstone' },
   deep_kettle: { surface: 'flagstone', wall: 0x2e2420, hang: chain, clutter: [grate, gear, candles, urn] },
   boss_rush: { surface: 'flagstone', wall: 0x41352b, hang: banner(0x6e2b2a, 0xe0ad4b), clutter: [candles, urn, pebbles(0x66634f), candles] },
+  steeped_pasture: { surface: 'earth', wall: 0x3b5936, hang: banner(0xc04a45, 0xf7d26b), clutter: [leaves([0x7ac762, 0xf2c94c, 0x5ea84f]), toadstools, candles, pebbles(0x7c8f6e)] },
 };
 
 /** A stump, a boulder, a boiler or a broken column, whatever would stand in such a room. Fills the same space as its obstacle. */

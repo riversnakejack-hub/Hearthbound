@@ -1,5 +1,8 @@
 import type { DeedId } from '../data/deeds';
 import type { TwistId } from '../data/twists';
+import type { JokeLevelState } from './jokeLevel';
+import type { SnailMountState } from './mount';
+export type { JokeLevelState, SnailMountState };
 export interface Vec2 {
   x: number;
   y: number;
@@ -54,7 +57,8 @@ export type ExtraTransmogId =
   | 'tmog_boilerplate_mantle'
   | 'tmog_warden_oathblade'
   | 'tmog_pyro_hearthstaff'
-  | 'tmog_knight_worldhammer';
+  | 'tmog_knight_worldhammer'
+  | 'tmog_teacosy_crown';
 
 export type LookId = ChasePassiveId | ExtraTransmogId;
 export type TransmogMap = Partial<Record<GearSlot, LookId | 'none'>>;
@@ -95,6 +99,7 @@ export type FurnitureId =
   | 'weapon_rack'
   | 'marcus_trophy'
   | 'bellkeeper_chime'
+  | 'sovereign_kettle_trophy'
   | 'bear_rocker'
   | 'bottled_slimeling'
   | 'bristle_rug'
@@ -180,6 +185,8 @@ export interface PlacedFurniture {
   flip?: true;
   /** Steps of 30 degrees, 1 to 11. Furniture on feet has only 3 and 9, which show it from the side. */
   turn?: number;
+  /** A lamp somebody has put out. */
+  off?: true;
 }
 
 export interface GardenPlotState {
@@ -295,7 +302,8 @@ export type AreaId =
   | 'sunken_stacks'
   | 'deep_kettle'
   | 'boss_rush'
-  | 'player_cottage';
+  | 'player_cottage'
+  | 'steeped_pasture';
 
 export interface PortalDef {
   id: string;
@@ -609,7 +617,11 @@ export type MobKind =
   | 'mirror_moth'
   | 'diving_knight'
   | 'prize_pumpkin'
-  | 'chest_mimic';
+  | 'chest_mimic'
+  | 'marching_teapot'
+  | 'turnip_knight'
+  | 'bouncing_cheese'
+  | 'sovereign_kettle';
 
 export type MobTier = 'normal' | 'miniboss' | 'actboss';
 
@@ -1003,6 +1015,10 @@ export interface PersistentRpgState {
   dyes?: DyeState;
   /** Roadmap Item N: Personal cottage furniture layout, 6-bed garden, harvests & active buff. */
   housing?: HousingState;
+  /** Roadmap Item J: Giant Moss-Snail mount befriending & riding state. */
+  snailMount?: SnailMountState;
+  /** Roadmap Item M: The Steeped Pasture secret joke level unlock & clear stats. */
+  jokeLevel?: JokeLevelState;
   /** Endless Deep Kettle progression (best floor reached & total floors cleared). */
   deepKettle?: {
     bestFloor: number;
@@ -1175,7 +1191,7 @@ export interface HeroHudSnapshot {
     keyLabel: string;
     title: string;
     subtitle: string;
-    kind: 'rowan' | 'portal' | 'stash' | 'gate' | 'orin' | 'floodgate' | 'skiff' | 'bell_shrine' | 'merchant' | 'waystone' | 'hatch' | 'dig' | 'fish' | 'resident' | 'kettle_hatch' | 'kettle_descend' | 'kettle_exit' | 'cottage_gate' | 'cottage_exit' | 'cottage_workbench' | 'garden_plot' | 'home_companion' | 'cottage_door' | 'visitor';
+    kind: 'rowan' | 'portal' | 'stash' | 'gate' | 'orin' | 'floodgate' | 'skiff' | 'bell_shrine' | 'merchant' | 'waystone' | 'hatch' | 'dig' | 'fish' | 'resident' | 'kettle_hatch' | 'kettle_descend' | 'kettle_exit' | 'cottage_gate' | 'cottage_exit' | 'cottage_workbench' | 'garden_plot' | 'home_companion' | 'cottage_door' | 'visitor' | 'furniture' | 'snail_npc' | 'strange_portal' | 'joke_exit';
     portalId?: string;
     targetId?: string;
   } | null;
@@ -1315,6 +1331,22 @@ export interface HeroHudSnapshot {
     newKey: StatKey;
     newValue: number;
   } | null;
+  snailMount: {
+    feedings: number;
+    unlocked: boolean;
+    mounted: boolean;
+    onRoad: boolean;
+    speedBonusPct: number;
+    dismountCooldownSec: number;
+  };
+  jokeLevel: {
+    portalUnlocked: boolean;
+    active: boolean;
+    clears: number;
+    bestClearSec: number | null;
+    foesLeft: number;
+    elapsedSec: number;
+  };
   statusMessage: string | null;
 }
 

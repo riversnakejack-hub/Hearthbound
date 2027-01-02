@@ -27,7 +27,7 @@ const INSTRUMENTS: Record<Exclude<MusicVoice, 'shaker'>, Instrument> = {
 };
 
 /** Puts full volume comfortably under the spell and warning sounds. */
-const TRACK_LEVEL: Record<MusicTrackId, number> = { campfire: 0.105, trail: 0.11, boss: 0.13, ruins: 0.11, bellkeeper: 0.135 };
+const TRACK_LEVEL: Record<MusicTrackId, number> = { campfire: 0.105, trail: 0.11, boss: 0.13, ruins: 0.11, bellkeeper: 0.135, joke: 0.115 };
 const OPEN_HZ = 16000;
 const MUFFLED_HZ = 750;
 /** Scheduling this far ahead rides out a slow frame while a new area loads. */

@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Ornate golden-brass samovar pedestal base & scrolled feet -->
+    <path d="M74,206 C64,206 60,218 68,222 L84,222 L88,208 Z" fill="#A87624" stroke-width="2.8"/>
+    <path d="M158,206 C168,206 172,218 164,222 L148,222 L144,208 Z" fill="#A87624" stroke-width="2.8"/>
+    <path d="M84,186 L148,186 L158,214 C132,222 100,222 74,214 Z" fill="#C99432" stroke-width="2.8"/>
+    <path d="M80,206 C104,212 128,212 152,206 L155,213 C130,220 102,220 77,213 Z" fill="#A87624" stroke-width="2.2"/>
+    <rect x="92" y="176" width="48" height="14" rx="5" fill="#E6B34C" stroke-width="2.6"/>
+    <path d="M98,181 L134,181" fill="none" stroke="#FFE08A" stroke-width="2.6"/>
+
+    <!-- Ornate scrolled brass loop handle on left -->
+    <path d="M68,108 C32,96 28,154 66,160 C54,148 52,122 66,118 Z" fill="#E6B34C" stroke-width="2.8"/>
+    <path d="M62,112 C40,106 38,148 62,154" fill="none" stroke="#A87624" stroke-width="3.2"/>
+
+    <!-- Grand curved golden spout pointing RIGHT -->
+    <path d="M164,126 C186,124 190,98 202,84 L214,91 C204,114 200,144 162,152 Z" fill="#E6B34C" stroke-width="2.8"/>
+    <path d="M198,82 L204,75 L219,84 L213,92 Z" fill="#FFE08A" stroke-width="2.5"/>
+    <path d="M168,143 C186,136 196,118 205,94" fill="none" stroke="#A87624" stroke-width="3.2"/>
+
+    <!-- Majestic bulbous golden-brass samovar kettle body -->
+    <path d="M60,126 C58,92 82,76 116,76 C150,76 174,94 172,128 C170,164 148,182 116,182 C84,182 62,164 60,126 Z" fill="#E6B34C" stroke-width="3"/>
+    <!-- Vertical burnished brass highlight & lower shade -->
+    <path d="M72,118 C74,96 88,84 104,82 C96,94 90,116 90,144 C82,138 74,130 72,118 Z" fill="#FFE08A" stroke="none"/>
+    <path d="M68,154 C80,172 98,179 116,179 C136,179 154,170 164,152 C150,165 134,170 116,170 C96,170 80,165 68,154 Z" fill="#A87624" stroke="none"/>
+    <!-- Embossed decorative brass waist band -->
+    <path d="M62,154 C88,164 144,164 170,154 L168,162 C142,172 90,172 64,162 Z" fill="#C99432" stroke-width="2.2"/>
+    <circle cx="88" cy="161" r="2.2" fill="#FFE08A" stroke="none"/>
+    <circle cx="116" cy="164" r="2.2" fill="#FFE08A" stroke="none"/>
+    <circle cx="144" cy="161" r="2.2" fill="#FFE08A" stroke="none"/>
+
+    <!-- Ornate golden collar rim beneath crown -->
+    <path d="M72,82 C92,75 140,75 160,82 L158,90 C138,84 94,84 74,90 Z" fill="#F7D26B" stroke-width="2.6"/>
+
+    <!-- Puffy quilted crimson-and-gold tea-cosy crown -->
+    <path d="M68,82 C62,56 80,34 116,34 C152,34 170,56 164,82 C142,74 90,74 68,82 Z" fill="#C04A45" stroke-width="2.8"/>
+    <path d="M76,68 C78,50 92,40 110,39 C100,48 92,60 88,73 C82,72 78,70 76,68 Z" fill="#DC6C66" stroke="none"/>
+    <path d="M138,40 C154,46 164,60 161,79 C153,77 146,76 138,75 C144,62 144,50 138,40 Z" fill="#8F312D" stroke="none"/>
+    <path d="M94,37 Q88,58 92,76 M116,35 L116,75 M138,37 Q144,58 140,76" fill="none" stroke="#7A2622" stroke-width="2.2"/>
+    <path d="M73,58 Q116,50 159,58" fill="none" stroke="#7A2622" stroke-width="2"/>
+    <!-- Scalloped golden crown band with royal jewel studs -->
+    <path d="M66,78 L78,66 L94,76 L116,62 L138,76 L154,66 L166,78 L164,86 C140,78 92,78 68,86 Z" fill="#F7D26B" stroke-width="2.6"/>
+    <circle cx="116" cy="74" r="4" fill="#4A7EB5" stroke-width="1.8"/>
+    <circle cx="88" cy="77" r="3" fill="#52B2A4" stroke-width="1.6"/>
+    <circle cx="144" cy="77" r="3" fill="#52B2A4" stroke-width="1.6"/>
+    <!-- Fluffy golden pom-pom atop tea-cosy crown -->
+    <circle cx="116" cy="24" r="11.5" fill="#F7D26B" stroke-width="2.8"/>
+    <circle cx="112.5" cy="20.5" r="4" fill="#FFF0A8" stroke="none"/>
+    <path d="M110,32 L122,32" fill="none" stroke="#C99432" stroke-width="2"/>
+
+    <!-- Aristocratic comedic face facing RIGHT -->
+    <!-- Monocle gold chain draped cleanly behind mustache down to waist band -->
+    <path d="M150,120 Q162,135 154,156" fill="none" stroke="#2A1A10" stroke-width="3.6"/>
+    <path d="M150,120 Q162,135 154,156" fill="none" stroke="#F7D26B" stroke-width="1.8"/>
+
+    <!-- Left eye & right eye with gleaming monocle -->
+    <ellipse cx="106" cy="113" rx="8.5" ry="9" fill="#FFFDF7" stroke-width="2.5"/>
+    <circle cx="109" cy="114" r="4" fill="#2A1A10" stroke="none"/>
+    <circle cx="110.5" cy="112.2" r="1.5" fill="#FFFFFF" stroke="none"/>
+    <ellipse cx="138" cy="113" rx="8.5" ry="9" fill="#FFFDF7" stroke-width="2.5"/>
+    <circle cx="141" cy="114" r="4" fill="#2A1A10" stroke="none"/>
+    <circle cx="142.5" cy="112.2" r="1.5" fill="#FFFFFF" stroke="none"/>
+    <circle cx="139" cy="113" r="13.5" fill="#D9F3F7" fill-opacity="0.32" stroke="#F7D26B" stroke-width="3.4"/>
+    <circle cx="139" cy="113" r="14.8" fill="none" stroke="#2A1A10" stroke-width="1.6"/>
+    <path d="M133,104 Q138,101 144,104" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
+
+    <!-- Pompous angled royal eyebrows -->
+    <path d="M94,99 L116,105" fill="none" stroke="#2A1A10" stroke-width="4.6"/>
+    <path d="M151,97 L129,104" fill="none" stroke="#2A1A10" stroke-width="4.6"/>
+
+    <!-- Magnificent curly white steam-cloud mustache -->
+    <path d="M123,131 C116,124 102,124 94,132 C86,128 78,136 84,144 C90,150 100,146 106,143 C112,146 119,144 123,139 C128,145 137,147 145,143 C153,147 166,148 169,139 C172,131 162,125 154,130 C146,123 130,124 123,131 Z" fill="#FFFDF7" stroke-width="2.6"/>
+    <path d="M92,142 C100,144 110,142 123,137 C136,143 150,145 162,140" fill="none" stroke="#DCE5EC" stroke-width="3"/>
+    <path d="M91,137 Q88,139 92,141 M158,136 Q162,138 158,140" fill="none" stroke="#2A1A10" stroke-width="2"/>
+
+    <!-- Brass arms & two dainty porcelain teacup gauntlets raised in regal fisticuffs -->
+    <!-- Far-right brass arm & raised porcelain teacup gauntlet -->
+    <path d="M168,148 Q182,150 192,142" fill="none" stroke="#2A1A10" stroke-width="11"/>
+    <path d="M168,148 Q182,150 192,142" fill="none" stroke="#C99432" stroke-width="5.4"/>
+    <!-- Golden saucer wrist cuff -->
+    <ellipse cx="195" cy="144" rx="14" ry="5" fill="#E6B34C" stroke-width="2.2"/>
+    <!-- Dainty teacup gauntlet (right, raised forward) -->
+    <path d="M210,131 C224,129 226,151 210,151" fill="none" stroke="#2A1A10" stroke-width="7"/>
+    <path d="M210,131 C224,129 226,151 210,151" fill="none" stroke="#FFFBF2" stroke-width="2.8"/>
+    <path d="M180,127 L214,127 C214,149 206,159 197,159 C188,159 180,149 180,127 Z" fill="#FFFBF2" stroke-width="2.6"/>
+    <path d="M182,139 L212,139 L210,146 L184,146 Z" fill="#4A7EB5" stroke-width="1.8"/>
+    <ellipse cx="197" cy="127" rx="17" ry="4.5" fill="#E6B34C" stroke-width="2.2"/>
+    <ellipse cx="197" cy="127" rx="12" ry="2.4" fill="#9E5727" stroke="none"/>
+
+    <!-- Near-left brass arm & porcelain teacup gauntlet -->
+    <path d="M64,148 Q50,154 44,162" fill="none" stroke="#2A1A10" stroke-width="11"/>
+    <path d="M64,148 Q50,154 44,162" fill="none" stroke="#E6B34C" stroke-width="5.4"/>
+    <!-- Golden saucer wrist cuff -->
+    <ellipse cx="44" cy="166" rx="14" ry="5" fill="#E6B34C" stroke-width="2.2"/>
+    <!-- Dainty teacup gauntlet (left) -->
+    <path d="M28,156 C14,154 14,176 28,176" fill="none" stroke="#2A1A10" stroke-width="7"/>
+    <path d="M28,156 C14,154 14,176 28,176" fill="none" stroke="#FFFBF2" stroke-width="2.8"/>
+    <path d="M26,152 L60,152 C60,174 52,184 43,184 C34,184 26,174 26,152 Z" fill="#FFFBF2" stroke-width="2.6"/>
+    <path d="M28,164 L58,164 L56,171 L30,171 Z" fill="#4A7EB5" stroke-width="1.8"/>
+    <ellipse cx="43" cy="152" rx="17" ry="4.5" fill="#E6B34C" stroke-width="2.2"/>
+    <ellipse cx="43" cy="152" rx="12" ry="2.4" fill="#9E5727" stroke="none"/>
+  </g>
+</svg>

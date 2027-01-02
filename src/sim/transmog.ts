@@ -11,7 +11,7 @@ const VALID_SLOTS: readonly GearSlot[] = ['weapon', 'helm', 'chest', 'boots', 't
 export function getUnlockedTransmogs(
   state: Pick<
     PersistentRpgState,
-    'level' | 'act1Completed' | 'act2Completed' | 'codex' | 'equipped' | 'bag' | 'stash' | 'deepKettle' | 'nightfallKills' | 'classQuests'
+    'level' | 'act1Completed' | 'act2Completed' | 'codex' | 'equipped' | 'bag' | 'stash' | 'deepKettle' | 'nightfallKills' | 'classQuests' | 'jokeLevel'
   >,
 ): LookId[] {
   const unlocked = new Set<LookId>();
@@ -76,6 +76,9 @@ export function getUnlockedTransmogs(
   }
   if (state.classQuests?.ironbark_knight?.completed) {
     unlocked.add('tmog_knight_worldhammer');
+  }
+  if ((state.jokeLevel?.clears ?? 0) > 0) {
+    unlocked.add('tmog_teacosy_crown');
   }
 
   return ALL_LOOK_IDS.filter((id) => unlocked.has(id));

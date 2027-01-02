@@ -9,6 +9,14 @@ export interface FurnitureFind {
   mobId?: string;
 }
 
+/** What the hero can do with a piece by pressing E next to it. */
+export type FurnitureUse =
+  /** `lift` is how far the seat is above the middle of the piece. */
+  | { kind: 'sit'; lift: number; rocks?: true; line: string }
+  /** Where its light comes from, above the middle, and how far it reaches once the room is dim. */
+  | { kind: 'lamp'; y: number; reach: number }
+  | { kind: 'shake'; lines: readonly string[] };
+
 export interface FurnitureDef {
   id: FurnitureId;
   name: string;
@@ -32,6 +40,7 @@ export interface FurnitureDef {
   dyePart?: string;
   /** Has a drawing from the side as well, this many pixels to each side of its middle. */
   side?: number;
+  use?: FurnitureUse;
   /** Lies flat, so everything else stands on it. */
   flat?: boolean;
   /** Where somebody can settle on it: how far above the middle, and how much they like it there. */
@@ -65,9 +74,9 @@ export interface GardenRecipeDef {
 export const FURNITURE_CATALOG: readonly FurnitureDef[] = [
   { id: 'hearth_rug', name: 'Woven Hearth Rug', icon: '🧶', category: 'cozy', dustCost: 0, description: 'Warm ember-striped floor rug.', radius: 44, dyePart: 'wool', flat: true, rest: { pip: { lift: 0, love: 2 } } },
   { id: 'oak_table', name: 'Oak Tea Table', icon: '🪑', category: 'cozy', dustCost: 0, description: 'Sturdy pinewood table for mugs and maps.', radius: 34, dyePart: 'tablecloth' },
-  { id: 'lantern_stand', name: 'Warm Lantern Stand', icon: '🏮', category: 'cozy', dustCost: 0, description: 'Casts a soft golden glow across the cottage.', radius: 24, dyePart: 'lampshade', rest: { owl: { lift: 62, love: 2 } } },
+  { id: 'lantern_stand', name: 'Warm Lantern Stand', icon: '🏮', category: 'cozy', dustCost: 0, description: 'Casts a soft golden glow across the cottage.', radius: 24, dyePart: 'lampshade', rest: { owl: { lift: 62, love: 2 } }, use: { kind: 'lamp', y: 44, reach: 190 } },
   { id: 'flower_vase', name: 'Wildflower Vase', icon: '💐', category: 'cozy', dustCost: 20, description: 'Fresh pinewood blooms in glazed clay.', radius: 20, dyePart: 'glaze' },
-  { id: 'armchair', name: 'Plush Reading Chair', icon: '🛋️', category: 'cozy', dustCost: 25, description: 'Deep cushioned chair made for rainy nights.', radius: 30, side: 36, dyePart: 'cushions', rest: { pip: { lift: 12, love: 3 } } },
+  { id: 'armchair', name: 'Plush Reading Chair', icon: '🛋️', category: 'cozy', dustCost: 25, description: 'Deep cushioned chair made for rainy nights.', radius: 30, side: 36, dyePart: 'cushions', rest: { pip: { lift: 12, love: 3 } }, use: { kind: 'sit', lift: 8, line: 'You sink in. The expedition can wait a page or two.' } },
   { id: 'cat_cushion', name: 'Pip’s Nap Cushion', icon: '🛏️', category: 'cozy', dustCost: 30, description: 'Velvet pillow where Pip loves to curl up.', radius: 26, dyePart: 'velvet', rest: { pip: { lift: 5, love: 7 } } },
   { id: 'potted_pine', name: 'Potted Bonsai Pine', icon: '🪴', category: 'cozy', dustCost: 30, description: 'Miniature Misty Pinewood evergreen.', radius: 24, dyePart: 'pot', rest: { owl: { lift: 60, love: 3 } } },
   { id: 'tea_kettle_set', name: 'Copper Tea Set', icon: '🫖', category: 'craft', dustCost: 35, description: 'Steaming kettle and two porcelain cups.', radius: 26, dyePart: 'enamel' },
@@ -77,40 +86,60 @@ export const FURNITURE_CATALOG: readonly FurnitureDef[] = [
   { id: 'weapon_rack', name: 'Expedition Weapon Rack', icon: '⚔️', category: 'craft', dustCost: 55, description: 'Displays spare blades, staves, and bucklers.', radius: 34, side: 24 },
   { id: 'marcus_trophy', name: 'Marcus’s Rattle Display', icon: '🐍', category: 'trophy', dustCost: 0, unlockAct: 1, description: 'Trophy unlocked by silencing Marcus De Rattlesnake.', radius: 32 },
   { id: 'bellkeeper_chime', name: 'Sunken Chime Bell', icon: '🔔', category: 'trophy', dustCost: 0, unlockAct: 2, description: 'Trophy unlocked by silencing the Bellkeeper Sentinel.', radius: 32, side: 26 },
+  {
+    id: 'sovereign_kettle_trophy',
+    name: 'Sovereign’s Tea-Cosy Trophy',
+    icon: '🫖',
+    category: 'gift',
+    dustCost: 0,
+    description: 'Awarded for surviving the Steeped Pasture. Whistles softly at four o’clock.',
+    radius: 28,
+    side: 24,
+    dyePart: 'tea-cosy',
+    source: 'Clear The Steeped Pasture (Strange Portal)',
+    use: {
+      kind: 'shake',
+      lines: [
+        'A dignified little whistle escapes the spout.',
+        'It smells faintly of chamomile and misplaced royalty.',
+        'A tiny biscuit falls out, then hops right back inside.',
+      ],
+    },
+  },
   // Rare finds: one for every boss below the camp, the two at the gates, and the three who run the second floors
-  { id: 'bear_rocker', name: 'Grumblepaw’s Rocking Chair', icon: '🐻', category: 'found', dustCost: 0, description: 'Built for one bear, or one hero and most of their friends.', radius: 40, side: 42, dyePart: 'blanket', rest: { pip: { lift: 16, love: 4 } }, find: { act: 1, who: 'Old Grumblepaw', where: 'The Mossy Burrow', kind: 'grumble_bear' } },
+  { id: 'bear_rocker', name: 'Grumblepaw’s Rocking Chair', icon: '🐻', category: 'found', dustCost: 0, description: 'Built for one bear, or one hero and most of their friends.', radius: 40, side: 42, dyePart: 'blanket', rest: { pip: { lift: 16, love: 4 } }, find: { act: 1, who: 'Old Grumblepaw', where: 'The Mossy Burrow', kind: 'grumble_bear' }, use: { kind: 'sit', lift: 20, rocks: true, line: 'It creaks like a bear who has heard this story before.' } },
   { id: 'bottled_slimeling', name: 'Bottled Slimeling', icon: '🫙', category: 'found', dustCost: 0, description: 'The lid is off. It just likes it in there.', radius: 24, dyePart: 'slimeling', find: { act: 1, who: 'Elder Bramble Slime', where: 'The Mossy Burrow', kind: 'elder_bramble_slime' } },
   { id: 'bristle_rug', name: 'Matriarch’s Bristle Rug', icon: '🐗', category: 'found', dustCost: 0, description: 'Shed, not skinned. She wants that known.', radius: 46, dyePart: 'border', flat: true, rest: { pip: { lift: 0, love: 3 } }, find: { act: 1, who: 'Thornback Matriarch', where: 'Thornback Hollow', kind: 'thornback_matriarch' } },
   { id: 'cheese_table', name: 'The Baron’s Cheese Table', icon: '🧀', category: 'found', dustCost: 0, description: 'Aged eleven years. Still a table, mostly.', radius: 34, dyePart: 'wax rind', find: { act: 1, who: 'Baron von Crumb', where: 'The Miller’s Cellar', kind: 'mouse_baron' } },
   { id: 'honey_barrel', name: 'Badger’s Honey Barrel', icon: '🍯', category: 'found', dustCost: 0, description: 'She has counted the spoons.', radius: 28, dyePart: 'ribbon', find: { act: 1, who: 'The Honey Badger', where: 'The Serpent Gate', kind: 'honey_badger' } },
-  { id: 'morel_lamp', name: 'Mother Morel’s Night Light', icon: '🍄', category: 'found', dustCost: 0, description: 'One of the forty children. This one wanted to see the world.', radius: 28, dyePart: 'glow', rest: { owl: { lift: 54, love: 2 } }, find: { act: 1, who: 'Mother Morel', where: 'The Rootway Below', mobId: 'wild-deep-mother_morel' } },
+  { id: 'morel_lamp', name: 'Mother Morel’s Night Light', icon: '🍄', category: 'found', dustCost: 0, description: 'One of the forty children. This one wanted to see the world.', radius: 28, dyePart: 'glow', rest: { owl: { lift: 54, love: 2 } }, find: { act: 1, who: 'Mother Morel', where: 'The Rootway Below', mobId: 'wild-deep-mother_morel' }, use: { kind: 'lamp', y: 32, reach: 170 } },
   { id: 'mossy_clock', name: 'Mosskeeper’s Tall Clock', icon: '🕰️', category: 'found', dustCost: 0, description: 'Right twice a day, and proud of it.', radius: 28, side: 30, dyePart: 'moss', rest: { owl: { lift: 88, love: 6 } }, find: { act: 2, who: 'Clockwork Mosskeeper', where: 'The Clockwork Cistern', kind: 'clockwork_mosskeeper' } },
   { id: 'frog_tub', name: 'Lily Tub', icon: '🐸', category: 'found', dustCost: 0, description: 'Comes with a very small frog, who was here first.', radius: 34, dyePart: 'flowers', find: { act: 2, who: 'Mire-Lantern Frog', where: 'The Mire-Lantern Grotto', kind: 'mire_lantern_frog' } },
   { id: 'floating_lectern', name: 'Veyra’s Floating Book', icon: '📖', category: 'found', dustCost: 0, description: 'Turns its own pages. Sighs if you skip ahead.', radius: 28, side: 26, dyePart: 'cover', find: { act: 2, who: 'Archivist Veyra', where: 'The Drowned Scriptorium', kind: 'archivist_veyra' } },
-  { id: 'pearl_shell', name: 'Dredge-King’s Pearl Shell', icon: '🦪', category: 'found', dustCost: 0, description: 'Lined with silk. Crabs know how to live.', radius: 36, side: 36, dyePart: 'silk', rest: { pip: { lift: 8, love: 5 } }, find: { act: 2, who: 'Dredge-King Crab', where: 'The Barnacle Vault', kind: 'gilded_dredge_crab' } },
-  { id: 'pumpkin_pouffe', name: 'Prize Pumpkin Pouffe', icon: '🎃', category: 'found', dustCost: 0, description: 'First place, three years running. Now you sit on it.', radius: 32, dyePart: 'skin', rest: { pip: { lift: 26, love: 3 } }, find: { act: 2, who: 'Lord Marrowby', where: 'The Tangled Conservatory', kind: 'prize_pumpkin' } },
+  { id: 'pearl_shell', name: 'Dredge-King’s Pearl Shell', icon: '🦪', category: 'found', dustCost: 0, description: 'Lined with silk. Crabs know how to live.', radius: 36, side: 36, dyePart: 'silk', rest: { pip: { lift: 8, love: 5 } }, find: { act: 2, who: 'Dredge-King Crab', where: 'The Barnacle Vault', kind: 'gilded_dredge_crab' }, use: { kind: 'sit', lift: 4, line: 'You can hear the sea. It is asking for its chair back.' } },
+  { id: 'pumpkin_pouffe', name: 'Prize Pumpkin Pouffe', icon: '🎃', category: 'found', dustCost: 0, description: 'First place, three years running. Now you sit on it.', radius: 32, dyePart: 'skin', rest: { pip: { lift: 26, love: 3 } }, find: { act: 2, who: 'Lord Marrowby', where: 'The Tangled Conservatory', kind: 'prize_pumpkin' }, use: { kind: 'sit', lift: 25, line: 'First place, and surprisingly soft.' } },
   { id: 'ship_bottle', name: 'The Admiral’s Bottled Ship', icon: '⛵', category: 'found', dustCost: 0, description: 'The only ship he never sank.', radius: 32, side: 35, dyePart: 'sails', find: { act: 2, who: 'Admiral Billowbeak', where: 'The Belfry Gate', kind: 'admiral_pelican' } },
   { id: 'punch_clock_box', name: 'Night Shift Music Box', icon: '🎼', category: 'found', dustCost: 0, description: 'Plays one tune. It means the break is over.', radius: 26, side: 29, dyePart: 'lacquer', find: { act: 2, who: 'Foreman Ticktock', where: 'The Engine Deeps', mobId: 'wild-deep-foreman_ticktock' } },
   { id: 'helmet_aquarium', name: 'Sir Overdue’s Fish Tank', icon: '🤿', category: 'found', dustCost: 0, description: 'The fish has the helmet now. The book is still missing.', radius: 28, side: 34, dyePart: 'fish', find: { act: 2, who: 'Sir Overdue', where: 'The Sunken Stacks', mobId: 'wild-deep-sir_overdue' } },
   // Something for upstairs, and something from the visitors
-  { id: 'patchwork_bed', name: 'Patchwork Bed', icon: '🛌', category: 'cozy', dustCost: 60, description: 'Sewn from forty small squares and one large one.', radius: 42, side: 35, dyePart: 'quilt', rest: { pip: { lift: 24, love: 8 } } },
+  { id: 'patchwork_bed', name: 'Patchwork Bed', icon: '🛌', category: 'cozy', dustCost: 60, description: 'Sewn from forty small squares and one large one.', radius: 42, side: 35, dyePart: 'quilt', rest: { pip: { lift: 24, love: 8 } }, use: { kind: 'sit', lift: 12, line: 'Just for a moment. Everybody says that.' } },
   { id: 'guest_book', name: 'Guest Book', icon: '📓', category: 'gift', dustCost: 0, description: 'Everybody signed it. Somebody signed it twice.', radius: 24, side: 27, dyePart: 'cover', source: 'Grant three visitors a wish' },
   // On the wall
   { id: 'wall_painting', name: 'Campfire Painting', icon: '🖼️', category: 'cozy', dustCost: 35, description: 'If you look long enough, it crackles.', radius: 48, wall: { w: 50, h: 38 } },
   { id: 'wall_window', name: 'Round Window', icon: '🪟', category: 'cozy', dustCost: 45, description: 'The view is better than the weather.', radius: 36, dyePart: 'curtains', wall: { w: 42, h: 37 } },
   { id: 'wall_shelf', name: 'Little Wall Shelf', icon: '🏺', category: 'craft', dustCost: 30, description: 'Two jars, one plant, no room for more.', radius: 36, dyePart: 'jars', wall: { w: 38, h: 26 } },
-  { id: 'wall_lantern', name: 'Wall Lantern', icon: '🏮', category: 'craft', dustCost: 25, description: 'For reading, and for finding your other boot.', radius: 20, dyePart: 'glass', wall: { w: 20, h: 30 } },
+  { id: 'wall_lantern', name: 'Wall Lantern', icon: '🏮', category: 'craft', dustCost: 25, description: 'For reading, and for finding your other boot.', radius: 20, dyePart: 'glass', wall: { w: 20, h: 30 }, use: { kind: 'lamp', y: -6, reach: 170 } },
   { id: 'wall_clock', name: 'Cuckoo Clock', icon: '🕰️', category: 'craft', dustCost: 40, description: 'The cuckoo is on a break.', radius: 26, dyePart: 'roof', wall: { w: 27, h: 40 } },
   { id: 'wall_antlers', name: 'Antler Coat Hooks', icon: '🦌', category: 'craft', dustCost: 30, description: 'Shed every spring, and left on your doorstep.', radius: 36, dyePart: 'scarf', wall: { w: 38, h: 32 } },
   { id: 'serpent_crest', name: 'Serpent Crest', icon: '🛡️', category: 'trophy', dustCost: 0, unlockAct: 1, description: 'For ending the rattling in the pinewood.', radius: 30, dyePart: 'field', wall: { w: 30, h: 35 } },
   { id: 'bell_crest', name: 'Drowned Bell Crest', icon: '🛡️', category: 'trophy', dustCost: 0, unlockAct: 2, description: 'For letting the ruins sleep at last.', radius: 30, dyePart: 'field', wall: { w: 30, h: 35 } },
   { id: 'keepsake_string', name: 'Keepsake String', icon: '🎏', category: 'gift', dustCost: 0, description: 'One charm for every holiday you have spent here.', radius: 80, wall: { w: 84, h: 24 }, source: 'Open a gift on any holiday' },
   // Christmas
-  { id: 'xmas_tree', name: 'Lantern-Top Tree', icon: '🎄', category: 'holiday', holiday: 'christmas', dustCost: 0, description: 'Pip wanted the star. The lantern won.', radius: 44 },
-  { id: 'xmas_presents', name: 'Pile of Presents', icon: '🎁', category: 'holiday', holiday: 'christmas', dustCost: 0, description: 'They are for shaking, not for opening.', radius: 38 },
-  { id: 'xmas_snowglobe', name: 'Cottage Snow Globe', icon: '🔮', category: 'holiday', holiday: 'christmas', dustCost: 0, description: 'There is a smaller snow globe in the cottage inside.', radius: 28 },
+  { id: 'xmas_tree', name: 'Lantern-Top Tree', icon: '🎄', category: 'holiday', holiday: 'christmas', dustCost: 0, description: 'Pip wanted the star. The lantern won.', radius: 44, use: { kind: 'lamp', y: 80, reach: 220 } },
+  { id: 'xmas_presents', name: 'Pile of Presents', icon: '🎁', category: 'holiday', holiday: 'christmas', dustCost: 0, description: 'They are for shaking, not for opening.', radius: 38, use: { kind: 'shake', lines: ['Something rattles. Something else says “shh”.', 'Socks. That is the sound of socks.', 'It purrs. You put it back very gently.', 'A bell rings inside. Or a spoon with big dreams.', 'This one has Pip’s teeth marks in the corner.', 'Completely silent. Those are the best ones.'] } },
+  { id: 'xmas_snowglobe', name: 'Cottage Snow Globe', icon: '🔮', category: 'holiday', holiday: 'christmas', dustCost: 0, description: 'There is a smaller snow globe in the cottage inside.', radius: 28, use: { kind: 'shake', lines: ['A blizzard! Somewhere very small, somebody shuts a window.', 'For a second it snows in the real window too.', 'The tiny cottage inside has its lights on. They wave.'] } },
   { id: 'xmas_stocking', name: 'Pip’s Stocking', icon: '🧦', category: 'holiday', holiday: 'christmas', dustCost: 0, description: 'He has been checking it since October.', radius: 20, wall: { w: 20, h: 35 } },
-  { id: 'xmas_lights', name: 'String of Lights', icon: '💡', category: 'holiday', holiday: 'christmas', dustCost: 0, description: 'If one goes out, they all take turns being sad.', radius: 90, wall: { w: 96, h: 22 } },
+  { id: 'xmas_lights', name: 'String of Lights', icon: '💡', category: 'holiday', holiday: 'christmas', dustCost: 0, description: 'If one goes out, they all take turns being sad.', radius: 90, wall: { w: 96, h: 22 }, use: { kind: 'lamp', y: 0, reach: 190 } },
   { id: 'xmas_garland', name: 'Pinewood Garland', icon: '🌿', category: 'holiday', holiday: 'christmas', dustCost: 0, description: 'Real pine. Real cones. One real beetle.', radius: 82, wall: { w: 86, h: 28 } },
   { id: 'xmas_wreath', name: 'Bell Wreath', icon: '🔔', category: 'holiday', holiday: 'christmas', dustCost: 0, description: 'Rings when somebody brings snow in.', radius: 34, wall: { w: 35, h: 37 } },
   // Easter
@@ -123,8 +152,8 @@ export const FURNITURE_CATALOG: readonly FurnitureDef[] = [
   { id: 'easter_egg_5', name: 'Midnight Egg', icon: '🥚', category: 'holiday', holiday: 'easter', dustCost: 0, description: 'The stars are in the right places. The owl checked.', radius: 18 },
   { id: 'easter_egg_6', name: 'Picnic Egg', icon: '🥚', category: 'holiday', holiday: 'easter', dustCost: 0, description: 'Matches the blanket.', radius: 18 },
   // Halloween
-  { id: 'halloween_pumpkin', name: 'Grinning Pumpkin', icon: '🎃', category: 'holiday', holiday: 'halloween', dustCost: 0, description: 'It was smiling before it was carved.', radius: 32 },
-  { id: 'halloween_ghost', name: 'Shy Little Ghost', icon: '👻', category: 'holiday', holiday: 'halloween', dustCost: 0, description: 'Scared of the dark, so it brought a candle.', radius: 26, dyePart: 'candle' },
+  { id: 'halloween_pumpkin', name: 'Grinning Pumpkin', icon: '🎃', category: 'holiday', holiday: 'halloween', dustCost: 0, description: 'It was smiling before it was carved.', radius: 32, use: { kind: 'lamp', y: 18, reach: 150 } },
+  { id: 'halloween_ghost', name: 'Shy Little Ghost', icon: '👻', category: 'holiday', holiday: 'halloween', dustCost: 0, description: 'Scared of the dark, so it brought a candle.', radius: 26, dyePart: 'candle', use: { kind: 'lamp', y: 30, reach: 120 } },
   { id: 'halloween_cauldron', name: 'Treat Cauldron', icon: '🍬', category: 'holiday', holiday: 'halloween', dustCost: 0, description: 'Take one. We both know you took three.', radius: 32, dyePart: 'sweets' },
   { id: 'halloween_bats', name: 'Paper Bats', icon: '🦇', category: 'holiday', holiday: 'halloween', dustCost: 0, description: 'Cut from Rowan’s old newspapers.', radius: 80, dyePart: 'paper', wall: { w: 84, h: 24 } },
 ];

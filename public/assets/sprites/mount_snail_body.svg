@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 180">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Far eyestalk behind head -->
+    <path d="M180,82 Q188,64 194,54" fill="none" stroke="#2A1A10" stroke-width="10"/>
+    <path d="M180,82 Q188,64 194,54" fill="none" stroke="#D9C29F" stroke-width="5"/>
+    <circle cx="195" cy="51" r="7.5" fill="#FFFDF7" stroke-width="2.6"/>
+    <circle cx="197.5" cy="51" r="3.6" fill="#2A1A10" stroke="none"/>
+    <circle cx="198.8" cy="49.5" r="1.4" fill="#FFFFFF" stroke="none"/>
+
+    <!-- Plump cream-beige snail body, foot, and upturned neck/head (shell area x=42..126, y=38..122 kept open) -->
+    <path d="M22,150 C20,137 32,128 48,124 C66,120 88,118 110,114 C128,110 140,99 152,85 C160,75 174,72 186,78 C198,84 203,97 199,111 C195,125 185,136 183,148 C182,156 175,160 165,160 L38,160 C26,160 22,156 22,150 Z" fill="#E8D5B5" stroke-width="2.8"/>
+
+    <!-- Soft top-neck and body highlights -->
+    <path d="M152,93 C158,82 170,78 181,82 C189,85 193,92 192,100 C185,92 175,89 166,92 C159,94 154,98 150,103 Z" fill="#F6E9CF" stroke="none"/>
+    <path d="M32,144 C44,136 64,134 86,133 C114,132 140,136 165,142 C143,145 114,144 84,144 C58,144 40,147 32,144 Z" fill="#F6E9CF" stroke="none"/>
+
+    <!-- Warm tan-taupe scalloped snail foot sole -->
+    <path d="M24,151 C38,147 52,153 68,149 C84,145 100,153 118,149 C136,145 152,152 168,148 C176,146 182,148 182,152 C181,157 174,160 165,160 L38,160 C28,160 23,156 24,151 Z" fill="#C4A982" stroke-width="2.4"/>
+
+    <!-- Subtle cozy skin folds near tail & neck -->
+    <path d="M40,136 Q48,134 55,137" fill="none" stroke="#C4A982" stroke-width="2.2"/>
+    <path d="M156,127 Q164,123 171,126" fill="none" stroke="#C4A982" stroke-width="2.2"/>
+
+    <!-- Near eyestalk -->
+    <path d="M167,82 Q170,62 173,50" fill="none" stroke="#2A1A10" stroke-width="11"/>
+    <path d="M167,82 Q170,62 173,50" fill="none" stroke="#E8D5B5" stroke-width="5.6"/>
+    <circle cx="174" cy="47" r="8.5" fill="#FFFDF7" stroke-width="2.6"/>
+    <circle cx="176.8" cy="47.2" r="4" fill="#2A1A10" stroke="none"/>
+    <circle cx="178.2" cy="45.5" r="1.6" fill="#FFFFFF" stroke="none"/>
+
+    <!-- Friendly smiling face & rosy cheek -->
+    <ellipse cx="183" cy="108" rx="6.5" ry="4" fill="#E49D88" stroke="none"/>
+    <path d="M175,114 Q186,122 196,113" fill="none" stroke="#2A1A10" stroke-width="2.6"/>
+    <path d="M194,111 Q197,113 195,116" fill="none" stroke="#2A1A10" stroke-width="2"/>
+
+    <!-- Warm stitched saddle blanket resting on mid-back (x=96..142, y=94..134, seat centered cleanly in front of shell lip) -->
+    <path d="M98,108 C108,97 122,94 134,98 L144,110 C142,124 131,134 115,135 C103,135 96,127 95,117 Z" fill="#A84D3C" stroke-width="2.6"/>
+    <!-- Golden trim border along lower blanket edge -->
+    <path d="M98,119 C103,127 111,130 121,130 C131,129 138,122 140,113" fill="none" stroke="#E2B04F" stroke-width="3.2"/>
+    <!-- Quilted stitch marks on blanket -->
+    <path d="M106,116 L112,118 M118,119 L124,119 M130,117 L135,114" fill="none" stroke="#F6E9CF" stroke-width="1.8"/>
+    <!-- Cozy leather saddle seat cushion on top of mid-back -->
+    <path d="M102,104 C110,96 123,95 133,99 C136,103 134,110 126,112 C116,115 105,113 100,108 Z" fill="#7D4927" stroke-width="2.5"/>
+    <path d="M108,102 C115,98 123,98 129,101" fill="none" stroke="#A66A3E" stroke-width="2.2"/>
+    <!-- Small brass saddle pommel & blanket studs -->
+    <circle cx="132" cy="101" r="3" fill="#E2B04F" stroke-width="1.8"/>
+    <circle cx="110" cy="123" r="2.2" fill="#E2B04F" stroke="none"/>
+    <circle cx="126" cy="123" r="2.2" fill="#E2B04F" stroke="none"/>
+
+    <!-- Cozy leather riding halter collar around snail neck -->
+    <path d="M151,100 C161,104 169,114 171,125 C166,127 160,125 157,122 C155,114 150,108 146,104 Z" fill="#7D4927" stroke-width="2.4"/>
+    <circle cx="162" cy="115" r="3.2" fill="#E2B04F" stroke-width="1.8"/>
+
+    <!-- Tiny leather riding reins draped cleanly from halter to saddle pommel -->
+    <path d="M133,102 Q147,118 161,115" fill="none" stroke="#2A1A10" stroke-width="4.4"/>
+    <path d="M133,102 Q147,118 161,115" fill="none" stroke="#9B5E34" stroke-width="2"/>
+    <path d="M132,105 Q145,123 160,117" fill="none" stroke="#2A1A10" stroke-width="4"/>
+    <path d="M132,105 Q145,123 160,117" fill="none" stroke="#7D4927" stroke-width="1.8"/>
+  </g>
+</svg>

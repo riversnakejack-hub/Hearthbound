@@ -94,7 +94,7 @@ describe('Rooms and walls', () => {
 
   it('shows standing pieces from the front and both sides, never tipped over', () => {
     const sided = FURNITURE_CATALOG.filter((f) => f.side !== undefined);
-    expect(sided).toHaveLength(15);
+    expect(sided).toHaveLength(16);
     for (const { id, radius, side } of sided) {
       expect(existsSync(`public/assets/furniture/${id}_side.svg`), id).toBe(true);
       expect([getNextTurn(id, 0, 1), getNextTurn(id, 3, 1), getNextTurn(id, 9, 1)]).toEqual([3, 9, 0]);

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Wooden spoon lance held on the right, angled forward-right -->
+    <path d="M114,132 L170,104" fill="none" stroke="#2A1A10" stroke-width="11"/>
+    <path d="M114,132 L170,104" fill="none" stroke="#B87D44" stroke-width="5.6"/>
+    <!-- Wooden spoon bowl tip -->
+    <path d="M164,96 C174,89 189,91 192,99 C194,107 183,116 171,114 C164,112 160,102 164,96 Z" fill="#C98E52" stroke-width="2.8"/>
+    <ellipse cx="179" cy="102" rx="7.5" ry="4.5" fill="#9A6230" stroke-width="1.8"/>
+    <path d="M172,97 Q179,94 185,97" fill="none" stroke="#E4B37A" stroke-width="2"/>
+
+    <!-- Stubby little turnip root feet (valiant charging stride) -->
+    <path d="M110,159 C117,166 124,172 132,174 C126,181 115,179 107,171 L102,162 Z" fill="#E6D8BE" stroke-width="2.6"/>
+    <path d="M78,162 C75,172 72,180 79,185 C86,186 92,181 91,171 L90,162 Z" fill="#F5ECD8" stroke-width="2.6"/>
+
+    <!-- Right little arm gripping the wooden spoon lance -->
+    <path d="M126,120 C138,118 144,124 141,132 C137,138 128,136 122,130 Z" fill="#F5ECD8" stroke-width="2.6"/>
+
+    <!-- Plump cream-and-violet turnip body -->
+    <path d="M54,118 C52,88 70,74 96,74 C122,74 140,90 138,118 C136,148 118,166 96,168 C72,166 56,148 54,118 Z" fill="#F5ECD8" stroke-width="2.8"/>
+    <!-- Violet upper turnip crown band -->
+    <path d="M55,114 C56,87 72,74 96,74 C120,74 136,88 137,114 C124,122 110,114 96,118 C82,122 66,112 55,114 Z" fill="#A566B8" stroke-width="2.6"/>
+    <!-- Soft violet highlight & cream underside shading -->
+    <path d="M64,98 C68,87 78,81 89,80" fill="none" stroke="#C78CD9" stroke-width="4"/>
+    <path d="M64,146 C74,159 86,164 98,164 C112,164 124,156 131,142 C120,152 108,156 96,156 C82,156 72,152 64,146 Z" fill="#DDD0B8" stroke="none"/>
+    <!-- Tiny turnip root whiskers -->
+    <path d="M96,168 Q94,175 98,179" fill="none" stroke="#2A1A10" stroke-width="2"/>
+    <path d="M116,144 L125,141" fill="none" stroke="#C9B99D" stroke-width="2"/>
+
+    <!-- Leafy green turnip-sprout plume bursting out top of colander -->
+    <path d="M96,42 C82,24 62,22 58,36 C68,42 82,42 94,45 Z" fill="#5CA64E" stroke-width="2.6"/>
+    <path d="M98,42 C96,18 112,10 122,22 C116,32 108,38 100,44 Z" fill="#6EC25D" stroke-width="2.6"/>
+    <path d="M101,44 C116,28 136,30 134,44 C124,48 112,47 102,46 Z" fill="#5CA64E" stroke-width="2.6"/>
+    <path d="M102,38 C105,28 111,22 116,20" fill="none" stroke="#9EE08A" stroke-width="2.2"/>
+    <path d="M88,39 C80,32 72,30 66,32" fill="none" stroke="#9EE08A" stroke-width="2"/>
+
+    <!-- Oversized tilted tin colander helmet -->
+    <path d="M51,78 C39,76 38,91 50,92" fill="none" stroke="#2A1A10" stroke-width="7"/>
+    <path d="M51,78 C39,76 38,91 50,92" fill="none" stroke="#9AA8B5" stroke-width="2.6"/>
+    <path d="M141,89 C153,91 151,105 138,103" fill="none" stroke="#2A1A10" stroke-width="7"/>
+    <path d="M141,89 C153,91 151,105 138,103" fill="none" stroke="#9AA8B5" stroke-width="2.6"/>
+
+    <!-- Main tin colander bowl dome (tilted slightly forward-right) -->
+    <path d="M48,86 C54,50 78,38 104,42 C130,46 146,66 143,96 C114,88 76,84 48,86 Z" fill="#B8C4D0" stroke-width="2.8"/>
+    <path d="M60,70 C68,54 83,47 98,47" fill="none" stroke="#E8EFF5" stroke-width="5.2"/>
+    <path d="M126,56 C136,66 140,78 139,92 C132,90 124,88 117,86 C125,77 128,66 126,56 Z" fill="#92A0AD" stroke="none"/>
+    <!-- Rolled colander brim -->
+    <path d="M44,86 C74,80 116,84 146,96 C147,101 143,104 138,102 C110,92 74,89 48,93 C43,94 41,89 44,86 Z" fill="#CDD7E0" stroke-width="2.6"/>
+    <path d="M56,88 Q82,86 106,89" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+
+    <!-- Neat curved rows of tin colander drain holes -->
+    <circle cx="72" cy="64" r="2.9" fill="#2A1A10" stroke="none"/>
+    <circle cx="88" cy="58" r="3" fill="#2A1A10" stroke="none"/>
+    <circle cx="105" cy="59" r="3" fill="#2A1A10" stroke="none"/>
+    <circle cx="121" cy="65" r="2.9" fill="#2A1A10" stroke="none"/>
+    <circle cx="64" cy="77" r="2.7" fill="#2A1A10" stroke="none"/>
+    <circle cx="81" cy="73" r="2.9" fill="#2A1A10" stroke="none"/>
+    <circle cx="99" cy="73" r="2.9" fill="#2A1A10" stroke="none"/>
+    <circle cx="117" cy="77" r="2.8" fill="#2A1A10" stroke="none"/>
+    <circle cx="132" cy="83" r="2.5" fill="#2A1A10" stroke="none"/>
+
+    <!-- Determined heroic turnip face peeking under tilted colander -->
+    <ellipse cx="98" cy="112" rx="7.5" ry="8" fill="#FFFDF7" stroke-width="2.5"/>
+    <ellipse cx="121" cy="113" rx="7" ry="7.8" fill="#FFFDF7" stroke-width="2.5"/>
+    <circle cx="101" cy="113" r="3.6" fill="#2A1A10" stroke="none"/>
+    <circle cx="124" cy="114" r="3.5" fill="#2A1A10" stroke="none"/>
+    <circle cx="102.2" cy="111.5" r="1.4" fill="#FFFFFF" stroke="none"/>
+    <circle cx="125.2" cy="112.5" r="1.4" fill="#FFFFFF" stroke="none"/>
+    <path d="M88,101 L106,105" fill="none" stroke="#2A1A10" stroke-width="4"/>
+    <path d="M130,102 L114,106" fill="none" stroke="#2A1A10" stroke-width="4"/>
+    <ellipse cx="89" cy="122" rx="4" ry="2.4" fill="#E397A8" stroke="none"/>
+    <ellipse cx="129" cy="122" rx="3.8" ry="2.2" fill="#E397A8" stroke="none"/>
+    <path d="M103,126 Q111,131 118,125" fill="none" stroke="#2A1A10" stroke-width="2.6"/>
+
+    <!-- Creamy butter-pat buckler shield held on near-left side -->
+    <!-- Side bevel thickness of cut butter pat -->
+    <path d="M44,122 Q44,115 51,115 L81,115 Q87,115 87,121 L87,151 Q87,158 80,158 L50,158 Q44,158 44,151 Z" fill="#D4A62F" stroke-width="2.8"/>
+    <!-- Front creamy slab face of butter pat -->
+    <path d="M51,115 Q51,111 56,111 L85,111 Q90,111 90,116 L90,146 Q90,152 84,152 L56,152 Q51,152 51,146 Z" fill="#F8DD72" stroke-width="2.6"/>
+    <!-- Soft melty butter corner highlight & top sheen -->
+    <path d="M56,116 L83,116 M56,116 L56,138" fill="none" stroke="#FFF4BE" stroke-width="3.4"/>
+    <!-- Cute melty butter drip on lower-right corner -->
+    <path d="M78,151 C78,158 84,159 85,152" fill="#F8DD72" stroke-width="2.2"/>
+    <!-- Embossed heraldic butter-pat crest lines -->
+    <path d="M70.5,121 L70.5,142 M60,131.5 L81,131.5" fill="none" stroke="#D4A62F" stroke-width="2.4"/>
+    <circle cx="70.5" cy="131.5" r="4" fill="#FFF4BE" stroke="#B88A20" stroke-width="1.8"/>
+  </g>
+</svg>

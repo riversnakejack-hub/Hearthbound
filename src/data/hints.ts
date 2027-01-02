@@ -52,6 +52,8 @@ export const HINTS = [
   { id: 'fishing', icon: '🎣', title: 'A fishing spot', text: 'Press E to cast. Ignore the small dips, and press E again when the float goes under. Every spot gives three bites per run.', range: 200 },
   { id: 'hunt_board', icon: '📌', title: 'The Hunt Board', text: 'Press E to choose one named elite as Wanted. It gets tougher, and pays Dust and a brass key on top of what it drops.', range: 150 },
   { id: 'stall', icon: '🧺', title: 'Pemberton’s stall', text: 'Press E to see three rare pieces and a chest key, for Dust. He brings new ones on every New Run.', range: 150 },
+  { id: 'snail_mount', icon: '🐌', title: 'Mossback the Giant Snail', text: 'Feed Mossback 3 garden crops or Dust treats to win it over. Once befriended, press Z outdoors to ride faster on the roads—foe hits knock you off!', range: 200 },
+  { id: 'strange_portal', icon: '🫖', title: 'A suspicious kettle stone', text: 'Something absurd is steeping beyond this odd stone. Reach Lv 7 or clear Act 1 to open the Strange Portal!', range: 210 },
   { id: 'treasure_spot', icon: '⛏️', title: 'X marks the spot', text: 'Stand on the X and press E to dig. Somebody else may have had the same map.', range: 260 },
 
   // Things that just happened

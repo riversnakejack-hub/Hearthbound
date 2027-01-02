@@ -131,6 +131,11 @@ export function stepHomeCompanion(c: HomeCompanion, hero: Vec2, placed: readonly
   }
 }
 
+/** The piece somebody is resting on, until they have had a pat. Whoever only follows the hero around is on none. */
+export function getBedToPet(c: HomeCompanion): string | null {
+  return (c.mode === 'sit' || c.mode === 'sleep') && c.happySec <= 0 ? c.spot.uid : null;
+}
+
 /** A pat makes them happy. It never wakes anybody up. */
 export function petCompanion(c: HomeCompanion, rng: Rng): { companion: HomeCompanion; line: string } {
   const def = HOME_COMPANION_MAP[c.id];

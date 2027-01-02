@@ -335,9 +335,10 @@ import {
   waterPlot,
 } from '../sim/housing';
 import { getHomeCompanions } from '../sim/cottageLife';
-import { canTurn, findFloorSpot, getCottageStep, getNearestDoor, getNextTurn, walkInCottage } from '../sim/cottageRoom';
+import { canTurn, findFloorSpot, getCottageStep, getFacing, getNearestDoor, getNextTurn, walkInCottage } from '../sim/cottageRoom';
 import { getHoliday, rollHolidayGift } from '../sim/holidays';
 import { canGrantWish, countVisitorKill, describeWish, grantWish, inviteVisitor } from '../sim/visitors';
+import { describeUse, getRoomLight, getUsable, getUse, pickShakeLine, toggleLamp } from '../sim/furnitureUse';
 import { HousingSceneController } from './housingRenderer';
 import { drawLanternOwl } from './homeCompanions';
 import { loadRpgState } from '../sim/save';
@@ -509,6 +510,39 @@ import {
 } from '../sim/bossRush';
 import { buildAct1World, type WorldDynamicVisuals } from './worldBuilder';
 import { buildKettleStairs, type KettleInteriorControls } from './kettleVisuals';
+import {
+  SNAIL_CAMP_POS,
+  SNAIL_DUST_TREAT_COST,
+  SNAIL_FEEDINGS_REQUIRED,
+  SNAIL_NAME,
+} from '../data/mount';
+import {
+  canMountInArea,
+  createDefaultSnailMountState,
+  dismountSnailOnCast,
+  dismountSnailOnHit,
+  feedSnail,
+  getSnailSpeedBonus,
+  tickSnailMount,
+  toggleSnailMount,
+} from '../sim/mount';
+import {
+  JOKE_EXIT_POS,
+  JOKE_FOE_TEMPLATES,
+  STRANGE_PORTAL_CAMP_POS,
+  type JokeMobKind,
+} from '../data/jokeLevel';
+import {
+  buildJokeLevelEncounter,
+  canUnlockStrangePortal,
+  createDefaultJokeLevelState,
+  planJokeBossMove,
+  recordJokeLevelClear,
+  STEEPED_PASTURE_SPEC,
+  unlockStrangePortal,
+} from '../sim/jokeLevel';
+import { createCampSnailProp, SnailMountVisual, type CampSnailProp } from './snailMount';
+import { buildJokeLevelProps, createStrangePortalProp, type StrangePortalProp } from './jokeLevelBuilder';
 
 export interface GameBridge {
   castSpell: (spellId: SpellId) => void;
@@ -520,6 +554,7 @@ export interface GameBridge {
   setWorldTier: (tier: WorldTier) => void;
   gambleSlot: (slot: GearSlot) => void;
   hearthstone: () => void;
+  toggleSnailMount: () => void;
   teleportWaystone: (stopId: string) => void;
   resetRun: () => void;
   claimBounty: (bountyId: string) => void;
@@ -815,6 +850,12 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         archivistVeyraTex,
         dredgeCrabTex,
         bellkeeperTex,
+        snailBodyTex,
+        snailShellTex,
+        marchingTeapotTex,
+        turnipKnightTex,
+        bouncingCheeseTex,
+        sovereignKettleTex,
       ] = await Promise.all([
         loadSafe(ART_MANIFEST.sprites.heroWardenBody),
         loadSafe(ART_MANIFEST.sprites.heroWardenSword),
@@ -865,6 +906,12 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         loadSafe(ART_MANIFEST.sprites.bossArchivistVeyra),
         loadSafe(ART_MANIFEST.sprites.bossDredgeCrab),
         loadSafe(ART_MANIFEST.sprites.bossBellkeeperSentinel),
+        loadSafe(ART_MANIFEST.sprites.mountSnailBody),
+        loadSafe(ART_MANIFEST.sprites.mountSnailShell),
+        loadSafe(ART_MANIFEST.sprites.mobMarchingTeapot),
+        loadSafe(ART_MANIFEST.sprites.mobTurnipKnight),
+        loadSafe(ART_MANIFEST.sprites.mobBouncingCheese),
+        loadSafe(ART_MANIFEST.sprites.bossSovereignKettle),
       ]);
 
       if (cancelled) return;
@@ -984,6 +1031,11 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
       let placingSnap = false;
       /** The piece the delete question is about. Without a uid it is a new one, still in hand. */
       let askedDelete: { id: FurnitureId; uid: string | null } | null = null;
+      /** Where the hero sits, and where they stood before. */
+      let seat: { uid: string; from: Vec2 } | null = null;
+      let lastShakeLine: string | null = null;
+      /** Follows the lamps a little behind, so the dusk creeps in. */
+      let homeDimness = 0;
       /** Picked from the list in the Arrange tab. */
       let markedUid: string | null = null;
       let cottageRoom: HomeRoomId = 'main';
@@ -993,6 +1045,46 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         askedDelete = null;
         liftedPiece = null;
         placingFurnitureId = null;
+      };
+      const standUp = () => {
+        if (!seat) return;
+        heroState.x = seat.from.x;
+        heroState.y = seat.from.y;
+        seat = null;
+        heroRig.setSeated(false);
+      };
+      const useFurniture = (uid: string) => {
+        if (seat) {
+          standUp();
+          return;
+        }
+        const piece = getHousing().placed.find((p) => p.uid === uid);
+        const use = piece && getUse(piece);
+        if (!piece || !use) return;
+        if (use.kind === 'sit') {
+          seat = { uid, from: { x: heroState.x, y: heroState.y } };
+          heroState.x = piece.x;
+          heroState.y = piece.y;
+          heroState.moveTarget = null;
+          moveMarker.visible = false;
+          heroRig.setSeated(true);
+          housingScene?.callCompanions();
+          cozyAudio.playSit();
+          setStatus(`${FURNITURE_MAP[piece.furnitureId].icon} ${use.line}`);
+        } else if (use.kind === 'lamp') {
+          rpg.housing = toggleLamp(getHousing(), uid);
+          if (piece.off) cozyAudio.playLanternIgnite();
+          else cozyAudio.playLampOut();
+          const { dimness } = getRoomLight(getHousing().placed, cottageRoom, heroState);
+          setStatus(piece.off ? (dimness > 0 ? '🏮 That is better. One more corner to see by.' : '🏮 Every lamp is lit. Good morning, house.') : dimness < 1 ? '🌙 One light less. The others get a little warmer.' : '🌙 The last lamp is out. Good night, house.');
+          persist();
+        } else {
+          housingScene?.shake(uid);
+          cozyAudio.playShake();
+          lastShakeLine = pickShakeLine(use.lines, lastShakeLine, furnitureRng);
+          setStatus(`${FURNITURE_MAP[piece.furnitureId].icon} ${lastShakeLine}`);
+        }
+        pushHud();
       };
       const petAtHome = (id: HomeCompanionId) => {
         const line = housingScene?.petCompanion(id);
@@ -1006,6 +1098,13 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
       let lastWorldMouse: Vec2 | null = null;
       const getDyes = () => (rpg.dyes ??= createDefaultDyeState());
       const getHousing = () => (rpg.housing ??= createDefaultHousingState());
+      const getSnailMount = () => (rpg.snailMount ??= createDefaultSnailMountState());
+      const getJokeLevel = () => (rpg.jokeLevel ??= createDefaultJokeLevelState());
+      let campSnailProp: CampSnailProp | null = null;
+      let strangePortalProp: StrangePortalProp | null = null;
+      let jokeExitRing: Graphics | null = null;
+      let jokeStartElapsed = 0;
+      let jokeMoveIdx = 0;
       let queuedSpell: QueuedSpell | null = null;
       let hitStopSec = 0;
       let ultimateState: {
@@ -1206,13 +1305,16 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
       heroShadow.ellipse(0, 0, 26, 11).fill({ color: 0x0b120e, alpha: 0.5 });
 
       const heroContainer = new Container();
+      heroContainer.sortableChildren = true;
       const heroRig = new HeroRig({
         hearth_warden: { body: wardenBody, weapon: wardenSword },
         ember_pyromancer: { body: pyroBody, weapon: pyroStaff },
         ironbark_knight: { body: knightBody, weapon: knightHammer, shield: knightShield },
       });
       heroRig.setClass(rpg.classId);
-      heroContainer.addChild(heroRig.container);
+      heroRig.container.zIndex = 1;
+      const snailMountVis = new SnailMountVisual(snailBodyTex, snailShellTex);
+      heroContainer.addChild(snailMountVis.container, heroRig.container);
 
       // Orbiting Lantern Owl Companion
       const owlContainer = new Container();
@@ -1256,6 +1358,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         diverTex,
         pumpkinTex,
         mimicTex,
+        marchingTeapotTex,
+        turnipKnightTex,
+        bouncingCheeseTex,
+        sovereignKettleTex,
       };
       const vfx = new VfxManager(vfxLayer, shadowLayer, rng);
       const devTuning: DevTuningState = { damageMult: 1, speedMult: 1, godMode: false };
@@ -1445,6 +1551,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
       }
 
       function enterArea(targetArea: AreaId, spawnX: number, spawnY: number, opts?: { silent?: boolean }) {
+        standUp();
+        homeDimness = 0;
         cozyAudio.stopMarcusRattle();
 
         // Clear active transient combat arrays
@@ -1506,9 +1614,11 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
               ? (bossRushState?.returnAct ?? activeAct)
               : targetArea === 'player_cottage'
                 ? cottageReturnAct
-                : isAct2Area(targetArea)
-                  ? 2
-                  : 1;
+                : targetArea === 'steeped_pasture'
+                  ? 1
+                  : isAct2Area(targetArea)
+                    ? 2
+                    : 1;
         rpg.activeAct = activeAct;
         activeArea = areas[targetArea];
         worldVisuals = null;
@@ -1516,6 +1626,12 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         interiorVisuals = null;
         kettleControls = null;
         housingScene = null;
+        campSnailProp = null;
+        strangePortalProp = null;
+        jokeExitRing = null;
+        if (!canMountInArea(targetArea) && getSnailMount().mounted) {
+          rpg.snailMount = { ...getSnailMount(), mounted: false };
+        }
         if (targetArea !== 'player_cottage') stopPlacing();
 
         if (targetArea === 'overworld') {
@@ -1533,6 +1649,27 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             enterCottage,
             countReadyGardenPlots(getHousing()),
           );
+          campSnailProp = createCampSnailProp(
+            SNAIL_CAMP_POS[1],
+            snailBodyTex,
+            snailShellTex,
+            getSnailMount(),
+            getDyes(),
+            () => interactCampSnail(),
+          );
+          entityLayer.addChild(campSnailProp.container);
+          const portalCheck = canUnlockStrangePortal(
+            { act1Completed: rpg.act1Completed, level: rpg.level, ownedFurniture: getHousing().ownedFurniture },
+            rpg.hearthDust,
+            getJokeLevel(),
+          );
+          strangePortalProp = createStrangePortalProp(
+            STRANGE_PORTAL_CAMP_POS,
+            getJokeLevel().portalUnlocked,
+            portalCheck.ok,
+            () => interactStrangePortal(),
+          );
+          entityLayer.addChild(strangePortalProp.container);
           weather.container.visible = true;
         } else if (targetArea === 'act2_overworld') {
           act2WorldVisuals = buildAct2World(
@@ -1555,6 +1692,17 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
               gardenReadyCount: countReadyGardenPlots(getHousing()),
             },
           );
+          if (getSnailMount().unlocked) {
+            campSnailProp = createCampSnailProp(
+              SNAIL_CAMP_POS[2],
+              snailBodyTex,
+              snailShellTex,
+              getSnailMount(),
+              getDyes(),
+              () => interactCampSnail(),
+            );
+            entityLayer.addChild(campSnailProp.container);
+          }
           weather.container.visible = true;
         } else if (targetArea === 'player_cottage') {
           housingScene = new HousingSceneController(groundLayer, entityLayer, {
@@ -1563,7 +1711,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             onClickFloor: (pos) => {
               if (!placingFurnitureId) return;
               const rest = liftedPiece ? removePlacedFurniture(getHousing(), liftedPiece.uid) : getHousing();
-              const res = placeFurniture(rest, placingFurnitureId, pos, { uid: liftedPiece?.uid, dye: liftedPiece?.dye, room: cottageRoom, flip: placingFlip, turn: placingTurn });
+              const res = placeFurniture(rest, placingFurnitureId, pos, { uid: liftedPiece?.uid, dye: liftedPiece?.dye, off: liftedPiece?.off, room: cottageRoom, flip: placingFlip, turn: placingTurn });
               if (res.ok) {
                 rpg.housing = res.housing;
                 // A piece that was moved is down now. New ones can go on being placed
@@ -1607,6 +1755,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           );
           if (targetArea === 'deep_kettle') {
             kettleControls = buildKettleStairs(entityLayer, Math.max(1, kettleFloor), exitDeepKettle, descendKettle);
+          } else if (targetArea === 'steeped_pasture') {
+            jokeExitRing = buildJokeLevelProps(groundLayer, entityLayer, exitJokeLevel).exitRing;
           } else if (targetArea === 'boss_rush') {
             buildKettleStairs(
               entityLayer,
@@ -1691,6 +1841,113 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
       }
 
       let roomAsked: { id: BuiltRoomId; at: number } | null = null;
+
+      function toggleMount() {
+        const res = toggleSnailMount(getSnailMount(), currentArea);
+        rpg.snailMount = res.state;
+        if (res.ok) {
+          if (res.state.mounted) {
+            cozyAudio.playSnailMount();
+            spawnRing(heroState.x, heroState.y - 8, 54, 0x9cf5b8, 0.35);
+          } else {
+            cozyAudio.playSnailDismount();
+            spawnRing(heroState.x, heroState.y - 8, 38, 0xdff2d8, 0.28);
+          }
+          persist();
+        }
+        setStatus(`🐌 ${res.message}`);
+        pushHud();
+      }
+
+      function interactCampSnail() {
+        const cur = getSnailMount();
+        if (cur.unlocked) {
+          toggleMount();
+          return;
+        }
+        const housing = getHousing();
+        const res = feedSnail(cur, { harvests: housing.harvests, hearthDust: rpg.hearthDust });
+        if (!res.ok) {
+          setStatus(`🐌 ${res.message}`);
+          pushHud();
+          return;
+        }
+        rpg.snailMount = res.state;
+        if (res.usedCrop) {
+          const nextHarvests = { ...housing.harvests };
+          nextHarvests[res.usedCrop] = Math.max(0, (nextHarvests[res.usedCrop] ?? 1) - 1);
+          rpg.housing = { ...housing, harvests: nextHarvests };
+        } else if (res.dustSpent > 0) {
+          rpg.hearthDust = Math.max(0, rpg.hearthDust - res.dustSpent);
+        }
+        const pos = SNAIL_CAMP_POS[activeAct];
+        if (res.justUnlocked) {
+          cozyAudio.playLevelUp();
+          spawnRing(pos.x, pos.y - 14, 110, 0x9cf5b8, 0.65);
+          spawnFloatingText(pos.x, pos.y - 68, `🐌 ${SNAIL_NAME} Befriended! Press [Z] to Ride!`, '#b5ffd0', true);
+          noteDeeds();
+        } else {
+          cozyAudio.playSnailMount();
+          spawnRing(pos.x, pos.y - 12, 62, 0xffe484, 0.42);
+          spawnFloatingText(pos.x, pos.y - 62, `♥ ${SNAIL_NAME} (${res.state.feedings}/${SNAIL_FEEDINGS_REQUIRED})`, '#ffe484', false);
+        }
+        setStatus(`🐌 ${res.message}`);
+        persist();
+        pushHud();
+      }
+
+      function enterJokeLevel() {
+        const enc = buildJokeLevelEncounter({
+          heroLevel: rpg.level,
+          worldTier: rpg.worldTier,
+          seed: createRunSeed(),
+        });
+        areas.steeped_pasture.mobs = enc.mobs;
+        areas.steeped_pasture.chests = enc.chests;
+        areas.steeped_pasture.groundLootEntities = [];
+        jokeStartElapsed = elapsed;
+        jokeMoveIdx = 0;
+        enterArea('steeped_pasture', STEEPED_PASTURE_SPEC.spawnPos.x, STEEPED_PASTURE_SPEC.spawnPos.y);
+        cozyAudio.playTeapotWhistle();
+        setStatus('🫖 Welcome to The Steeped Pasture! Defeat The Sovereign of Steeped Tea!');
+        pushHud();
+      }
+
+      function exitJokeLevel() {
+        enterArea('overworld', STRANGE_PORTAL_CAMP_POS.x + 56, STRANGE_PORTAL_CAMP_POS.y + 42);
+        setStatus('🌀 Stepped back into Campfire Sanctuary from The Steeped Pasture.');
+        pushHud();
+      }
+
+      function interactStrangePortal() {
+        const jState = getJokeLevel();
+        if (jState.portalUnlocked) {
+          enterJokeLevel();
+          return;
+        }
+        const check = canUnlockStrangePortal(
+          { act1Completed: rpg.act1Completed, level: rpg.level, ownedFurniture: getHousing().ownedFurniture },
+          rpg.hearthDust,
+          jState,
+        );
+        if (!check.ok) {
+          setStatus(`🫖 ${check.reason ?? 'The Suspicious Kettle Stone refuses to budge.'}`);
+          pushHud();
+          return;
+        }
+        rpg.hearthDust = Math.max(0, rpg.hearthDust - check.dustCost);
+        rpg.jokeLevel = unlockStrangePortal(jState);
+        cozyAudio.playTeapotWhistle();
+        spawnRing(STRANGE_PORTAL_CAMP_POS.x, STRANGE_PORTAL_CAMP_POS.y - 12, 125, 0xf7d26b, 0.7);
+        spawnFloatingText(STRANGE_PORTAL_CAMP_POS.x, STRANGE_PORTAL_CAMP_POS.y - 68, '🌀 STRANGE PORTAL AWAKENED!', '#ffe484', true);
+        setStatus(
+          check.dustCost === 0
+            ? '🌀 Your tea-party decor resonates! The Strange Portal swirls open for free — press E again to step inside!'
+            : `🌀 Steeped ${check.dustCost} Hearth Dust into the stone — The Strange Portal swirls open! Press E again to enter.`,
+        );
+        persist();
+        pushHud();
+      }
 
       function enterCottage() {
         cottageReturnAct = activeAct;
@@ -2169,6 +2426,13 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         heroState.hp = Math.max(0, heroState.hp - amount);
         heroState.hurtFlash = 0.2;
         if (!opts?.isPoison) {
+          const knockRes = dismountSnailOnHit(getSnailMount());
+          if (knockRes.knockedOff) {
+            rpg.snailMount = knockRes.state;
+            cozyAudio.playSnailDismount();
+            spawnRing(heroState.x, heroState.y - 10, 56, 0xffb38a, 0.35);
+            spawnFloatingText(heroState.x, heroState.y - 106, `🐌 Knocked off ${SNAIL_NAME}!`, '#ffd28e', false);
+          }
           cozyAudio.playHeroHurt();
           gearPowers.onHurt();
           spellTwists.onHurt(amount);
@@ -2784,7 +3048,14 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             outdoors,
             people: !outdoors
               ? []
-              : [...campLife.getPeople(), { id: 'rowan', ...home }, { id: 'vault', ...(act2 ? ACT2_STASH_POS : STASH_POS) }, ...(act2 ? [{ id: 'orin' as const, ...ORIN_NPC_POS }] : [])],
+              : [
+                  ...campLife.getPeople(),
+                  { id: 'rowan', ...home },
+                  { id: 'vault', ...(act2 ? ACT2_STASH_POS : STASH_POS) },
+                  ...(act2 ? [{ id: 'orin' as const, ...ORIN_NPC_POS }] : []),
+                  ...(!act2 || getSnailMount().unlocked ? [{ id: 'snail_mount' as const, ...SNAIL_CAMP_POS[activeAct] }] : []),
+                  ...(!act2 ? [{ id: 'strange_portal' as const, ...STRANGE_PORTAL_CAMP_POS }] : []),
+                ],
             lanterns: act2 ? act2RoadLanterns : roadLanterns,
             darkStones: getStops().filter((s) => !s.lit).map((s) => WAYSTONES.find((w) => w.id === s.id)!.pos),
             brazier: brazierIdle ? (act2 ? BELL_SHRINE_POS : BRAZIER_SHRINE_POS) : null,
@@ -4062,6 +4333,28 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             const actSave = autosaveActCompletion(rpg, 2);
             const saveNote = actSave.saved ? ` · 💾 Autosaved "${actSave.milestoneName}"` : '';
             setStatus(`🔔 Victory! Bellkeeper Sentinel silenced — Act 2: Sunken Lantern Ruins Complete!${pointNote}${saveNote}`);
+          } else if (mob.kind === 'sovereign_kettle') {
+            const elapsedSec = Math.max(1, elapsed - jokeStartElapsed);
+            const clearRes = recordJokeLevelClear(getJokeLevel(), elapsedSec);
+            rpg.jokeLevel = clearRes.state;
+            const housing = getHousing();
+            if (!housing.ownedFurniture.includes('sovereign_kettle_trophy')) {
+              rpg.housing = {
+                ...housing,
+                ownedFurniture: [...housing.ownedFurniture, 'sovereign_kettle_trophy'],
+              };
+            }
+            rpg.hearthDust += 35;
+            noteDeeds();
+            cozyAudio.playTeapotWhistle();
+            spawnRing(mob.x, mob.y - 16, 175, 0xf7d26b, 0.8);
+            spawnFloatingText(mob.x, mob.y - 135, '👑 TEA PARTY CRASHED! +35 Dust', '#ffe484', true);
+            setStatus(
+              clearRes.isFirstClear
+                ? '🫖 Victory! The Sovereign of Steeped Tea is steeped! Unlocked Sovereign’s Tea-Cosy Trophy (Cottage) & Royal Tea-Cosy Crown (Wardrobe)!'
+                : `🫖 The Sovereign bows in ${elapsedSec.toFixed(1)}s!${clearRes.isNewBest ? ' ★ New Best Time!' : ''} +35 Hearth Dust.`,
+            );
+            persist();
           }
 
           if (mob.kind === 'elder_bramble_slime') puddles = puddles.map((p) => ({ ...p, lifeSec: Math.min(p.lifeSec, p.ageSec + 0.6) }));
@@ -4407,9 +4700,17 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         const hatch = quests.getPrompt() ?? treasureHunt.getPrompt() ?? campLife.getPrompt();
         if (hatch) return hatch;
         if (currentArea === 'player_cottage') {
+          const { visitor, placed } = getHousing();
+          if (seat) {
+            const { uid } = seat;
+            const sat = placed.find((p) => p.uid === uid);
+            return { keyLabel: 'E', title: 'Stand Up', subtitle: sat ? FURNITURE_MAP[sat.furnitureId].name : '', kind: 'furniture', targetId: uid };
+          }
+          // Whatever is nearest gets the key, or a chair next to a door could never be sat in
+          const usable = getUsable(placed.filter((p) => p.uid !== liftedPiece?.uid), cottageRoom, heroState);
+          const isNearer = (at: Vec2) => !usable || distance(heroState, at) <= usable.dist;
           // Doors and a guest come first: Pip and the owl follow the hero around and can be petted anywhere
-          const { visitor } = getHousing();
-          if (visitor && cottageRoom === 'main' && distance(heroState, VISITOR_POS) < 84) {
+          if (visitor && cottageRoom === 'main' && distance(heroState, VISITOR_POS) < 84 && isNearer(VISITOR_POS)) {
             const who = VISITOR_MAP[visitor.who];
             const ready = canGrantWish(getHousing());
             return {
@@ -4420,7 +4721,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             };
           }
           const door = getNearestDoor(heroState, cottageRoom);
-          if (door) {
+          if (door && isNearer(cottageRoom === 'main' ? door.door : door.exit)) {
             const isBuilt = hasRoom(getHousing(), door.id);
             return {
               keyLabel: 'E',
@@ -4431,7 +4732,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             };
           }
           const friend = housingScene?.getNearestCompanion(heroState);
-          if (friend && friend.dist < distance(heroState, COTTAGE_WORKBENCH_POS)) {
+          // They follow the hero around, so next to a chair it is the chair's turn, unless one of them is on it waiting for a pat
+          if (friend && friend.dist < distance(heroState, COTTAGE_WORKBENCH_POS) && (!usable || friend.isOn === usable.piece.uid)) {
             const { name } = HOME_COMPANION_MAP[friend.id];
             return {
               keyLabel: 'E',
@@ -4440,6 +4742,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
               kind: 'home_companion',
               targetId: friend.id,
             };
+          }
+          if (usable && (cottageRoom !== 'main' || (usable.dist < distance(heroState, COTTAGE_EXIT_POS) && usable.dist < distance(heroState, COTTAGE_WORKBENCH_POS)))) {
+            return { keyLabel: 'E', ...describeUse(usable.piece), kind: 'furniture', targetId: usable.piece.uid };
           }
           if (cottageRoom !== 'main') return null;
           const dExit = distance(heroState, COTTAGE_EXIT_POS);
@@ -4493,6 +4798,16 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             };
           }
         }
+        if (currentArea === 'steeped_pasture') {
+          if (distance(heroState, JOKE_EXIT_POS) < 120) {
+            return {
+              keyLabel: 'E',
+              title: 'Step Back to Campfire Sanctuary',
+              subtitle: 'Leave The Steeped Pasture',
+              kind: 'joke_exit',
+            };
+          }
+        }
         if (currentArea === 'deep_kettle') {
           const dExit = distance(heroState, KETTLE_EXIT_POS);
           const dDesc = distance(heroState, KETTLE_DESCEND_POS);
@@ -4516,10 +4831,57 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           }
         }
         if (currentArea === 'overworld') {
+          const dSnail = distance(heroState, SNAIL_CAMP_POS[1]);
+          const dStrange = distance(heroState, STRANGE_PORTAL_CAMP_POS);
           const dCottage = distance(heroState, COTTAGE_GATE_ACT1_POS);
           const dKettle = distance(heroState, KETTLE_HATCH_ACT1_POS);
           const dRowan = distance(heroState, ELDER_NPC_POS);
           const dStash = distance(heroState, STASH_POS);
+          if (
+            !getSnailMount().mounted &&
+            dSnail < 110 &&
+            dSnail <= dCottage &&
+            dSnail <= dKettle &&
+            dSnail <= dRowan &&
+            dSnail <= dStash &&
+            dSnail <= dStrange
+          ) {
+            const sm = getSnailMount();
+            return {
+              keyLabel: 'E',
+              title: sm.unlocked ? `Ride ${SNAIL_NAME}` : `Feed ${SNAIL_NAME} (${sm.feedings}/${SNAIL_FEEDINGS_REQUIRED})`,
+              subtitle: sm.unlocked
+                ? 'Hop aboard (+45% speed on roads · Hotkey Z)'
+                : `Offer 1 garden crop or ${SNAIL_DUST_TREAT_COST} Hearth Dust`,
+              kind: 'snail_npc',
+            };
+          }
+          if (
+            dStrange < 115 &&
+            dStrange <= dCottage &&
+            dStrange <= dKettle &&
+            dStrange <= dRowan &&
+            dStrange <= dStash
+          ) {
+            const jl = getJokeLevel();
+            const check = canUnlockStrangePortal(
+              { act1Completed: rpg.act1Completed, level: rpg.level, ownedFurniture: getHousing().ownedFurniture },
+              rpg.hearthDust,
+              jl,
+            );
+            return {
+              keyLabel: 'E',
+              title: jl.portalUnlocked ? 'The Strange Portal' : 'Suspicious Kettle Stone',
+              subtitle: jl.portalUnlocked
+                ? `Enter The Steeped Pasture (${jl.clears} clear${jl.clears === 1 ? '' : 's'})`
+                : check.ok
+                  ? check.dustCost === 0
+                    ? 'Awaken portal (Free with tea-party cottage decor!)'
+                    : `Awaken portal (${check.dustCost} Hearth Dust)`
+                  : (check.reason ?? 'Clear Act 1 or reach Lv 7 to awaken'),
+              kind: 'strange_portal',
+            };
+          }
           if (dCottage < 110 && dCottage <= dRowan && dCottage <= dStash && dCottage <= dKettle) {
             const ready = countReadyGardenPlots(getHousing());
             return {
@@ -4630,6 +4992,20 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
                 kind: 'kettle_hatch',
               },
             });
+          }
+          if (getSnailMount().unlocked && !getSnailMount().mounted) {
+            const dSnail2 = distance(heroState, SNAIL_CAMP_POS[2]);
+            if (dSnail2 < 110) {
+              candidates.push({
+                dist: dSnail2,
+                prompt: {
+                  keyLabel: 'E',
+                  title: `Ride ${SNAIL_NAME}`,
+                  subtitle: 'Hop aboard (+45% speed on causeways · Hotkey Z)',
+                  kind: 'snail_npc',
+                },
+              });
+            }
           }
           for (const fg of ACT2_FLOODGATES) {
             if (openedFloodgates.has(fg.id)) continue;
@@ -4759,6 +5135,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           petAtHome(prompt.targetId as HomeCompanionId);
           return;
         }
+        if (prompt.kind === 'furniture' && prompt.targetId) {
+          useFurniture(prompt.targetId);
+          return;
+        }
         if (prompt.kind === 'cottage_door') {
           useDoor(prompt.targetId as BuiltRoomId);
           return;
@@ -4785,6 +5165,18 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         }
         if (prompt.kind === 'kettle_descend') {
           descendKettle();
+          return;
+        }
+        if (prompt.kind === 'snail_npc') {
+          interactCampSnail();
+          return;
+        }
+        if (prompt.kind === 'strange_portal') {
+          interactStrangePortal();
+          return;
+        }
+        if (prompt.kind === 'joke_exit') {
+          exitJokeLevel();
           return;
         }
         if (prompt.kind === 'floodgate' && prompt.portalId) {
@@ -4840,6 +5232,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
       function castSpell(spellId: SpellId, isLanding = false) {
         const spell = getClassSpell(rpg.classId, spellId);
         if (!spell) return;
+        standUp();
         // Ultimates are off the Global Cooldown so pressing 6 fires instantly mid-combo!
         if (!isLanding && ((!spell.isUltimate && heroState.gcdRemaining > 0.01) || spellTwists.getLeap())) {
           if (!spell.isUltimate && heroState.gcdRemaining <= 0.3) queuedSpell = queueSpellInput(spellId);
@@ -4875,6 +5268,12 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           setStatus(`🔒 ${spell.name} unlocks at Level ${spell.unlockLevel ?? 5}!`);
           pushHud();
           return;
+        }
+        const castDismount = dismountSnailOnCast(getSnailMount());
+        if (castDismount.dismounted) {
+          rpg.snailMount = castDismount.state;
+          cozyAudio.playSnailDismount();
+          spawnRing(heroState.x, heroState.y - 8, 36, 0x9cf5b8, 0.25);
         }
         const ultHasteBonus =
           ultimateState?.spellId === 'supernova_cataclysm'
@@ -5588,6 +5987,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         setWorldTier,
         gambleSlot,
         hearthstone: hearthstoneHome,
+        toggleSnailMount: toggleMount,
         teleportWaystone,
         resetRun: () => resetRun(),
         brewTea: (teaId) => {
@@ -6391,6 +6791,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             kettleReturnAct = activeAct;
             kettleSeed = createRunSeed();
             startKettleFloor(5);
+          } else if (area === 'steeped_pasture') {
+            rpg.jokeLevel = unlockStrangePortal(getJokeLevel());
+            enterJokeLevel();
           } else if (area in ALL_INTERIOR_SPECS) {
             const spec = ALL_INTERIOR_SPECS[area as Exclude<AreaId, 'overworld' | 'act2_overworld'>];
             enterArea(spec.id, spec.spawnPos.x, spec.spawnPos.y);
@@ -6484,6 +6887,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         }
         if (lower === 'f') {
           if (!e.repeat) eatSupper();
+          return;
+        }
+        if (lower === 'z') {
+          if (!e.repeat) toggleMount();
           return;
         }
         if ((e.key === 'Delete' || e.key === 'Backspace') && placingFurnitureId) {
@@ -7080,6 +7487,32 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             elapsedSec: bossRushState?.elapsedSec ?? 0,
             bests: { ...(rpg.bossRushBests ?? {}) },
           },
+          snailMount: (() => {
+            const sm = getSnailMount();
+            const spd = getSnailSpeedBonus(sm, activeAct, heroState);
+            return {
+              feedings: sm.feedings,
+              unlocked: sm.unlocked,
+              mounted: sm.mounted,
+              dismountCooldownSec: sm.dismountCooldownSec,
+              onRoad: spd.onRoad,
+              speedBonusPct: Math.round(spd.bonus * 100),
+            };
+          })(),
+          jokeLevel: (() => {
+            const jl = getJokeLevel();
+            return {
+              portalUnlocked: jl.portalUnlocked,
+              clears: jl.clears,
+              bestClearSec: jl.bestClearSec,
+              active: currentArea === 'steeped_pasture',
+              foesLeft:
+                currentArea === 'steeped_pasture'
+                  ? activeArea.mobs.filter((m) => m.alive && !m.isDummy).length
+                  : 0,
+              elapsedSec: currentArea === 'steeped_pasture' ? Math.max(0, elapsed - jokeStartElapsed) : 0,
+            };
+          })(),
           pendingReforge,
           finale: finale
             ? {
@@ -7098,7 +7531,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
 
       // Mount initial Overworld scene (respecting saved activeAct; never cold-resume empty Kettle / Boss Rush)
       const resumeArea = savedRun?.areaId;
-      if (resumeArea && resumeArea !== 'deep_kettle' && resumeArea !== 'boss_rush' && resumeArea !== 'player_cottage' && !isOverworldArea(resumeArea) && isAct2Area(resumeArea) === (activeAct === 2)) {
+      if (resumeArea && resumeArea !== 'deep_kettle' && resumeArea !== 'boss_rush' && resumeArea !== 'player_cottage' && resumeArea !== 'steeped_pasture' && !isOverworldArea(resumeArea) && isAct2Area(resumeArea) === (activeAct === 2)) {
         const spec = ALL_INTERIOR_SPECS[resumeArea as keyof typeof ALL_INTERIOR_SPECS];
         enterArea(resumeArea, spec.spawnPos.x, spec.spawnPos.y, { silent: true });
       } else if (activeAct === 2) {
@@ -7512,6 +7945,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         cozyAudio.updateMusic({
           distToCampfire: distance(heroState, activeAct === 2 ? DRY_PIER_POS : CAMPFIRE_POS),
           inDungeon: !isOverworldArea(currentArea),
+          inJokeLevel: currentArea === 'steeped_pasture',
           bossFight: bossMusicTimer > 0,
           finaleBeat: finale ? getFinaleBeat(finale).id : null,
           actNumber: activeAct,
@@ -7747,8 +8181,16 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         if (pressedKeys.has('a') || pressedKeys.has('arrowleft')) ix -= 1;
         if (pressedKeys.has('d') || pressedKeys.has('arrowright')) ix += 1;
 
+        if (seat) {
+          const { uid } = seat;
+          const isThere = getHousing().placed.some((p) => p.uid === uid && p.uid !== liftedPiece?.uid);
+          if (!isThere || ix !== 0 || iy !== 0 || heroState.moveTarget || heroState.hopTimer > 0) standUp();
+        }
+
+        rpg.snailMount = tickSnailMount(getSnailMount(), dt);
+        const snailSpeed = getSnailSpeedBonus(getSnailMount(), activeAct, heroState);
         const speedMult =
-          (1 + stats.moveSpeedBonus + getGiftPerks(rpg.storyQuests).moveSpeed + spellTwists.getMoveSpeed()) *
+          (1 + stats.moveSpeedBonus + snailSpeed.bonus + getGiftPerks(rpg.storyQuests).moveSpeed + spellTwists.getMoveSpeed()) *
           devTuning.speedMult *
           (overdriveTimer > 0 ? 1.15 : 1) *
           (crumbBuffTimer > 0 ? 1.18 : 1) *
@@ -7980,16 +8422,52 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         );
         heroContainer.rotation = moving ? Math.sin(heroState.walkBob) * 0.05 : 0;
         heroContainer.zIndex = heroState.y;
+        heroShadow.visible = seat === null;
+        const seatUid = seat?.uid;
+        const sat = seatUid ? getHousing().placed.find((p) => p.uid === seatUid) : undefined;
+        const sitting = sat && getUse(sat);
+        if (sat && sitting?.kind === 'sit') {
+          const side = getFacing(sat.furnitureId, sat.turn);
+          if (side !== 'front') heroState.facing = side === 'left' ? -1 : 1;
+          heroContainer.position.set(sat.x, sat.y - sitting.lift);
+          if (sitting.rocks) heroContainer.rotation = housingScene?.getRock() ?? 0;
+          // In front of the chair, which is sorted a little below its middle
+          heroContainer.zIndex = sat.y + 13;
+        }
         const unlockedLooks = getUnlockedTransmogs(rpg);
         const worn = resolveDisplayedLooks(rpg.equipped, rpg.transmog, unlockedLooks, rpg.showEpicLooks);
         heroRig.setWorn(worn);
         heroRig.setDyes(getDyes().applied);
+        const curSnail = getSnailMount();
+        heroRig.container.y = curSnail.mounted ? -22 : 0;
+        snailMountVis.sync(
+          curSnail.mounted,
+          getDyes(),
+          moving,
+          snailSpeed.onRoad,
+          dt,
+          elapsed,
+          (sparkleColor) => vfx.spawnDustPuff(heroState.x - heroState.facing * 16, heroState.y + 4, sparkleColor),
+        );
+        if (campSnailProp) campSnailProp.sync(curSnail, getDyes(), elapsed);
+        if (strangePortalProp) {
+          const jl = getJokeLevel();
+          const pReady = canUnlockStrangePortal(
+            { act1Completed: rpg.act1Completed, level: rpg.level, ownedFurniture: getHousing().ownedFurniture },
+            rpg.hearthDust,
+            jl,
+          ).ok;
+          strangePortalProp.sync(jl.portalUnlocked, pReady, elapsed);
+        }
+        if (jokeExitRing) {
+          jokeExitRing.scale.set(1 + Math.sin(elapsed * 4) * 0.08);
+        }
         if (rpg.housing?.activeBuff) {
           rpg.housing = tickGardenBuff(rpg.housing, dt);
         }
         if (housingScene) {
-          housingScene.sync(getHousing(), getHomeCompanions(rpg), heroState, dt, liftedPiece?.uid);
-          housingScene.updateGhost(placingFurnitureId && { id: placingFurnitureId, dye: liftedPiece?.dye, flip: placingFlip, turn: placingTurn, snap: placingSnap }, lastWorldMouse);
+          housingScene.sync(getHousing(), getHomeCompanions(rpg), heroState, dt, liftedPiece?.uid, seat?.uid);
+          housingScene.updateGhost(placingFurnitureId && { id: placingFurnitureId, dye: liftedPiece?.dye, off: liftedPiece?.off, flip: placingFlip, turn: placingTurn, snap: placingSnap }, lastWorldMouse);
         }
         heroRig.step(dt);
         if (moving && worn.boots) {
@@ -8816,6 +9294,73 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
                 }
                 spawnFloatingText(mob.x, mob.y - 155, phase === 3 ? '🔔 GREAT PEAL!!' : '🔔 BELL TOLL!', '#ffe27a', true);
               }
+            } else if (mob.kind === 'sovereign_kettle') {
+              mob.specialCooldown -= dt;
+              if (mob.specialCooldown <= 0 && distToHero < 540) {
+                const plan = planJokeBossMove(mob, heroState, jokeMoveIdx++, rpg.worldTier);
+                mob.specialCooldown = rpg.worldTier === 'heroic' ? 3.2 : rpg.worldTier === 'adventurer' ? 3.8 : 4.4;
+                cozyAudio.playTeapotWhistle();
+                spawnFloatingText(mob.x, mob.y - 132, plan.quip, '#ffe484', true);
+                if (plan.kind === 'tea_ring') {
+                  shockwaves.push({
+                    mobId: mob.id,
+                    x: plan.center.x,
+                    y: plan.center.y,
+                    delaySec: plan.windupSec,
+                    radius: plan.startRadius,
+                    speed: plan.expandSpeed,
+                    damage: plan.damage,
+                    label: plan.label,
+                    spent: false,
+                  });
+                  spawnRing(plan.center.x, plan.center.y, 110, 0xf7d26b, 0.45);
+                } else if (plan.kind === 'biscuit_rain') {
+                  for (const spot of plan.spots) {
+                    spawnBossTelegraph({
+                      mob,
+                      x: spot.x,
+                      y: spot.y,
+                      radius: spot.radius,
+                      duration: spot.landsAtSec,
+                      damage: plan.damage,
+                      label: plan.label,
+                      color: 0xe6b566,
+                    });
+                  }
+                } else {
+                  spawnBossTelegraph({
+                    mob,
+                    x: plan.center.x,
+                    y: plan.center.y,
+                    radius: plan.radius,
+                    duration: plan.windupSec,
+                    damage: plan.damage,
+                    label: plan.label,
+                    color: 0xd96b4e,
+                  });
+                }
+              }
+            } else if (
+              mob.kind === 'marching_teapot' ||
+              mob.kind === 'turnip_knight' ||
+              mob.kind === 'bouncing_cheese'
+            ) {
+              mob.specialCooldown -= dt;
+              if (mob.specialCooldown <= 0 && distToHero < 280) {
+                const tmpl = JOKE_FOE_TEMPLATES[mob.kind as JokeMobKind];
+                mob.specialCooldown = tmpl.specialCooldown;
+                if (mob.kind === 'marching_teapot') cozyAudio.playTeapotWhistle();
+                spawnBossTelegraph({
+                  mob,
+                  x: heroState.x,
+                  y: heroState.y,
+                  radius: tmpl.telegraphRadius,
+                  duration: tmpl.telegraphWindupSec,
+                  damage: Math.round(tmpl.telegraphDamage * tierCfg.dmgMult),
+                  label: tmpl.name,
+                  color: mob.kind === 'bouncing_cheese' ? 0xf5cc58 : mob.kind === 'turnip_knight' ? 0xb47bd9 : 0xf29f6d,
+                });
+              }
             } else if (mob.kind === 'moss_golem') {
               mob.specialCooldown -= dt;
               if (mob.specialCooldown <= 0 && distToHero < 210) {
@@ -9142,7 +9687,12 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
 
         if (isOverworldArea(currentArea)) weather.update(dt, elapsed);
         const nfOn = isNightfallHere();
-        nightfallOverlay.setActive(nfOn);
+        const homeLight = currentArea === 'player_cottage' ? getRoomLight(getHousing().placed, cottageRoom, heroState) : null;
+        homeDimness += ((homeLight?.dimness ?? 0) - homeDimness) * Math.min(1, dt * 3);
+        const isDusk = homeLight !== null && homeDimness > 0.01;
+        nightfallOverlay.setActive(nfOn || isDusk);
+        nightfallOverlay.container.alpha = nfOn ? 1 : homeDimness;
+        if (isDusk) nightfallOverlay.update(world.x, world.y, homeLight.lights, elapsed, pixiApp.screen.width, pixiApp.screen.height, false);
         if (nfOn) {
           const lights = getActiveNightLights();
           nightfallOverlay.update(world.x, world.y, lights, elapsed, pixiApp.screen.width, pixiApp.screen.height);

@@ -69,6 +69,7 @@ export class NightfallOverlay {
     timeSec: number,
     screenWidth?: number,
     screenHeight?: number,
+    hasFireflies = true,
   ): void {
     if (!this.active) return;
     if (screenWidth && screenHeight) this.resize(screenWidth, screenHeight);
@@ -121,7 +122,7 @@ export class NightfallOverlay {
       ctx.fill();
 
       // 2 tiny golden fireflies orbiting each lit lantern
-      for (let f = 0; f < 2; f++) {
+      for (let f = 0; f < (hasFireflies ? 2 : 0); f++) {
         const ang = timeSec * (1.1 + f * 0.45) + i * 2.3 + f * 3.1;
         const dist = r * (0.35 + f * 0.22);
         const fx = sx + Math.cos(ang) * dist;

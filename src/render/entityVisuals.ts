@@ -38,6 +38,10 @@ export interface SpriteTextures {
   pumpkinTex: Texture | null;
   admiralTex: Texture | null;
   gullTex: Texture | null;
+  marchingTeapotTex?: Texture | null;
+  turnipKnightTex?: Texture | null;
+  bouncingCheeseTex?: Texture | null;
+  sovereignKettleTex?: Texture | null;
 }
 
 export interface MobVisualEntry {
@@ -149,6 +153,14 @@ export function resolveMobTexture(mob: MobEntity, textures: SpriteTextures): Tex
       return textures.diverTex ?? textures.boarTex;
     case 'prize_pumpkin':
       return textures.pumpkinTex ?? textures.slimeTex;
+    case 'marching_teapot':
+      return textures.marchingTeapotTex ?? textures.teapotTex ?? textures.slimeTex;
+    case 'turnip_knight':
+      return textures.turnipKnightTex ?? textures.diverTex ?? textures.boarTex;
+    case 'bouncing_cheese':
+      return textures.bouncingCheeseTex ?? textures.slimeTex;
+    case 'sovereign_kettle':
+      return textures.sovereignKettleTex ?? textures.teapotTex ?? textures.marcusTex;
     default:
       return textures.slimeTex;
   }

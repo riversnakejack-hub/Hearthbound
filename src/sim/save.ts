@@ -3,6 +3,8 @@ import { createDeedState } from './deeds';
 import { createDefaultDyeState } from './dyes';
 import { createHintState } from './hints';
 import { createDefaultHousingState } from './housing';
+import { createDefaultJokeLevelState } from './jokeLevel';
+import { createDefaultSnailMountState } from './mount';
 import { createStarterWeapon } from '../data/items';
 import { createDefaultCampUpgrades, createDefaultCodex, createInitialBounties } from './bounties';
 import { parseRpgSaveWithZod } from './saveSchema';
@@ -41,6 +43,8 @@ export function createDefaultSaveState(): PersistentRpgState {
     transmog: {},
     dyes: createDefaultDyeState(),
     housing: createDefaultHousingState(),
+    snailMount: createDefaultSnailMountState(),
+    jokeLevel: createDefaultJokeLevelState(),
     deepKettle: { bestFloor: 0, totalFloorsCleared: 0 },
     bossEpicPity: 0,
     nightfallMode: false,

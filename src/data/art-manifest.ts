@@ -52,6 +52,12 @@ export const ART_MANIFEST = {
     bossArchivistVeyra: '/assets/sprites/boss_archivist_veyra.svg',
     bossDredgeCrab: '/assets/sprites/boss_dredge_crab.svg',
     bossBellkeeperSentinel: '/assets/sprites/boss_bellkeeper_sentinel.svg',
+    mountSnailBody: '/assets/sprites/mount_snail_body.svg',
+    mountSnailShell: '/assets/sprites/mount_snail_shell.svg',
+    mobMarchingTeapot: '/assets/sprites/mob_marching_teapot.svg',
+    mobTurnipKnight: '/assets/sprites/mob_turnip_knight.svg',
+    mobBouncingCheese: '/assets/sprites/mob_bouncing_cheese.svg',
+    bossSovereignKettle: '/assets/sprites/boss_sovereign_kettle.svg',
   },
   icons: {
     ember_strike: '/assets/icons/ember_strike.png',

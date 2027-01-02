@@ -306,6 +306,18 @@ export class EpicLooks {
         .stroke({ color: accent, width: 2.2, join: 'round' });
       g.circle(cx, cy - 13, 3.6 + Math.sin(time * 5) * 0.8).fill({ color: accent, alpha: 0.95 });
     }
+    if (id === 'tmog_teacosy_crown') {
+      const g = this.front;
+      // Quilted puffy tea-cosy dome with scalloped gold brim & bobbing pom-pom
+      g.ellipse(cx, cy - 6, 17, 13).fill({ color }).stroke({ color: INK, width: 2 });
+      g.moveTo(cx - 7, cy - 17).lineTo(cx - 8, cy + 3).moveTo(cx + 7, cy - 17).lineTo(cx + 8, cy + 3).stroke({ color: accent, width: 1.5, alpha: 0.85 });
+      g.roundRect(cx - 18, cy + 1, 36, 6, 3).fill({ color: accent }).stroke({ color: INK, width: 1.8 });
+      const bob = Math.sin(time * 4.2) * 1.4;
+      g.circle(cx, cy - 20 + bob, 4.8).fill({ color: accent }).stroke({ color: INK, width: 1.6 });
+      // Tiny rising steam puffs
+      const t = (time * 0.8) % 1;
+      g.circle(cx + Math.sin(time * 3) * 4, cy - 25 - t * 14, 2.6 * (1 - t * 0.5)).fill({ color: 0xffffff, alpha: (1 - t) * 0.75 });
+    }
   }
 
   private drawChest(id: LookId, body: (typeof BODY)[ClassId], time: number): void {

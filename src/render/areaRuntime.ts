@@ -12,6 +12,7 @@ import {
 import { DEEP_KETTLE_SPEC } from '../sim/deepKettle';
 import { BOSS_RUSH_SPEC } from '../sim/bossRush';
 import { PLAYER_COTTAGE_SPEC } from '../sim/housing';
+import { STEEPED_PASTURE_SPEC } from '../sim/jokeLevel';
 import { scaleMobForWorldTier } from '../sim/difficulty';
 import { INTERIOR_AREAS, OVERWORLD_PORTALS, type InteriorAreaSpec } from '../sim/dungeons';
 import { createRng, type Rng } from '../sim/rng';
@@ -60,6 +61,7 @@ export const ALL_INTERIOR_SPECS: Record<Exclude<AreaId, 'overworld' | 'act2_over
   deep_kettle: DEEP_KETTLE_SPEC,
   boss_rush: BOSS_RUSH_SPEC,
   player_cottage: PLAYER_COTTAGE_SPEC,
+  steeped_pasture: STEEPED_PASTURE_SPEC,
 };
 
 export function isAct2Area(areaId: AreaId): boolean {
@@ -80,7 +82,7 @@ export function isOverworldArea(areaId: AreaId): boolean {
   return areaId === 'overworld' || areaId === 'act2_overworld';
 }
 
-type Act1AreaId = 'overworld' | 'mossy_burrow' | 'thornback_hollow' | 'mill_cellar' | 'keepers_cellar' | 'rootway_deep' | 'marcus_sanctum' | 'deep_kettle' | 'boss_rush' | 'player_cottage';
+type Act1AreaId = 'overworld' | 'mossy_burrow' | 'thornback_hollow' | 'mill_cellar' | 'keepers_cellar' | 'rootway_deep' | 'marcus_sanctum' | 'deep_kettle' | 'boss_rush' | 'player_cottage' | 'steeped_pasture';
 
 /** An act's areas and surprises, dealt from its own seed so that one act can start over without the other. */
 export interface ActRun {
@@ -151,6 +153,7 @@ function createActAreaStates(act: ActId, heroLevel: number, worldTier: WorldTier
       deep_kettle: buildInterior(DEEP_KETTLE_SPEC),
       boss_rush: buildInterior(BOSS_RUSH_SPEC),
       player_cottage: buildInterior(PLAYER_COTTAGE_SPEC),
+      steeped_pasture: buildInterior(STEEPED_PASTURE_SPEC),
     } satisfies Pick<AreasMap, Act1AreaId>;
   }
 

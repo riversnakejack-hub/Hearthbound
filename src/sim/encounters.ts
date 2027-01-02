@@ -67,6 +67,11 @@ const MOVEMENT: Record<MobKind, MobMovement> = {
   lantern_thief: { aggroRadius: 0, chaseSpeed: 205, standoff: 0, leashRadius: 99999 },
   // A chest with teeth (mimic.ts)
   chest_mimic: { aggroRadius: 320, chaseSpeed: 150, standoff: 84 },
+  // Hidden Joke Level: The Steeped Pasture (jokeLevel.ts)
+  marching_teapot: { aggroRadius: 270, chaseSpeed: 144, standoff: 95 },
+  turnip_knight: { aggroRadius: 280, chaseSpeed: 158, standoff: 78 },
+  bouncing_cheese: { aggroRadius: 290, chaseSpeed: 175, standoff: 72 },
+  sovereign_kettle: { aggroRadius: 420, chaseSpeed: 122, standoff: 105, leashRadius: 1300 },
 };
 
 export function getMobMovement(kind: MobKind): MobMovement {

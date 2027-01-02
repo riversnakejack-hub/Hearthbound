@@ -204,6 +204,15 @@ export const EXTRA_TRANSMOGS: Record<ExtraTransmogId, EpicLook> = {
     unlockHint: 'Complete Ironbark Knight’s Origin Quest (The Gatekeeper Without a Gate)',
     tag: 'Knight Origin',
   },
+  tmog_teacosy_crown: {
+    slot: 'helm',
+    name: 'Royal Tea-Cosy Crown',
+    color: 0xc04a45,
+    accent: 0xf7d26b,
+    text: 'A delightfully puffy quilted tea-cosy crown topped with a golden pom-pom and floating steam curls.',
+    unlockHint: 'Defeat The Sovereign of Steeped Tea in The Steeped Pasture',
+    tag: 'Secret Tea Party',
+  },
 };
 
 export const ALL_LOOKS: Record<LookId, EpicLook> = {

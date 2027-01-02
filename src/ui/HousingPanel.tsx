@@ -22,6 +22,7 @@ import {
 import { VISITOR_MAP } from '../data/visitors';
 import { describeMissing, getComfort, getSetProgress } from '../sim/comfort';
 import { getHomeCompanions } from '../sim/cottageLife';
+import { USE_NOTE } from '../sim/furnitureUse';
 import { canTurn, countPlaced, getRoomOf } from '../sim/cottageRoom';
 import { getHoliday } from '../sim/holidays';
 import { canCookGardenRecipe, countFoundFurniture, countReadyGardenPlots, getMealSec, getPlotProgress, getRoomLock, hasRoom } from '../sim/housing';
@@ -181,6 +182,7 @@ export function HousingPanel({
           <div className="hb-upgrade-info">
             <strong>{hidden && item.find ? 'Not found yet' : item.name}</strong>
             <span className="hb-upgrade-rank">{hidden ? elsewhere : item.description}</span>
+            {!hidden && item.use && <span className="hb-camp-note">{USE_NOTE[item.use.kind]}</span>}
           </div>
         </div>
         {!hidden && (

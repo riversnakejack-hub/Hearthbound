@@ -29,6 +29,12 @@ const HOLD: Record<ClassId, Hold> = {
 };
 const SHIELD_CENTER = [63, 178] as const;
 export const HERO_SCALE = 0.42;
+/** Sitting down: where the legs start, as a share of the drawing's height, and the boots that dangle instead. */
+const SEAT: Record<ClassId, { cut: number; boots: number; half: number }> = {
+  hearth_warden: { cut: 0.8, boots: 0x7a5233, half: 11 },
+  ember_pyromancer: { cut: 0.86, boots: 0x5a3b28, half: 13 },
+  ironbark_knight: { cut: 0.85, boots: 0xa9b8a8, half: 14 },
+};
 const FOOT = 0.92;
 
 type Move = 'slash' | 'cleave' | 'bash' | 'whirl' | 'slam' | 'thrust' | 'point' | 'raise';
@@ -71,6 +77,9 @@ export class HeroRig {
   private readonly trail = new Graphics();
   private readonly flare = new Graphics();
   private readonly looks = new EpicLooks();
+  private readonly dangling = new Graphics();
+  private readonly lap = new Graphics();
+  private isSeated = false;
   private time = 0;
   private hold: Hold = HOLD.hearth_warden;
   private classId: ClassId = 'hearth_warden';
@@ -90,7 +99,8 @@ export class HeroRig {
     this.looks.behind.zIndex = -1;
     this.looks.shoulders.zIndex = 2.5;
     this.looks.front.zIndex = 6;
-    this.container.addChild(this.body, this.weapon, this.shield, this.trail, this.flare, this.looks.behind, this.looks.shoulders, this.looks.front);
+    this.dangling.zIndex = 2.2;
+    this.container.addChild(this.lap, this.dangling, this.body, this.weapon, this.shield, this.trail, this.flare, this.looks.behind, this.looks.shoulders, this.looks.front);
   }
 
   /** From a spot in the drawing to a spot around the hero's feet. */
@@ -117,6 +127,32 @@ export class HeroRig {
     place(this.weaponSprite, weapon, this.hold.hand, this.weapon);
     place(this.shieldSprite, shield, SHIELD_CENTER, this.shield);
     this.rest();
+    if (this.isSeated) {
+      // Every class has other legs to hide
+      this.isSeated = false;
+      this.setSeated(true);
+    }
+  }
+
+  /** Seated, the hero rests on (0, 0) with both hands free. */
+  setSeated(on: boolean): void {
+    if (on === this.isSeated) return;
+    this.isSeated = on;
+    const { cut, boots, half } = SEAT[this.classId];
+    const [w, h] = this.hold.size;
+    const seatY = h * (cut - FOOT) * HERO_SCALE;
+    this.lap.clear();
+    this.dangling.clear();
+    if (on) {
+      // Rounded below, so the coat falls over the seat
+      this.lap.roundRect((-w / 2) * HERO_SCALE, -h * HERO_SCALE, w * HERO_SCALE, h * HERO_SCALE + seatY, 14).fill(0xffffff);
+      for (const x of [-half, half]) this.dangling.roundRect(x - 7, seatY - 5, 15, 17, 6).fill(boots).stroke({ color: 0x22150e, width: 2.4 });
+    }
+    this.body.mask = on ? this.lap : null;
+    this.lap.visible = on;
+    this.weapon.visible = !on;
+    this.shield.visible = !on;
+    this.container.y = on ? -seatY : 0;
   }
 
   setWorn(worn: Worn): void {

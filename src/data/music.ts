@@ -1,4 +1,4 @@
-export type MusicTrackId = 'campfire' | 'trail' | 'boss' | 'ruins' | 'bellkeeper';
+export type MusicTrackId = 'campfire' | 'trail' | 'boss' | 'ruins' | 'bellkeeper' | 'joke';
 export type MusicVoice = 'musicbox' | 'guitar' | 'pad' | 'flute' | 'bass' | 'cello' | 'horn' | 'drum' | 'shaker' | 'bell';
 
 /**
@@ -89,6 +89,10 @@ const BELLKEEPER_TUNE = `
   G5:4 B5:4 | A5:4 E5:4 | F#5:4 D5:4 | B4:6 -:2 |
   E5:4 G5:4 | B5:4 G5:4 | F#5:4 C#5:4 | B4:6 -:2`;
 
+const JOKE_TUNE = `
+  D5:2 F#5:2 A5:2 F#5:2 | G5:2 B5:2 A5:2 -:2 | F#5:2 G5:2 A5:2 D5:2 | E5:4 A4:4 |
+  D5:2 F#5:2 A5:2 B5:2 | A5:2 G5:2 F#5:2 D5:2 | E5:2 F#5:2 G5:2 E5:2 | D5:6 -:2`;
+
 /** Everything is in D major or its relative minor, so loot and spell chimes always fit on top. */
 export const MUSIC_TRACKS: Record<MusicTrackId, MusicTrack> = {
   // A slow fireside waltz
@@ -160,6 +164,19 @@ export const MUSIC_TRACKS: Record<MusicTrackId, MusicTrack> = {
       { voice: 'bell', level: 0.38, notes: 'B3:8 | B3:8 | G3:8 | A3:8' },
       { voice: 'horn', level: 0.32, notes: BELLKEEPER_TUNE },
       { voice: 'musicbox', level: 0.26, notes: BELLKEEPER_TUNE, onPasses: [1] },
+    ],
+  },
+  // Bouncy whimsical tea-party jaunt (The Steeped Pasture)
+  joke: {
+    bpm: 126,
+    eighthsPerBar: 8,
+    bars: 8,
+    passes: 2,
+    parts: [
+      { voice: 'bass', level: 0.55, notes: 'D3:2 A2:2 D3:2 A2:2 | G2:2 D3:2 A2:2 E3:2 | D3:2 A2:2 F#2:2 A2:2 | A2:2 E3:2 A2:2 E3:2 | D3:2 A2:2 G2:2 B2:2 | A2:2 E3:2 D3:2 A2:2 | E3:2 B2:2 A2:2 E3:2 | D3:4 A2:4' },
+      { voice: 'shaker', level: 0.14, notes: '-:2 A4:1 A4:1 -:2 A4:1 A4:1' },
+      { voice: 'musicbox', level: 0.52, notes: JOKE_TUNE },
+      { voice: 'flute', level: 0.24, notes: JOKE_TUNE, onPasses: [1] },
     ],
   },
 };

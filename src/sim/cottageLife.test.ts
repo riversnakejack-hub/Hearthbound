@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { HOME_COMPANIONS } from '../data/housing';
-import { createHomeCompanion, getHomeCompanions, getRestSpots, petCompanion, pickRestSpot, stepHomeCompanion, type HomeCompanion } from './cottageLife';
+import { createHomeCompanion, getBedToPet, getHomeCompanions, getRestSpots, petCompanion, pickRestSpot, stepHomeCompanion, type HomeCompanion } from './cottageLife';
 import { createRng } from './rng';
 import type { PlacedFurniture } from './types';
 
@@ -15,6 +15,14 @@ function live(c: HomeCompanion, placed: readonly PlacedFurniture[], seconds: num
 }
 
 describe('Company at the cottage', () => {
+  it('asks for a pat where they rest, not while they follow the hero', () => {
+    const seen = live(createHomeCompanion('pip', [CUSHION], createRng(1)), [CUSHION], 300);
+    for (const c of seen) expect(getBedToPet(c)).toBe(c.mode === 'sit' || c.mode === 'sleep' ? c.spot.uid : null);
+    const asleep = seen.find((c) => getBedToPet(c) === 'bed');
+    if (!asleep) throw new Error('nobody used the cushion');
+    expect(getBedToPet(petCompanion(asleep, createRng(1)).companion)).toBeNull();
+  });
+
   it('only lets in those who have earned a place', () => {
     expect(getHomeCompanions({ storyQuests: { done: [] }, campUpgrades: { lantern_owl: 0 } })).toEqual([]);
     expect(getHomeCompanions({ storyQuests: { done: ['a1_pip'] }, campUpgrades: { lantern_owl: 0 } })).toEqual(['pip']);

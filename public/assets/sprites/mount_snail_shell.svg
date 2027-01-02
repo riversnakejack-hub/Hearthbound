@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 180">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Decorative back moss-leaf curl peeking off left edge of shell -->
+    <path d="M44,74 C34,68 34,56 44,56 C42,62 44,66 48,69 Z" fill="#F2EDE4" stroke-width="2.5"/>
+    <path d="M42,82 C32,82 31,92 41,94 C42,90 43,86 46,84 Z" fill="#C7BEB0" stroke-width="2.4"/>
+
+    <!-- Main big spiral snail shell (x=42..120, y=36..122), tucked cleanly behind saddle seat so hero sits clear -->
+    <path d="M42,81 C40,53 60,36 84,37 C106,38 119,56 118,80 C117,95 109,108 98,116 C86,123 68,124 55,115 C46,108 42,96 42,81 Z" fill="#F2EDE4" stroke-width="2.8"/>
+
+    <!-- Soft lower-belly & back-rim neutral shading -->
+    <path d="M46,96 C51,111 68,120 86,119 C101,118 111,108 115,94 C106,105 90,111 74,110 C61,109 51,103 46,96 Z" fill="#C7BEB0" stroke="none"/>
+    <path d="M92,43 C106,47 115,60 114,79 C113,92 106,103 97,109 C103,95 105,80 103,64 C101,54 96,47 92,43 Z" fill="#C7BEB0" stroke="none"/>
+
+    <!-- Bright glossy highlights on upper-left shell dome -->
+    <path d="M51,65 C55,49 70,41 86,42 C90,42 93,44 90,47 C76,47 63,54 57,68 C55,71 50,69 51,65 Z" fill="#FFFFFF" stroke="none"/>
+    <ellipse cx="62" cy="73" rx="4.2" ry="6.8" fill="#FFFFFF" stroke="none"/>
+
+    <!-- Inner shell spiral shadow & bold dark-brown spiral whorl -->
+    <path d="M101,105 C86,114 66,111 56,96 C46,82 50,61 64,53 C77,46 93,53 98,67 C102,79 95,92 83,95 C72,97 64,89 65,78 C66,70 73,65 80,69 C85,72 85,80 79,82" fill="none" stroke="#C7BEB0" stroke-width="5.6"/>
+    <path d="M102,102 C88,113 67,111 56,95 C46,81 50,60 64,52 C77,45 93,52 98,67 C102,79 94,92 83,94 C72,96 64,88 65,77 C66,70 73,65 80,69 C85,72 84,80 78,81" fill="none" stroke="#2A1A10" stroke-width="2.8"/>
+
+    <!-- Subtle curved rib markings along outer shell ridge -->
+    <path d="M70,40 Q72,46 71,50" fill="none" stroke="#2A1A10" stroke-width="2"/>
+    <path d="M90,40 Q88,46 86,50" fill="none" stroke="#2A1A10" stroke-width="2"/>
+    <path d="M107,53 Q101,57 98,60" fill="none" stroke="#2A1A10" stroke-width="2"/>
+    <path d="M46,95 Q52,93 56,91" fill="none" stroke="#2A1A10" stroke-width="2"/>
+
+    <!-- Decorative curled moss-leaf crown along top ridge of shell -->
+    <path d="M64,41 C60,30 70,27 76,35 C80,26 91,28 89,39 C82,41 72,42 64,41 Z" fill="#F2EDE4" stroke-width="2.5"/>
+    <path d="M69,37 C69,33 72,32 75,35" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+    <path d="M88,39 C95,31 104,35 101,44 C96,43 92,41 88,39 Z" fill="#FFFFFF" stroke-width="2.4"/>
+    <path d="M79,38 L82,33" fill="none" stroke="#2A1A10" stroke-width="1.8"/>
+
+    <!-- Flared front-right shell lip rim cradling behind saddle -->
+    <path d="M109,62 C118,70 120,85 114,99 C109,109 101,116 91,119 C99,112 105,103 108,92 C111,81 111,71 109,62 Z" fill="#FFFFFF" stroke-width="2.6"/>
+
+    <!-- Saddle cinch strap & rounded buckle hugging shell waist cleanly behind saddle seat -->
+    <path d="M80,111 C90,108 100,101 107,92 L112,98 C105,108 94,116 83,119 Z" fill="#C7BEB0" stroke-width="2.4"/>
+    <rect x="92" y="102" width="11" height="11" rx="2.8" fill="#FFFFFF" stroke-width="2.3"/>
+    <rect x="95.2" y="105.2" width="4.6" height="4.6" rx="1" fill="#C7BEB0" stroke-width="1.6"/>
+  </g>
+</svg>

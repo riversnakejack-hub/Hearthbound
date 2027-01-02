@@ -314,3 +314,110 @@ test('Orin Dye Vat (K) and Hearthside Cottage & Garden (N) work end-to-end with 
 
   expect(errors).toEqual([]);
 });
+
+test('Mossback Snail Mount (J) and Steeped Pasture Secret Level (M) work end-to-end with zero errors', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text());
+  });
+  page.on('pageerror', (err) => errors.push(err.message));
+
+  // Seed a Lv 10 save with Mossback befriended (3/3), Strange Portal unlocked, and 1 Steeped Pasture clear
+  await page.addInitScript(() => {
+    const save = {
+      version: 2,
+      classId: 'hearth_warden',
+      worldTier: 'cozy',
+      level: 10,
+      xp: 0,
+      hearthDust: 120,
+      sunkenBrass: 0,
+      runesOwned: {},
+      activeAct: 1,
+      activeTea: 'pine_classic',
+      equipped: {
+        weapon: {
+          id: 'test-snail-blade',
+          name: 'Hearthbound Trailblade',
+          slot: 'weapon',
+          rarity: 'rare',
+          itemLevel: 10,
+          icon: '/assets/icons/gear_weapon.png',
+          stats: { power: 18, critChance: 0.05 },
+        },
+        helm: null,
+        chest: null,
+        boots: null,
+        trinket: null,
+      },
+      bag: [],
+      stash: [],
+      lockedItemIds: [],
+      talents: {},
+      talentsByClass: {},
+      spellMorphs: {},
+      campUpgrades: { hearth_kettle: 0, brass_lanterns: 0, lucky_trinket_shelf: 0, lantern_owl: 0 },
+      bounties: [],
+      bountyCycleSeq: 1,
+      codex: { killsByKind: {}, discoveredEpics: [] },
+      totalKills: 40,
+      bossKills: 3,
+      runsCleared: 1,
+      act1Completed: true,
+      act1FinaleSeen: true,
+      act2Completed: false,
+      act2FinaleSeen: false,
+      snailMount: { feedings: 3, unlocked: true },
+      jokeLevel: { portalUnlocked: true, clears: 1, bestClearSec: 48 },
+      housing: {
+        ownedFurniture: ['hearth_rug', 'oak_table', 'lantern_stand', 'sovereign_kettle_trophy'],
+        placed: [],
+        rooms: [],
+        seedBag: { sunpetal: 2 },
+        harvests: {},
+        plots: [],
+        activeBuff: null,
+        lunchbox: [],
+      },
+    };
+    window.localStorage.setItem('hearthbound.save.v2', JSON.stringify(save));
+  });
+
+  await page.goto('/');
+  await expect(page.locator('canvas')).toBeVisible({ timeout: 10_000 });
+  await page.getByRole('button', { name: /Continue/i }).click();
+
+  // Verify Mossback mount HUD button appears and pressing Z mounts & dismounts cleanly
+  const mountBtn = page.getByRole('button', { name: /🐌 Ride \[Z\]/i });
+  await expect(mountBtn).toBeVisible();
+  await page.keyboard.press('z');
+  await expect(page.getByRole('button', { name: /🐌 Riding/i })).toBeVisible();
+  await page.keyboard.press('z');
+  await expect(mountBtn).toBeVisible();
+
+  // Verify Royal Tea-Cosy Crown unlocked in Wardrobe (C -> Wardrobe -> Helm)
+  const charDrawer = page.getByRole('complementary', { name: /Character & Gear/i });
+  await openFirstDrawer(page, 'c', charDrawer);
+  await charDrawer.getByRole('tab', { name: /Wardrobe/i }).click();
+  await charDrawer.getByRole('tab', { name: /^Helm$/i }).click();
+  await charDrawer.getByRole('button', { name: /Royal Tea-Cosy Crown/i }).click();
+  await expect(charDrawer.getByRole('button', { name: /✦ Royal Tea-Cosy Crown/i })).toBeVisible();
+  await page.keyboard.press('c');
+
+  // Verify Sovereign's Tea-Cosy Trophy is owned & placeable in Hearthside Cottage
+  await page.getByRole('button', { name: /🏡 Home/i }).click();
+  const housingDrawer = page.getByRole('complementary', { name: /Hearthside Cottage & Garden/i });
+  await expect(housingDrawer).toBeVisible();
+  await expect(housingDrawer.getByText(/Sovereign’s Tea-Cosy Trophy/i)).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  // Enter The Steeped Pasture via F9 dev console teleport and verify active HUD banner & foes
+  await page.keyboard.press('F9');
+  const steepBtn = page.getByRole('button', { name: /The Steeped Pasture/i });
+  await expect(steepBtn).toBeVisible({ timeout: 5_000 });
+  await steepBtn.click();
+  await expect(page.getByText(/The Steeped Pasture/i).first()).toBeVisible();
+  await expect(page.getByText(/10 foes left/i)).toBeVisible();
+
+  expect(errors).toEqual([]);
+});

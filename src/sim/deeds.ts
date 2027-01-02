@@ -21,7 +21,7 @@ interface Count {
 
 type Countable = Pick<
   PersistentRpgState,
-  'level' | 'codex' | 'camp' | 'campUpgrades' | 'storyQuests' | 'classQuests' | 'totalKills' | 'runsCleared' | 'deepKettle' | 'nightfallKills' | 'starsCaught' | 'bossRushBests' | 'housing'
+  'level' | 'codex' | 'camp' | 'campUpgrades' | 'storyQuests' | 'classQuests' | 'totalKills' | 'runsCleared' | 'deepKettle' | 'nightfallKills' | 'starsCaught' | 'bossRushBests' | 'housing' | 'snailMount' | 'jokeLevel'
 >;
 
 /** One deed for every furniture set that stands complete in the house. */
@@ -58,6 +58,8 @@ const COUNTS: Partial<Record<DeedId, (s: Countable) => Count>> = {
   splendid_home: (s) => ({ have: getComfort(s.housing ?? { placed: [] }).points, need: COMFORT_LEVELS[COMFORT_LEVELS.length - 1].points }),
   good_host: (s) => ({ have: s.housing?.visits ?? 0, need: 10 }),
   gauntlet_champion: (s) => ({ have: Object.keys(s.bossRushBests ?? {}).length, need: 1 }),
+  snail_whisperer: (s) => ({ have: s.snailMount?.feedings ?? 0, need: 3 }),
+  tea_party_crasher: (s) => ({ have: s.jokeLevel?.clears ?? 0, need: 1 }),
 };
 
 /** How far along a deed is, or null for one that is won in a single fight. */

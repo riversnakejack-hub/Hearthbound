@@ -111,6 +111,8 @@ export interface PlacedLook {
   room?: HomeRoomId;
   flip?: boolean;
   turn?: number;
+  /** A lamp that has been put out. */
+  off?: boolean;
 }
 
 function makePiece(uid: string, furnitureId: FurnitureId, pos: Vec2, look: PlacedLook): PlacedFurniture {
@@ -123,6 +125,7 @@ function makePiece(uid: string, furnitureId: FurnitureId, pos: Vec2, look: Place
     ...(look.room && look.room !== 'main' ? { room: look.room } : {}),
     ...(look.flip ? { flip: true as const } : {}),
     ...(turn ? { turn } : {}),
+    ...(look.off && FURNITURE_MAP[furnitureId].use?.kind === 'lamp' ? { off: true as const } : {}),
   };
 }
 
@@ -185,7 +188,7 @@ export function sanitizeHousingState(
       seenUids.add(uid);
       const x = typeof rec.x === 'number' && Number.isFinite(rec.x) ? rec.x : 455;
       const y = typeof rec.y === 'number' && Number.isFinite(rec.y) ? rec.y : 420;
-      const look: PlacedLook = { room: rooms.find((r) => r === rec.room), flip: rec.flip === true, dye: cleanDye(fid, rec.dye).dye, ...cleanTurn(fid, rec.turn) };
+      const look: PlacedLook = { room: rooms.find((r) => r === rec.room), flip: rec.flip === true, off: rec.off === true, dye: cleanDye(fid, rec.dye).dye, ...cleanTurn(fid, rec.turn) };
       if (hasRoomFor(placed, fid, look.room ?? 'main')) placed.push(makePiece(uid, fid, { x, y }, look));
     }
   }

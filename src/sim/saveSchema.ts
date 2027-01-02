@@ -4,6 +4,8 @@ import { getWelcomeKeepsakes } from './bounties';
 import { sanitizeCamp } from './campLife';
 import { sanitizeHints } from './hints';
 import { sanitizeHousingState } from './housing';
+import { sanitizeJokeLevelState } from './jokeLevel';
+import { sanitizeSnailMountState } from './mount';
 import { z } from 'zod';
 import { getWelcomeKeys, sanitizeKeys } from './chests';
 import { xpForLevel } from './combat';
@@ -65,6 +67,8 @@ const RawSaveSchema = z
     transmog: z.unknown().optional(),
     dyes: z.unknown().optional(),
     housing: z.unknown().optional(),
+    snailMount: z.unknown().optional(),
+    jokeLevel: z.unknown().optional(),
     deepKettle: z.unknown().optional(),
     bossEpicPity: z.unknown().optional(),
     nightfallMode: z.unknown().optional(),
@@ -213,6 +217,8 @@ export function parseRpgSaveWithZod(rawJson: unknown, defaults: PersistentRpgSta
     transmog: sanitizeTransmog(parsed.transmog),
     dyes: sanitizeDyeState(parsed.dyes, progress),
     housing: sanitizeHousingState(parsed.housing, progress),
+    snailMount: sanitizeSnailMountState(parsed.snailMount),
+    jokeLevel: sanitizeJokeLevelState(parsed.jokeLevel),
     deepKettle: sanitizeDeepKettle(parsed.deepKettle),
     bossEpicPity: cleanNonNegInt(parsed.bossEpicPity, 0, 0),
     nightfallMode: parsed.nightfallMode === true,

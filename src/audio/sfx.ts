@@ -195,6 +195,21 @@ class CozyAudioEngine {
     this.playTone(587.33, 0.14, 'sine', 0.055, 880);
   }
 
+  /** A cushion giving way. */
+  public playSit(): void {
+    this.playTone(150, 0.18, 'triangle', 0.13, 78);
+    this.playTone(310, 0.12, 'sine', 0.03, 190);
+  }
+
+  public playLampOut(): void {
+    this.playTone(740, 0.16, 'sine', 0.05, 392);
+  }
+
+  /** Whatever is in there, there are several of it. */
+  public playShake(): void {
+    [0, 90, 190, 300].forEach((ms, i) => setTimeout(() => this.playTone(210 + (i % 2) * 90 + i * 7, 0.07, 'triangle', 0.13 - i * 0.02, 120), ms));
+  }
+
   public playWaystoneLight(): void {
     this.playChimeArpeggio([0, 2, 4, 6, 8], 0.075, 0.08);
   }
@@ -697,6 +712,24 @@ class CozyAudioEngine {
   }
 
   private readonly lastToneAt = new Map<string, number>();
+
+  /** Cozy rising chime + gentle shell-tap when mounting Mossback. */
+  public playSnailMount(): void {
+    this.playTone(392, 0.14, 'triangle', 0.13, 523.25);
+    setTimeout(() => this.playTone(587.33, 0.18, 'sine', 0.11, 784), 85);
+  }
+
+  /** Comic wobble squeak when an enemy hit knocks the hero off Mossback. */
+  public playSnailDismount(): void {
+    this.playTone(640, 0.16, 'triangle', 0.14, 240);
+    setTimeout(() => this.playTone(310, 0.18, 'sine', 0.1, 180), 90);
+  }
+
+  /** Playful rising kettle whistle for the Strange Portal & Sovereign of Steeped Tea. */
+  public playTeapotWhistle(): void {
+    this.playTone(980, 0.34, 'sine', 0.11, 1480);
+    setTimeout(() => this.playTone(1480, 0.22, 'triangle', 0.08, 1760), 210);
+  }
 
   private playTone(
     startFreq: number,

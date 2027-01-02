@@ -9,7 +9,7 @@ import type { ActId, ChestNode, GroundLootEntity, HerbNode, MobEntity, Persisten
 export interface HintScene {
   act: ActId;
   outdoors: boolean;
-  people: ReadonlyArray<Vec2 & { id: 'rowan' | 'vault' | 'orin' | 'cook' | 'hunt_board' | 'stall' }>;
+  people: ReadonlyArray<Vec2 & { id: 'rowan' | 'vault' | 'orin' | 'cook' | 'hunt_board' | 'stall' | 'snail_mount' | 'strange_portal' }>;
   /** Where something still bites. */
   fishing: readonly Vec2[];
   lanterns: readonly RoadLantern[];

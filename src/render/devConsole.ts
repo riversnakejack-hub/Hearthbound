@@ -53,6 +53,8 @@ export function createDevConsoleController(actions: DevConsoleActions): {
     created.element.style.position = 'fixed';
     created.element.style.top = '72px';
     created.element.style.right = '16px';
+    created.element.style.maxHeight = 'calc(100vh - 90px)';
+    created.element.style.overflowY = 'auto';
     created.element.style.zIndex = '9999';
 
     const combat = created.addFolder({ title: 'Live Combat Tuning' });
@@ -95,6 +97,7 @@ export function createDevConsoleController(actions: DevConsoleActions): {
     tp.addButton({ title: 'Act 2 · Sunken Belfry' }).on('click', () => actions.teleportArea('sunken_belfry'));
     tp.addButton({ title: '🪜 Deep Kettle (Floor 1)' }).on('click', () => actions.teleportArea('deep_kettle'));
     tp.addButton({ title: '☠ Deep Kettle (Boss F5)' }).on('click', () => actions.teleportArea('deep_kettle_boss'));
+    tp.addButton({ title: '🫖 The Steeped Pasture (Secret)' }).on('click', () => actions.teleportArea('steeped_pasture'));
 
     pane = created;
   };

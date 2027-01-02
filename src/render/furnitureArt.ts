@@ -30,7 +30,12 @@ interface Brush {
   picture: (file: string, height: number, standsAt?: number) => void;
   /** One color for each holiday on the keepsake string. */
   charms: readonly number[];
+  /** False for a lamp somebody has put out. */
+  lit: boolean;
 }
+
+/** Laid over a lamp that is out. */
+const UNLIT = 0x9c95ad;
 
 type Animate = (t: number) => void;
 /** The middle of the piece on the floor is (0, 0). */
@@ -133,12 +138,12 @@ const ART: Record<FurnitureId, { color: number; draw: Draw }> = {
   },
   lantern_stand: {
     color: 0xffd774,
-    draw: ({ g, main, light, layer }) => {
+    draw: ({ g, main, light, layer, lit }) => {
       shadow(g, 20);
       g.ellipse(0, 7, 15, 6).fill(OAK_DARK).stroke(OUTLINE);
       g.roundRect(-3.5, -34, 7, 41, 3).fill(OAK).stroke(OUTLINE);
       const halo = layer(0, -44);
-      glow(halo, 0, 0, 58, main);
+      if (lit) glow(halo, 0, 0, 58, main);
       const top = layer();
       top.poly([-12, -34, 12, -34, 16, -56, -16, -56]).fill(main).stroke(OUTLINE);
       top.poly([-5, -36, 5, -36, 7, -54, -7, -54]).fill(mixColor(light, 0xffffff, 0.45));
@@ -407,10 +412,10 @@ const ART: Record<FurnitureId, { color: number; draw: Draw }> = {
   },
   morel_lamp: {
     color: 0xffb454,
-    draw: ({ g, main, light, layer }) => {
+    draw: ({ g, main, light, layer, lit }) => {
       shadow(g, 24, 10);
       const halo = layer(0, -32);
-      glow(halo, 0, 0, 56, main);
+      if (lit) glow(halo, 0, 0, 56, main);
       const m = layer();
       m.ellipse(0, 7, 21, 8).fill(0x4f7a45).stroke(OUTLINE);
       m.moveTo(-8, -18).quadraticCurveTo(-7, 0, -12, 7).lineTo(12, 7).quadraticCurveTo(7, 0, 8, -18).closePath().fill(CREAM).stroke(OUTLINE);
@@ -667,9 +672,9 @@ const ART: Record<FurnitureId, { color: number; draw: Draw }> = {
   },
   wall_lantern: {
     color: 0xffcf6a,
-    draw: ({ g, main, light, layer }) => {
+    draw: ({ g, main, light, layer, lit }) => {
       const halo = layer(3, 6);
-      glow(halo, 0, 0, 50, main);
+      if (lit) glow(halo, 0, 0, 50, main);
       g.roundRect(-18, -28, 9, 30, 3).fill(OAK_DARK).stroke(OUTLINE);
       const top = layer();
       top.moveTo(-10, -22).quadraticCurveTo(4, -27, 4, -12).stroke({ color: INK, width: 6, cap: 'round' }).moveTo(-10, -22).quadraticCurveTo(4, -27, 4, -12).stroke({ color: 0x8d8f96, width: 2.6, cap: 'round' });
@@ -765,12 +770,13 @@ const ART: Record<FurnitureId, { color: number; draw: Draw }> = {
   // ===== Christmas =====
   xmas_tree: {
     color: GOLD,
-    draw: ({ g, picture, layer }) => {
+    draw: ({ g, picture, layer, lit }) => {
       const halo = layer(0, -142);
-      glow(halo, 0, 0, 46, 0xffd774);
+      if (lit) glow(halo, 0, 0, 46, 0xffd774);
       shadow(g, 40, 8);
       picture('xmas_tree', 172, 14);
       const lights = layer();
+      if (!lit) return;
       return (t) => {
         halo.alpha = 0.8 + Math.sin(t * 1.7) * 0.2;
         lights.clear();
@@ -803,9 +809,10 @@ const ART: Record<FurnitureId, { color: number; draw: Draw }> = {
   xmas_stocking: { color: GOLD, draw: ({ picture }) => picture('xmas_stocking', 70) },
   xmas_lights: {
     color: GOLD,
-    draw: ({ picture, layer }) => {
+    draw: ({ picture, layer, lit }) => {
       const halo = layer();
       picture('xmas_lights', 38);
+      if (!lit) return;
       return (t) => {
         halo.clear();
         BULBS.forEach(([x, y, color], i) => {
@@ -859,9 +866,9 @@ const ART: Record<FurnitureId, { color: number; draw: Draw }> = {
   // ===== Halloween =====
   halloween_pumpkin: {
     color: GOLD,
-    draw: ({ g, picture, layer }) => {
+    draw: ({ g, picture, layer, lit }) => {
       const halo = layer(0, -18);
-      glow(halo, 0, 0, 54, 0xffb454);
+      if (lit) glow(halo, 0, 0, 54, 0xffb454);
       shadow(g, 32, 9);
       picture('halloween_pumpkin', 66, 14);
       return (t) => (halo.alpha = 0.75 + Math.sin(t * 3.1) * 0.15 + Math.sin(t * 8.3) * 0.1);
@@ -869,10 +876,10 @@ const ART: Record<FurnitureId, { color: number; draw: Draw }> = {
   },
   halloween_ghost: {
     color: 0xf6e9cf,
-    draw: ({ g, main, layer }) => {
+    draw: ({ g, main, layer, lit }) => {
       shadow(g, 17, 9);
       const c = layer(0, -8);
-      glow(c, 17, -22, 24, 0xffc86a);
+      if (lit) glow(c, 17, -22, 24, 0xffc86a);
       c.moveTo(-18, 2).quadraticCurveTo(-21, -46, 0, -47).quadraticCurveTo(21, -46, 18, 2).quadraticCurveTo(12, -5, 7, 2).quadraticCurveTo(0, -5, -6, 2).quadraticCurveTo(-12, -5, -18, 2).closePath().fill(0xf7f4ee).stroke(OUTLINE);
       for (const x of [-6, 5]) c.ellipse(x, -30, 2.6, 3.6).fill(INK).circle(x + 0.8, -31.5, 0.9).fill(0xffffff);
       for (const x of [-11, 10]) c.ellipse(x, -24, 3, 1.8).fill({ color: 0xf0a898, alpha: 0.7 });
@@ -880,6 +887,7 @@ const ART: Record<FurnitureId, { color: number; draw: Draw }> = {
       c.roundRect(13, -18, 7, 15, 2).fill(main).stroke(OUTLINE);
       const flame = layer(16.5, -28);
       flame.moveTo(0, 2).quadraticCurveTo(-5, -3, 0, -11).quadraticCurveTo(5, -3, 0, 2).closePath().fill(0xffb13d).stroke(THIN);
+      flame.visible = lit;
       return (t) => {
         c.y = -10 + Math.sin(t * 1.8) * 3;
         flame.y = c.y - 20;
@@ -918,6 +926,35 @@ const ART: Record<FurnitureId, { color: number; draw: Draw }> = {
       return (t) => bats.forEach((b, i) => (b.scale.x = 0.9 + Math.sin(t * 2.4 + i * 1.3) * 0.12));
     },
   },
+  sovereign_kettle_trophy: {
+    color: 0xc04a45,
+    draw: ({ g, layer, main, light, dark }) => {
+      shadow(g, 28, 12);
+      // Stepped oak plinth with gold plaque
+      g.roundRect(-24, 2, 48, 12, 3).fill(OAK_DARK).stroke(OUTLINE);
+      g.roundRect(-20, -6, 40, 10, 3).fill(OAK).stroke(OUTLINE);
+      g.roundRect(-10, 5, 20, 5, 1.5).fill(GOLD).stroke(THIN);
+      // Golden kettle body + handles + spout
+      g.arc(-18, -22, 9, Math.PI * 0.5, Math.PI * 1.5).stroke({ color: INK, width: 6, cap: 'round' });
+      g.arc(-18, -22, 9, Math.PI * 0.5, Math.PI * 1.5).stroke({ color: GOLD, width: 3, cap: 'round' });
+      g.moveTo(16, -20).quadraticCurveTo(26, -24, 26, -34).stroke({ color: INK, width: 7, cap: 'round' });
+      g.moveTo(16, -20).quadraticCurveTo(26, -24, 26, -34).stroke({ color: GOLD, width: 4, cap: 'round' });
+      g.ellipse(0, -20, 20, 15).fill(GOLD).stroke(OUTLINE);
+      g.ellipse(-6, -24, 7, 4).fill(0xffe79a);
+      // Dyeable quilted tea-cosy crown + pom-pom
+      g.ellipse(0, -37, 16, 11).fill(main).stroke(OUTLINE);
+      g.ellipse(-4, -40, 6, 4).fill(light);
+      g.roundRect(-16, -31, 32, 5, 2).fill(dark).stroke(THIN);
+      g.circle(0, -49, 4.5).fill(GOLD).stroke(OUTLINE);
+      // Gentle rising steam wisp
+      const steam = layer(26, -40);
+      return (t) => {
+        steam.clear();
+        const p = (t * 0.7) % 1;
+        steam.circle(Math.sin(t * 3) * 2.5, -p * 16, 3.2 * (1 - p * 0.4)).fill({ color: 0xffffff, alpha: (1 - p) * 0.7 });
+      };
+    },
+  },
 };
 
 export interface FurnitureArt {
@@ -926,7 +963,7 @@ export interface FurnitureArt {
 }
 
 /** Draws a piece of furniture, in its own color or a dye. */
-export function createFurnitureArt(id: FurnitureId, { dye, flip, turn = 0, charms = [] }: { dye?: DyeId; flip?: boolean; turn?: number; charms?: readonly number[] } = {}): FurnitureArt {
+export function createFurnitureArt(id: FurnitureId, { dye, flip, turn = 0, off, charms = [] }: { dye?: DyeId; flip?: boolean; turn?: number; off?: boolean; charms?: readonly number[] } = {}): FurnitureArt {
   const container = new Container();
   const layer = (x = 0, y = 0) => {
     const g = new Graphics();
@@ -947,12 +984,13 @@ export function createFurnitureArt(id: FurnitureId, { dye, flip, turn = 0, charm
   };
   const { color, draw } = ART[id];
   const main = dye ? DYE_MAP[dye].color : color;
-  const brush: Brush = { g: layer(), layer, picture, charms, main, light: mixColor(main, 0xfff4dc, 0.34), dark: mixColor(main, INK, 0.34) };
+  const brush: Brush = { g: layer(), layer, picture, charms, lit: !off, main, light: mixColor(main, 0xfff4dc, 0.34), dark: mixColor(main, INK, 0.34) };
   const facing = getFacing(id, turn);
   const animate = facing === 'front' ? draw(brush) : drawSide(id, brush);
   // So it is there by the time the wheel asks for it
   if (FURNITURE_MAP[id].side) void loadSide(id);
   if ((facing === 'left') !== (flip === true)) container.scale.x = -1;
   container.rotation = getTilt(id, turn);
+  if (off) container.tint = UNLIT;
   return { container, animate: animate ?? (() => undefined) };
 }

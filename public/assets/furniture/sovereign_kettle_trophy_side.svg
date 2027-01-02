@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Oak trophy plinth (left-wall side view facing RIGHT, feet centered at x=100, y=180) -->
+    <!-- Lower stepped oak base -->
+    <path d="M68,169 L123,169 L132,166 L132,177 L123,180 L68,180 Z" fill="#8A5A35" stroke-width="2.5"/>
+    <!-- Narrow right-front slice of lower plinth -->
+    <path d="M123,169 L132,166 L132,177 L123,180 Z" fill="#684124" stroke-width="2.2"/>
+    <!-- Upper oak plinth block -->
+    <path d="M73,157 L119,157 L127,154 L127,168 L119,170 L73,170 Z" fill="#8A5A35" stroke-width="2.5"/>
+    <!-- Slightly visible top oak surface -->
+    <path d="M73,157 L81,154 L127,154 L119,157 Z" fill="#A9744B" stroke-width="2"/>
+    <!-- Narrow right-front slice of upper plinth -->
+    <path d="M119,157 L127,154 L127,168 L119,170 Z" fill="#684124" stroke-width="2.2"/>
+    <!-- Subtle oak bevel highlight & miniature gilded plaque -->
+    <line x1="76" y1="160" x2="116" y2="160" stroke="#A9744B" stroke-width="1.8"/>
+    <rect x="85" y="162" width="22" height="6" rx="1.5" fill="#E6B34C" stroke-width="1.6"/>
+    <line x1="89" y1="165" x2="103" y2="165" stroke="#FFF0A8" stroke-width="1.4"/>
+
+    <!-- Miniature golden gilded kettle pedestal foot -->
+    <path d="M84,155 L88,147 L108,147 L112,155 C104,157 92,157 84,155 Z" fill="#B58028" stroke-width="2.4"/>
+
+    <!-- Miniature scrolled brass handle on the left -->
+    <path d="M79,127 C65,124 64,144 78,144 C73,139 73,132 79,131 Z" fill="#E6B34C" stroke-width="2.4"/>
+
+    <!-- Miniature curved gilded spout pointing RIGHT -->
+    <path d="M113,135 C122,134 124,124 129,119 L134,122 C129,131 127,143 112,145 Z" fill="#E6B34C" stroke-width="2.4"/>
+    <path d="M127,118 L130,115 L136,119 L133,122 Z" fill="#FFE08A" stroke-width="1.8"/>
+
+    <!-- Miniature plump golden gilded kettle body -->
+    <path d="M76,134 C75,121 84,116 97,116 C110,116 119,122 118,135 C117,147 109,152 97,152 C85,152 77,147 76,134 Z" fill="#E6B34C" stroke-width="2.5"/>
+    <!-- Warm brass highlight & lower shade -->
+    <path d="M82,131 C83,123 88,120 94,119" fill="none" stroke="#FFE08A" stroke-width="3.2"/>
+    <path d="M80,144 C85,149 91,151 97,151 C104,151 110,149 115,143 C109,147 103,148 97,148 C90,148 84,147 80,144 Z" fill="#A87624" stroke="none"/>
+    <!-- Gold rim band beneath tea-cosy crown -->
+    <path d="M79,120 C88,117 106,117 115,120 L114,124 C105,121 89,121 80,124 Z" fill="#FFE08A" stroke-width="2"/>
+
+    <!-- Puffy tea-cosy crown: STRICTLY uses ONLY dye sentinel hexes #C0504D (main), #DDA09B (light), #7A302E (dark) -->
+    <!-- Main puffy quilted dome -->
+    <path d="M77,120 C75,108 84,102 97,102 C110,102 119,108 117,120 C107,117 87,117 77,120 Z" fill="#C0504D" stroke-width="2.5"/>
+    <!-- Light highlight puff on upper-left of tea-cosy -->
+    <path d="M81,114 C82,107 88,104 95,104 C91,107 88,111 87,116 C84,116 82,115 81,114 Z" fill="#DDA09B" stroke="none"/>
+    <!-- Dark shaded rear/right fold of tea-cosy -->
+    <path d="M106,104 C113,106 117,112 115,119 C112,118 109,117 106,117 C109,113 109,107 106,104 Z" fill="#7A302E" stroke="none"/>
+    <!-- Cozy vertical quilting lines -->
+    <path d="M90,103 Q88,110 89,118 M98,102 L98,117 M106,103 Q108,110 107,118" fill="none" stroke="#7A302E" stroke-width="1.6"/>
+    <!-- Scalloped lower cosy cuff trim -->
+    <path d="M76,119 C87,115 107,115 118,119 L117,122 C107,119 87,119 77,122 Z" fill="#DDA09B" stroke-width="2"/>
+    <!-- Fluffy top pom-pom (top at y=97, total height ~83px, centered cleanly at x=100) -->
+    <circle cx="97" cy="100.5" r="4.2" fill="#C0504D" stroke-width="2.2"/>
+    <circle cx="95.7" cy="99.4" r="1.5" fill="#DDA09B" stroke="none"/>
+  </g>
+</svg>

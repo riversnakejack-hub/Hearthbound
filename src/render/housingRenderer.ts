@@ -21,6 +21,7 @@ import { drawDoor, drawRoom } from './cottageRooms';
 import { HomeCompanions } from './homeCompanions';
 
 const INK = 0x20150e;
+const SHAKE_SEC = 0.9;
 
 /** Cozy timber garden gate placed in Campfire Sanctuary & The Dry Pier. */
 export function createCottageGateProp(
@@ -87,6 +88,8 @@ export interface HousingSceneCallbacks {
 
 /** What the hero is about to put down. */
 export interface HeldFurniture {
+  /** A lamp that is out stays out while it is carried. */
+  off?: boolean;
   id: FurnitureId;
   dye?: DyeId;
   flip?: boolean;
@@ -129,6 +132,8 @@ export class HousingSceneController {
   private readonly doors: { id: BuiltRoomId; c: Container; art: Graphics; label: Text; isBuilt: boolean | null }[] = [];
   private readonly visitor: { c: Container; body: Container; label: Text };
   private visitorWho: VisitorId | null = null;
+  /** Pieces that are being shaken: how long still, and how far their own clock runs ahead. */
+  private readonly shaken = new Map<string, { left: number; ahead: number }>();
   private charms: readonly number[] = [];
   private charmSig = '';
   private time = 0;
@@ -384,7 +389,7 @@ export class HousingSceneController {
     this.ghost.visible = held !== null && worldMouse !== null && this.isInRoom(worldMouse);
     if (!held || !worldMouse || !this.ghost.visible) return;
     const bad = this.getBadSpot(worldMouse);
-    const sig = `${bad ? 'bad' : 'ok'}:${held.id}:${held.dye ?? ''}:${held.flip ?? ''}:${held.turn ?? ''}`;
+    const sig = `${bad ? 'bad' : 'ok'}:${held.id}:${held.dye ?? ''}:${held.flip ?? ''}:${held.turn ?? ''}:${held.off ?? ''}`;
     if (sig !== this.ghostSig) {
       this.ghostSig = sig;
       for (const old of this.ghost.removeChildren()) old.destroy({ children: true });
@@ -408,11 +413,11 @@ export class HousingSceneController {
     this.markedUid = uid;
   }
 
-  private syncFurniture(placed: readonly PlacedFurniture[]): void {
+  private syncFurniture(placed: readonly PlacedFurniture[], dt: number): void {
     const gone = new Set(this.pieces.keys());
     for (const piece of placed) {
       gone.delete(piece.uid);
-      const sig = `${piece.x},${piece.y}:${piece.dye ?? ''}:${piece.flip ?? ''}:${piece.turn ?? ''}:${piece.furnitureId === 'keepsake_string' ? this.charmSig : ''}`;
+      const sig = `${piece.x},${piece.y}:${piece.dye ?? ''}:${piece.flip ?? ''}:${piece.turn ?? ''}:${piece.off ?? ''}:${piece.furnitureId === 'keepsake_string' ? this.charmSig : ''}`;
       const old = this.pieces.get(piece.uid);
       if (old?.sig === sig) continue;
       old?.art.container.destroy({ children: true });
@@ -437,8 +442,21 @@ export class HousingSceneController {
     for (const uid of gone) {
       this.pieces.get(uid)?.art.container.destroy({ children: true });
       this.pieces.delete(uid);
+      this.shaken.delete(uid);
     }
-    for (const { art } of this.pieces.values()) art.animate(this.time);
+    for (const piece of placed) {
+      const art = this.pieces.get(piece.uid)?.art;
+      if (!art) continue;
+      const shake = this.shaken.get(piece.uid);
+      // The snow keeps whirling for as long as the globe moves
+      art.animate(this.time + (shake?.ahead ?? 0));
+      if (!shake || shake.left <= 0) continue;
+      shake.left = Math.max(0, shake.left - dt);
+      shake.ahead += dt * 14 * (shake.left / SHAKE_SEC);
+      const strength = shake.left / SHAKE_SEC;
+      art.container.rotation = getTilt(piece.furnitureId, piece.turn) + Math.sin(this.time * 34) * 0.13 * strength;
+      art.container.y = piece.y - Math.abs(Math.sin(this.time * 17)) * 10 * strength;
+    }
 
     this.mark.clear();
     this.mark.rotation = 0;
@@ -457,6 +475,19 @@ export class HousingSceneController {
     this.mark.ellipse(marked.x, marked.y + 4, r, r * 0.55).fill({ color: 0xffe484, alpha: 0.2 }).stroke({ color: 0xffe484, width: 3, alpha: 0.95 });
   }
 
+  shake(uid: string): void {
+    this.shaken.set(uid, { left: SHAKE_SEC, ahead: this.shaken.get(uid)?.ahead ?? 0 });
+  }
+
+  /** How far a rocking chair leans right now. */
+  getRock(): number {
+    return Math.sin(this.time * 1.2) * 0.035;
+  }
+
+  callCompanions(): void {
+    this.companions.comeOver();
+  }
+
   getNearestCompanion(hero: Vec2) {
     return this.companions.getNearest(hero);
   }
@@ -465,7 +496,7 @@ export class HousingSceneController {
     return this.companions.pet(id);
   }
 
-  sync(housing: HousingState, home: readonly HomeCompanionId[], hero: Vec2, dt: number, liftedUid?: string, nowMs = Date.now()): void {
+  sync(housing: HousingState, home: readonly HomeCompanionId[], hero: Vec2, dt: number, liftedUid?: string, seatUid?: string, nowMs = Date.now()): void {
     this.time += dt;
     // The piece being moved is in the hero's hands, not on the floor
     const standing = housing.placed.filter((p) => p.uid !== liftedUid && getRoomOf(p) === this.room);
@@ -475,10 +506,11 @@ export class HousingSceneController {
       this.charmSig = charmSig;
       this.charms = getCharmColors(housing.keepsakes ?? []);
     }
-    this.syncFurniture(standing);
+    this.syncFurniture(standing, dt);
     this.syncVisitor(housing.visitor?.who ?? null);
     this.syncDoors(housing);
-    this.companions.step(home, hero, standing, dt);
+    // Nobody naps on a chair the hero is sitting in
+    this.companions.step(home, hero, seatUid ? standing.filter((p) => p.uid !== seatUid) : standing, dt);
 
     // Animate & update the 6 garden beds
     for (const plot of housing.plots) {

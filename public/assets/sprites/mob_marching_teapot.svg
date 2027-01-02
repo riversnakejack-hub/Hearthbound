@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Far marching leather boot (kicked jauntily up-forward mid-march!) -->
+    <path d="M114,145 L127,143 L134,158 L150,152 C156,150 160,159 154,164 L126,174 C121,176 118,172 117,166 Z" fill="#6B3F21" stroke-width="2.8"/>
+    <path d="M124,171 L155,159" fill="none" stroke="#3F2311" stroke-width="3.2"/>
+    <rect x="124" y="153" width="8" height="6" rx="1.5" fill="#E2B04F" stroke-width="1.8"/>
+
+    <!-- Near marching leather boot (planted firmly left-center) -->
+    <path d="M66,148 L84,148 L83,172 L101,174 C107,175 107,185 99,186 L64,186 C59,186 57,182 59,176 Z" fill="#8A542F" stroke-width="2.8"/>
+    <path d="M62,183 L102,183" fill="none" stroke="#4D2B14" stroke-width="3.2"/>
+    <path d="M70,155 L72,170" fill="none" stroke="#A86E44" stroke-width="2.4"/>
+    <rect x="72" y="164" width="9" height="6" rx="1.5" fill="#E2B04F" stroke-width="1.8"/>
+
+    <!-- Ornate ceramic ear-handle on left -->
+    <path d="M52,92 C24,84 20,136 52,140 C42,130 40,104 52,102 Z" fill="#F4EBDC" stroke-width="2.8"/>
+    <path d="M48,96 C29,92 27,130 49,134" fill="none" stroke="#4A7EB5" stroke-width="3.5"/>
+
+    <!-- Spout pointing right -->
+    <path d="M138,116 C158,114 162,92 174,78 L184,84 C174,104 172,134 136,142 Z" fill="#F4EBDC" stroke-width="2.8"/>
+    <path d="M142,133 C162,126 169,108 178,86" fill="none" stroke="#D8CCBA" stroke-width="3.5"/>
+    <!-- Brass spout tip rim -->
+    <path d="M170,76 L175,70 L189,78 L184,85 Z" fill="#E2B04F" stroke-width="2.5"/>
+
+    <!-- Tiny white steam puff dots floating out of spout -->
+    <circle cx="184" cy="61" r="4.5" fill="#FFFDF7" stroke-width="2"/>
+    <circle cx="191" cy="50" r="3.4" fill="#FFFDF7" stroke-width="1.8"/>
+    <circle cx="181" cy="43" r="2.4" fill="#FFFDF7" stroke-width="1.6"/>
+
+    <!-- Chubby glazed cream teapot body -->
+    <path d="M48,112 C46,80 68,66 98,66 C128,66 150,82 148,114 C146,144 126,158 98,158 C70,158 50,144 48,112 Z" fill="#F4EBDC" stroke-width="2.8"/>
+    <!-- Soft lower glaze shadow -->
+    <path d="M54,132 C64,148 80,155 98,155 C118,155 135,146 143,130 C130,142 114,147 98,147 C80,147 64,142 54,132 Z" fill="#D8CCBA" stroke="none"/>
+    <!-- Glossy cream highlight on upper-left belly -->
+    <path d="M58,98 C60,82 70,74 82,72" fill="none" stroke="#FFFDF7" stroke-width="5.5"/>
+
+    <!-- Cobalt floral stripe band across lower-mid belly -->
+    <path d="M50,120 C74,130 122,130 146,120 L143,137 C119,147 77,147 53,137 Z" fill="#4A7EB5" stroke-width="2.4"/>
+    <!-- Delicate vine swirl & storybook porcelain flowers along cobalt stripe -->
+    <path d="M58,131 Q74,139 86,134 Q98,130 110,134 Q124,139 138,130" fill="none" stroke="#9AC3E8" stroke-width="2"/>
+    <!-- Left painted flower -->
+    <circle cx="71" cy="130" r="2.6" fill="#FFFDF7" stroke="none"/>
+    <circle cx="75" cy="133" r="2.6" fill="#FFFDF7" stroke="none"/>
+    <circle cx="71" cy="136" r="2.6" fill="#FFFDF7" stroke="none"/>
+    <circle cx="67" cy="133" r="2.6" fill="#FFFDF7" stroke="none"/>
+    <circle cx="71" cy="133" r="2.1" fill="#E2B04F" stroke="none"/>
+    <!-- Center painted flower -->
+    <circle cx="98" cy="132" r="2.9" fill="#FFFDF7" stroke="none"/>
+    <circle cx="102.5" cy="135.5" r="2.9" fill="#FFFDF7" stroke="none"/>
+    <circle cx="98" cy="139" r="2.9" fill="#FFFDF7" stroke="none"/>
+    <circle cx="93.5" cy="135.5" r="2.9" fill="#FFFDF7" stroke="none"/>
+    <circle cx="98" cy="135.5" r="2.3" fill="#E2B04F" stroke="none"/>
+    <!-- Right painted flower -->
+    <circle cx="125" cy="130" r="2.6" fill="#FFFDF7" stroke="none"/>
+    <circle cx="129" cy="133" r="2.6" fill="#FFFDF7" stroke="none"/>
+    <circle cx="125" cy="136" r="2.6" fill="#FFFDF7" stroke="none"/>
+    <circle cx="121" cy="133" r="2.6" fill="#FFFDF7" stroke="none"/>
+    <circle cx="125" cy="133" r="2.1" fill="#E2B04F" stroke="none"/>
+
+    <!-- Brass collar rim & domed teapot lid -->
+    <path d="M62,72 C76,66 120,66 134,72 L134,78 C118,73 78,73 62,78 Z" fill="#E2B04F" stroke-width="2.5"/>
+    <path d="M66,70 C70,54 84,48 98,48 C112,48 126,54 130,70 C114,66 82,66 66,70 Z" fill="#F4EBDC" stroke-width="2.6"/>
+    <path d="M74,62 C78,55 86,52 94,52" fill="none" stroke="#FFFDF7" stroke-width="3"/>
+    <!-- Brass lid knob -->
+    <rect x="92" y="42" width="12" height="7" rx="2" fill="#C49134" stroke-width="2.2"/>
+    <circle cx="98" cy="36" r="8.5" fill="#E2B04F" stroke-width="2.6"/>
+    <circle cx="95.5" cy="33.5" r="2.5" fill="#FFE699" stroke="none"/>
+
+    <!-- Grumpy cartoon face facing RIGHT -->
+    <ellipse cx="98" cy="99" rx="8.5" ry="9.5" fill="#FFFDF7" stroke-width="2.6"/>
+    <ellipse cx="126" cy="98" rx="8" ry="9" fill="#FFFDF7" stroke-width="2.6"/>
+    <circle cx="101" cy="100" r="4.2" fill="#2A1A10" stroke="none"/>
+    <circle cx="129" cy="99" r="4" fill="#2A1A10" stroke="none"/>
+    <circle cx="102.5" cy="98" r="1.6" fill="#FFFFFF" stroke="none"/>
+    <circle cx="130.5" cy="97" r="1.5" fill="#FFFFFF" stroke="none"/>
+
+    <!-- Thick grumpy angled eyebrows -->
+    <path d="M85,84 L108,91" fill="none" stroke="#2A1A10" stroke-width="5.2"/>
+    <path d="M137,83 L117,91" fill="none" stroke="#2A1A10" stroke-width="5.2"/>
+
+    <!-- Cute rosy cheeks & scowling little mouth -->
+    <ellipse cx="87" cy="109" rx="4.5" ry="2.6" fill="#E4968C" stroke="none"/>
+    <ellipse cx="135" cy="108" rx="4.2" ry="2.4" fill="#E4968C" stroke="none"/>
+    <path d="M104,115 Q113,109 122,115" fill="none" stroke="#2A1A10" stroke-width="2.8"/>
+  </g>
+</svg>

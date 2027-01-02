@@ -243,6 +243,22 @@ const INITIAL_HUD: HeroHudSnapshot = {
     elapsedSec: 0,
     bests: {},
   },
+  snailMount: {
+    feedings: 0,
+    unlocked: false,
+    mounted: false,
+    dismountCooldownSec: 0,
+    onRoad: false,
+    speedBonusPct: 0,
+  },
+  jokeLevel: {
+    portalUnlocked: false,
+    clears: 0,
+    bestClearSec: null,
+    active: false,
+    foesLeft: 0,
+    elapsedSec: 0,
+  },
   pendingReforge: null,
   finale: null,
   statusMessage: 'Loading Act 1: Misty Pinewood...',
@@ -276,6 +292,7 @@ export function App() {
   const handleSetWorldTier = useCallback((tier: WorldTier) => bridgeRef.current?.setWorldTier(tier), []);
   const handleGambleSlot = useCallback((slot: GearSlot) => bridgeRef.current?.gambleSlot(slot), []);
   const handleHearthstone = useCallback(() => bridgeRef.current?.hearthstone(), []);
+  const handleToggleMount = useCallback(() => bridgeRef.current?.toggleSnailMount(), []);
   const handleOpenTravel = useCallback(() => handleToggleDrawer('travel'), [handleToggleDrawer]);
   const handleTravelTo = useCallback((stopId: string) => {
     bridgeRef.current?.teleportWaystone(stopId);
@@ -545,6 +562,7 @@ export function App() {
             onSetWorldTier={handleSetWorldTier}
             onResetDpsMeter={handleResetDpsMeter}
             onHearthstone={handleHearthstone}
+            onToggleMount={handleToggleMount}
             onEatPackedMeal={handleEatPackedMeal}
             onTeleportWaystone={handleOpenTravel}
             onNewRun={handleNewRun}

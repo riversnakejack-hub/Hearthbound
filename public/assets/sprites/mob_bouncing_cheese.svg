@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Bouncy cartoon legs mid-hop (lively springy jump pose!) -->
+    <!-- Rear left leg kicking high backward mid-hop -->
+    <path d="M74,142 Q56,152 46,162" fill="none" stroke="#2A1A10" stroke-width="9"/>
+    <path d="M74,142 Q56,152 46,162" fill="none" stroke="#DFA932" stroke-width="4"/>
+    <path d="M51,156 C41,154 33,162 37,170 C41,176 53,174 57,166 Z" fill="#A63A30" stroke-width="2.6"/>
+    <path d="M38,169 C43,173 51,172 56,166" fill="none" stroke="#F6E9CF" stroke-width="2.6"/>
+
+    <!-- Front right leg bent joyfully forward-up mid-hop -->
+    <path d="M122,142 Q138,150 144,164" fill="none" stroke="#2A1A10" stroke-width="9"/>
+    <path d="M122,142 Q138,150 144,164" fill="none" stroke="#F5C84C" stroke-width="4"/>
+    <path d="M138,160 C148,154 162,158 163,168 C164,175 150,178 139,172 Z" fill="#C94B3E" stroke-width="2.6"/>
+    <path d="M141,172 C149,176 159,175 162,169" fill="none" stroke="#F6E9CF" stroke-width="2.6"/>
+
+    <!-- Lively far-right arm waving up in glee -->
+    <path d="M150,96 Q165,86 171,76" fill="none" stroke="#2A1A10" stroke-width="9"/>
+    <path d="M150,96 Q165,86 171,76" fill="none" stroke="#F5C84C" stroke-width="4"/>
+    <circle cx="173" cy="74" r="6" fill="#FFE380" stroke-width="2.5"/>
+
+    <!-- Thick golden Swiss cheese wheel with bright red wax rind wrapping outer rim -->
+    <path d="M36,96 C36,54 66,32 102,34 C138,36 164,60 162,100 C160,138 130,156 94,154 C56,152 36,130 36,96 Z" fill="#C94B3E" stroke-width="2.8"/>
+    <!-- Glossy red wax rind sheen on left curved side -->
+    <path d="M44,82 C46,60 62,45 84,41" fill="none" stroke="#E87366" stroke-width="4.5"/>
+    <path d="M47,128 C60,145 82,152 106,150 C86,148 65,142 47,128 Z" fill="#963228" stroke="none"/>
+
+    <!-- Main thick golden Swiss cheese wheel front face (offset right for chunky 3D wheel depth) -->
+    <ellipse cx="108" cy="96" rx="54" ry="52" fill="#F5C84C" stroke-width="2.8"/>
+    <!-- Soft top golden cheese highlight -->
+    <path d="M66,72 C78,54 104,47 130,54 C138,57 145,63 149,70 C134,60 112,57 90,62 C80,65 72,69 66,72 Z" fill="#FFE380" stroke="none"/>
+    <!-- Warm lower golden shading -->
+    <path d="M64,120 C76,138 98,146 120,143 C137,141 150,131 156,116 C142,130 124,136 104,136 C86,136 72,130 64,120 Z" fill="#DFA932" stroke="none"/>
+
+    <!-- Rounded Swiss cheese holes -->
+    <circle cx="76" cy="76" r="8.5" fill="#C78E28" stroke-width="2.2"/>
+    <path d="M71,73 A6,6 0 0,1 81,72" fill="none" stroke="#9E6D18" stroke-width="2"/>
+    <circle cx="140" cy="70" r="6.5" fill="#C78E28" stroke-width="2"/>
+    <circle cx="80" cy="122" r="7.5" fill="#C78E28" stroke-width="2.2"/>
+    <circle cx="146" cy="120" r="6" fill="#C78E28" stroke-width="2"/>
+    <circle cx="110" cy="134" r="5" fill="#C78E28" stroke-width="1.8"/>
+    <circle cx="65" cy="100" r="4.5" fill="#C78E28" stroke-width="1.8"/>
+
+    <!-- Lively near-left arm bouncing cheerfully -->
+    <path d="M62,108 Q44,116 36,106" fill="none" stroke="#2A1A10" stroke-width="9"/>
+    <path d="M62,108 Q44,116 36,106" fill="none" stroke="#F5C84C" stroke-width="4"/>
+    <circle cx="34" cy="104" r="6" fill="#FFE380" stroke-width="2.5"/>
+
+    <!-- Cheerful mischievous face facing RIGHT -->
+    <ellipse cx="104" cy="88" rx="8.5" ry="9.5" fill="#FFFDF7" stroke-width="2.6"/>
+    <ellipse cx="131" cy="88" rx="8" ry="9" fill="#FFFDF7" stroke-width="2.6"/>
+    <circle cx="107.5" cy="88.5" r="4.2" fill="#2A1A10" stroke="none"/>
+    <circle cx="134" cy="88.5" r="4" fill="#2A1A10" stroke="none"/>
+    <circle cx="109" cy="86.5" r="1.7" fill="#FFFFFF" stroke="none"/>
+    <circle cx="135.5" cy="86.5" r="1.6" fill="#FFFFFF" stroke="none"/>
+
+    <!-- Playful mischievous eyebrows -->
+    <path d="M94,74 Q104,69 112,75" fill="none" stroke="#2A1A10" stroke-width="3.4"/>
+    <path d="M124,76 Q133,71 142,76" fill="none" stroke="#2A1A10" stroke-width="3.4"/>
+
+    <!-- Rosy cheeks -->
+    <ellipse cx="92" cy="100" rx="5.2" ry="3" fill="#E8895C" stroke="none"/>
+    <ellipse cx="143" cy="100" rx="4.8" ry="2.8" fill="#E8895C" stroke="none"/>
+
+    <!-- Wide mischievous open grin -->
+    <path d="M98,103 C108,108 128,108 138,102 C136,119 124,126 116,125 C106,124 98,116 98,103 Z" fill="#7A2D28" stroke-width="2.6"/>
+    <path d="M107,120 C112,115 122,115 128,120 C123,124 113,124 107,120 Z" fill="#E67E7E" stroke="none"/>
+    <path d="M103,105 C112,108 124,108 133,104 L131,110 C122,112 112,112 105,109 Z" fill="#FFFDF7" stroke-width="1.6"/>
+  </g>
+</svg>

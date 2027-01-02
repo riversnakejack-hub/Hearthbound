@@ -17,6 +17,7 @@ describe('Wardrobe & Transmog system', () => {
       act2Completed: true,
       nightfallKills: 50,
       deepKettle: { bestFloor: 10, totalFloorsCleared: 10 },
+      jokeLevel: { portalUnlocked: true, clears: 1, bestClearSec: 42 },
       classQuests: {
         hearth_warden: { accepted: true, stage: 3, progress: 0, completed: true },
         ember_pyromancer: { accepted: true, stage: 3, progress: 0, completed: true },

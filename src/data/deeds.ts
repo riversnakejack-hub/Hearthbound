@@ -30,7 +30,9 @@ export type DeedId =
   | 'gauntlet_champion'
   | HomeSetId
   | 'splendid_home'
-  | 'good_host';
+  | 'good_host'
+  | 'snail_whisperer'
+  | 'tea_party_crasher';
 
 export interface Deed {
   id: DeedId;
@@ -77,4 +79,6 @@ export const DEEDS: readonly Deed[] = [
   { id: 'spooky_home', title: 'Friend of Small Ghosts', task: 'Put the whole Halloween set in your house' },
   { id: 'splendid_home', title: 'Splendidly Settled', task: 'Make your house Splendid with 30 different pieces' },
   { id: 'good_host', title: 'Good Host', task: 'Grant ten visitors a wish' },
+  { id: 'snail_whisperer', title: 'Snail Whisperer', task: 'Befriend Mossback the Giant Snail by feeding it 3 treats' },
+  { id: 'tea_party_crasher', title: 'Guest of Honor', task: 'Defeat The Sovereign of Steeped Tea inside The Steeped Pasture' },
 ];

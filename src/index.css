@@ -4671,3 +4671,10 @@ button.hb-lunchbox { cursor: pointer; pointer-events: auto; font: inherit; color
 .hb-delete-modal { max-width: 360px; text-align: center; }
 .hb-delete-modal .hb-save-actions { justify-content: center; gap: 10px; margin-top: 12px; }
 .hb-delete-yes { border-color: #e07a5f; color: #ffd9cf; }
+
+/* ===== Snail Mount & Steeped Pasture HUD ===== */
+button.hb-snail-btn { cursor: pointer; pointer-events: auto; font: inherit; color: #b5ffd0; border-color: rgba(141, 245, 166, 0.55); transition: transform 0.12s ease, border-color 0.15s ease; }
+button.hb-snail-btn:hover:not(:disabled) { border-color: #ffe484; transform: translateY(-1px); }
+button.hb-snail-btn.is-mounted { background: rgba(42, 92, 54, 0.92); border-color: #8df5a6; color: #eaffef; box-shadow: 0 0 10px rgba(141, 245, 166, 0.28); }
+button.hb-snail-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+.hb-joke-hud { border-color: rgba(247, 209, 107, 0.7); background: linear-gradient(135deg, rgba(46, 30, 42, 0.92), rgba(28, 36, 26, 0.92)); }

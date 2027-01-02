@@ -28,6 +28,7 @@ interface UnitFramesProps {
   onSetWorldTier: (tier: WorldTier) => void;
   onResetDpsMeter: () => void;
   onHearthstone: () => void;
+  onToggleMount: () => void;
   onEatPackedMeal: (index?: number) => void;
   onTeleportWaystone: () => void;
   onNewRun: () => void;
@@ -50,6 +51,7 @@ export function UnitFrames({
   onSetWorldTier,
   onResetDpsMeter,
   onHearthstone,
+  onToggleMount,
   onEatPackedMeal,
   onTeleportWaystone,
   onNewRun,
@@ -144,6 +146,22 @@ export function UnitFrames({
                   title={`Packed suppers: ${hud.housing.lunchbox!.map((m) => GARDEN_RECIPE_MAP[m.id].name).join(', ')}. Press F to eat the first one`}
                 >
                   🍱 {hud.housing.lunchbox!.length} · {GARDEN_RECIPE_MAP[hud.housing.lunchbox![0].id].icon} F
+                </button>
+              )}
+              {hud.snailMount.unlocked && (
+                <button
+                  type="button"
+                  className={`hb-pill-badge hb-snail-btn ${hud.snailMount.mounted ? 'is-mounted' : ''}`}
+                  onClick={onToggleMount}
+                  disabled={hud.snailMount.dismountCooldownSec > 0.05}
+                  title="Ride Mossback the Giant Moss-Snail outdoors (+45% speed on roads, +25% off-road; shell matches Orin's Cloak dye). Hotkey: Z"
+                >
+                  🐌{' '}
+                  {hud.snailMount.mounted
+                    ? `Riding (+${hud.snailMount.speedBonusPct}%${hud.snailMount.onRoad ? ' Road' : ''})`
+                    : hud.snailMount.dismountCooldownSec > 0.05
+                      ? `Mossback (${hud.snailMount.dismountCooldownSec.toFixed(1)}s)`
+                      : 'Ride [Z]'}
                 </button>
               )}
               {(hud.actNumber === 2 || hud.sunkenBrass > 0) && (
@@ -307,6 +325,24 @@ export function UnitFrames({
                     : `${hud.deepKettle.foesLeft} foe${hud.deepKettle.foesLeft === 1 ? '' : 's'} left · ${hud.deepKettle.mutatorText}`}
                 </span>
                 {hud.deepKettle.bestFloor > 0 && <span className="hb-kettle-best">Best F{hud.deepKettle.bestFloor}</span>}
+              </div>
+            </div>
+          )}
+
+          {hud.jokeLevel.active && (
+            <div className={`hb-frame hb-kettle-hud hb-joke-hud ${hud.jokeLevel.foesLeft === 0 ? 'is-clear' : ''}`} role="status">
+              <div className="hb-kettle-hud-top">
+                <strong>🫖 The Steeped Pasture</strong>
+                <span className="hb-kettle-mutator">
+                  {hud.jokeLevel.foesLeft === 0 ? '✨ Tea Party Crashed!' : `${hud.jokeLevel.foesLeft} foes left`}
+                </span>
+              </div>
+              <div className="hb-kettle-hud-sub">
+                <span>
+                  {hud.jokeLevel.foesLeft === 0
+                    ? '👑 The Sovereign is steeped! Take the western portal back to camp.'
+                    : 'Defeat The Sovereign of Steeped Tea · Clears: ' + hud.jokeLevel.clears}
+                </span>
               </div>
             </div>
           )}
