@@ -9,6 +9,7 @@ import { createDefaultCampUpgrades, createDefaultCodex, createInitialBounties } 
 import { GLOBAL_COOLDOWN_SEC, xpForLevel } from './sim/combat';
 import { BAG_MAX_SLOTS, STASH_MAX_SLOTS } from './sim/inventory';
 import type {
+  BuiltRoomId,
   ActEnding,
   ActId,
   CampUpgradeId,
@@ -19,6 +20,7 @@ import type {
   GardenBuffId,
   GearSlot,
   HeroHudSnapshot,
+  HomeRoomId,
   LookId,
   MealId,
   RuneId,
@@ -355,7 +357,8 @@ export function App() {
   const handleFlipFurniture = useCallback((uid: string) => bridgeRef.current?.flipFurniture(uid), []);
   const handleTurnFurniture = useCallback((uid: string) => bridgeRef.current?.turnFurniture(uid), []);
   const handleAnswerDelete = useCallback((yes: boolean) => bridgeRef.current?.answerDeleteFurniture(yes), []);
-  const handleBuildLoft = useCallback(() => bridgeRef.current?.buildLoft(), []);
+  const handleBuildRoom = useCallback((id: BuiltRoomId) => bridgeRef.current?.buildRoom(id), []);
+  const handleVisitRoom = useCallback((id: HomeRoomId) => bridgeRef.current?.visitRoom(id), []);
   const handleBuySoil = useCallback(() => bridgeRef.current?.buySoil(), []);
   const handlePackGardenBuff = useCallback((buffId: GardenBuffId) => bridgeRef.current?.packGardenBuff(buffId), []);
   const handleEatPackedMeal = useCallback((index?: number) => bridgeRef.current?.eatPackedMeal(index), []);
@@ -637,7 +640,8 @@ export function App() {
                 onMarkFurniture={handleMarkFurniture}
                 onFlipFurniture={handleFlipFurniture}
                 onTurnFurniture={handleTurnFurniture}
-                onBuildLoft={handleBuildLoft}
+                onBuildRoom={handleBuildRoom}
+                onVisitRoom={handleVisitRoom}
                 onBuySoil={handleBuySoil}
                 onPackGardenBuff={handlePackGardenBuff}
                 onEatPackedMeal={handleEatPackedMeal}

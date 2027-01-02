@@ -10,7 +10,8 @@ import {
   GARDEN_RECIPE_MAP,
   GARDEN_SEEDS,
   HOME_COMPANIONS,
-  LOFT_COST,
+  ROOM_CATALOG,
+  ROOM_MAP,
   LUNCHBOX_SIZE,
   MAX_PLACED_FLOOR,
   MAX_PLACED_WALL,
@@ -23,11 +24,11 @@ import { describeMissing, getComfort, getSetProgress } from '../sim/comfort';
 import { getHomeCompanions } from '../sim/cottageLife';
 import { canTurn, countPlaced, getRoomOf } from '../sim/cottageRoom';
 import { getHoliday } from '../sim/holidays';
-import { canCookGardenRecipe, countFoundFurniture, countReadyGardenPlots, getMealSec, getPlotProgress } from '../sim/housing';
+import { canCookGardenRecipe, countFoundFurniture, countReadyGardenPlots, getMealSec, getPlotProgress, getRoomLock, hasRoom } from '../sim/housing';
 import { describeWish } from '../sim/visitors';
-import type { DyeId, FurnitureId, GardenBuffId, HeroHudSnapshot, SeedId } from '../sim/types';
+import type { BuiltRoomId, DyeId, FurnitureId, GardenBuffId, HeroHudSnapshot, HomeRoomId, SeedId } from '../sim/types';
 
-type HousingTab = 'decorate' | 'dye' | 'garden' | 'cook';
+type HousingTab = 'decorate' | 'dye' | 'garden' | 'cook' | 'rooms';
 
 const FILTERS = [
   { id: 'floor', label: '🪑 Floor' },
@@ -52,7 +53,8 @@ export interface HousingPanelProps {
   onMarkFurniture: (uid: string | null) => void;
   onFlipFurniture: (uid: string) => void;
   onTurnFurniture: (uid: string) => void;
-  onBuildLoft: () => void;
+  onBuildRoom: (id: BuiltRoomId) => void;
+  onVisitRoom: (id: HomeRoomId) => void;
   onBuySoil: () => void;
   onPackGardenBuff: (buffId: GardenBuffId) => void;
   onEatPackedMeal: (index?: number) => void;
@@ -85,7 +87,8 @@ export function HousingPanel({
   onMarkFurniture,
   onFlipFurniture,
   onTurnFurniture,
-  onBuildLoft,
+  onBuildRoom,
+  onVisitRoom,
   onBuySoil,
   onPackGardenBuff,
   onEatPackedMeal,
@@ -121,6 +124,25 @@ export function HousingPanel({
     onMarkFurniture(markedUid);
     return () => onMarkFurniture(null);
   }, [markedUid, inCottage, onMarkFurniture]);
+
+  const renderRoomButton = (id: HomeRoomId) => {
+    if (id !== 'main' && !hasRoom(housing, id)) {
+      const lock = getRoomLock(id, hud);
+      if (lock) return <span>🔒 {lock}</span>;
+      const { cost } = ROOM_MAP[id];
+      return (
+        <button type="button" className="hb-mini-btn hb-claim-btn" disabled={hud.hearthDust < cost} onClick={() => onBuildRoom(id)}>
+          🔨 Build · ✨ {cost}
+        </button>
+      );
+    }
+    const { floor, wall } = countPlaced(housing.placed, id);
+    return (
+      <button type="button" className="hb-mini-btn" disabled={!inCottage || room === id} onClick={() => onVisitRoom(id)}>
+        {inCottage && room === id ? 'You are here' : `Go · ${floor + wall} ${floor + wall === 1 ? 'piece' : 'pieces'}`}
+      </button>
+    );
+  };
 
   const placeButtons = (id: FurnitureId) => {
     const placing = hud.placingFurnitureId === id;
@@ -212,11 +234,6 @@ export function HousingPanel({
             🏡 Visit Your Cottage Interior
           </button>
         )}
-        {!housing.loft && hud.act1Completed && inCottage && (
-          <button type="button" className="hb-mini-btn hb-claim-btn" disabled={hud.hearthDust < LOFT_COST} onClick={onBuildLoft}>
-            🪜 Build a Loft · ✨ {LOFT_COST}
-          </button>
-        )}
       </div>
 
       <div className="hb-comfort" title="Every different piece in your house counts once. Comfort makes garden dishes last longer.">
@@ -276,6 +293,15 @@ export function HousingPanel({
           onClick={() => setTab('cook')}
         >
           🍲 Cook
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'rooms'}
+          className={`hb-tab-btn ${tab === 'rooms' ? 'is-active' : ''}`}
+          onClick={() => setTab('rooms')}
+        >
+          🚪 Rooms
         </button>
       </div>
 
@@ -664,6 +690,25 @@ export function HousingPanel({
                 </div>
               );
             })}
+          </section>
+        )}
+        {tab === 'rooms' && (
+          <section className="hb-hub-list" aria-label="Rooms of the House">
+            <p className="hb-camp-note">Every room holds 40 pieces on the floor and 16 on its wall. Comfort and sets count the whole house.</p>
+            <div className="hb-camp-row">
+              <strong>🏡 Main Room</strong>
+              {renderRoomButton('main')}
+              <em>Hearth, front door and the way to the garden</em>
+            </div>
+            {ROOM_CATALOG.map((r) => (
+              <div key={r.id} className={`hb-camp-row ${hasRoom(housing, r.id) ? '' : 'is-unknown'}`}>
+                <strong>
+                  {r.icon} {r.name}
+                </strong>
+                {renderRoomButton(r.id)}
+                <em>{r.blurb}</em>
+              </div>
+            ))}
           </section>
         )}
       </div>

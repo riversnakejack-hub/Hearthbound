@@ -1,6 +1,6 @@
-import { FURNITURE_MAP, HOME_COMPANION_MAP, HOME_COMPANIONS, HOME_ROOMS } from '../data/housing';
+import { FURNITURE_MAP, HOME_COMPANION_MAP, HOME_COMPANIONS, HOME_ROOMS, ROOM_MAP } from '../data/housing';
 import type { Rng } from './rng';
-import type { CampUpgradeRanks, HomeCompanionId, HomeRoomId, PlacedFurniture, StoryQuestState, Vec2 } from './types';
+import type { BuiltRoomId, CampUpgradeRanks, HomeCompanionId, HomeRoomId, PlacedFurniture, StoryQuestState, Vec2 } from './types';
 
 /** Pip moves in once he has been walked home, the owl once it has been hung up at camp. */
 export function getHomeCompanions(hero: { storyQuests: Pick<StoryQuestState, 'done'>; campUpgrades: Pick<CampUpgradeRanks, 'lantern_owl'> }): HomeCompanionId[] {
@@ -19,11 +19,20 @@ export interface RestSpot extends Vec2 {
   love: number;
 }
 
+/** By the door back to the main room, and up on its frame. */
+function besideDoor(room: BuiltRoomId): Record<HomeCompanionId, RestSpot> {
+  const { x, y } = ROOM_MAP[room].exit;
+  return { pip: { uid: null, x: x - 150, y: y + 8, lift: 0, love: 2 }, owl: { uid: null, x, y: y - 40, lift: 106, love: 1 } };
+}
+
 /** Always there, so an empty cottage still has somewhere to sleep: by the fire, and on its mantel. */
 const HOME_SPOTS: Record<HomeRoomId, Record<HomeCompanionId, RestSpot>> = {
   main: { pip: { uid: null, x: 712, y: 262, lift: 0, love: 2 }, owl: { uid: null, x: 668, y: 200, lift: 4, love: 1 } },
   // At the top of the stairs, and on their railing
   loft: { pip: { uid: null, x: 800, y: 420, lift: 0, love: 2 }, owl: { uid: null, x: 858, y: 520, lift: 30, love: 1 } },
+  sunroom: besideDoor('sunroom'),
+  cellar: besideDoor('cellar'),
+  hall: besideDoor('hall'),
 };
 
 export function getRestSpots(id: HomeCompanionId, placed: readonly PlacedFurniture[], room: HomeRoomId = 'main'): RestSpot[] {

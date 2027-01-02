@@ -3538,6 +3538,7 @@ button.hb-travel-stop:focus-visible {
 /* Camp life */
 .hb-tab-strip:has(> :nth-child(4)) { grid-template-columns: repeat(4, auto); }
 .hb-tab-strip:has(> :nth-child(4)) .hb-tab-btn { padding: 6px 4px; }
+.hb-tab-strip:has(> :nth-child(5)) { grid-template-columns: repeat(5, auto); }
 .hb-camp-note { margin: 0; font-size: 0.78rem; line-height: 1.42; color: var(--muted-text); }
 .hb-camp-note strong { color: var(--cream); }
 .hb-camp-h { margin: 8px 0 0; font-size: 0.86rem; color: var(--gold-bright); }

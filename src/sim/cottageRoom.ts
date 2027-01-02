@@ -1,4 +1,4 @@
-import { FURNITURE_MAP, GARDEN_DOOR, HOME_ROOMS, MAX_PLACED_FLOOR, MAX_PLACED_WALL } from '../data/housing';
+import { FURNITURE_MAP, GARDEN_DOOR, HOME_ROOMS, MAX_PLACED_FLOOR, MAX_PLACED_WALL, ROOM_CATALOG, ROOM_MAP, type RoomDef } from '../data/housing';
 import type { FurnitureId, HomeRoomId, PlacedFurniture, Vec2 } from './types';
 
 export const getRoomOf = (piece: Pick<PlacedFurniture, 'room'>): HomeRoomId => piece.room ?? 'main';
@@ -89,8 +89,8 @@ const isInside = (p: Vec2) => p.x > LEFT && p.x < GARDEN_DOOR.x && p.y < BOTTOM 
 
 /** Walls are solid now that there is a real door. */
 export function walkInCottage(from: Vec2, to: Vec2, room: HomeRoomId): Vec2 {
-  if (room === 'loft') {
-    const b = HOME_ROOMS.loft;
+  if (room !== 'main') {
+    const b = HOME_ROOMS[room];
     return { x: Math.max(b.xMin + 18, Math.min(b.xMax - 18, to.x)), y: Math.max(TOP, Math.min(b.yMax - 8, to.y)) };
   }
   let { x, y } = to;
@@ -103,9 +103,18 @@ export function walkInCottage(from: Vec2, to: Vec2, room: HomeRoomId): Vec2 {
   return { x, y };
 }
 
+const DOOR_RANGE = 92;
+
+/** The room behind the door the hero stands at. Inside a built room, that is the room itself: its door leads back. */
+export function getNearestDoor(pos: Vec2, room: HomeRoomId): RoomDef | null {
+  const doors = room === 'main' ? ROOM_CATALOG.map((def) => ({ def, at: def.door })) : [{ def: ROOM_MAP[room], at: ROOM_MAP[room].exit }];
+  const near = doors.map(({ def, at }) => ({ def, dist: Math.hypot(at.x - pos.x, at.y - pos.y) })).sort((a, b) => a.dist - b.dist)[0];
+  return near.dist < DOOR_RANGE ? near.def : null;
+}
+
 /** Where to walk first to get to a place on the other side of a wall. */
 export function getCottageStep(from: Vec2, to: Vec2, room: HomeRoomId): Vec2 {
-  if (room === 'loft') return to;
+  if (room !== 'main') return to;
   const mid = (GARDEN_DOOR.yMin + GARDEN_DOOR.yMax) / 2;
   for (const wall of from.x < to.x ? [LEFT, GARDEN_DOOR.x] : [GARDEN_DOOR.x, LEFT]) {
     if (from.x < wall === to.x < wall) continue;

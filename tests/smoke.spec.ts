@@ -297,6 +297,11 @@ test('Orin Dye Vat (K) and Hearthside Cottage & Garden (N) work end-to-end with 
   await housingDrawer.getByRole('button', { name: /Water \(-25%\)/i }).first().click();
   await expect(housingDrawer.getByRole('button', { name: /💧 Watered/i }).first()).toBeVisible();
 
+  // A new hero sees what can be built, and what has to be beaten first
+  await housingDrawer.getByRole('tab', { name: /Rooms/i }).click();
+  await expect(housingDrawer.getByText(/Beat Marcus in Act 1 first/i)).toHaveCount(3);
+  await expect(housingDrawer.getByText(/Beat the Bellkeeper Sentinel in Act 2 first/i)).toBeVisible();
+
   // Step back outside to camp cleanly
   await housingDrawer.getByRole('button', { name: /Step Back Outside to Camp/i }).click();
   await expect(housingDrawer.getByRole('button', { name: /Visit Your Cottage Interior/i })).toBeVisible();

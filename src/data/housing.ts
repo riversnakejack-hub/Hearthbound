@@ -1,4 +1,4 @@
-import type { ActId, FurnitureId, GardenBuffId, HolidayId, HomeCompanionId, HomeRoomId, MobKind, SeedId, Vec2 } from '../sim/types';
+import type { ActId, BuiltRoomId, FurnitureId, GardenBuffId, HolidayId, HomeCompanionId, HomeRoomId, MobKind, SeedId, Vec2 } from '../sim/types';
 
 /** Who carries a rare piece. Named elites share their kind with ordinary foes, so they go by id. */
 export interface FurnitureFind {
@@ -292,13 +292,40 @@ export interface RoomBounds {
 export const HOME_ROOMS: Record<HomeRoomId, RoomBounds> = {
   main: { xMin: 200, xMax: 1040, yMin: 220, yMax: 700, wall: { xMin: 204, xMax: 932, yMin: 84, yMax: 214 } },
   loft: { xMin: 280, xMax: 960, yMin: 220, yMax: 600, wall: { xMin: 284, xMax: 956, yMin: 84, yMax: 214 } },
+  // The walls of these stop short of the corner, where the door back is
+  sunroom: { xMin: 240, xMax: 1000, yMin: 220, yMax: 620, wall: { xMin: 244, xMax: 888, yMin: 84, yMax: 214 } },
+  cellar: { xMin: 320, xMax: 940, yMin: 220, yMax: 580, wall: { xMin: 324, xMax: 828, yMin: 84, yMax: 214 } },
+  hall: { xMin: 200, xMax: 1440, yMin: 220, yMax: 720, wall: { xMin: 204, xMax: 1328, yMin: 84, yMax: 214 } },
 };
 
 /** The way out to the garden, in the right-hand wall. */
 export const GARDEN_DOOR = { x: 1052, yMin: 368, yMax: 472 } as const;
-/** Foot of the stairs, and the hatch they come out of. */
-export const STAIRS_POS: Record<HomeRoomId, Vec2> = { main: { x: 986, y: 262 }, loft: { x: 896, y: 548 } };
-export const LOFT_COST = 120;
+
+export interface RoomDef {
+  id: BuiltRoomId;
+  name: string;
+  icon: string;
+  cost: number;
+  /** The act that has to be beaten first. */
+  act: ActId;
+  blurb: string;
+  /** Its door in the main room, and where somebody coming back stands. */
+  door: Vec2;
+  returnAt: Vec2;
+  /** The way back from inside, and where somebody coming in stands. */
+  exit: Vec2;
+  enterAt: Vec2;
+}
+
+/** In the order of their price. All doors are in the main room, where no saved piece can stand in front of them on the wall. */
+export const ROOM_CATALOG: readonly RoomDef[] = [
+  { id: 'loft', name: 'Loft', icon: '🪜', cost: 120, act: 1, blurb: 'A snug second floor under the roof', door: { x: 986, y: 262 }, returnAt: { x: 912, y: 308 }, exit: { x: 896, y: 548 }, enterAt: { x: 822, y: 538 } },
+  { id: 'sunroom', name: 'Sunroom', icon: '🌤️', cost: 160, act: 1, blurb: 'Warm tiles and tall windows', door: { x: 340, y: 690 }, returnAt: { x: 340, y: 640 }, exit: { x: 946, y: 262 }, enterAt: { x: 872, y: 308 } },
+  { id: 'cellar', name: 'Root Cellar', icon: '🛢️', cost: 200, act: 1, blurb: 'Cool stone, lantern light and a smell of apples', door: { x: 900, y: 690 }, returnAt: { x: 900, y: 640 }, exit: { x: 886, y: 262 }, enterAt: { x: 812, y: 308 } },
+  { id: 'hall', name: 'Great Hall', icon: '🏰', cost: 400, act: 2, blurb: 'The biggest room there is, with a wall fit for every trophy', door: { x: 620, y: 690 }, returnAt: { x: 620, y: 640 }, exit: { x: 1386, y: 262 }, enterAt: { x: 1312, y: 308 } },
+];
+
+export const ROOM_MAP = Object.fromEntries(ROOM_CATALOG.map((r) => [r.id, r])) as Record<BuiltRoomId, RoomDef>;
 
 /** Six sunlit soil beds arranged in a tidy 2×3 courtyard garden on the east side. */
 export const GARDEN_PLOT_SPOTS: ReadonlyArray<{ index: number; x: number; y: number }> = [

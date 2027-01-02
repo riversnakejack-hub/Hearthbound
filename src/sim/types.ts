@@ -142,7 +142,9 @@ export type FurnitureId =
 
 export type HolidayId = 'christmas' | 'easter' | 'halloween';
 
-export type HomeRoomId = 'main' | 'loft';
+/** Rooms that have to be built first. The main room is always there. */
+export type BuiltRoomId = 'loft' | 'sunroom' | 'cellar' | 'hall';
+export type HomeRoomId = 'main' | BuiltRoomId;
 
 export type VisitorId = 'hattie' | 'barnaby' | 'pemberton' | 'rowan' | 'orin' | 'wren';
 
@@ -173,7 +175,7 @@ export interface PlacedFurniture {
   /** Each piece has its own color, so two chairs can differ. */
   dye?: DyeId;
   /** Left out for the ground floor. */
-  room?: 'loft';
+  room?: BuiltRoomId;
   /** Turned to face the other way. */
   flip?: true;
   /** Steps of 30 degrees, 1 to 11. Only for what lies flat or hangs: anything on feet would look like it falls over. */
@@ -221,8 +223,8 @@ export interface HousingState {
   dryWins?: Partial<Record<FurnitureId, number>>;
   /** The holidays the hero has celebrated, such as `christmas-2026`. One charm each on the keepsake string. */
   keepsakes?: string[];
-  /** The second floor has been built. */
-  loft?: boolean;
+  /** What the carpenter has built so far. */
+  rooms?: BuiltRoomId[];
   /** How many of the `harvests` are golden. */
   golden?: Partial<Record<SeedId, number>>;
   soilRank?: number;
@@ -1169,7 +1171,7 @@ export interface HeroHudSnapshot {
     keyLabel: string;
     title: string;
     subtitle: string;
-    kind: 'rowan' | 'portal' | 'stash' | 'gate' | 'orin' | 'floodgate' | 'skiff' | 'bell_shrine' | 'merchant' | 'waystone' | 'hatch' | 'dig' | 'fish' | 'resident' | 'kettle_hatch' | 'kettle_descend' | 'kettle_exit' | 'cottage_gate' | 'cottage_exit' | 'cottage_workbench' | 'garden_plot' | 'home_companion' | 'cottage_stairs' | 'visitor';
+    kind: 'rowan' | 'portal' | 'stash' | 'gate' | 'orin' | 'floodgate' | 'skiff' | 'bell_shrine' | 'merchant' | 'waystone' | 'hatch' | 'dig' | 'fish' | 'resident' | 'kettle_hatch' | 'kettle_descend' | 'kettle_exit' | 'cottage_gate' | 'cottage_exit' | 'cottage_workbench' | 'garden_plot' | 'home_companion' | 'cottage_door' | 'visitor';
     portalId?: string;
     targetId?: string;
   } | null;

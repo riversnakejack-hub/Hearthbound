@@ -15,7 +15,8 @@ import {
   GOLDEN_CHANCE,
   GOLDEN_MEAL_BONUS,
   KILL_GROWTH_BONUS_SEC,
-  LOFT_COST,
+  ROOM_CATALOG,
+  ROOM_MAP,
   LUNCHBOX_SIZE,
   SEED_MAP,
   SOIL_RANKS,
@@ -38,6 +39,7 @@ import type {
   GardenBuffId,
   GardenPlotState,
   HeroComputedStats,
+  BuiltRoomId,
   HomeRoomId,
   HousingState,
   MobEntity,
@@ -118,7 +120,7 @@ function makePiece(uid: string, furnitureId: FurnitureId, pos: Vec2, look: Place
     furnitureId,
     ...fitInRoom(pos, furnitureId, look.room, turn),
     ...cleanDye(furnitureId, look.dye),
-    ...(look.room === 'loft' ? { room: 'loft' as const } : {}),
+    ...(look.room && look.room !== 'main' ? { room: look.room } : {}),
     ...(look.flip ? { flip: true as const } : {}),
     ...(turn ? { turn } : {}),
   };
@@ -168,6 +170,8 @@ export function sanitizeHousingState(
     }
   }
 
+  // Saves from before there were other rooms to build have only `loft: true`
+  const rooms = ROOM_CATALOG.map((r) => r.id).filter((id) => (Array.isArray(obj.rooms) && obj.rooms.includes(id)) || (id === 'loft' && obj.loft === true));
   const placed: PlacedFurniture[] = [];
   const seenUids = new Set<string>();
   if (Array.isArray(obj.placed)) {
@@ -181,7 +185,7 @@ export function sanitizeHousingState(
       seenUids.add(uid);
       const x = typeof rec.x === 'number' && Number.isFinite(rec.x) ? rec.x : 455;
       const y = typeof rec.y === 'number' && Number.isFinite(rec.y) ? rec.y : 420;
-      const look: PlacedLook = { room: rec.room === 'loft' && obj.loft === true ? 'loft' : 'main', flip: rec.flip === true, dye: cleanDye(fid, rec.dye).dye, ...cleanTurn(fid, rec.turn) };
+      const look: PlacedLook = { room: rooms.find((r) => r === rec.room), flip: rec.flip === true, dye: cleanDye(fid, rec.dye).dye, ...cleanTurn(fid, rec.turn) };
       if (hasRoomFor(placed, fid, look.room ?? 'main')) placed.push(makePiece(uid, fid, { x, y }, look));
     }
   }
@@ -262,7 +266,7 @@ export function sanitizeHousingState(
     activeBuff,
     dryWins: sanitizeDryWins(obj.dryWins, ownedSet),
     keepsakes: cleanKeepsakes(obj.keepsakes),
-    loft: obj.loft === true,
+    rooms,
     golden,
     soilRank: count(obj.soilRank, SOIL_RANKS.length),
     lunchbox: cleanLunchbox(obj.lunchbox),
@@ -383,13 +387,25 @@ export function flipFurniture(housing: HousingState, uid: string): HousingState 
   };
 }
 
-/** The stairs in the corner lead nowhere until the hero has beaten Act 1 and paid the carpenter. */
-export function buildLoft(housing: HousingState, dust: number, act1Completed: boolean): { ok: boolean; housing: HousingState; dustSpent: number; message: string } {
+export const hasRoom = (housing: HousingState, id: BuiltRoomId): boolean => housing.rooms?.includes(id) ?? false;
+
+const ACT_BOSS = { 1: 'Marcus', 2: 'the Bellkeeper Sentinel' } as const;
+
+/** What is in the way of building a room, apart from its price. */
+export function getRoomLock(id: BuiltRoomId, progress: { act1Completed: boolean; act2Completed: boolean }): string | null {
+  const { act } = ROOM_MAP[id];
+  return (act === 1 ? progress.act1Completed : progress.act2Completed) ? null : `Beat ${ACT_BOSS[act]} in Act ${act} first`;
+}
+
+/** Every door is boarded up until the hero has come far enough and paid the carpenter. */
+export function buildRoom(housing: HousingState, id: BuiltRoomId, dust: number, progress: { act1Completed: boolean; act2Completed: boolean }): { ok: boolean; housing: HousingState; dustSpent: number; message: string } {
+  const { name, icon, cost } = ROOM_MAP[id];
   const no = (message: string) => ({ ok: false, housing, dustSpent: 0, message });
-  if (housing.loft) return no('The loft is already yours.');
-  if (!act1Completed) return no('Beat Marcus in Act 1 first. Nobody hammers through all that rattling.');
-  if (dust < LOFT_COST) return no(`The carpenter wants ${LOFT_COST} Hearth Dust for the loft.`);
-  return { ok: true, housing: { ...housing, loft: true }, dustSpent: LOFT_COST, message: '🪜 The loft is finished! Take the stairs in the corner.' };
+  if (hasRoom(housing, id)) return no(`The ${name} is already yours.`);
+  const lock = getRoomLock(id, progress);
+  if (lock) return no(`${icon} ${lock}. The carpenter will not start before that.`);
+  if (dust < cost) return no(`The carpenter wants ${cost} Hearth Dust for the ${name}.`);
+  return { ok: true, housing: { ...housing, rooms: [...(housing.rooms ?? []), id] }, dustSpent: cost, message: `${icon} The ${name} is finished! The boards are off its door.` };
 }
 
 /** Colors one placed piece, or takes its dye off again. Dyes work as they do on gear: once found, free for good. */

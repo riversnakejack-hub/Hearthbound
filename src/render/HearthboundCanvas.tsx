@@ -296,14 +296,16 @@ import {
   type QueuedSpell,
 } from '../sim/combatFeel';
 import { DYE_MAP } from '../data/dyes';
-import { COTTAGE_EXIT_POS, COTTAGE_WORKBENCH_POS, COTTAGE_VIEW_ABOVE, FURNITURE_MAP, GARDEN_PLOT_SPOTS, HOME_COMPANION_MAP, HOME_ROOMS, LOFT_COST, SEED_MAP, STAIRS_POS } from '../data/housing';
+import { COTTAGE_EXIT_POS, COTTAGE_WORKBENCH_POS, COTTAGE_VIEW_ABOVE, FURNITURE_MAP, GARDEN_PLOT_SPOTS, HOME_COMPANION_MAP, HOME_ROOMS, ROOM_MAP, SEED_MAP } from '../data/housing';
 import { HOLIDAY_MAP } from '../data/holidays';
 import { VISITOR_MAP, VISITOR_POS } from '../data/visitors';
 import { applyDyeToAll, applyDyeToChannel, createDefaultDyeState, rollNewDyeDrop, unlockDye } from '../sim/dyes';
 import {
   advanceGardenOnKill,
   applyGardenBuff,
-  buildLoft,
+  buildRoom,
+  getRoomLock,
+  hasRoom,
   buyFurniture,
   buySeeds,
   buySoil,
@@ -332,7 +334,7 @@ import {
   waterPlot,
 } from '../sim/housing';
 import { getHomeCompanions } from '../sim/cottageLife';
-import { canTurn, getCottageStep, getNextTurn, walkInCottage } from '../sim/cottageRoom';
+import { canTurn, getCottageStep, getNearestDoor, getNextTurn, walkInCottage } from '../sim/cottageRoom';
 import { getHoliday, rollHolidayGift } from '../sim/holidays';
 import { canGrantWish, countVisitorKill, describeWish, grantWish, inviteVisitor } from '../sim/visitors';
 import { HousingSceneController } from './housingRenderer';
@@ -359,6 +361,7 @@ import type {
   GroundLootEntity,
   HerbNode,
   HomeCompanionId,
+  BuiltRoomId,
   HomeRoomId,
   PlacedFurniture,
   HeroComputedStats,
@@ -574,7 +577,8 @@ export interface GameBridge {
   flipFurniture: (uid: string) => void;
   turnFurniture: (uid: string) => void;
   answerDeleteFurniture: (yes: boolean) => void;
-  buildLoft: () => void;
+  buildRoom: (id: BuiltRoomId) => void;
+  visitRoom: (id: HomeRoomId) => void;
   buySoil: () => void;
   packGardenBuff: (buffId: GardenBuffId) => void;
   eatPackedMeal: (index?: number) => void;
@@ -1572,7 +1576,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
             },
             onClickGardenPlot: (plotIndex) => handleGardenPlotInteract(plotIndex),
             onPet: petAtHome,
-            onStairs: takeStairs,
+            onDoor: useDoor,
             onTalkToVisitor: talkToVisitor,
           }, { pip: pipTex, pipAsleep: pipAsleepTex }, { hattie: cookTex, barnaby: fisherTex, pemberton: merchantTex, rowan: elderTex, orin: orinTex, wren: wrenTex }, furnitureRng, cottageRoom);
           weather.container.visible = false;
@@ -1668,7 +1672,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         pushHud();
       }
 
-      let loftAskedAt = -Infinity;
+      let roomAsked: { id: BuiltRoomId; at: number } | null = null;
 
       function enterCottage() {
         cottageReturnAct = activeAct;
@@ -1697,34 +1701,47 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         pushHud();
       }
 
-      function takeStairs() {
-        if (!getHousing().loft) {
-          const res = buildLoft(getHousing(), rpg.hearthDust, rpg.act1Completed);
-          // Asks first: it is a lot of dust for one click
-          if (res.ok && gameMs() - loftAskedAt > 4000) {
-            loftAskedAt = gameMs();
-            setStatus(`🪜 Build a second floor for ${LOFT_COST} Hearth Dust? Press E again to say yes.`);
-            pushHud();
-            return;
-          }
-          if (res.ok) {
-            rpg.hearthDust -= res.dustSpent;
-            rpg.housing = res.housing;
-            cozyAudio.playGateUnseal();
-            heroState.areaBanner = { title: '🪜 The loft is finished!', subtitle: 'A whole second floor, and it is all yours', timestamp: gameMs() };
-          }
-          setStatus(res.message);
+      function buyRoom(id: BuiltRoomId) {
+        const { name, icon, blurb } = ROOM_MAP[id];
+        const res = buildRoom(getHousing(), id, rpg.hearthDust, rpg);
+        if (res.ok) {
+          rpg.hearthDust -= res.dustSpent;
+          rpg.housing = res.housing;
+          cozyAudio.playGateUnseal();
+          heroState.areaBanner = { title: `${icon} The ${name} is finished!`, subtitle: blurb, timestamp: gameMs() };
           persist();
+        }
+        setStatus(res.message);
+        pushHud();
+      }
+
+      function visitRoom(to: HomeRoomId) {
+        if (currentArea !== 'player_cottage' || to === cottageRoom || (to !== 'main' && !hasRoom(getHousing(), to))) return;
+        stopPlacing();
+        // Back in the main room the hero comes out of the door they went in by
+        const at = to !== 'main' ? ROOM_MAP[to].enterAt : cottageRoom !== 'main' ? ROOM_MAP[cottageRoom].returnAt : PLAYER_COTTAGE_SPEC.spawnPos;
+        cottageRoom = to;
+        enterArea('player_cottage', at.x, at.y, { silent: true });
+        cozyAudio.playHop();
+        setStatus(to === 'main' ? '🏡 Back in the main room.' : `${ROOM_MAP[to].icon} The ${ROOM_MAP[to].name}. ${ROOM_MAP[to].blurb}.`);
+        pushHud();
+      }
+
+      function useDoor(id: BuiltRoomId) {
+        if (hasRoom(getHousing(), id)) {
+          visitRoom(cottageRoom === 'main' ? id : 'main');
+          return;
+        }
+        // Asks first: it is a lot of dust for one click
+        const isSure = roomAsked?.id === id && gameMs() - roomAsked.at < 4000;
+        if (!isSure && buildRoom(getHousing(), id, rpg.hearthDust, rpg).ok) {
+          roomAsked = { id, at: gameMs() };
+          setStatus(`${ROOM_MAP[id].icon} Build the ${ROOM_MAP[id].name} for ${ROOM_MAP[id].cost} Hearth Dust? Press E again to say yes.`);
           pushHud();
           return;
         }
-        stopPlacing();
-        cottageRoom = cottageRoom === 'main' ? 'loft' : 'main';
-        const at = STAIRS_POS[cottageRoom];
-        enterArea('player_cottage', at.x - 74, at.y + (cottageRoom === 'loft' ? -10 : 46), { silent: true });
-        cozyAudio.playHop();
-        setStatus(cottageRoom === 'loft' ? '🪜 The loft. Mind your head.' : '🪜 Back downstairs.');
-        pushHud();
+        roomAsked = null;
+        buyRoom(id);
       }
 
       function talkToVisitor() {
@@ -4367,8 +4384,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         const hatch = quests.getPrompt() ?? treasureHunt.getPrompt() ?? campLife.getPrompt();
         if (hatch) return hatch;
         if (currentArea === 'player_cottage') {
-          // The stairs and a guest come first: Pip and the owl follow the hero around and can be petted anywhere
-          const { visitor, loft } = getHousing();
+          // Doors and a guest come first: Pip and the owl follow the hero around and can be petted anywhere
+          const { visitor } = getHousing();
           if (visitor && cottageRoom === 'main' && distance(heroState, VISITOR_POS) < 84) {
             const who = VISITOR_MAP[visitor.who];
             const ready = canGrantWish(getHousing());
@@ -4379,12 +4396,15 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
               kind: 'visitor',
             };
           }
-          if (distance(heroState, STAIRS_POS[cottageRoom]) < 92) {
+          const door = getNearestDoor(heroState, cottageRoom);
+          if (door) {
+            const isBuilt = hasRoom(getHousing(), door.id);
             return {
               keyLabel: 'E',
-              title: cottageRoom === 'loft' ? 'Go Downstairs' : loft ? 'Go Upstairs' : 'Build a Loft',
-              subtitle: loft ? 'Mind the third step' : rpg.act1Completed ? `A second floor for ${LOFT_COST} Hearth Dust` : 'Beat Act 1 first',
-              kind: 'cottage_stairs',
+              title: cottageRoom !== 'main' ? 'Back to the Main Room' : isBuilt ? `Go to the ${door.name}` : `Build the ${door.name}`,
+              subtitle: isBuilt ? (cottageRoom === 'main' ? door.blurb : 'Hearth, garden and the way out') : (getRoomLock(door.id, rpg) ?? `${door.blurb} · ✨ ${door.cost} Hearth Dust`),
+              kind: 'cottage_door',
+              targetId: door.id,
             };
           }
           const friend = housingScene?.getNearestCompanion(heroState);
@@ -4398,7 +4418,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
               targetId: friend.id,
             };
           }
-          if (cottageRoom === 'loft') return null;
+          if (cottageRoom !== 'main') return null;
           const dExit = distance(heroState, COTTAGE_EXIT_POS);
           if (dExit < 115) {
             return {
@@ -4716,8 +4736,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           petAtHome(prompt.targetId as HomeCompanionId);
           return;
         }
-        if (prompt.kind === 'cottage_stairs') {
-          takeStairs();
+        if (prompt.kind === 'cottage_door') {
+          useDoor(prompt.targetId as BuiltRoomId);
           return;
         }
         if (prompt.kind === 'visitor') {
@@ -6148,10 +6168,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           }
           pushHud();
         },
-        buildLoft: () => {
-          loftAskedAt = gameMs();
-          if (!getHousing().loft) takeStairs();
-        },
+        buildRoom: buyRoom,
+        visitRoom,
         buySoil: () => {
           const res = buySoil(getHousing(), rpg.hearthDust);
           if (res.ok) {
@@ -7969,11 +7987,13 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
             : dims.height <= pixiApp.screen.height
               ? dims.height * 0.5
               : Math.max(halfH, Math.min(dims.height - halfH, focus.y));
-        // The loft is small enough to sit in the middle, clear of the panels in the corners
-        if (currentArea === 'player_cottage' && cottageRoom === 'loft') {
-          const { xMin, xMax, yMax } = HOME_ROOMS.loft;
-          if (pixiApp.screen.width >= xMax - xMin + 60) desiredCamX = (xMin + xMax) / 2;
-          if (pixiApp.screen.height >= 800) desiredCamY = yMax / 2 + 10;
+        // Other rooms sit in the middle, clear of the panels in the corners. What is too wide for that slides along
+        if (currentArea === 'player_cottage' && cottageRoom !== 'main') {
+          const { xMin, xMax, yMax } = HOME_ROOMS[cottageRoom];
+          const left = xMin - 60 + halfW;
+          const right = xMax + MAP_PANEL_WIDTH + 10 - halfW;
+          desiredCamX = xMax - xMin + MAP_PANEL_WIDTH * 2 <= pixiApp.screen.width ? (xMin + xMax) / 2 : Math.max(left, Math.min(right, focus.x));
+          if (pixiApp.screen.height >= 800 && yMax <= 620) desiredCamY = yMax / 2 + 10;
         }
         const follow = finaleFocus ? 1 : Math.min(1, dt * 7.5);
         camera.x += (desiredCamX - camera.x) * follow;

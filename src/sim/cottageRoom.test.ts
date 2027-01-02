@@ -1,14 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { COTTAGE_EXIT_POS, FURNITURE_CATALOG, GARDEN_PLOT_SPOTS, HOME_ROOMS, MAX_PLACED_FLOOR, MAX_PLACED_WALL } from '../data/housing';
-import { countPlaced, findWallSpot, fitInRoom, canTurn, getNextTurn, getCottageStep, walkInCottage } from './cottageRoom';
-import { buildLoft, clearAllPlacedFurniture, createDefaultHousingState, deleteFurniture, getDeleteLoss, flipFurniture, placeFurniture, sanitizeHousingState, turnFurniture } from './housing';
+import { COTTAGE_EXIT_POS, FURNITURE_CATALOG, GARDEN_PLOT_SPOTS, HOME_ROOMS, MAX_PLACED_FLOOR, MAX_PLACED_WALL, ROOM_CATALOG } from '../data/housing';
+import { countPlaced, findWallSpot, fitInRoom, canTurn, getNearestDoor, getNextTurn, getCottageStep, walkInCottage } from './cottageRoom';
+import { buildRoom, hasRoom, clearAllPlacedFurniture, createDefaultHousingState, deleteFurniture, getDeleteLoss, flipFurniture, placeFurniture, sanitizeHousingState, turnFurniture } from './housing';
 import type { HousingState, Vec2 } from './types';
 
 const rich = (): HousingState => ({ ...createDefaultHousingState(), ownedFurniture: FURNITURE_CATALOG.map((f) => f.id), placed: [] });
 
+const ROOM_IDS = ['main', ...ROOM_CATALOG.map((r) => r.id)] as const;
+
 describe('Rooms and walls', () => {
   it('keeps every piece inside its room, on the wall or on the floor', () => {
-    for (const room of ['main', 'loft'] as const) {
+    for (const room of ROOM_IDS) {
       const b = HOME_ROOMS[room];
       for (const f of FURNITURE_CATALOG) {
         for (const pos of [{ x: -999, y: -999 }, { x: 9999, y: 9999 }, { x: 500, y: 400 }]) {
@@ -34,7 +36,7 @@ describe('Rooms and walls', () => {
   });
 
   it('fills walls and floors apart, and each floor of the house apart', () => {
-    let h: HousingState = { ...rich(), loft: true };
+    let h: HousingState = { ...rich(), rooms: ['loft'] };
     for (let i = 0; i < 60; i++) {
       h = placeFurniture(h, 'armchair', { x: 400, y: 400 }, { uid: `m${i}` }).housing;
       h = placeFurniture(h, 'wall_lantern', null, { uid: `w${i}` }).housing;
@@ -123,15 +125,44 @@ describe('Rooms and walls', () => {
     expect(deleteFurniture(rug, 'hearth_rug', 'r')).toMatchObject({ placed: [], ownedFurniture: rug.ownedFurniture });
   });
 
-  it('builds the loft once, after Act 1, for dust', () => {
-    const h = createDefaultHousingState();
-    expect(buildLoft(h, 999, false).ok).toBe(false);
-    expect(buildLoft(h, 5, true).ok).toBe(false);
-    const built = buildLoft(h, 999, true);
-    expect(built.housing.loft).toBe(true);
-    expect(buildLoft(built.housing, 999, true).ok).toBe(false);
-    // Nobody ends up with furniture on a floor that is not there
-    expect(sanitizeHousingState({ placed: [{ uid: 'x', furnitureId: 'hearth_rug', x: 500, y: 400, room: 'loft' }] }).placed[0]).not.toHaveProperty('room');
+  it('builds every room once, for dust, when its act is beaten', () => {
+    const won = { act1Completed: true, act2Completed: true };
+    let h = createDefaultHousingState();
+    for (const { id, cost, act } of ROOM_CATALOG) {
+      expect(buildRoom(h, id, 9999, { act1Completed: act === 2, act2Completed: act === 1 }).ok, id).toBe(false);
+      expect(buildRoom(h, id, cost - 1, won).ok).toBe(false);
+      const built = buildRoom(h, id, cost, won);
+      expect(built).toMatchObject({ ok: true, dustSpent: cost });
+      h = built.housing;
+      expect(hasRoom(h, id)).toBe(true);
+      expect(buildRoom(h, id, 9999, won)).toMatchObject({ ok: false, dustSpent: 0 });
+    }
+    expect(h.rooms).toHaveLength(ROOM_CATALOG.length);
+  });
+
+  it('keeps rooms and what is in them through a save, and brings old lofts along', () => {
+    const piece = (room: unknown, uid = 'x') => ({ uid, furnitureId: 'hearth_rug', x: 500, y: 400, room });
+    const all = sanitizeHousingState({ rooms: ['hall', 'loft', 'cellar', 'sunroom'], placed: ROOM_CATALOG.map((r) => piece(r.id, r.id)) });
+    expect(all.placed.map((p) => p.room)).toEqual(ROOM_CATALOG.map((r) => r.id));
+    expect(sanitizeHousingState(JSON.parse(JSON.stringify(all)))).toEqual(all);
+    const old = sanitizeHousingState({ loft: true, placed: [piece('loft')] });
+    expect(old).toMatchObject({ rooms: ['loft'], placed: [{ room: 'loft' }] });
+    // Nobody ends up with furniture in a room that is not there
+    for (const room of ['loft', 'hall', 'attic', 7]) expect(sanitizeHousingState({ rooms: ['cellar', 'attic', 7], placed: [piece(room)] }).placed[0]).not.toHaveProperty('room');
+    expect(sanitizeHousingState({ rooms: 'hall' }).rooms).toEqual([]);
+  });
+
+  it('has doors that can be reached, one at a time, and lead to solid ground', () => {
+    const isStanding = (pos: { x: number; y: number }, room: (typeof ROOM_IDS)[number]) => expect(walkInCottage(pos, pos, room)).toEqual(pos);
+    for (const r of ROOM_CATALOG) {
+      isStanding(r.returnAt, 'main');
+      isStanding(r.enterAt, r.id);
+      expect(getNearestDoor(walkInCottage(r.returnAt, r.door, 'main'), 'main')?.id).toBe(r.id);
+      expect(getNearestDoor(r.returnAt, 'main')?.id).toBe(r.id);
+      expect(getNearestDoor(r.enterAt, r.id)?.id).toBe(r.id);
+      for (const other of ROOM_CATALOG) if (other !== r) expect(Math.hypot(r.door.x - other.door.x, r.door.y - other.door.y)).toBeGreaterThan(184);
+    }
+    expect(getNearestDoor({ x: 620, y: 420 }, 'main')).toBeNull();
   });
 });
 

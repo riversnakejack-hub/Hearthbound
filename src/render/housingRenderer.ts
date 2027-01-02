@@ -1,24 +1,23 @@
 import { Container, Graphics, Sprite, Text, TextStyle, type Texture } from 'pixi.js';
 import {
   COTTAGE_EXIT_POS,
-  COTTAGE_HEIGHT,
-  COTTAGE_VIEW_ABOVE,
-  COTTAGE_WIDTH,
   COTTAGE_WORKBENCH_POS,
   FURNITURE_MAP,
   GARDEN_DOOR,
   GARDEN_PLOT_SPOTS,
   HOME_ROOMS,
   SEED_MAP,
-  STAIRS_POS,
+  ROOM_CATALOG,
+  ROOM_MAP,
 } from '../data/housing';
 import { VISITOR_MAP, VISITOR_POS } from '../data/visitors';
 import { fitInRoom, getRoomOf, snapToGrid, TURN_STEPS } from '../sim/cottageRoom';
 import { getCharmColors } from '../sim/holidays';
-import { getPlotProgress } from '../sim/housing';
+import { getPlotProgress, hasRoom } from '../sim/housing';
 import type { Rng } from '../sim/rng';
-import type { DyeId, FurnitureId, HomeCompanionId, HomeRoomId, HousingState, PlacedFurniture, Vec2, VisitorId } from '../sim/types';
+import type { BuiltRoomId, DyeId, FurnitureId, HomeCompanionId, HomeRoomId, HousingState, PlacedFurniture, Vec2, VisitorId } from '../sim/types';
 import { createFurnitureArt, type FurnitureArt } from './furnitureArt';
+import { drawDoor, drawRoom } from './cottageRooms';
 import { HomeCompanions } from './homeCompanions';
 
 const INK = 0x20150e;
@@ -81,7 +80,7 @@ export interface HousingSceneCallbacks {
   onClickPlacedFurniture: (piece: PlacedFurniture) => void;
   onClickGardenPlot: (plotIndex: number) => void;
   onPet: (id: HomeCompanionId) => void;
-  onStairs: () => void;
+  onDoor: (id: BuiltRoomId) => void;
   onTalkToVisitor: () => void;
 }
 
@@ -125,8 +124,7 @@ export class HousingSceneController {
   private readonly companions: HomeCompanions;
   private readonly plotVisuals = new Map<number, { crop: Graphics; label: Text; sparkle: Graphics }>();
   private readonly pieces = new Map<string, { sig: string; art: FurnitureArt }>();
-  private readonly stairs = new Graphics();
-  private stairsLabel: Text | null = null;
+  private readonly doors: { id: BuiltRoomId; c: Container; art: Graphics; label: Text; isBuilt: boolean | null }[] = [];
   private readonly visitor: { c: Container; body: Container; label: Text };
   private visitorWho: VisitorId | null = null;
   private charms: readonly number[] = [];
@@ -144,7 +142,7 @@ export class HousingSceneController {
   ) {
     this.buildRoom();
     if (room === 'main') this.buildMainFloor();
-    this.buildStairs();
+    this.buildDoors();
     this.visitor = this.buildVisitor();
     this.rugLayer.sortableChildren = true;
     this.groundLayer.addChild(this.floorLayer, this.wallLayer, this.rugLayer, this.mark);
@@ -157,30 +155,7 @@ export class HousingSceneController {
 
   /** Floor, back wall and side walls. All of it is a place to put things. */
   private buildRoom(): void {
-    const isLoft = this.room === 'loft';
-    const { xMin, xMax, yMin, yMax, wall } = HOME_ROOMS[this.room];
-    const w = xMax - xMin;
-    const bg = new Graphics();
-    // The glade around the house, or the dark under the roof
-    bg.rect(-400, -COTTAGE_VIEW_ABOVE - 40, COTTAGE_WIDTH + 800, COTTAGE_HEIGHT + COTTAGE_VIEW_ABOVE + 240).fill({ color: isLoft ? 0x17110c : 0x263f2d });
-    if (isLoft) bg.poly([xMin - 46, 66, (xMin + xMax) / 2, -90, xMax + 46, 66]).fill({ color: 0x6b3527 }).stroke({ color: INK, width: 3, join: 'round' });
-    else bg.roundRect(90, 385, 1120, 70, 20).fill({ color: 0x5c5346, alpha: 0.72 });
-
-    // Timber frame, then the back wall with its panelling
-    bg.roundRect(xMin - 24, 62, w + 48, yMax - 62 + 26, 14).fill({ color: 0x453122 }).stroke({ color: INK, width: 3 });
-    bg.rect(xMin, 78, w, yMin - 78).fill({ color: isLoft ? 0x7c6a58 : 0x7d6f57 });
-    for (let x = xMin + 28; x < xMax; x += 42) bg.rect(x, 84, 14, 98).fill({ color: 0xffffff, alpha: 0.035 });
-    bg.rect(xMin, 184, w, yMin - 184).fill({ color: 0x5b3d27 });
-    for (let x = xMin + 30; x < xMax; x += 30) bg.moveTo(x, 188).lineTo(x, yMin);
-    bg.stroke({ color: 0x452c1b, width: 1.6 });
-    bg.rect(xMin, 181, w, 5).fill({ color: 0x8a5f3c }).rect(xMin, 74, w, 9).fill({ color: 0x8a5f3c });
-    bg.rect(xMin, 74, w, 9).stroke({ color: INK, width: 1.6 });
-    // Plank floor
-    bg.rect(xMin, yMin, w, yMax - yMin).fill({ color: isLoft ? 0x75543a : 0x6b4b32 }).stroke({ color: 0x3b2718, width: 3 });
-    for (let py = yMin + 26; py < yMax; py += 26) bg.moveTo(xMin + 4, py).lineTo(xMax - 4, py);
-    bg.stroke({ color: 0x523722, width: 1.5, alpha: 0.7 });
-    bg.rect(xMin, yMin, w, 9).fill({ color: 0x000000, alpha: 0.16 });
-
+    const bg = drawRoom(this.room);
     bg.eventMode = 'static';
     bg.on('pointerdown', (ev) => {
       if (ev.button !== 0) return;
@@ -188,14 +163,6 @@ export class HousingSceneController {
       if (this.isInRoom(at)) this.callbacks.onClickFloor(this.land(at));
     });
     this.floorLayer.addChild(bg);
-    if (!isLoft) return;
-    // Sloping beams to both sides, so it feels like being under a roof
-    const beams = new Graphics();
-    for (const s of [-1, 1]) {
-      const x = s < 0 ? wall.xMin - 4 : wall.xMax + 4;
-      beams.poly([x, 78, x - s * 92, 78, x, 168]).fill({ color: 0x5b3d27 }).stroke({ color: INK, width: 2.4, join: 'round' });
-    }
-    this.floorLayer.addChild(beams);
   }
 
   private isInRoom({ x, y }: Vec2): boolean {
@@ -273,36 +240,39 @@ export class HousingSceneController {
     this.buildGardenBeds();
   }
 
-  private buildStairs(): void {
-    const at = STAIRS_POS[this.room];
-    const c = new Container();
-    c.position.copyFrom(at);
-    c.zIndex = at.y - 30;
-    c.eventMode = 'static';
-    c.cursor = 'pointer';
-    c.on('pointerdown', (ev) => {
-      if (ev.button === 0) this.callbacks.onStairs();
-    });
-    this.stairsLabel = makeLabel('', 0, this.room === 'main' ? 4 : -52);
-    c.addChild(this.stairs, this.stairsLabel);
-    this.entityLayer.addChild(c);
+  /** Every door in the main room, or the one that leads back to it. */
+  private buildDoors(): void {
+    const isInside = this.room !== 'main';
+    for (const def of ROOM_CATALOG) {
+      if (isInside && def.id !== this.room) continue;
+      const c = new Container();
+      c.position.copyFrom(isInside ? def.exit : def.door);
+      // The doors in the front wall lie flat: whoever stands there stands on their mat
+      c.zIndex = isInside || def.id === 'loft' ? c.y - 30 : 0;
+      c.cursor = 'pointer';
+      c.on('pointerdown', (ev) => {
+        if (ev.button === 0) this.callbacks.onDoor(def.id);
+      });
+      const art = new Graphics();
+      const label = makeLabel('', 0, def.id === 'loft' ? (isInside ? -52 : 4) : isInside ? 4 : -24);
+      c.addChild(art, label);
+      this.entityLayer.addChild(c);
+      this.doors.push({ id: def.id, c, art, label, isBuilt: null });
+    }
   }
 
-  private drawStairs(isBuilt: boolean): void {
-    const g = this.stairs.clear();
-    if (this.room === 'loft') {
-      g.roundRect(-46, -30, 92, 60, 6).fill({ color: 0x1a110b }).stroke({ color: INK, width: 3 });
-      for (let i = 0; i < 4; i++) g.rect(-38 + i * 5, -22 + i * 13, 76 - i * 10, 10).fill({ color: 0xa8733f, alpha: 1 - i * 0.22 });
-      for (const x of [-50, 42]) g.roundRect(x, -44, 8, 74, 3).fill({ color: 0x8a5a35 }).stroke({ color: INK, width: 2 });
-      g.roundRect(-54, -46, 108, 7, 3).fill({ color: 0xa8733f }).stroke({ color: INK, width: 2 });
-      return;
+  private syncDoors(housing: HousingState): void {
+    for (const door of this.doors) {
+      // A piece in hand can be put down on a mat
+      door.c.eventMode = this.held ? 'none' : 'static';
+      const isBuilt = hasRoom(housing, door.id);
+      if (isBuilt === door.isBuilt) continue;
+      door.isBuilt = isBuilt;
+      drawDoor(door.art, door.id, this.room !== 'main', isBuilt);
+      const { icon, name } = ROOM_MAP[door.id];
+      door.label.text = this.room !== 'main' ? '🏡 Main Room [E]' : isBuilt ? `${icon} ${name} [E]` : `🔨 Build: ${name}`;
+      door.label.alpha = isBuilt ? 1 : 0.75;
     }
-    // Up into the ceiling, each step a bit further back
-    g.rect(-46, -184, 92, 150).fill({ color: isBuilt ? 0x2a1c12 : 0x4c3524 });
-    for (let i = 0; i < 9; i++) g.rect(-44 + i * 2.5, -30 - i * 18, 88 - i * 5, 17).fill({ color: i % 2 ? 0x9a683c : 0xa8733f }).stroke({ color: INK, width: 2 });
-    for (const s of [-1, 1]) g.poly([s * 50, -12, s * 42, -12, s * 22, -184, s * 30, -184]).fill({ color: 0x8a5a35 }).stroke({ color: INK, width: 2.2, join: 'round' });
-    if (isBuilt) return;
-    for (const [y, tilt] of [[-150, 9], [-108, -7], [-66, 6]] as const) g.poly([-50, y - tilt, 50, y + tilt, 50, y + tilt + 16, -50, y - tilt + 16]).fill({ color: 0xb98a55 }).stroke({ color: INK, width: 2.4, join: 'round' });
   }
 
   private buildVisitor() {
@@ -492,11 +462,7 @@ export class HousingSceneController {
     }
     this.syncFurniture(standing);
     this.syncVisitor(housing.visitor?.who ?? null);
-    const words = this.room === 'loft' ? '🪜 Downstairs [E]' : housing.loft ? '🪜 Upstairs [E]' : '🪜 Build a Loft [E]';
-    if (this.stairsLabel && this.stairsLabel.text !== words) {
-      this.stairsLabel.text = words;
-      this.drawStairs(housing.loft === true);
-    }
+    this.syncDoors(housing);
     this.companions.step(home, hero, standing, dt);
 
     // Animate & update the 6 garden beds
