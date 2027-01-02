@@ -3880,6 +3880,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           }
         }
 
+        // One of the extra hits above may have finished this foe already, and paid for it
+        if (!mob.alive) return;
+
         // Pieces of a boss, not foes of their own: no XP, loot or kill credit
         if (mob.kind === 'slimeling' || mob.kind === 'veyra_illusion' || mob.kind === 'chime_pylon' || mob.kind === 'chime_wisp') {
           if (mob.hp > 0) return;

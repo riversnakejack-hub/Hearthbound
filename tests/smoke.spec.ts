@@ -1,4 +1,12 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+/** The bars show a moment before the game listens to keys, so a very early press can go unheard. */
+async function openFirstDrawer(page: Page, key: string, drawer: Locator) {
+  await expect(async () => {
+    await page.keyboard.press(key);
+    await expect(drawer).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 10_000 });
+}
 
 test('Hearthbound boots cleanly, enters Act 1, and opens core town drawers with zero errors', async ({ page }) => {
   const errors: string[] = [];
@@ -23,8 +31,7 @@ test('Hearthbound boots cleanly, enters Act 1, and opens core town drawers with 
   await expect(page.getByRole('group', { name: /World Tier Difficulty/i })).toBeVisible();
 
   // Open Character & Gear (C)
-  await page.keyboard.press('c');
-  await expect(page.getByRole('complementary', { name: /Character & Gear/i })).toBeVisible();
+  await openFirstDrawer(page, 'c', page.getByRole('complementary', { name: /Character & Gear/i }));
 
   // Open Campfire Vault Stash (V)
   await page.keyboard.press('v');
@@ -237,9 +244,8 @@ test('Orin Dye Vat (K) and Hearthside Cottage & Garden (N) work end-to-end with 
   await expect(page.getByRole('toolbar', { name: /Spell Action Bar/i })).toBeVisible();
 
   // Open Orin (O) -> Dye Vat tab and apply starter dye
-  await page.keyboard.press('o');
   const orinDrawer = page.getByRole('complementary', { name: /Tinker-Smith Orin Forge/i });
-  await expect(orinDrawer).toBeVisible();
+  await openFirstDrawer(page, 'o', orinDrawer);
   await orinDrawer.getByRole('tab', { name: /Dye Vat/i }).click();
   await orinDrawer.getByRole('button', { name: /Hearth Amber/i }).click();
   await expect(orinDrawer.getByRole('button', { name: /✓ Hearth Amber/i })).toBeVisible();
