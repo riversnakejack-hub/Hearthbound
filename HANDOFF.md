@@ -6,9 +6,15 @@
 ---
 
 ## 0. Where We Are Right Now (2027-01-02)
-**Read this first.** Acts 1 & 2 are **v1.0 feature-complete** (committed & pushed at `76ee2b2`), and **Phase 1 (`v1.1` Polish, QoL & Endgame Flow)** — items **1A, 1B, 1C, and Steeped Pasture speed medals (1D partial)** — is built and verified on `main` (uncommitted so Claude / the player can review before pushing).
+**Read this first.** Acts 1 & 2 are **v1.0 feature-complete** (`76ee2b2`), **Phase 1 (`v1.1` Polish, QoL & Endgame Flow)** (`e74eebe`) is live, and **Phase 2 (Pre-Act 3 Architecture Refactor)** is complete and verified — ready for **Phase 3 (`v2.0` Act 3: Amber Tidecoast)**!
 
-- **Done (Latest — Phase 1 `v1.1` Polish & QoL):**
+- **Done (Latest — Phase 2 Pre-Act 3 Architecture Refactor):**
+  - Extracted 4 cohesive, zero-behavior-change controllers out of `src/render/HearthboundCanvas.tsx` (~1,210 net lines removed; `HearthboundCanvas.tsx` down to ~8,630 lines):
+    - `src/render/interactController.ts` (`findNearestInteractablePrompt` + `executeInteraction`)
+    - `src/render/heroInputController.ts` (`attachHeroInputController` — keyboard/mouse/wheel bindings, primed for Phase 4 Gamepad support)
+    - `src/render/hudSnapshotBuilder.ts` (`buildHudSnapshot` + `formatQueuedFindBanner`)
+    - `src/render/bossAiController.ts` (`stepMobSpecialMove` — clean dispatch for all Act 1, Act 2, and Steeped Pasture bosses/elites, ready to accept Act 3 bosses)
+- **Done (Phase 1 `v1.1` Polish & QoL — committed at `e74eebe`):**
   - **1A. Two-Channel Toasts, Smart `Tab` Targeting & Nameplate Declutter:**
     - Separated fleeting combat warnings (`heroState.combatWarning` → `.hb-combat-warning` in `ActionBar.tsx`, `1.8s` timer) from milestone/reward/unlock toasts (`statusMessage`) so spell-cooldown/target prompts never overwrite boss victory or deed banners.
     - Updated `selectNextTabTarget` (`src/sim/combat.ts`) to skip `Campfire Training Dummy` (`isDummy`) whenever any real hostile mob is within target range (still targets the dummy when practicing alone in camp).

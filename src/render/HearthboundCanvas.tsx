@@ -9,7 +9,6 @@ import { ShockwaveFilter } from 'pixi-filters';
 import { cozyAudio } from '../audio/sfx';
 import { ART_MANIFEST } from '../data/art-manifest';
 import { CLASSES } from '../data/classes';
-import { ACT1_CHASE_EPICS, ACT2_CHASE_EPICS } from '../data/items';
 import { getClassSpell, getSpellsForClass, SPELL_MAP } from '../data/spells';
 import {
   ACT2_BOSS_DAMAGE,
@@ -21,13 +20,9 @@ import {
   computeTonguePullPosition,
   createBellChimeWisps,
   createBellTollWaves,
-  getSlamWarnSec,
   createChimePylons,
   createVeyraIllusions,
   DREDGE_SHELL_DR_MULT,
-  DREDGE_SHELL_DURATION_SEC,
-  FROG_TONGUE_RANGE,
-  getDredgeShardCount,
   isMobOverActiveValve,
   MOSSKEEPER_OVERHEAT_MULT,
   MOSSKEEPER_OVERHEAT_SEC,
@@ -40,7 +35,6 @@ import {
   ACT2_CLEARINGS,
   ACT2_HEIGHT,
   ACT2_ROWAN_POS,
-  ACT2_SKIFF_POS,
   ACT2_STASH_POS,
   ACT2_TIDAL_LANES,
   ACT2_WATER_POOLS,
@@ -69,7 +63,6 @@ import {
 import {
   BEAR_DAZED_DAMAGE_MULT,
   BEAR_MOVE_COOLDOWN_SEC,
-  BEAR_RUSH,
   BEAR_SLAM,
   BEAR_WAKE_RADIUS,
   createSlamWaves,
@@ -109,15 +102,9 @@ import {
   applyMarcusHit,
   applyVenomStack,
   computeMarcusRattleSlamDamage,
-  getVenomRainSpots,
   MARCUS_LUNGE,
   MARCUS_PHASES,
-  MARCUS_RATTLE_DURATION_SEC,
-  getMarcusRattleRadius,
   stepVenomDebuff,
-  VENOM_RAIN_DAMAGE,
-  VENOM_RAIN_DURATION_SEC,
-  VENOM_RAIN_RADIUS,
   VENOM_WARD_SEC,
 } from '../sim/boss';
 import { resolveWorldPosition } from '../sim/collision';
@@ -128,7 +115,6 @@ import {
   getFoeHit,
   getGroundAt,
   getTraitDamageTakenMult,
-  hasLivingHelpers,
   hasTrait,
   LANTERNFED_HEAL_PCT,
   rollWildLoot,
@@ -142,9 +128,7 @@ import {
   computeBossDamage,
   getStaggerSec,
   GAMBLE_SLOT_COSTS,
-  getRegularMobHit,
   rollMysteryRelic,
-  getAct2BossPause,
   scaleMobForWorldTier,
   WORLD_TIERS,
 } from '../sim/difficulty';
@@ -158,7 +142,6 @@ import {
   getSealProgress,
   getSeparationPush,
   HERO_SLOW_MULT,
-  leadTarget,
   PACK_LINK_RADIUS,
   RETURN_HOME_SPEED,
   stepCharge,
@@ -183,7 +166,6 @@ import {
 import { computeAct1QuestState, describeGateNeeds, GATE_REQUIRED_KILLS, isPartOfRun } from '../sim/quest';
 import {
   BAG_MAX_SLOTS,
-  computeDpsMeterSnapshot,
   moveBagToStash,
   moveStashToBag,
   salvageNonUpgrades,
@@ -236,7 +218,6 @@ import {
   getKettleFloorScaling,
   isKettleBossFloor,
   KETTLE_DESCEND_POS,
-  KETTLE_EXIT_POS,
   KETTLE_HATCH_ACT1_POS,
   KETTLE_HATCH_ACT2_POS,
   KETTLE_MUTATORS,
@@ -297,7 +278,7 @@ import {
   type QueuedSpell,
 } from '../sim/combatFeel';
 import { DYE_MAP } from '../data/dyes';
-import { COTTAGE_EXIT_POS, COTTAGE_WORKBENCH_POS, COTTAGE_VIEW_ABOVE, FURNITURE_MAP, GARDEN_PLOT_SPOTS, HOME_COMPANION_MAP, HOME_ROOMS, ROOM_MAP, SEED_MAP } from '../data/housing';
+import { COTTAGE_VIEW_ABOVE, FURNITURE_MAP, GARDEN_PLOT_SPOTS, HOME_COMPANION_MAP, HOME_ROOMS, ROOM_MAP, SEED_MAP } from '../data/housing';
 import { HOLIDAY_MAP } from '../data/holidays';
 import { VISITOR_MAP, VISITOR_POS } from '../data/visitors';
 import { applyDyeToAll, applyDyeToChannel, createDefaultDyeState, rollNewDyeDrop, unlockDye } from '../sim/dyes';
@@ -305,7 +286,6 @@ import {
   advanceGardenOnKill,
   applyGardenBuff,
   buildRoom,
-  getRoomLock,
   hasRoom,
   buyFurniture,
   buySeeds,
@@ -335,10 +315,10 @@ import {
   waterPlot,
 } from '../sim/housing';
 import { getHomeCompanions } from '../sim/cottageLife';
-import { canTurn, findFloorSpot, getCottageStep, getFacing, getNearestDoor, getNextTurn, walkInCottage } from '../sim/cottageRoom';
+import { canTurn, findFloorSpot, getCottageStep, getFacing, walkInCottage } from '../sim/cottageRoom';
 import { getHoliday, rollHolidayGift } from '../sim/holidays';
-import { canGrantWish, countVisitorKill, describeWish, grantWish, inviteVisitor } from '../sim/visitors';
-import { describeUse, getRoomLight, getUsable, getUse, pickShakeLine, toggleLamp } from '../sim/furnitureUse';
+import { countVisitorKill, describeWish, grantWish, inviteVisitor } from '../sim/visitors';
+import { getRoomLight, getUse, pickShakeLine, toggleLamp } from '../sim/furnitureUse';
 import { HousingSceneController } from './housingRenderer';
 import { drawLanternOwl } from './homeCompanions';
 import { loadRpgState } from '../sim/save';
@@ -371,7 +351,6 @@ import type {
   LookId,
   LootFilterMode,
   MealId,
-  MinimapBlip,
   MobEntity,
   PersistentRpgState,
   PoisonDebuff,
@@ -420,7 +399,7 @@ import {
   type AreaRuntimeState,
   type AreasMap,
 } from './areaRuntime';
-import { getFrogFlop, INK_DAMAGE, PAGE_SPEED, planCogBurst, planInkTrails, planPages, planScuttle, type GroundSpot } from '../sim/act2Moves';
+import { getFrogFlop, PAGE_SPEED, planPages, planScuttle, type GroundSpot } from '../sim/act2Moves';
 import { buildAct2World, type Act2WorldVisuals } from './act2WorldBuilder';
 import { buildInteriorArea, type InteriorVisuals } from './dungeonBuilder';
 import { createFrontierLanterns } from '../sim/act2Frontier';
@@ -513,7 +492,6 @@ import { buildAct1World, type WorldDynamicVisuals } from './worldBuilder';
 import { buildKettleStairs, type KettleInteriorControls } from './kettleVisuals';
 import {
   SNAIL_CAMP_POS,
-  SNAIL_DUST_TREAT_COST,
   SNAIL_FEEDINGS_REQUIRED,
   SNAIL_NAME,
 } from '../data/mount';
@@ -528,16 +506,12 @@ import {
   toggleSnailMount,
 } from '../sim/mount';
 import {
-  JOKE_EXIT_POS,
-  JOKE_FOE_TEMPLATES,
   STRANGE_PORTAL_CAMP_POS,
-  type JokeMobKind,
 } from '../data/jokeLevel';
 import {
   buildJokeLevelEncounter,
   canUnlockStrangePortal,
   createDefaultJokeLevelState,
-  planJokeBossMove,
   recordJokeLevelClear,
   STEEPED_PASTURE_SPEC,
   unlockStrangePortal,
@@ -550,6 +524,10 @@ import {
   saveBuildLoadout,
   shouldAutoSalvageDrop,
 } from '../sim/loadouts';
+import { executeInteraction, findNearestInteractablePrompt } from './interactController';
+import { attachHeroInputController, type HeroInputController } from './heroInputController';
+import { buildHudSnapshot, formatQueuedFindBanner } from './hudSnapshotBuilder';
+import { stepMobSpecialMove } from './bossAiController';
 
 export interface GameBridge {
   castSpell: (spellId: SpellId) => void;
@@ -667,10 +645,6 @@ const FLASK_KILLS_PER_CHARGE = 3;
 const FINALE_SEATS: Record<ActId, Vec2> = {
   1: { x: CAMPFIRE_POS.x + 62, y: CAMPFIRE_POS.y + 26 },
   2: { x: DRY_PIER_POS.x + 64, y: DRY_PIER_POS.y + 24 },
-};
-const ACT_EPIC_NAMES: Record<ActId, ReadonlySet<string>> = {
-  1: new Set(ACT1_CHASE_EPICS.map((e) => e.name)),
-  2: new Set(ACT2_CHASE_EPICS.map((e) => e.name)),
 };
 
 /** Every other sprite is drawn looking right, or straight ahead. */
@@ -1107,6 +1081,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
       let newFinds: Array<{ id: FurnitureId; note: string }> = [];
       const furnitureRng = createRng((Date.now() & 0xffffff) ^ 50423);
       let lastWorldMouse: Vec2 | null = null;
+      let inputCtrl: HeroInputController | null = null;
       const getDyes = () => (rpg.dyes ??= createDefaultDyeState());
       const getHousing = () => (rpg.housing ??= createDefaultHousingState());
       const getSnailMount = () => (rpg.snailMount ??= createDefaultSnailMountState());
@@ -3758,7 +3733,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
 
       function onFinaleBeat(act: ActId, beat: FinaleBeatId, atCamp: boolean) {
         if (beat === 'fade' || finale?.again) {
-          pressedKeys.clear();
+          inputCtrl?.clearInputs();
           heroState.moveTarget = null;
           moveMarker.visible = false;
           toggleDrawerRef.current(null);
@@ -4723,502 +4698,66 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
       }
 
       function findNearestInteractable(): HeroHudSnapshot['interactPrompt'] {
-        const trader = wilds.getPrompt();
-        if (trader) return trader;
-        const hatch = quests.getPrompt() ?? treasureHunt.getPrompt() ?? campLife.getPrompt();
-        if (hatch) return hatch;
-        if (currentArea === 'player_cottage') {
-          const { visitor, placed } = getHousing();
-          if (seat) {
-            const { uid } = seat;
-            const sat = placed.find((p) => p.uid === uid);
-            return { keyLabel: 'E', title: 'Stand Up', subtitle: sat ? FURNITURE_MAP[sat.furnitureId].name : '', kind: 'furniture', targetId: uid };
-          }
-          // Whatever is nearest gets the key, or a chair next to a door could never be sat in
-          const usable = getUsable(placed.filter((p) => p.uid !== liftedPiece?.uid), cottageRoom, heroState);
-          const isNearer = (at: Vec2) => !usable || distance(heroState, at) <= usable.dist;
-          // Doors and a guest come first: Pip and the owl follow the hero around and can be petted anywhere
-          if (visitor && cottageRoom === 'main' && distance(heroState, VISITOR_POS) < 84 && isNearer(VISITOR_POS)) {
-            const who = VISITOR_MAP[visitor.who];
-            const ready = canGrantWish(getHousing());
-            return {
-              keyLabel: 'E',
-              title: ready ? `Grant ${who.name}’s Wish` : `Talk to ${who.name}`,
-              subtitle: describeWish(visitor.wish),
-              kind: 'visitor',
-            };
-          }
-          const door = getNearestDoor(heroState, cottageRoom);
-          if (door && isNearer(cottageRoom === 'main' ? door.door : door.exit)) {
-            const isBuilt = hasRoom(getHousing(), door.id);
-            return {
-              keyLabel: 'E',
-              title: cottageRoom !== 'main' ? 'Back to the Main Room' : isBuilt ? `Go to the ${door.name}` : `Build the ${door.name}`,
-              subtitle: isBuilt ? (cottageRoom === 'main' ? door.blurb : 'Hearth, garden and the way out') : (getRoomLock(door.id, rpg) ?? `${door.blurb} · ✨ ${door.cost} Hearth Dust`),
-              kind: 'cottage_door',
-              targetId: door.id,
-            };
-          }
-          const friend = housingScene?.getNearestCompanion(heroState);
-          // They follow the hero around, so next to a chair it is the chair's turn, unless one of them is on it waiting for a pat
-          if (friend && friend.dist < distance(heroState, COTTAGE_WORKBENCH_POS) && (!usable || friend.isOn === usable.piece.uid)) {
-            const { name } = HOME_COMPANION_MAP[friend.id];
-            return {
-              keyLabel: 'E',
-              title: `Pet ${friend.id === 'owl' ? 'the ' : ''}${name}`,
-              subtitle: friend.asleep ? 'Gently. Somebody is asleep' : 'Somebody is happy to see you',
-              kind: 'home_companion',
-              targetId: friend.id,
-            };
-          }
-          if (usable && (cottageRoom !== 'main' || (usable.dist < distance(heroState, COTTAGE_EXIT_POS) && usable.dist < distance(heroState, COTTAGE_WORKBENCH_POS)))) {
-            return { keyLabel: 'E', ...describeUse(usable.piece), kind: 'furniture', targetId: usable.piece.uid };
-          }
-          if (cottageRoom !== 'main') return null;
-          const dExit = distance(heroState, COTTAGE_EXIT_POS);
-          if (dExit < 115) {
-            return {
-              keyLabel: 'E',
-              title: 'Step Back Outside to Camp',
-              subtitle: `Return to ${cottageReturnAct === 2 ? 'The Dry Pier' : 'Campfire Sanctuary'}`,
-              kind: 'cottage_exit',
-            };
-          }
-          const dWb = distance(heroState, COTTAGE_WORKBENCH_POS);
-          if (dWb < 110) {
-            return {
-              keyLabel: 'E',
-              title: 'Decorate & Cook Hearth',
-              subtitle: 'Place furniture, tend seeds & cook buff dishes',
-              kind: 'cottage_workbench',
-            };
-          }
-          const housing = getHousing();
-          let bestPlot: { idx: number; d: number } | null = null;
-          for (const spot of GARDEN_PLOT_SPOTS) {
-            // A giant answers from its middle, between its two beds
-            const x = housing.plots[spot.index]?.giant ? spot.x + (spot.index % 2 === 0 ? 80 : -80) : spot.x;
-            const d = Math.min(distance(heroState, spot), distance(heroState, { x, y: spot.y }));
-            if (d < 92 && (!bestPlot || d < bestPlot.d)) bestPlot = { idx: spot.index, d };
-          }
-          if (bestPlot) {
-            const plot = housing.plots[bestPlot.idx];
-            const seed = plot?.seedId ? SEED_MAP[plot.seedId] : null;
-            const prog = plot ? getPlotProgress(plot) : { ready: false, remainingSec: 0 };
-            return {
-              keyLabel: 'E',
-              title: !seed
-                ? `Garden Bed ${bestPlot.idx + 1} (Empty)`
-                : prog.ready
-                  ? `Harvest ${seed.icon} ${seed.cropName}`
-                  : plot.watered
-                    ? `${seed.icon} ${seed.cropName} (${Math.ceil(prog.remainingSec)}s)`
-                    : `Water ${seed.icon} ${seed.cropName}`,
-              subtitle: !seed
-                ? 'Plant a seed from your pouch or open Garden'
-                : prog.ready
-                  ? `Collect +${seed.yieldCount} ${seed.cropName} for buff cooking`
-                  : plot.watered
-                    ? 'Growing (wild kills ripen crops faster!)'
-                    : 'Water once to shave 25% off grow time',
-              kind: 'garden_plot',
-              targetId: String(bestPlot.idx),
-            };
-          }
-        }
-        if (currentArea === 'steeped_pasture') {
-          if (distance(heroState, JOKE_EXIT_POS) < 120) {
-            return {
-              keyLabel: 'E',
-              title: 'Step Back to Campfire Sanctuary',
-              subtitle: 'Leave The Steeped Pasture',
-              kind: 'joke_exit',
-            };
-          }
-        }
-        if (currentArea === 'deep_kettle') {
-          const dExit = distance(heroState, KETTLE_EXIT_POS);
-          const dDesc = distance(heroState, KETTLE_DESCEND_POS);
-          if (dExit < 120 && dExit <= dDesc) {
-            return {
-              keyLabel: 'E',
-              title: 'Climb Back to Camp',
-              subtitle: `Leave Deep Kettle (Floor ${kettleFloor})`,
-              kind: 'kettle_exit',
-            };
-          }
-          if (dDesc < 125) {
-            return {
-              keyLabel: 'E',
-              title: kettleFloorCleared ? `Descend to Floor ${kettleFloor + 1}` : `Floor ${kettleFloor} Sealed`,
-              subtitle: kettleFloorCleared
-                ? 'Next mutator, tougher foes & richer loot'
-                : 'Defeat every foe on this floor to unlock',
-              kind: 'kettle_descend',
-            };
-          }
-        }
-        if (currentArea === 'overworld') {
-          const dSnail = distance(heroState, SNAIL_CAMP_POS[1]);
-          const dStrange = distance(heroState, STRANGE_PORTAL_CAMP_POS);
-          const dCottage = distance(heroState, COTTAGE_GATE_ACT1_POS);
-          const dKettle = distance(heroState, KETTLE_HATCH_ACT1_POS);
-          const dRowan = distance(heroState, ELDER_NPC_POS);
-          const dStash = distance(heroState, STASH_POS);
-          if (
-            !getSnailMount().mounted &&
-            dSnail < 110 &&
-            dSnail <= dCottage &&
-            dSnail <= dKettle &&
-            dSnail <= dRowan &&
-            dSnail <= dStash &&
-            dSnail <= dStrange
-          ) {
-            const sm = getSnailMount();
-            return {
-              keyLabel: 'E',
-              title: sm.unlocked ? `Ride ${SNAIL_NAME}` : `Feed ${SNAIL_NAME} (${sm.feedings}/${SNAIL_FEEDINGS_REQUIRED})`,
-              subtitle: sm.unlocked
-                ? 'Hop aboard (+45% speed on roads · Hotkey Z)'
-                : `Offer 1 garden crop or ${SNAIL_DUST_TREAT_COST} Hearth Dust`,
-              kind: 'snail_npc',
-            };
-          }
-          if (
-            dStrange < 115 &&
-            dStrange <= dCottage &&
-            dStrange <= dKettle &&
-            dStrange <= dRowan &&
-            dStrange <= dStash
-          ) {
-            const jl = getJokeLevel();
-            const check = canUnlockStrangePortal(
-              { act1Completed: rpg.act1Completed, level: rpg.level, ownedFurniture: getHousing().ownedFurniture },
-              rpg.hearthDust,
-              jl,
-            );
-            return {
-              keyLabel: 'E',
-              title: jl.portalUnlocked ? 'The Strange Portal' : 'Suspicious Kettle Stone',
-              subtitle: jl.portalUnlocked
-                ? `Enter The Steeped Pasture (${jl.clears} clear${jl.clears === 1 ? '' : 's'})`
-                : check.ok
-                  ? check.dustCost === 0
-                    ? 'Awaken portal (Free with tea-party cottage decor!)'
-                    : `Awaken portal (${check.dustCost} Hearth Dust)`
-                  : (check.reason ?? 'Clear Act 1 or reach Lv 7 to awaken'),
-              kind: 'strange_portal',
-            };
-          }
-          if (dCottage < 110 && dCottage <= dRowan && dCottage <= dStash && dCottage <= dKettle) {
-            const ready = countReadyGardenPlots(getHousing());
-            return {
-              keyLabel: 'E',
-              title: 'Hearthside Cottage & Garden',
-              subtitle: ready > 0 ? `🌾 ${ready} garden crop${ready === 1 ? '' : 's'} ready to harvest!` : 'Decorate freely & grow buff crops',
-              kind: 'cottage_gate',
-            };
-          }
-          if (dKettle < 110 && dKettle <= dStash && dKettle <= dRowan) {
-            const best = rpg.deepKettle?.bestFloor ?? 0;
-            return {
-              keyLabel: 'E',
-              title: 'The Deep Kettle (Endless Delve)',
-              subtitle: best > 0 ? `Enter Floor 1 · Personal Best: Floor ${best}` : 'Descend for rotating mutators, Brass & Bosses',
-              kind: 'kettle_hatch',
-            };
-          }
-          if (dStash < 115 && dStash <= dRowan) {
-            return {
-              keyLabel: 'E',
-              title: 'Campfire Vault (Stash)',
-              subtitle: `Store & withdraw gear (${rpg.stash.length}/${STASH_MAX})`,
-              kind: 'stash',
-            };
-          }
-          if (dRowan < 115) {
-            return {
-              keyLabel: 'E',
-              title: 'Kettle-Keeper Rowan',
-              subtitle: 'Mystery Relic Gamble & World Tiers',
-              kind: 'rowan',
-            };
-          }
-        }
-        if (currentArea === 'act2_overworld') {
-          const candidates: Array<{ dist: number; prompt: NonNullable<HeroHudSnapshot['interactPrompt']> }> = [];
-          const dOrin = distance(heroState, ORIN_NPC_POS);
-          if (dOrin < 120) {
-            candidates.push({
-              dist: dOrin,
-              prompt: {
-                keyLabel: 'E',
-                title: 'Tinker-Smith Orin',
-                subtitle: 'Hearth-Forging (+0→+5) & Hearth Runes',
-                kind: 'orin',
-              },
-            });
-          }
-          const dRowan = distance(heroState, ACT2_ROWAN_POS);
-          if (dRowan < 120) {
-            candidates.push({
-              dist: dRowan,
-              prompt: {
-                keyLabel: 'E',
-                title: 'Kettle-Keeper Rowan',
-                subtitle: 'Mystery Relic Gamble & World Tiers',
-                kind: 'rowan',
-              },
-            });
-          }
-          const dStash = distance(heroState, ACT2_STASH_POS);
-          if (dStash < 120) {
-            candidates.push({
-              dist: dStash,
-              prompt: {
-                keyLabel: 'E',
-                title: 'Campfire Vault (Stash)',
-                subtitle: `Store & withdraw gear (${rpg.stash.length}/${STASH_MAX})`,
-                kind: 'stash',
-              },
-            });
-          }
-          const dSkiff = distance(heroState, ACT2_SKIFF_POS);
-          if (dSkiff < 125) {
-            candidates.push({
-              dist: dSkiff,
-              prompt: {
-                keyLabel: 'E',
-                title: 'Lantern Skiff → Act 1',
-                subtitle: 'Sail back to Misty Pinewood',
-                kind: 'skiff',
-              },
-            });
-          }
-          const dCottage2 = distance(heroState, COTTAGE_GATE_ACT2_POS);
-          if (dCottage2 < 115) {
-            const ready = countReadyGardenPlots(getHousing());
-            candidates.push({
-              dist: dCottage2,
-              prompt: {
-                keyLabel: 'E',
-                title: 'Hearthside Cottage & Garden',
-                subtitle: ready > 0 ? `🌾 ${ready} garden crop${ready === 1 ? '' : 's'} ready to harvest!` : 'Decorate freely & grow buff crops',
-                kind: 'cottage_gate',
-              },
-            });
-          }
-          const dKettle2 = distance(heroState, KETTLE_HATCH_ACT2_POS);
-          if (dKettle2 < 115) {
-            const best = rpg.deepKettle?.bestFloor ?? 0;
-            candidates.push({
-              dist: dKettle2,
-              prompt: {
-                keyLabel: 'E',
-                title: 'The Deep Kettle (Endless Delve)',
-                subtitle: best > 0 ? `Enter Floor 1 · Personal Best: Floor ${best}` : 'Descend for rotating mutators, Brass & Bosses',
-                kind: 'kettle_hatch',
-              },
-            });
-          }
-          if (getSnailMount().unlocked && !getSnailMount().mounted) {
-            const dSnail2 = distance(heroState, SNAIL_CAMP_POS[2]);
-            if (dSnail2 < 110) {
-              candidates.push({
-                dist: dSnail2,
-                prompt: {
-                  keyLabel: 'E',
-                  title: `Ride ${SNAIL_NAME}`,
-                  subtitle: 'Hop aboard (+45% speed on causeways · Hotkey Z)',
-                  kind: 'snail_npc',
-                },
-              });
-            }
-          }
-          for (const fg of ACT2_FLOODGATES) {
-            if (openedFloodgates.has(fg.id)) continue;
-            const dFg = distance(heroState, fg);
-            if (dFg < 125) {
-              candidates.push({
-                dist: dFg,
-                prompt: {
-                  keyLabel: 'E',
-                  title: fg.label,
-                  subtitle: `Crank Floodgate (${openedFloodgates.size}/2 drained)`,
-                  kind: 'floodgate',
-                  portalId: fg.id,
-                },
-              });
-            }
-          }
-          if (candidates.length > 0) {
-            candidates.sort((a, b) => a.dist - b.dist);
-            return candidates[0].prompt;
-          }
-        }
-        const stone = WAYSTONES.find((w) => !w.home && w.act === activeAct && isOverworldArea(currentArea) && distance(heroState, w.pos) < 105);
-        if (stone && getStops().some((s) => s.id === stone.id && s.lit)) {
-          return { keyLabel: 'E', title: `${stone.name} Waystone`, subtitle: 'Travel to another lit waystone', kind: 'waystone' };
-        }
-        const gate = getGate();
-        if (isOverworldArea(currentArea) && Math.abs(heroState.x - gate.x) < 130 && Math.abs(heroState.y - gate.y) < 150) {
-          const quest = getQuestState();
-          if (!quest.gateUnsealed) {
-            return {
-              keyLabel: 'E',
-              title: gate.name,
-              subtitle: !quest.gateReady
-                ? `🔒 Sealed: ${describeGateNeeds(quest, activeAct)}`
-                : activeArea.mobs.some((m) => m.id === gate.keeperId && m.dormant)
-                  ? 'Open the gate'
-                  : `Beat ${gate.keeper} first`,
-              kind: 'gate',
-            };
-          }
-        }
-        let bestPortal: PortalDef | null = null;
-        let bestDist = 115;
-        for (const p of activeArea.portals) {
-          const d = distance(heroState, p);
-          if (d < bestDist) {
-            bestDist = d;
-            bestPortal = p;
-          }
-        }
-        if (bestPortal) {
-          const vaultLocked = bestPortal.id === 'portal-to-vault' && openedFloodgates.size < 2;
-          const locked = Boolean(bestPortal.requiresGateUnsealed && !getQuestState().gateUnsealed);
-          const portalKeeper = getPortalKeeper(bestPortal);
-          return {
-            keyLabel: 'E',
-            title: bestPortal.label,
-            subtitle: vaultLocked
-              ? `🔒 Flooded: Crank both Floodgates (${openedFloodgates.size}/2)`
-              : locked
-                ? `🔒 Sealed: ${describeGateNeeds(getQuestState(), activeAct)}`
-                : portalKeeper
-                  ? `🔒 Beat ${portalKeeper.name} first`
-                  : bestPortal.subtitle,
-            kind: 'portal',
-            portalId: bestPortal.id,
-          };
-        }
-        return null;
+        return findNearestInteractablePrompt({
+          currentArea,
+          activeAct,
+          activeArea,
+          heroPos: heroState,
+          rpg,
+          stashMax: STASH_MAX,
+          cottageRoom,
+          cottageReturnAct,
+          seat,
+          liftedPiece,
+          kettleFloor,
+          kettleFloorCleared,
+          openedFloodgates,
+          getHousing,
+          getSnailMount,
+          getJokeLevel,
+          getQuestState,
+          getStops,
+          getGate,
+          describeGateNeeds,
+          getPortalKeeper,
+          getWildPrompt: () => wilds.getPrompt(),
+          getQuestPrompt: () => quests.getPrompt(),
+          getTreasurePrompt: () => treasureHunt.getPrompt(),
+          getCampLifePrompt: () => campLife.getPrompt(),
+          getNearestHomeCompanion: (pos) => housingScene?.getNearestCompanion(pos) ?? null,
+        });
       }
 
       function interact() {
-        const prompt = findNearestInteractable();
-        if (!prompt) return;
-        if (prompt.kind === 'merchant') {
-          wilds.trade();
-          persist();
-          pushHud();
-          return;
-        }
-        if (prompt.kind === 'hatch') {
-          quests.climbDown();
-          return;
-        }
-        if (prompt.kind === 'dig') {
-          treasureHunt.dig();
-          return;
-        }
-        if (prompt.kind === 'fish') {
-          campLife.fish();
-          return;
-        }
-        if (prompt.kind === 'resident') {
-          toggleDrawerRef.current(prompt.targetId as ResidentId);
-          return;
-        }
-        if (prompt.kind === 'waystone') {
-          toggleDrawerRef.current('travel');
-          return;
-        }
-        if (prompt.kind === 'rowan') {
-          toggleDrawerRef.current('rowan');
-          return;
-        }
-        if (prompt.kind === 'orin') {
-          toggleDrawerRef.current('orin');
-          return;
-        }
-        if (prompt.kind === 'stash') {
-          toggleDrawerRef.current('stash');
-          return;
-        }
-        if (prompt.kind === 'skiff') {
-          travelToAct(1);
-          return;
-        }
-        if (prompt.kind === 'cottage_gate') {
-          enterCottage();
-          return;
-        }
-        if (prompt.kind === 'cottage_exit') {
-          exitCottage();
-          return;
-        }
-        if (prompt.kind === 'home_companion') {
-          petAtHome(prompt.targetId as HomeCompanionId);
-          return;
-        }
-        if (prompt.kind === 'furniture' && prompt.targetId) {
-          useFurniture(prompt.targetId);
-          return;
-        }
-        if (prompt.kind === 'cottage_door') {
-          useDoor(prompt.targetId as BuiltRoomId);
-          return;
-        }
-        if (prompt.kind === 'visitor') {
-          talkToVisitor();
-          return;
-        }
-        if (prompt.kind === 'cottage_workbench') {
-          toggleDrawerRef.current('housing');
-          return;
-        }
-        if (prompt.kind === 'garden_plot' && prompt.targetId !== undefined) {
-          handleGardenPlotInteract(Number(prompt.targetId));
-          return;
-        }
-        if (prompt.kind === 'kettle_hatch') {
-          enterDeepKettle();
-          return;
-        }
-        if (prompt.kind === 'kettle_exit') {
-          exitDeepKettle();
-          return;
-        }
-        if (prompt.kind === 'kettle_descend') {
-          descendKettle();
-          return;
-        }
-        if (prompt.kind === 'snail_npc') {
-          interactCampSnail();
-          return;
-        }
-        if (prompt.kind === 'strange_portal') {
-          interactStrangePortal();
-          return;
-        }
-        if (prompt.kind === 'joke_exit') {
-          exitJokeLevel();
-          return;
-        }
-        if (prompt.kind === 'floodgate' && prompt.portalId) {
-          toggleFloodgate(prompt.portalId);
-          return;
-        }
-        if (prompt.kind === 'gate') {
-          touchGate();
-          return;
-        }
-        if (prompt.kind === 'portal' && prompt.portalId) {
-          const p = activeArea.portals.find((item) => item.id === prompt.portalId);
-          if (p) tryUsePortal(p, true);
-        }
+        executeInteraction(findNearestInteractable(), {
+          activeArea,
+          onTradeMerchant: () => {
+            wilds.trade();
+            persist();
+            pushHud();
+          },
+          onClimbDownHatch: () => quests.climbDown(),
+          onDigTreasure: () => treasureHunt.dig(),
+          onFish: () => campLife.fish(),
+          onToggleDrawer: (d) => toggleDrawerRef.current(d),
+          onTravelToAct1: () => travelToAct(1),
+          onEnterCottage: enterCottage,
+          onExitCottage: exitCottage,
+          onPetAtHome: petAtHome,
+          onUseFurniture: useFurniture,
+          onUseDoor: useDoor,
+          onTalkToVisitor: talkToVisitor,
+          onGardenPlotInteract: handleGardenPlotInteract,
+          onEnterDeepKettle: () => enterDeepKettle(),
+          onExitDeepKettle: exitDeepKettle,
+          onDescendKettle: descendKettle,
+          onInteractCampSnail: interactCampSnail,
+          onInteractStrangePortal: interactStrangePortal,
+          onExitJokeLevel: exitJokeLevel,
+          onToggleFloodgate: toggleFloodgate,
+          onTouchGate: touchGate,
+          onTryUsePortal: tryUsePortal,
+        });
       }
 
       /** The split in the ground that Bastion Slam's third form leaves for a moment. */
@@ -6890,12 +6429,6 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
       });
       cleanupListeners.push(() => devConsole.dispose());
 
-      // Input handlers
-      const pressedKeys = new Set<string>();
-      let holdingBasicAttack = false;
-      let rightMouseHeld = false;
-      let rightMouseScreen = { x: 0, y: 0 };
-
       const setMoveTargetFromScreen = (clientX: number, clientY: number) => {
         const rect = pixiApp.canvas.getBoundingClientRect();
         const worldX = clientX - rect.left - world.x;
@@ -6912,135 +6445,134 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         moveMarker.visible = true;
       };
 
-      const onKeyDown = (e: KeyboardEvent) => {
-        const targetEl = e.target as HTMLElement | null;
-        if (targetEl && (targetEl.tagName === 'INPUT' || targetEl.tagName === 'TEXTAREA' || targetEl.isContentEditable)) {
-          return;
+      function triggerHeroHop() {
+        if (heroState.hopCooldown > 0) return;
+        const st = getStats();
+        heroState.hopTimer = 0.28;
+        heroState.slowTimer = 0;
+        heroState.hopCooldown = 1.05 * st.hopCooldownMult;
+        cozyAudio.playHop();
+        spawnRing(heroState.x, heroState.y, 34, 0xdff2d8, 0.25);
+        if (perfectHopCd <= 0) {
+          const activeDangers = telegraphs.map((t) => ({
+            x: t.data.x,
+            y: t.data.y,
+            radius: t.data.radius,
+            remainingSec: t.data.duration - t.data.elapsed,
+          }));
+          if (isPerfectHopTiming(heroState, activeDangers)) {
+            perfectHopCd = PERFECT_HOP_INTERNAL_CD_SEC;
+            hitStopSec = Math.max(hitStopSec, 0.022);
+            cozyAudio.playPerfectHop();
+            combatJuice.spawnPerfectHopGhost(vfxLayer, heroState.x, heroState.y);
+            shaveCooldown('5', PERFECT_HOP_SLOT5_REFUND_SEC);
+            const pRes = advanceClassProc(classProc, { kind: 'perfect_hop' });
+            classProc = pRes.next;
+            if (pRes.justIgnited) cozyAudio.playProcIgnite();
+            spawnFloatingText(heroState.x, heroState.y - 122, '⚡ PERFECT HOP!', '#ffe48a', true);
+          }
         }
-        if (onTitleRef.current) return;
-        if (isSceneLocked()) {
-          // The closing card is a choice: leave the keys to its buttons
-          if (finale && getFinaleBeat(finale).id === 'card') return;
-          const isSkip = e.key === 'Escape';
-          const isContinue = e.code === 'Space' || e.key === 'Enter' || e.key.toLowerCase() === 'e';
-          if (!isSkip && !isContinue) return;
-          e.preventDefault();
-          if (e.repeat) return;
-          if (isSkip) bridgeRef.current?.skipFinale();
-          else bridgeRef.current?.continueFinale();
-          return;
+        gearPowers.onHop();
+        spellTwists.onHop();
+        if (st.talentEffects.hopBurnPct > 0) {
+          const patchG = new Graphics();
+          hazardLayer.addChild(patchG);
+          groundHazards.push({
+            graphic: patchG,
+            x: heroState.x,
+            y: heroState.y,
+            radius: 95,
+            remainingSec: 2.0,
+            tickAccum: 0.4,
+            tickDamage: Math.max(2, Math.round(st.power * st.talentEffects.hopBurnPct)),
+          });
         }
-        if (e.key === 'F9') {
-          e.preventDefault();
-          devConsole.toggle();
-          return;
+        if (st.passives.has('eclipse_decoy')) {
+          spawnRing(heroState.x, heroState.y - 12, 130, 0xc97dff, 0.42);
+          const decoyDmg = Math.round(28 + st.power * 1.4);
+          for (const m of activeArea.mobs) {
+            if (m.alive && isMobActiveForTea(m) && distance(heroState, m) <= 130) {
+              applyDamageToMob(m, decoyDmg, false, undefined, true);
+            }
+          }
         }
-        if (askedDelete) {
-          // Enter and Space belong to whichever button has the focus
-          const answer = { y: true, n: false, escape: false }[e.key.toLowerCase()];
-          if (answer === undefined) return;
-          e.preventDefault();
-          if (!e.repeat) bridgeRef.current?.answerDeleteFurniture(answer);
-          return;
+        if (st.passives.has('badger_erupt')) {
+          heroState.hopTimer = 0.34;
+          spawnRing(heroState.x, heroState.y - 8, 125, 0xd9a25a, 0.4);
+          const eruptDmg = Math.round(24 + st.power * 1.25);
+          for (const m of activeArea.mobs) {
+            if (m.alive && isMobActiveForTea(m) && distance(heroState, m) <= 125) {
+              applyDamageToMob(m, eruptDmg, false, undefined, true);
+            }
+          }
         }
-        if (e.key === 'Escape') {
-          // Otherwise this same press would also close the pause dialog it just opened
-          e.preventDefault();
-          if (e.repeat) return;
-          if (placingFurnitureId && !pausedRef.current) {
-            stopPlacing();
-            setStatus('🪑 Never mind. Everything stays where it was.');
-            pushHud();
-          } else escapeRef.current();
-          return;
+        if (st.passives.has('marrowby_roots')) {
+          spawnRing(heroState.x, heroState.y - 8, 135, 0x6ef096, 0.42);
+          const vineDmg = Math.round(26 + st.power * 1.25);
+          for (const m of activeArea.mobs) {
+            if (m.alive && isMobActiveForTea(m) && distance(heroState, m) <= 135) {
+              applyDamageToMob(m, vineDmg, false, undefined, true);
+              if (m.alive && !m.isElite) m.staggerTimer = Math.max(m.staggerTimer ?? 0, 0.6);
+            }
+          }
         }
-        if (pausedRef.current) return;
-        if (e.key === 'Tab') {
-          e.preventDefault();
-          tabTarget();
-          return;
-        }
-        const lower = e.key.toLowerCase();
-        if (lower === 'q') {
-          useFlask();
-          return;
-        }
-        if (lower === 'e') {
-          if (!e.repeat) interact();
-          return;
-        }
-        if (lower === 'f') {
-          if (!e.repeat) eatSupper();
-          return;
-        }
-        if (lower === 'z') {
-          if (!e.repeat) toggleMount();
-          return;
-        }
-        if ((e.key === 'Delete' || e.key === 'Backspace') && placingFurnitureId) {
-          e.preventDefault();
-          if (e.repeat) return;
-          if (!liftedPiece && getDeleteLoss(getHousing(), placingFurnitureId, null) === 'copy') setStatus('🪑 Pick up the one in the room first, then press Delete.');
-          else askedDelete = { id: placingFurnitureId, uid: liftedPiece?.uid ?? null };
-          pushHud();
-          return;
-        }
-        if (lower === 'r' && placingFurnitureId) {
+      }
+
+      inputCtrl = attachHeroInputController({
+        canvas: pixiApp.canvas,
+        getScreenSize: () => ({ width: pixiApp.screen.width, height: pixiApp.screen.height }),
+        getCamera: () => camera,
+        getCurrentArea: () => currentArea,
+        getClassId: () => rpg.classId,
+        isOnTitle: () => onTitleRef.current,
+        isPaused: () => pausedRef.current,
+        isSceneLocked,
+        isFinaleCardBeat: () => Boolean(finale && getFinaleBeat(finale).id === 'card'),
+        isDeleteAsked: () => Boolean(askedDelete),
+        getPlacingFurnitureId: () => placingFurnitureId,
+        getPlacingTurn: () => placingTurn,
+        setPlacingTurn: (next) => {
+          placingTurn = next;
+        },
+        togglePlacingFlip: () => {
           placingFlip = !placingFlip;
-          return;
-        }
-        // The same keys work on the piece picked in the Arrange tab
-        if (markedUid && (e.key === 'Delete' || e.key === 'Backspace')) {
-          e.preventDefault();
-          if (!e.repeat) bridgeRef.current?.askDeleteFurniture(markedUid);
-          return;
-        }
-        if (markedUid && lower === 'r') {
-          if (!e.repeat) bridgeRef.current?.flipFurniture(markedUid);
-          return;
-        }
-        if (lower === 'r') {
-          toggleDrawerRef.current('rowan');
-          return;
-        }
-        if (lower === 'o') {
-          toggleDrawerRef.current('orin');
-          return;
-        }
-        if (lower === 'v') {
-          toggleDrawerRef.current('stash');
-          return;
-        }
-        if (lower === 'b') {
-          toggleDrawerRef.current('camp');
-          return;
-        }
-        if (lower === 'c') {
-          toggleDrawerRef.current('character');
-          return;
-        }
-        if (lower === 'n') {
-          toggleDrawerRef.current('talents');
-          return;
-        }
-        if (lower === 'g') {
-          bridgeRef.current?.dismissHint();
-          return;
-        }
-        if (lower === 'j') {
-          toggleDrawerRef.current('quests');
-          return;
-        }
-        if (lower === 't') {
-          toggleDrawerRef.current('travel');
-          return;
-        }
-        if (lower === 'm') {
-          toggleDrawerRef.current('acts');
-          return;
-        }
-        if (lower === 'h') {
-          // One stray key must not end a boss fight
+        },
+        setPlacingSnap: (snap) => {
+          placingSnap = snap;
+        },
+        setLastWorldMouse: (pos) => {
+          lastWorldMouse = pos;
+        },
+        getMarkedUid: () => markedUid,
+        onStopPlacing: () => {
+          stopPlacing();
+          setStatus('🪑 Never mind. Everything stays where it was.');
+          pushHud();
+        },
+        onAskDeletePlacing: () => {
+          if (!placingFurnitureId) return;
+          if (!liftedPiece && getDeleteLoss(getHousing(), placingFurnitureId, null) === 'copy') {
+            setStatus('🪑 Pick up the one in the room first, then press Delete.');
+          } else {
+            askedDelete = { id: placingFurnitureId, uid: liftedPiece?.uid ?? null };
+          }
+          pushHud();
+        },
+        onAskDeleteMarked: (uid) => bridgeRef.current?.askDeleteFurniture(uid),
+        onFlipMarked: (uid) => bridgeRef.current?.flipFurniture(uid),
+        onAnswerDelete: (yes) => bridgeRef.current?.answerDeleteFurniture(yes),
+        onSkipFinale: () => bridgeRef.current?.skipFinale(),
+        onContinueFinale: () => bridgeRef.current?.continueFinale(),
+        onToggleDevConsole: () => devConsole.toggle(),
+        onEscape: () => escapeRef.current(),
+        onTabTarget: tabTarget,
+        onUseFlask: useFlask,
+        onInteract: interact,
+        onEatSupper: () => eatSupper(),
+        onToggleMount: toggleMount,
+        onToggleDrawer: (d) => toggleDrawerRef.current(d),
+        onDismissHint: () => bridgeRef.current?.dismissHint(),
+        onHearthKey: () => {
           const bossFight = activeArea.mobs.some((m) => m.alive && m.isElite && m.aggroTimer > 0 && !m.dormant);
           if (bossFight && gameMs() - hearthAskedAt > 2500) {
             hearthAskedAt = gameMs();
@@ -7050,570 +6582,96 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           }
           hearthAskedAt = -Infinity;
           hearthstoneHome();
-          return;
-        }
-        if (e.code === 'Space') {
-          e.preventDefault();
-          if (heroState.hopCooldown <= 0) {
-            const st = getStats();
-            heroState.hopTimer = 0.28;
-            heroState.slowTimer = 0;
-            heroState.hopCooldown = 1.05 * st.hopCooldownMult;
-            cozyAudio.playHop();
-            spawnRing(heroState.x, heroState.y, 34, 0xdff2d8, 0.25);
-            if (perfectHopCd <= 0) {
-              const activeDangers = telegraphs.map((t) => ({
-                x: t.data.x,
-                y: t.data.y,
-                radius: t.data.radius,
-                remainingSec: t.data.duration - t.data.elapsed,
-              }));
-              if (isPerfectHopTiming(heroState, activeDangers)) {
-                perfectHopCd = PERFECT_HOP_INTERNAL_CD_SEC;
-                hitStopSec = Math.max(hitStopSec, 0.022);
-                cozyAudio.playPerfectHop();
-                combatJuice.spawnPerfectHopGhost(vfxLayer, heroState.x, heroState.y);
-                shaveCooldown('5', PERFECT_HOP_SLOT5_REFUND_SEC);
-                const pRes = advanceClassProc(classProc, { kind: 'perfect_hop' });
-                classProc = pRes.next;
-                if (pRes.justIgnited) cozyAudio.playProcIgnite();
-                spawnFloatingText(heroState.x, heroState.y - 122, '⚡ PERFECT HOP!', '#ffe48a', true);
-              }
-            }
-            gearPowers.onHop();
-            spellTwists.onHop();
-            if (st.talentEffects.hopBurnPct > 0) {
-              const patchG = new Graphics();
-              hazardLayer.addChild(patchG);
-              groundHazards.push({
-                graphic: patchG,
-                x: heroState.x,
-                y: heroState.y,
-                radius: 95,
-                remainingSec: 2.0,
-                tickAccum: 0.4,
-                tickDamage: Math.max(2, Math.round(st.power * st.talentEffects.hopBurnPct)),
-              });
-            }
-            if (st.passives.has('eclipse_decoy')) {
-              spawnRing(heroState.x, heroState.y - 12, 130, 0xc97dff, 0.42);
-              const decoyDmg = Math.round(28 + st.power * 1.4);
-              for (const m of activeArea.mobs) {
-                if (m.alive && isMobActiveForTea(m) && distance(heroState, m) <= 130) {
-                  applyDamageToMob(m, decoyDmg, false, undefined, true);
-                }
-              }
-            }
-            if (st.passives.has('badger_erupt')) {
-              heroState.hopTimer = 0.34;
-              spawnRing(heroState.x, heroState.y - 8, 125, 0xd9a25a, 0.4);
-              const eruptDmg = Math.round(24 + st.power * 1.25);
-              for (const m of activeArea.mobs) {
-                if (m.alive && isMobActiveForTea(m) && distance(heroState, m) <= 125) {
-                  applyDamageToMob(m, eruptDmg, false, undefined, true);
-                }
-              }
-            }
-            if (st.passives.has('marrowby_roots')) {
-              spawnRing(heroState.x, heroState.y - 8, 135, 0x6ef096, 0.42);
-              const vineDmg = Math.round(26 + st.power * 1.25);
-              for (const m of activeArea.mobs) {
-                if (m.alive && isMobActiveForTea(m) && distance(heroState, m) <= 135) {
-                  applyDamageToMob(m, vineDmg, false, undefined, true);
-                  if (m.alive && !m.isElite) m.staggerTimer = Math.max(m.staggerTimer ?? 0, 0.6);
-                }
-              }
-            }
-          }
-          return;
-        }
-        const activeSpells = getSpellsForClass(rpg.classId);
-        const matchedSpell = activeSpells.find(
-          (s) => s.hotkey === e.key || e.code === `Digit${s.hotkey}` || e.code === `Numpad${s.hotkey}`,
-        );
-        if (matchedSpell) {
-          e.preventDefault();
-          if (matchedSpell.hotkey === '1') holdingBasicAttack = true;
-          castSpell(matchedSpell.id);
-          return;
-        }
-        pressedKeys.add(lower);
-      };
-
-      const onKeyUp = (e: KeyboardEvent) => {
-        pressedKeys.delete(e.key.toLowerCase());
-        if (e.key === '1' || e.code === 'Digit1' || e.code === 'Numpad1') holdingBasicAttack = false;
-      };
-
-      const onBlur = () => {
-        pressedKeys.clear();
-        holdingBasicAttack = false;
-        rightMouseHeld = false;
-      };
-
-      const onContextMenu = (e: MouseEvent) => {
-        e.preventDefault();
-        setMoveTargetFromScreen(e.clientX, e.clientY);
-      };
-
-      const onPointerDown = (e: PointerEvent) => {
-        if (e.button === 2) {
-          rightMouseHeld = true;
-          rightMouseScreen = { x: e.clientX, y: e.clientY };
-          setMoveTargetFromScreen(e.clientX, e.clientY);
-        }
-      };
-
-      // A mouse sends one big step for each notch, a touchpad many small ones
-      let wheelSum = 0;
-      const onWheel = (e: WheelEvent) => {
-        if (!placingFurnitureId || askedDelete || e.ctrlKey || pausedRef.current) return;
-        e.preventDefault();
-        if (!canTurn(placingFurnitureId)) {
-          setStatus(`🪑 ${FURNITURE_MAP[placingFurnitureId].name} looks the same from every side. R flips it.`);
-          return;
-        }
-        const delta = e.deltaMode === WheelEvent.DOM_DELTA_PIXEL ? e.deltaY : e.deltaY * 40;
-        wheelSum = Math.sign(delta) === Math.sign(wheelSum) ? wheelSum + delta : delta;
-        if (Math.abs(wheelSum) < 50) return;
-        placingTurn = getNextTurn(placingFurnitureId, placingTurn, wheelSum > 0 ? 1 : -1);
-        wheelSum = 0;
-      };
-
-      const onPointerMove = (e: PointerEvent) => {
-        placingSnap = e.shiftKey;
-        if (currentArea === 'player_cottage' && placingFurnitureId) {
-          const rect = pixiApp.canvas.getBoundingClientRect();
-          lastWorldMouse = {
-            x: camera.x - pixiApp.screen.width * 0.5 + (e.clientX - rect.left),
-            y: camera.y - pixiApp.screen.height * 0.5 + (e.clientY - rect.top),
-          };
-        }
-        if (rightMouseHeld) {
-          rightMouseScreen = { x: e.clientX, y: e.clientY };
-        }
-      };
-
-      const onPointerUp = (e: PointerEvent) => {
-        if (e.button === 2) rightMouseHeld = false;
-      };
-
-      const onResize = () => {
-        weather.resize(pixiApp.screen.width, pixiApp.screen.height);
-        nightfallOverlay.resize(pixiApp.screen.width, pixiApp.screen.height);
-      };
-
-      window.addEventListener('keydown', onKeyDown);
-      window.addEventListener('keyup', onKeyUp);
-      window.addEventListener('blur', onBlur);
-      window.addEventListener('resize', onResize);
-      window.addEventListener('pointerup', onPointerUp);
-      pixiApp.canvas.addEventListener('contextmenu', onContextMenu);
-      pixiApp.canvas.addEventListener('pointerdown', onPointerDown);
-      pixiApp.canvas.addEventListener('pointermove', onPointerMove);
-      pixiApp.canvas.addEventListener('wheel', onWheel, { passive: false });
-      cleanupListeners.push(
-        () => window.removeEventListener('keydown', onKeyDown),
-        () => window.removeEventListener('keyup', onKeyUp),
-        () => window.removeEventListener('blur', onBlur),
-        () => window.removeEventListener('resize', onResize),
-        () => window.removeEventListener('pointerup', onPointerUp),
-        () => pixiApp.canvas.removeEventListener('contextmenu', onContextMenu),
-        () => pixiApp.canvas.removeEventListener('pointerdown', onPointerDown),
-        () => pixiApp.canvas.removeEventListener('pointermove', onPointerMove),
-        () => pixiApp.canvas.removeEventListener('wheel', onWheel),
-      );
+        },
+        onHopKey: triggerHeroHop,
+        onCastSpell: (spellId) => castSpell(spellId),
+        onSetMoveTargetFromScreen: setMoveTargetFromScreen,
+        onSetStatus: setStatus,
+        onResize: () => {
+          weather.resize(pixiApp.screen.width, pixiApp.screen.height);
+          nightfallOverlay.resize(pixiApp.screen.width, pixiApp.screen.height);
+        },
+      });
+      const activeInput = inputCtrl;
+      cleanupListeners.push(() => activeInput.dispose());
 
       let hudSyncAccum = 0;
       function pushHud() {
-        const stats = getStats();
-        const allRunMobs = getActRunMobs(areas, activeAct).filter(countsForRun);
-        const areaActiveMobs = activeArea.mobs.filter(isMobActiveForTea);
-        const slain = allRunMobs.filter((m) => !m.alive).length;
-        const actBoss = allRunMobs.find((m) => m.kind === (activeAct === 2 ? 'bellkeeper_sentinel' : 'marcus_rattlesnake'));
-        const targetMob = areaActiveMobs.find((m) => m.id === heroState.selectedMobId && m.alive) ?? null;
         const now = gameMs();
-        const dpsMeter = computeDpsMeterSnapshot(damageLog, now, 6000);
-        const bannerActive =
-          heroState.recentLootBanner && now - heroState.recentLootBanner.timestamp < 4500
-            ? heroState.recentLootBanner
-            : null;
-        const isBannerUp = () =>
-          heroState.areaBanner !== null && now - heroState.areaBanner.timestamp < getReadSec(heroState.areaBanner.subtitle, 3.2, 8) * 1000;
-        if (newFinds.length > 0 && !isBannerUp() && !isSceneLocked()) {
-          const [{ id, note }, ...later] = newFinds;
-          heroState.areaBanner = { title: `${FURNITURE_MAP[id].icon} ${FURNITURE_MAP[id].name}`, subtitle: note, timestamp: now };
-          newFinds = later;
-        }
-        const areaBanner = isBannerUp() ? heroState.areaBanner : null;
-
-        const rattleTel = telegraphs.find((t) => t.data.isRattleEnrage);
-        const bossWarning = rattleTel
-          ? {
-              title: '🐍 MARCUS DE RATTLESNAKE IS RATTLING!',
-              subtitle: 'GET OUT OF THE CIRCLE OR TAKE 50% HP DAMAGE!',
-              remainingSec: Math.max(0, rattleTel.data.duration - rattleTel.data.elapsed),
-              totalSec: rattleTel.data.duration,
-            }
-          : null;
-
-        const bossCandidate =
-          areaActiveMobs.find((m) => m.alive && m.tier === 'actboss') ??
-          areaActiveMobs.find(
-            (m) => m.alive && !m.asleep && m.tier === 'miniboss' && !isBehindSeal(m) && deepFloors.canSee(m) && (m.aggroTimer > 0 || m.hp < m.maxHp || distance(heroState, m) < 420),
-          ) ??
-          null;
-
-        const activeBossBar = bossCandidate
-          ? {
-              name: `${bossCandidate.tier === 'actboss' ? '☠ ' : '★ '}${bossCandidate.name}`,
-              subtitle: bossCandidate.enraged
-                ? '🔥 FURIOUS: faster, but takes more damage'
-                : bossCandidate.scattered
-                  ? '💧 SPLIT: pop the slimelings before they reach him'
-                  : (bossCandidate.overheatedTimer ?? 0) > 0
-                    ? '🔥 OVERHEATED: takes bonus burn damage!'
-                    : bossCandidate.traits?.includes('warded') && hasLivingHelpers(bossCandidate, areaActiveMobs)
-                      ? '🛡️ WARDED: beat its friends first!'
-                      : (bossCandidate.shellTimer ?? 0) > 0
-                      ? '🛡️ JEWELED SHELL: -65% damage taken!'
-                      : bossCandidate.kind === 'clockwork_mosskeeper' && bossCandidate.plated !== false
-                        ? '⚙️ PLATED (-40% dmg): lure onto a Steam Valve!'
-                        : bossCandidate.kind === 'bellkeeper_sentinel' &&
-                            areaActiveMobs.some((m) => m.kind === 'chime_pylon' && m.alive)
-                          ? '🔔 PYLON SHIELD (-50% dmg): shatter the Chime Pylons!'
-                          : bossCandidate.dazed
-                            ? '💫 DAZED: takes 50% more damage!'
-                            : bossCandidate.affix ?? `Lv ${bossCandidate.level} Boss`,
-              hp: Math.ceil(bossCandidate.hp),
-              maxHp: bossCandidate.maxHp,
-              phase: bossCandidate.bossPhase ?? 1,
-            }
-          : null;
-
-        const closedSeal = getClosedSeal();
-        const quest = closedSeal
-          ? {
-              ...getQuestState(),
-              objective: `Break the ${closedSeal.label}: ${closedSeal.slain}/${closedSeal.required} foes defeated${
-                closedSeal.guarded ? ' · 🐻 Beat Old Grumblepaw' : ''
-              }`,
-            }
-          : { ...getQuestState() };
-        const floorObjective = deepFloors.getObjective();
-        if (floorObjective) quest.objective = floorObjective;
-        const dims = getAreaDimensions(currentArea);
-
-        const minimapBlips: MinimapBlip[] = [
-          ...(currentArea === 'overworld'
-            ? [
-                { x: CAMPFIRE_POS.x, y: CAMPFIRE_POS.y, kind: 'campfire' as const },
-                { x: WAYSTONE_POS.x, y: WAYSTONE_POS.y, kind: 'waystone' as const },
-                ...LASTING_WAYSTONES.filter((w) => w.act === 1).map((w) => ({ ...w.pos, kind: 'waystone' as const })),
-                ...(shrineState !== 'done'
-                  ? [{ x: BRAZIER_SHRINE_POS.x, y: BRAZIER_SHRINE_POS.y, kind: 'shrine' as const }]
-                  : []),
-              ]
-            : currentArea === 'act2_overworld'
-              ? [
-                  { x: DRY_PIER_POS.x, y: DRY_PIER_POS.y, kind: 'campfire' as const },
-                  { x: ACT2_WAYSTONE_POS.x, y: ACT2_WAYSTONE_POS.y, kind: 'waystone' as const },
-                  ...LASTING_WAYSTONES.filter((w) => w.act === 2).map((w) => ({ ...w.pos, kind: 'waystone' as const })),
-                  ...(act2ShrineState !== 'done'
-                    ? [{ x: BELL_SHRINE_POS.x, y: BELL_SHRINE_POS.y, kind: 'shrine' as const }]
-                    : []),
-                  ...ACT2_FLOODGATES.filter((fg) => !openedFloodgates.has(fg.id)).map((fg) => ({
-                    x: fg.x,
-                    y: fg.y,
-                    kind: 'shrine' as const,
-                  })),
-                ]
-              : []),
-          ...activeArea.portals.filter((p) => !getPortalKeeper(p)).map((p) => ({ x: p.x, y: p.y, kind: 'portal' as const })),
-          ...deepFloors.getShutDoors().map((d) => ({ ...d, kind: 'door' as const })),
-          ...activeArea.herbs.filter((h) => h.available).map((h) => ({ x: h.x, y: h.y, kind: 'herb' as const })),
-          ...activeArea.chests.filter((c) => !c.opened).map((c) => ({ x: c.x, y: c.y, kind: 'chest' as const })),
-          ...groundLoots.map((l) => ({ x: l.entity.x, y: l.entity.y, kind: 'loot' as const })),
-          ...areaActiveMobs
-            .filter((m) => m.alive && !m.isDummy)
-            .map((m) => ({
-              x: m.x,
-              y: m.y,
-              kind: (m.wanted ? 'wanted' : m.tier === 'actboss' ? 'actboss' : m.tier === 'miniboss' ? 'miniboss' : m.kind === 'lantern_thief' ? 'event' : m.wildRank === 'champion' ? 'champion' : 'mob') as MinimapBlip['kind'],
-            })),
-          // A surprise shows up on the map only once it has begun
-          ...getWildEvents()
-            .filter((e) => e.kind === 'merchant' && (e.stage === 'active' || (e.wares ?? 0) > 0))
-            .map((e) => ({ x: e.x, y: e.y, kind: 'event' as const })),
-          ...quests.getBlips(),
-          ...treasureHunt.getBlips(),
-          ...campLife.getBlips(),
-          ...(fallingStar && isOverworldArea(currentArea)
-            ? [{ x: fallingStar.x, y: fallingStar.y, kind: 'event' as const }]
-            : []),
-          { x: heroState.x, y: heroState.y, kind: 'hero' },
-        ];
-
-        const areaName =
-          currentArea === 'overworld'
-            ? 'Misty Pinewood'
-            : currentArea === 'act2_overworld'
-              ? 'Sunken Lantern Ruins'
-              : ALL_INTERIOR_SPECS[currentArea].name;
-
-        hudCallbackRef.current({
-          name: CLASSES[rpg.classId].name,
-          classId: rpg.classId,
-          worldTier: rpg.worldTier,
-          currentArea,
-          areaName,
-          areaWidth: dims.width,
-          areaHeight: dims.height,
-          actNumber: activeAct,
-          actName: activeAct === 2 ? 'Sunken Lantern Ruins' : 'Misty Pinewood',
-          subZoneName:
-            currentArea === 'overworld'
-              ? getSubZoneName(heroState)
-              : currentArea === 'act2_overworld'
-                ? getAct2SubZoneName(heroState)
-                : ALL_INTERIOR_SPECS[currentArea].name,
-          activeTea: rpg.activeTea,
-          level: rpg.level,
-          xp: rpg.xp,
-          xpToNext: xpForLevel(rpg.level),
-          hp: Math.min(stats.maxHp, Math.round(heroState.hp)),
-          maxHp: stats.maxHp,
-          flaskCharges: heroState.flaskCharges,
-          flaskMaxCharges: FLASK_MAX_CHARGES,
-          flaskKillsTowardNext: heroState.flaskKillsTowardNext,
-          hearthDust: rpg.hearthDust,
-          sunkenBrass: rpg.sunkenBrass,
-          runesOwned: { ...rpg.runesOwned },
-          floodgatesOpened: openedFloodgates.size,
-          lanternGlowStacks: heroState.lanternGlowStacks,
-          magicFindPct: Math.round(stats.magicFind * 100),
-          unspentTalents: getUnspentTalentPoints(rpg, rpg.talents),
-          claimableBounties: countClaimableBounties(rpg.bounties),
-          bagCount: rpg.bag.length,
-          bagMax: BAG_MAX,
-          equipped: { ...rpg.equipped },
-          bag: [...rpg.bag],
-          stash: [...rpg.stash],
-          stashMax: STASH_MAX,
-          lockedItemIds: [...rpg.lockedItemIds],
-          hint: hints.getHint(),
-          hintsOn: rpg.hints.on,
-          keepsakes: rpg.keepsakes,
-          showEpicLooks: rpg.showEpicLooks,
-          transmog: { ...(rpg.transmog ?? {}) },
-          unlockedTransmogs: getUnlockedTransmogs(rpg),
-          dyes: { unlocked: [...getDyes().unlocked], applied: { ...getDyes().applied } },
-          housing: getHousing(),
-          gardenReadyCount: countReadyGardenPlots(getHousing()),
-          placingFurnitureId,
-          deletingFurniture: askedDelete && { id: askedDelete.id, loss: getDeleteLoss(getHousing(), askedDelete.id, askedDelete.uid) },
-          cottageRoom,
-          deeds: rpg.deeds,
-          totalKills: rpg.totalKills,
-          runsCleared: rpg.runsCleared,
-          residents: getResidents(rpg.codex),
-          camp: rpg.camp,
-          hunt: getHuntHud(),
-          stall: getStall(),
-          hintsSeen: rpg.hints.seen.length,
-          chestKeys: { ...rpg.chestKeys },
-          treasureHints: ([1, 2] as const).flatMap((act) => {
-            const spot = getTreasureSpot(act, rpg.treasureMaps);
-            return spot ? [{ act, hint: spot.hint }] : [];
-          }),
-          dpsMeter,
-          talents: { ...rpg.talents },
-          spellMorphs: { ...rpg.spellMorphs },
-          campUpgrades: { ...rpg.campUpgrades },
-          bounties: [...rpg.bounties],
-          codex: { ...rpg.codex },
-          runProgress: {
-            slain,
-            total: allRunMobs.length,
-            marcusAlive: Boolean(actBoss?.alive),
-            cleared: allRunMobs.length > 0 && slain === allRunMobs.length,
-          },
-          quest,
-          shrineActive:
-            activeAct === 2
-              ? act2ShrineState === 'wave1'
-                ? { wave: 1, totalWaves: 2 }
-                : act2ShrineState === 'wave2'
-                  ? { wave: 2, totalWaves: 2 }
-                  : null
-              : shrineState === 'wave1'
-                ? { wave: 1, totalWaves: 2 }
-                : shrineState === 'wave2'
-                  ? { wave: 2, totalWaves: 2 }
-                  : null,
-          act1Completed: rpg.act1Completed,
-          act2Completed: rpg.act2Completed,
-          act2FinaleSeen: rpg.act2FinaleSeen,
-          travelStops: getStops(),
-          interactPrompt: findNearestInteractable(),
-          areaBanner,
-          activeBossBar,
-          lastGambledItem: heroState.lastGambledItem,
-          poisonDebuff: heroState.poisonDebuff
-            ? {
-                stacks: heroState.poisonDebuff.stacks,
-                remainingSec: heroState.poisonDebuff.remainingSec,
-                sourceName: heroState.poisonDebuff.sourceName,
-              }
-            : null,
-          offBalance:
-            offBalanceHits > 0 && offBalanceTimer > 0 && getOffBalanceMult(offBalanceHits, rpg.worldTier) > 1
-              ? {
-                  stacks: Math.min(4, offBalanceHits),
-                  bonusPct: Math.round((getOffBalanceMult(offBalanceHits, rpg.worldTier) - 1) * 100),
-                  remainingSec: offBalanceTimer,
-                }
-              : null,
-          ironbarkWardSec: heroState.ironbarkWardTimer,
-          slowRemainingSec: heroState.slowTimer,
-          hopCooldown: heroState.hopCooldown,
-          hopCooldownMax: 1.05 * stats.hopCooldownMult,
-          blessing: heroState.blessing && { id: heroState.blessing.id, remainingSec: Math.ceil(heroState.blessing.remainingSec) },
-          bossWarning,
-          minimapBlips,
-          storyQuests: rpg.storyQuests,
-          classQuests: { ...(rpg.classQuests ?? {}) },
-          storyQuestNote: quests.getNote(),
-          atQuestGiver: quests.isNearGiver(),
-          stats: {
-            power: stats.power,
-            vitality: stats.vitality,
-            critPct: Math.round(stats.critChance * 100),
-            hastePct: Math.round(stats.haste * 100),
-            moveSpeedPct: Math.round(stats.moveSpeedBonus * 100),
-            magicFindPct: Math.round(stats.magicFind * 100),
-          },
-          unlockedSpellRank: getUnlockedSpellRank(rpg.level),
-          gcdRemaining: heroState.gcdRemaining,
-          gcdTotal: heroState.gcdTotal,
-          cooldowns: { ...heroState.cooldowns },
-          activeUltimate: ultimateState
-            ? {
-                spellId: ultimateState.spellId,
-                name: ultimateState.name,
-                remainingSec: ultimateState.remainingSec,
-                totalSec: ultimateState.totalSec,
-                color: ultimateState.color,
-              }
-            : null,
-          spellReach: Object.fromEntries(getSpellsForClass(rpg.classId).map((s) => [s.id, getReach(s, stats)])),
-          target: targetMob
-            ? {
-                id: targetMob.id,
-                name: targetMob.name,
-                affix: targetMob.affix,
-                level: targetMob.level,
-                isElite: targetMob.isElite,
-                tier: targetMob.tier,
-                hp: Math.ceil(targetMob.hp),
-                maxHp: targetMob.maxHp,
-                distance: Math.round(distance(heroState, targetMob)),
-                marked: (targetMob.lanternMarkTimer ?? 0) > 0,
-              }
-            : null,
-          recentLootBanner: bannerActive,
-          deepKettle: {
-            active: currentArea === 'deep_kettle',
-            floor: kettleFloor,
-            bestFloor: rpg.deepKettle?.bestFloor ?? 0,
-            totalFloorsCleared: rpg.deepKettle?.totalFloorsCleared ?? 0,
-            isBossFloor: isKettleBossFloor(kettleFloor),
-            floorCleared: kettleFloorCleared,
-            mutatorName: kettleMutator.name,
-            mutatorIcon: kettleMutator.icon,
-            mutatorText: kettleMutator.text,
-            foesLeft: currentArea === 'deep_kettle' ? activeArea.mobs.filter((m) => m.alive && !m.isDummy).length : 0,
-          },
-          nightfall: {
-            active: Boolean(rpg.nightfallMode),
-            inLanternLight: isNightfallHere() && isHeroInLanternLight(heroState, getActiveNightLights().slice(1)),
-            canToggleHere: canToggleNightfall(currentArea, heroState),
-            nightfallKills: rpg.nightfallKills ?? 0,
-          },
-          classProc: {
-            name: CLASS_PROC_META[rpg.classId].name,
-            icon: CLASS_PROC_META[rpg.classId].icon,
-            stacks: classProc.stacks,
-            maxStacks: classProc.maxStacks,
-            readySec: classProc.readySec,
-            empoweredSpells: CLASS_PROC_META[rpg.classId].empoweredSpells,
-            shortTip: CLASS_PROC_META[rpg.classId].shortTip,
-          },
-          momentum: {
-            activeSec: momentum.activeSec,
-            streakCount: momentum.streakCount,
-          },
-          fallingStar: {
-            active: Boolean(fallingStar && isOverworldArea(currentArea)),
-            remainingSec: fallingStar ? Math.max(0, fallingStar.durationSec - fallingStar.elapsedSec) : 0,
-            rivalName:
-              fallingStar?.rivalMobId
-                ? (activeArea.mobs.find((m) => m.id === fallingStar!.rivalMobId && m.alive)?.name ?? null)
-                : null,
+        hudCallbackRef.current(
+          buildHudSnapshot({
+            now,
+            elapsed,
+            jokeStartElapsed,
+            rpg,
+            stats: getStats(),
+            areas,
+            activeAct,
+            currentArea,
+            activeArea,
+            heroState,
+            damageLog,
+            telegraphs,
+            groundLoots,
+            countsForRun,
+            isMobActiveForTea,
+            isBehindSeal,
+            canSeeMob: (m) => deepFloors.canSee(m),
+            getPortalKeeper,
+            getQuestState,
+            getClosedSeal,
+            getDeepFloorObjective: () => deepFloors.getObjective(),
+            getShutDoors: () => deepFloors.getShutDoors(),
+            getWildEvents,
+            getQuestBlips: () => quests.getBlips(),
+            getTreasureBlips: () => treasureHunt.getBlips(),
+            getCampLifeBlips: () => campLife.getBlips(),
+            getStops,
+            findNearestInteractable,
+            getReach,
+            getDyes,
+            getHousing,
+            getSnailMount,
+            getJokeLevel,
+            getHint: () => hints.getHint(),
+            getHuntHud,
+            getStall,
+            getStoryQuestNote: () => quests.getNote(),
+            isNearQuestGiver: () => quests.isNearGiver(),
+            isNightfallHere,
+            getActiveNightLights,
+            isSceneLocked,
+            bagMax: BAG_MAX,
+            stashMax: STASH_MAX,
+            flaskMaxCharges: FLASK_MAX_CHARGES,
+            openedFloodgates,
+            placingFurnitureId,
+            askedDelete,
+            cottageRoom,
+            shrineState,
+            act2ShrineState,
+            offBalanceHits,
+            offBalanceTimer,
+            ultimateState,
+            kettleFloor,
+            kettleFloorCleared,
+            kettleMutator,
+            classProc,
+            momentum,
+            fallingStar,
             starlightBuffSec,
-          },
-          bossRush: {
-            active: currentArea === 'boss_rush' && bossRushState !== null,
-            mode: bossRushState?.mode ?? null,
-            stageIndex: bossRushState?.stageIndex ?? 0,
-            totalStages: bossRushState ? BOSS_RUSH_ROSTER[bossRushState.mode].length : 0,
-            bossName: bossRushState ? (BOSS_RUSH_ROSTER[bossRushState.mode][bossRushState.stageIndex]?.name ?? '') : '',
-            elapsedSec: bossRushState?.elapsedSec ?? 0,
-            bests: { ...(rpg.bossRushBests ?? {}) },
-          },
-          snailMount: (() => {
-            const sm = getSnailMount();
-            const spd = getSnailSpeedBonus(sm, activeAct, heroState);
-            return {
-              feedings: sm.feedings,
-              unlocked: sm.unlocked,
-              mounted: sm.mounted,
-              dismountCooldownSec: sm.dismountCooldownSec,
-              onRoad: spd.onRoad,
-              speedBonusPct: Math.round(spd.bonus * 100),
-            };
-          })(),
-          jokeLevel: (() => {
-            const jl = getJokeLevel();
-            return {
-              portalUnlocked: jl.portalUnlocked,
-              clears: jl.clears,
-              bestClearSec: jl.bestClearSec,
-              active: currentArea === 'steeped_pasture',
-              foesLeft:
-                currentArea === 'steeped_pasture'
-                  ? activeArea.mobs.filter((m) => m.alive && !m.isDummy).length
-                  : 0,
-              elapsedSec: currentArea === 'steeped_pasture' ? Math.max(0, elapsed - jokeStartElapsed) : 0,
-            };
-          })(),
-          pendingReforge,
-          finale: finale
-            ? {
-                act: finale.act,
-                beat: getFinaleBeat(finale).id,
-                locked: isFinaleLocked(finale),
-                again: finale.again ?? false,
-                totalKills: rpg.totalKills,
-                epicsFound: rpg.codex.discoveredEpics.filter((name) => ACT_EPIC_NAMES[finale!.act].has(name)).length,
-                epicsTotal: ACT_EPIC_NAMES[finale.act].size,
+            bossRushState,
+            pendingReforge,
+            finale,
+            popQueuedFindBanner: (bannerUp) => {
+              if (newFinds.length > 0 && !bannerUp && !isSceneLocked()) {
+                const [{ id, note }, ...later] = newFinds;
+                heroState.areaBanner = formatQueuedFindBanner(id, note, now);
+                newFinds = later;
               }
-            : null,
-          lootFilter: rpg.lootFilter ?? 'off',
-          loadouts: rpg.loadouts ?? [],
-          combatWarning: heroState.combatWarning,
-          statusMessage: heroState.statusMessage,
-        });
+            },
+          }),
+        );
       }
 
       // Mount initial Overworld scene (respecting saved activeAct; never cold-resume empty Kettle / Boss Rush)
@@ -7633,17 +6691,16 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
       pixiApp.ticker.add((ticker) => {
         if (pausedRef.current) {
           // A key let go while paused, or in another tab, must not leave the hero walking
-          pressedKeys.clear();
-          holdingBasicAttack = false;
-          rightMouseHeld = false;
+          activeInput.clearInputs();
           return;
         }
         const dt = Math.min(ticker.deltaMS / 1000, 0.05);
         const hs = stepHitStop(hitStopSec, dt);
         hitStopSec = hs.remainingSec;
         if (hs.frozen) return;
-        if (rightMouseHeld && !isSceneLocked()) {
-          setMoveTargetFromScreen(rightMouseScreen.x, rightMouseScreen.y);
+        if (activeInput.isRightMouseHeld() && !isSceneLocked()) {
+          const rPos = activeInput.getRightMouseScreen();
+          setMoveTargetFromScreen(rPos.x, rPos.y);
         }
         elapsed += dt;
         updateFinale(dt);
@@ -8225,7 +7282,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           const toCast = queuedSpell.spellId;
           queuedSpell = null;
           castSpell(toCast);
-        } else if (!isSceneLocked() && holdingBasicAttack && heroState.gcdRemaining <= 0.01 && !spellTwists.getLeap()) {
+        } else if (!isSceneLocked() && activeInput.isHoldingBasicAttack() && heroState.gcdRemaining <= 0.01 && !spellTwists.getLeap()) {
           const basicSpell = getSpellsForClass(rpg.classId)[0];
           if (basicSpell && (heroState.cooldowns[basicSpell.id] ?? 0) <= 0.01 && heroState.selectedMobId) {
             const target = activeArea.mobs.find((m) => m.id === heroState.selectedMobId && m.alive && isTargetable(m));
@@ -8267,10 +7324,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         // Movement
         let ix = 0;
         let iy = 0;
-        if (pressedKeys.has('w') || pressedKeys.has('arrowup')) iy -= 1;
-        if (pressedKeys.has('s') || pressedKeys.has('arrowdown')) iy += 1;
-        if (pressedKeys.has('a') || pressedKeys.has('arrowleft')) ix -= 1;
-        if (pressedKeys.has('d') || pressedKeys.has('arrowright')) ix += 1;
+        if (activeInput.pressedKeys.has('w') || activeInput.pressedKeys.has('arrowup')) iy -= 1;
+        if (activeInput.pressedKeys.has('s') || activeInput.pressedKeys.has('arrowdown')) iy += 1;
+        if (activeInput.pressedKeys.has('a') || activeInput.pressedKeys.has('arrowleft')) ix -= 1;
+        if (activeInput.pressedKeys.has('d') || activeInput.pressedKeys.has('arrowright')) ix += 1;
 
         if (seat) {
           const { uid } = seat;
@@ -9211,314 +8268,43 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             // Specials + Heroic Ember-Ringed affix
             if (heroFell) break;
 
-            const chargeSpec = getMobCharge(mob);
-            if (mob.kind === 'marcus_rattlesnake') {
-              mob.specialCooldown -= dt;
-              mob.phaseMoveCooldown = (mob.phaseMoveCooldown ?? marcusPhase.moveCooldownSec) - dt;
-              if (mob.phaseMoveCooldown <= 0 && mob.specialCooldown > 1.5) {
-                mob.phaseMoveCooldown = marcusPhase.moveCooldownSec * tierCfg.bossTempo;
-                if (mob.bossPhase === 3) {
-                  mob.chainedCharges = tierCfg.chargeChain - 1;
-                  startCharge(mob, MARCUS_LUNGE);
-                } else {
-                  const aim = leadTarget(heroState, { x: heroState.vx, y: heroState.vy }, VENOM_RAIN_DURATION_SEC * 0.7);
-                  for (const [i, spot] of getVenomRainSpots(aim, rng() * Math.PI).entries()) {
-                    spawnBossTelegraph({
-                      mob,
-                      x: spot.x,
-                      y: spot.y,
-                      radius: VENOM_RAIN_RADIUS,
-                      duration: VENOM_RAIN_DURATION_SEC,
-                      damage: computeBossDamage(mob, VENOM_RAIN_DAMAGE, rpg.worldTier),
-                      tracksHero: i === 0,
-                      label: 'Venom Rain',
-                      color: 0x7df562,
-                    });
-                  }
-                }
-              } else if (mob.specialCooldown <= 0 && distToHero < 480) {
-                mob.specialCooldown = marcusPhase.rattleCooldownSec * tierCfg.bossTempo;
-                mob.rattlingTimer = MARCUS_RATTLE_DURATION_SEC;
-                spawnBossTelegraph({
-                  mob,
-                  x: mob.x,
-                  y: mob.y,
-                  radius: getMarcusRattleRadius(rpg.worldTier),
-                  duration: MARCUS_RATTLE_DURATION_SEC,
-                  damage: computeMarcusRattleSlamDamage(stats.maxHp),
-                  maxHpPctDamage: 0.5,
-                  followSource: true,
-                  isRattleEnrage: true,
-                  label: "Marcus's Enrage Rattle",
-                  color: 0xff3d3d,
-                });
-                spawnFloatingText(mob.x, mob.y - 145, 'RATTLING! RUN!!', '#ffdf66', true);
-              }
-            } else if (mob.kind === 'hollow_stalker') {
-              mob.specialCooldown -= dt;
-              if (mob.specialCooldown <= 0 && distToHero < 320) {
-                mob.specialCooldown = 5.0;
-                spawnBossTelegraph({
-                  mob,
-                  x: heroState.x,
-                  y: heroState.y,
-                  radius: 92,
-                  duration: 1.3,
-                  damage: computeBossDamage(mob, 40, rpg.worldTier),
-                  label: 'Lantern Eclipse Ring',
-                  color: 0xc97dff,
-                });
-              }
-            } else if (mob.kind === 'clockwork_mosskeeper') {
-              mob.specialCooldown -= dt;
-              if (mob.specialCooldown <= 0 && distToHero < 360) {
-                mob.specialCooldown = getAct2BossPause(mob, 4.6, rpg.worldTier);
-                if (takeSecondMove(mob)) {
-                  strikeGround(mob, planCogBurst(mob, rpg.worldTier), {
-                    damage: ACT2_BOSS_DAMAGE.clockwork_mosskeeper.special,
-                    label: 'Cogwheel Burst',
-                    color: 0xffae52,
-                  });
-                  spawnFloatingText(mob.x, mob.y - 125, '⚙️ COGWHEEL! OUT, THEN IN!', '#ffcf8a', true);
-                } else spawnBossTelegraph({
-                  mob,
-                  x: heroState.x,
-                  y: heroState.y,
-                  radius: 105,
-                  duration: 1.35,
-                  damage: computeBossDamage(mob, ACT2_BOSS_DAMAGE.clockwork_mosskeeper.special, rpg.worldTier),
-                  slowSec: 1.0,
-                  label: 'Clockwork Steam Stomp',
-                  color: 0xffae52,
-                });
-              }
-            } else if (mob.kind === 'mire_lantern_frog') {
-              mob.specialCooldown -= dt;
-              const ready = mob.specialCooldown <= 0 && distToHero < FROG_TONGUE_RANGE;
-              if (ready) mob.specialCooldown = getAct2BossPause(mob, 5.2, rpg.worldTier);
-              if (ready && takeSecondMove(mob)) {
-                mob.chainedCharges = tierCfg.chargeChain - 1;
-                startCharge(mob, getFrogFlop(rpg.worldTier));
-                spawnFloatingText(mob.x, mob.y - 125, '🐸 BELLY FLOP!', '#6ef096', true);
-              } else if (ready) {
-                if (distToHero > 165) {
-                  frogPullTimer = 0.65;
-                  frogPullMobId = mob.id;
-                  cozyAudio.playSquelch(0.7);
-                  spawnFloatingText(mob.x, mob.y - 125, '👅 TONGUE YANK!', '#ff96b4', true);
-                }
-                const waveDmg = Math.round(computeBossDamage(mob, ACT2_BOSS_DAMAGE.mire_lantern_frog.special, rpg.worldTier) * tierCfg.groundAttackMult);
-                shockwaves.push(...createBellTollWaves(mob.id, mob, rpg.worldTier, 1, waveDmg, 'Croak Wave'));
-                spawnFloatingText(mob.x, mob.y - 102, '🐸 CROAK WAVE! HOP!', '#6ef096', false);
-              }
-            } else if (mob.kind === 'archivist_veyra') {
-              // Only the real one could cast this, so it would give her away among her mirrors
-              const hidden = activeArea.mobs.some((m) => m.kind === 'veyra_illusion' && m.alive);
-              mob.specialCooldown = Math.max(hidden ? 1.5 : -1, mob.specialCooldown - dt);
-              if (mob.specialCooldown <= 0 && distToHero < 480) {
-                mob.specialCooldown = getAct2BossPause(mob, 5.6, rpg.worldTier);
-                strikeGround(mob, planInkTrails(mob, heroState, rpg.worldTier), {
-                  damage: INK_DAMAGE,
-                  label: 'Spilled Ink',
-                  color: 0x9b8cff,
-                });
-                spawnFloatingText(mob.x, mob.y - 135, '🖋️ SPILLED INK!', '#d9b5ff', true);
-              }
-            } else if (mob.kind === 'gilded_dredge_crab') {
-              mob.specialCooldown -= dt;
-              const ready = mob.specialCooldown <= 0 && distToHero < 380;
-              if (ready) mob.specialCooldown = getAct2BossPause(mob, 5.4, rpg.worldTier);
-              if (ready && takeSecondMove(mob)) {
-                mob.chainedCharges = tierCfg.chargeChain - 1;
-                startScuttle(mob);
-                spawnFloatingText(mob.x, mob.y - 125, '🦀 TIDAL SCUTTLE!', '#ffb37a', true);
-                setStatus('🦀 Sidestep the scuttle, or bait him into a stone pillar!');
-              } else if (ready) {
-                mob.shellTimer = DREDGE_SHELL_DURATION_SEC;
-                spawnRing(mob.x, mob.y - 20, 110, 0xffd56b, 0.48);
-                spawnFloatingText(mob.x, mob.y - 125, '🛡️ JEWELED SHELL + VOLLEY!', '#ffe27a', true);
-                const shardCount = getDredgeShardCount(rpg.worldTier);
-                for (let s = 0; s < shardCount; s++) {
-                  const ang = (s / shardCount) * Math.PI * 2 + elapsed;
-                  const shard = new Graphics();
-                  shard.circle(0, 0, 7.5).fill({ color: 0x6ff5dd, alpha: 0.95 }).stroke({ color: 0xffe27a, width: 2 });
-                  shard.x = mob.x;
-                  shard.y = mob.y - 36;
-                  vfxLayer.addChild(shard);
-                  projectiles.push({
-                    graphic: shard,
-                    x: mob.x,
-                    y: mob.y - 36,
-                    vx: Math.cos(ang) * 285,
-                    vy: Math.sin(ang) * 285,
-                    lifeSec: 1.5,
-                    targetHero: true,
-                    speed: 285,
-                    amount: Math.round(computeBossDamage(mob, ACT2_BOSS_DAMAGE.gilded_dredge_crab.special, rpg.worldTier) * tierCfg.volleyMult),
-                    isCrit: false,
-                    sourceName: 'Sea-Glass Volley',
-                  });
-                }
-              }
-            } else if (mob.kind === 'bellkeeper_sentinel') {
-              mob.specialCooldown -= dt;
-              if (mob.specialCooldown <= 0 && distToHero < 520) {
-                const phase = mob.bossPhase ?? 1;
-                mob.specialCooldown = getAct2BossPause(mob, phase === 3 ? 4.4 : 5.2, rpg.worldTier);
-                const rings = phase === 3 ? 2 : 1;
-                const waveDmg = Math.round(computeBossDamage(mob, ACT2_BOSS_DAMAGE.bellkeeper_sentinel.special, rpg.worldTier) * tierCfg.groundAttackMult);
-                shockwaves.push(...createBellTollWaves(mob.id, mob, rpg.worldTier, rings, waveDmg, 'Bell Toll'));
-                spawnBossTelegraph({
-                  mob,
-                  x: heroState.x,
-                  y: heroState.y,
-                  radius: 108,
-                  duration: getSlamWarnSec(distToHero, rpg.worldTier, rings),
-                  damage: computeBossDamage(mob, ACT2_BOSS_DAMAGE.bellkeeper_sentinel.slam, rpg.worldTier),
-                  label: 'Bellkeeper Clapper Slam',
-                  color: 0xffe27a,
-                });
-                cozyAudio.playDistantBell();
-                if (phase === 3) {
-                  triggerBellkeeperShockwave(mob.x, mob.y);
-                  mob.overheatedTimer = 4.2;
-                }
-                spawnFloatingText(mob.x, mob.y - 155, phase === 3 ? '🔔 GREAT PEAL!!' : '🔔 BELL TOLL!', '#ffe27a', true);
-              }
-            } else if (mob.kind === 'sovereign_kettle') {
-              mob.specialCooldown -= dt;
-              if (mob.specialCooldown <= 0 && distToHero < 540) {
-                const plan = planJokeBossMove(mob, heroState, jokeMoveIdx++, rpg.worldTier);
-                mob.specialCooldown = rpg.worldTier === 'heroic' ? 3.2 : rpg.worldTier === 'adventurer' ? 3.8 : 4.4;
-                cozyAudio.playTeapotWhistle();
-                spawnFloatingText(mob.x, mob.y - 132, plan.quip, '#ffe484', true);
-                if (plan.kind === 'tea_ring') {
-                  shockwaves.push({
-                    mobId: mob.id,
-                    x: plan.center.x,
-                    y: plan.center.y,
-                    delaySec: plan.windupSec,
-                    radius: plan.startRadius,
-                    speed: plan.expandSpeed,
-                    damage: plan.damage,
-                    label: plan.label,
-                    spent: false,
-                  });
-                  spawnRing(plan.center.x, plan.center.y, 110, 0xf7d26b, 0.45);
-                } else if (plan.kind === 'biscuit_rain') {
-                  for (const spot of plan.spots) {
-                    spawnBossTelegraph({
-                      mob,
-                      x: spot.x,
-                      y: spot.y,
-                      radius: spot.radius,
-                      duration: spot.landsAtSec,
-                      damage: plan.damage,
-                      label: plan.label,
-                      color: 0xe6b566,
-                    });
-                  }
-                } else {
-                  spawnBossTelegraph({
-                    mob,
-                    x: plan.center.x,
-                    y: plan.center.y,
-                    radius: plan.radius,
-                    duration: plan.windupSec,
-                    damage: plan.damage,
-                    label: plan.label,
-                    color: 0xd96b4e,
-                  });
-                }
-              }
-            } else if (
-              mob.kind === 'marching_teapot' ||
-              mob.kind === 'turnip_knight' ||
-              mob.kind === 'bouncing_cheese'
-            ) {
-              mob.specialCooldown -= dt;
-              if (mob.specialCooldown <= 0 && distToHero < 280) {
-                const tmpl = JOKE_FOE_TEMPLATES[mob.kind as JokeMobKind];
-                mob.specialCooldown = tmpl.specialCooldown;
-                if (mob.kind === 'marching_teapot') cozyAudio.playTeapotWhistle();
-                spawnBossTelegraph({
-                  mob,
-                  x: heroState.x,
-                  y: heroState.y,
-                  radius: tmpl.telegraphRadius,
-                  duration: tmpl.telegraphWindupSec,
-                  damage: Math.round(tmpl.telegraphDamage * tierCfg.dmgMult),
-                  label: tmpl.name,
-                  color: mob.kind === 'bouncing_cheese' ? 0xf5cc58 : mob.kind === 'turnip_knight' ? 0xb47bd9 : 0xf29f6d,
-                });
-              }
-            } else if (mob.kind === 'moss_golem') {
-              mob.specialCooldown -= dt;
-              if (mob.specialCooldown <= 0 && distToHero < 210) {
-                mob.specialCooldown = 5.4;
-                spawnBossTelegraph({
-                  mob,
-                  x: mob.x,
-                  y: mob.y,
-                  radius: 108,
-                  duration: 1.35,
-                  damage: Math.round(getRegularMobHit(mob.level) * 1.35 * tierCfg.dmgMult),
-                  label: 'Moss Golem Quake',
-                  color: 0x6ef096,
-                });
-              }
-            } else if (mob.kind === 'amber_bog_toad') {
-              mob.specialCooldown -= dt;
-              if (mob.specialCooldown <= 0 && distToHero < 260) {
-                mob.specialCooldown = 5.0;
-                const sting = Math.round(getRegularMobHit(mob.level) * 0.65 * tierCfg.dmgMult);
+            stepMobSpecialMove(mob, distToHero, dt, {
+              worldTier: rpg.worldTier,
+              heroPos: heroState,
+              heroMaxHp: stats.maxHp,
+              heroInWild,
+              elapsed,
+              activeMobs: activeArea.mobs,
+              vfxLayer,
+              rng,
+              marcusPhase,
+              chargeSpec: getMobCharge(mob) ?? null,
+              nextJokeMoveIndex: () => jokeMoveIdx++,
+              startCharge,
+              startBearMove,
+              startScuttle,
+              takeSecondMove,
+              strikeGround,
+              spawnBossTelegraph,
+              pushShockwaves: (...waves) => shockwaves.push(...waves),
+              pushProjectile: (proj) => projectiles.push(proj),
+              addBogPuddle: (sting) => {
                 puddles = addPuddle(puddles, heroState, rpg.worldTier, sting);
-                cozyAudio.playSquelch(1.1);
-              }
-            } else if (mob.kind === 'tide_clock_automaton') {
-              mob.specialCooldown -= dt;
-              if (mob.specialCooldown <= 0 && distToHero < 290) {
-                mob.specialCooldown = 5.2;
-                spawnBossTelegraph({
-                  mob,
-                  x: heroState.x,
-                  y: heroState.y,
-                  radius: 76,
-                  duration: 1.15,
-                  damage: Math.round(getRegularMobHit(mob.level) * 1.3 * tierCfg.dmgMult),
-                  label: 'Clockwork Brass Ram',
-                  color: 0xd9a84e,
-                });
-              }
-            } else if (southFights.stepSpecial(mob, distToHero, dt) || frontierFights.stepSpecial(mob, distToHero, dt) || admiralFight.stepSpecial(mob, distToHero, dt) || mimicFight.stepSpecial(mob, distToHero, dt)) {
-              // Handled there
-            } else if (mob.kind === 'grumble_bear') {
-              mob.specialCooldown -= dt;
-              if (mob.specialCooldown <= 0 && distToHero < BEAR_RUSH.maxLength) startBearMove(mob);
-            } else if (chargeSpec) {
-              mob.specialCooldown -= dt;
-              if (mob.specialCooldown <= 0 && heroInWild && distToHero < chargeSpec.range) {
-                mob.specialCooldown = chargeSpec.cooldownSec;
-                if (mob.kind === 'honey_badger') mob.chainedCharges = tierCfg.chargeChain - 1;
-                if (mob.kind === 'elder_bramble_slime') mob.chainedCharges = getSlimePace(rpg.worldTier).bounces - 1;
-                startCharge(mob, chargeSpec);
-              }
-            } else if (mob.heroicAffix === 'ember_ringed') {
-              mob.specialCooldown -= dt;
-              if (mob.specialCooldown <= 0 && distToHero < 260) {
-                mob.specialCooldown = 5.8;
-                spawnBossTelegraph({
-                  mob,
-                  x: heroState.x,
-                  y: heroState.y,
-                  radius: 70,
-                  duration: 1.25,
-                  damage: computeBossDamage(mob, 24, rpg.worldTier),
-                  label: 'Heroic Ember Ring',
-                  color: 0xff6b2b,
-                });
-              }
-            }
+              },
+              triggerFrogTonguePull: (mobId) => {
+                frogPullTimer = 0.65;
+                frogPullMobId = mobId;
+              },
+              triggerBellkeeperShockwave,
+              spawnRing,
+              spawnFloatingText,
+              setStatus,
+              stepExternalSpecials: (m, d, stepDt) =>
+                southFights.stepSpecial(m, d, stepDt) ||
+                frontierFights.stepSpecial(m, d, stepDt) ||
+                admiralFight.stepSpecial(m, d, stepDt) ||
+                mimicFight.stepSpecial(m, d, stepDt),
+            });
           } else if (mob.asleep) {
             snoreTimer -= dt;
             if (snoreTimer <= 0) {

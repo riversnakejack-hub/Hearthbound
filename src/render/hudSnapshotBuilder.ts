@@ -1,0 +1,556 @@
+import { CLASSES } from '../data/classes';
+import { FURNITURE_MAP } from '../data/housing';
+import { ACT1_CHASE_EPICS, ACT2_CHASE_EPICS } from '../data/items';
+import { getSpellsForClass } from '../data/spells';
+import { ACT2_FLOODGATES, ACT2_WAYSTONE_POS, BELL_SHRINE_POS, DRY_PIER_POS, getAct2SubZoneName } from '../sim/act2World';
+import { BOSS_RUSH_ROSTER, type BossRushMode } from '../sim/bossRush';
+import { countClaimableBounties } from '../sim/bounties';
+import { getResidents } from '../sim/campLife';
+import { CLASS_PROC_META, type ClassProcState } from '../sim/classProcs';
+import { distance, getUnlockedSpellRank, xpForLevel } from '../sim/combat';
+import type { MomentumState } from '../sim/perfectHop';
+import { isKettleBossFloor, type KettleMutator } from '../sim/deepKettle';
+import { getOffBalanceMult } from '../sim/difficulty';
+import type { FallingStarEvent } from '../sim/fallingStars';
+import { getFinaleBeat, isFinaleLocked, type FinaleState } from '../sim/finale';
+import { countReadyGardenPlots, getDeleteLoss } from '../sim/housing';
+import { getSnailSpeedBonus } from '../sim/mount';
+import { canToggleNightfall, isHeroInLanternLight, type NightLightSource } from '../sim/nightfall';
+import { computeDpsMeterSnapshot, type DamageEvent } from '../sim/inventory';
+import { getUnspentTalentPoints } from '../sim/talents';
+import { getUnlockedTransmogs } from '../sim/transmog';
+import { getTreasureSpot } from '../sim/treasure';
+import type { SpellReach } from '../sim/twists';
+import { LASTING_WAYSTONES } from '../sim/waystones';
+import { hasLivingHelpers } from '../sim/wilds';
+import { BRAZIER_SHRINE_POS, CAMPFIRE_POS, getSubZoneName, WAYSTONE_POS } from '../sim/world';
+import type {
+  Act1QuestState,
+  ActId,
+  AreaId,
+  BossTelegraph,
+  DyeState,
+  FurnitureId,
+  GearItem,
+  GroundLootEntity,
+  HeroComputedStats,
+  HeroHudSnapshot,
+  HomeRoomId,
+  HousingState,
+  JokeLevelState,
+  MinimapBlip,
+  MobEntity,
+  PersistentRpgState,
+  PoisonDebuff,
+  PortalDef,
+  SnailMountState,
+  SpellDefinition,
+  SpellId,
+  TravelStop,
+  WildEvent,
+} from '../sim/types';
+import { ALL_INTERIOR_SPECS, getActRunMobs, getAreaDimensions, isOverworldArea, type AreaRuntimeState, type AreasMap } from './areaRuntime';
+import { getReadSec } from './labelSpots';
+
+const ACT_EPIC_NAMES: Record<ActId, ReadonlySet<string>> = {
+  1: new Set(ACT1_CHASE_EPICS.map((e) => e.name)),
+  2: new Set(ACT2_CHASE_EPICS.map((e) => e.name)),
+};
+
+export interface HudBuilderHeroState {
+  x: number;
+  y: number;
+  hp: number;
+  flaskCharges: number;
+  flaskKillsTowardNext: number;
+  lanternGlowStacks: number;
+  selectedMobId: string | null;
+  recentLootBanner: { item: GearItem; timestamp: number } | null;
+  areaBanner: HeroHudSnapshot['areaBanner'];
+  lastGambledItem: GearItem | null;
+  poisonDebuff: PoisonDebuff | null;
+  ironbarkWardTimer: number;
+  slowTimer: number;
+  hopCooldown: number;
+  blessing: HeroHudSnapshot['blessing'];
+  gcdRemaining: number;
+  gcdTotal: number;
+  cooldowns: Partial<Record<SpellId, number>>;
+  combatWarning: string | null;
+  statusMessage: string | null;
+}
+
+export interface HudSnapshotContext {
+  now: number;
+  elapsed: number;
+  jokeStartElapsed: number;
+  rpg: PersistentRpgState;
+  stats: HeroComputedStats;
+  areas: AreasMap;
+  activeAct: ActId;
+  currentArea: AreaId;
+  activeArea: AreaRuntimeState;
+  heroState: HudBuilderHeroState;
+  damageLog: readonly DamageEvent[];
+  telegraphs: ReadonlyArray<{ data: BossTelegraph }>;
+  groundLoots: ReadonlyArray<{ entity: GroundLootEntity }>;
+  countsForRun: (mob: MobEntity) => boolean;
+  isMobActiveForTea: (mob: MobEntity) => boolean;
+  isBehindSeal: (mob: MobEntity) => boolean;
+  canSeeMob: (mob: MobEntity) => boolean;
+  getPortalKeeper: (portal: PortalDef) => MobEntity | null | undefined;
+  getQuestState: () => Act1QuestState;
+  getClosedSeal: () => { label: string; slain: number; required: number; guarded: boolean } | null;
+  getDeepFloorObjective: () => string | null;
+  getShutDoors: () => readonly { x: number; y: number }[];
+  getWildEvents: () => readonly WildEvent[];
+  getQuestBlips: () => readonly MinimapBlip[];
+  getTreasureBlips: () => readonly MinimapBlip[];
+  getCampLifeBlips: () => readonly MinimapBlip[];
+  getStops: () => TravelStop[];
+  findNearestInteractable: () => HeroHudSnapshot['interactPrompt'];
+  getReach: (spell: SpellDefinition, stats: HeroComputedStats) => SpellReach;
+  getDyes: () => DyeState;
+  getHousing: () => HousingState;
+  getSnailMount: () => SnailMountState;
+  getJokeLevel: () => JokeLevelState;
+  getHint: () => HeroHudSnapshot['hint'];
+  getHuntHud: () => HeroHudSnapshot['hunt'];
+  getStall: () => HeroHudSnapshot['stall'];
+  getStoryQuestNote: () => HeroHudSnapshot['storyQuestNote'];
+  isNearQuestGiver: () => boolean;
+  isNightfallHere: () => boolean;
+  getActiveNightLights: () => readonly NightLightSource[];
+  isSceneLocked: () => boolean;
+  bagMax: number;
+  stashMax: number;
+  flaskMaxCharges: number;
+  openedFloodgates: ReadonlySet<string>;
+  placingFurnitureId: FurnitureId | null;
+  askedDelete: { id: FurnitureId; uid: string | null } | null;
+  cottageRoom: HomeRoomId;
+  shrineState: 'idle' | 'wave1' | 'wave2' | 'done';
+  act2ShrineState: 'idle' | 'wave1' | 'wave2' | 'done';
+  offBalanceHits: number;
+  offBalanceTimer: number;
+  ultimateState: HeroHudSnapshot['activeUltimate'];
+  kettleFloor: number;
+  kettleFloorCleared: boolean;
+  kettleMutator: KettleMutator;
+  classProc: ClassProcState;
+  momentum: MomentumState;
+  fallingStar: FallingStarEvent | null;
+  starlightBuffSec: number;
+  bossRushState: { mode: BossRushMode; stageIndex: number; elapsedSec: number } | null;
+  pendingReforge: HeroHudSnapshot['pendingReforge'];
+  finale: FinaleState | null;
+  popQueuedFindBanner: (isBannerUp: boolean) => void;
+}
+
+export function buildHudSnapshot(ctx: HudSnapshotContext): HeroHudSnapshot {
+  const {
+    now,
+    elapsed,
+    jokeStartElapsed,
+    rpg,
+    stats,
+    areas,
+    activeAct,
+    currentArea,
+    activeArea,
+    heroState,
+  } = ctx;
+
+  const allRunMobs = getActRunMobs(areas, activeAct).filter(ctx.countsForRun);
+  const areaActiveMobs = activeArea.mobs.filter(ctx.isMobActiveForTea);
+  const slain = allRunMobs.filter((m) => !m.alive).length;
+  const actBoss = allRunMobs.find((m) => m.kind === (activeAct === 2 ? 'bellkeeper_sentinel' : 'marcus_rattlesnake'));
+  const targetMob = areaActiveMobs.find((m) => m.id === heroState.selectedMobId && m.alive) ?? null;
+  const dpsMeter = computeDpsMeterSnapshot(ctx.damageLog, now, 6000);
+  const bannerActive =
+    heroState.recentLootBanner && now - heroState.recentLootBanner.timestamp < 4500
+      ? heroState.recentLootBanner
+      : null;
+
+  const isBannerUp = () =>
+    heroState.areaBanner !== null && now - heroState.areaBanner.timestamp < getReadSec(heroState.areaBanner.subtitle, 3.2, 8) * 1000;
+  ctx.popQueuedFindBanner(isBannerUp());
+  const areaBanner = isBannerUp() ? heroState.areaBanner : null;
+
+  const rattleTel = ctx.telegraphs.find((t) => t.data.isRattleEnrage);
+  const bossWarning = rattleTel
+    ? {
+        title: '🐍 MARCUS DE RATTLESNAKE IS RATTLING!',
+        subtitle: 'GET OUT OF THE CIRCLE OR TAKE 50% HP DAMAGE!',
+        remainingSec: Math.max(0, rattleTel.data.duration - rattleTel.data.elapsed),
+        totalSec: rattleTel.data.duration,
+      }
+    : null;
+
+  const bossCandidate =
+    areaActiveMobs.find((m) => m.alive && m.tier === 'actboss') ??
+    areaActiveMobs.find(
+      (m) =>
+        m.alive &&
+        !m.asleep &&
+        m.tier === 'miniboss' &&
+        !ctx.isBehindSeal(m) &&
+        ctx.canSeeMob(m) &&
+        (m.aggroTimer > 0 || m.hp < m.maxHp || distance(heroState, m) < 420),
+    ) ??
+    null;
+
+  const activeBossBar = bossCandidate
+    ? {
+        name: `${bossCandidate.tier === 'actboss' ? '☠ ' : '★ '}${bossCandidate.name}`,
+        subtitle: bossCandidate.enraged
+          ? '🔥 FURIOUS: faster, but takes more damage'
+          : bossCandidate.scattered
+            ? '💧 SPLIT: pop the slimelings before they reach him'
+            : (bossCandidate.overheatedTimer ?? 0) > 0
+              ? '🔥 OVERHEATED: takes bonus burn damage!'
+              : bossCandidate.traits?.includes('warded') && hasLivingHelpers(bossCandidate, areaActiveMobs)
+                ? '🛡️ WARDED: beat its friends first!'
+                : (bossCandidate.shellTimer ?? 0) > 0
+                  ? '🛡️ JEWELED SHELL: -65% damage taken!'
+                  : bossCandidate.kind === 'clockwork_mosskeeper' && bossCandidate.plated !== false
+                    ? '⚙️ PLATED (-40% dmg): lure onto a Steam Valve!'
+                    : bossCandidate.kind === 'bellkeeper_sentinel' &&
+                        areaActiveMobs.some((m) => m.kind === 'chime_pylon' && m.alive)
+                      ? '🔔 PYLON SHIELD (-50% dmg): shatter the Chime Pylons!'
+                      : bossCandidate.dazed
+                        ? '💫 DAZED: takes 50% more damage!'
+                        : bossCandidate.affix ?? `Lv ${bossCandidate.level} Boss`,
+        hp: Math.ceil(bossCandidate.hp),
+        maxHp: bossCandidate.maxHp,
+        phase: bossCandidate.bossPhase ?? 1,
+      }
+    : null;
+
+  const closedSeal = ctx.getClosedSeal();
+  const quest = closedSeal
+    ? {
+        ...ctx.getQuestState(),
+        objective: `Break the ${closedSeal.label}: ${closedSeal.slain}/${closedSeal.required} foes defeated${
+          closedSeal.guarded ? ' · 🐻 Beat Old Grumblepaw' : ''
+        }`,
+      }
+    : { ...ctx.getQuestState() };
+  const floorObjective = ctx.getDeepFloorObjective();
+  if (floorObjective) quest.objective = floorObjective;
+  const dims = getAreaDimensions(currentArea);
+
+  const minimapBlips: MinimapBlip[] = [
+    ...(currentArea === 'overworld'
+      ? [
+          { x: CAMPFIRE_POS.x, y: CAMPFIRE_POS.y, kind: 'campfire' as const },
+          { x: WAYSTONE_POS.x, y: WAYSTONE_POS.y, kind: 'waystone' as const },
+          ...LASTING_WAYSTONES.filter((w) => w.act === 1).map((w) => ({ ...w.pos, kind: 'waystone' as const })),
+          ...(ctx.shrineState !== 'done'
+            ? [{ x: BRAZIER_SHRINE_POS.x, y: BRAZIER_SHRINE_POS.y, kind: 'shrine' as const }]
+            : []),
+        ]
+      : currentArea === 'act2_overworld'
+        ? [
+            { x: DRY_PIER_POS.x, y: DRY_PIER_POS.y, kind: 'campfire' as const },
+            { x: ACT2_WAYSTONE_POS.x, y: ACT2_WAYSTONE_POS.y, kind: 'waystone' as const },
+            ...LASTING_WAYSTONES.filter((w) => w.act === 2).map((w) => ({ ...w.pos, kind: 'waystone' as const })),
+            ...(ctx.act2ShrineState !== 'done'
+              ? [{ x: BELL_SHRINE_POS.x, y: BELL_SHRINE_POS.y, kind: 'shrine' as const }]
+              : []),
+            ...ACT2_FLOODGATES.filter((fg) => !ctx.openedFloodgates.has(fg.id)).map((fg) => ({
+              x: fg.x,
+              y: fg.y,
+              kind: 'shrine' as const,
+            })),
+          ]
+        : []),
+    ...activeArea.portals.filter((p) => !ctx.getPortalKeeper(p)).map((p) => ({ x: p.x, y: p.y, kind: 'portal' as const })),
+    ...ctx.getShutDoors().map((d) => ({ ...d, kind: 'door' as const })),
+    ...activeArea.herbs.filter((h) => h.available).map((h) => ({ x: h.x, y: h.y, kind: 'herb' as const })),
+    ...activeArea.chests.filter((c) => !c.opened).map((c) => ({ x: c.x, y: c.y, kind: 'chest' as const })),
+    ...ctx.groundLoots.map((l) => ({ x: l.entity.x, y: l.entity.y, kind: 'loot' as const })),
+    ...areaActiveMobs
+      .filter((m) => m.alive && !m.isDummy)
+      .map((m) => ({
+        x: m.x,
+        y: m.y,
+        kind: (m.wanted
+          ? 'wanted'
+          : m.tier === 'actboss'
+            ? 'actboss'
+            : m.tier === 'miniboss'
+              ? 'miniboss'
+              : m.kind === 'lantern_thief'
+                ? 'event'
+                : m.wildRank === 'champion'
+                  ? 'champion'
+                  : 'mob') as MinimapBlip['kind'],
+      })),
+    ...ctx.getWildEvents()
+      .filter((e) => e.kind === 'merchant' && (e.stage === 'active' || (e.wares ?? 0) > 0))
+      .map((e) => ({ x: e.x, y: e.y, kind: 'event' as const })),
+    ...ctx.getQuestBlips(),
+    ...ctx.getTreasureBlips(),
+    ...ctx.getCampLifeBlips(),
+    ...(ctx.fallingStar && isOverworldArea(currentArea)
+      ? [{ x: ctx.fallingStar.x, y: ctx.fallingStar.y, kind: 'event' as const }]
+      : []),
+    { x: heroState.x, y: heroState.y, kind: 'hero' },
+  ];
+
+  const areaName =
+    currentArea === 'overworld'
+      ? 'Misty Pinewood'
+      : currentArea === 'act2_overworld'
+        ? 'Sunken Lantern Ruins'
+        : ALL_INTERIOR_SPECS[currentArea].name;
+
+  const sm = ctx.getSnailMount();
+  const snailSpd = getSnailSpeedBonus(sm, activeAct, heroState);
+  const jl = ctx.getJokeLevel();
+  const dyes = ctx.getDyes();
+  const housing = ctx.getHousing();
+
+  return {
+    name: CLASSES[rpg.classId].name,
+    classId: rpg.classId,
+    worldTier: rpg.worldTier,
+    currentArea,
+    areaName,
+    areaWidth: dims.width,
+    areaHeight: dims.height,
+    actNumber: activeAct,
+    actName: activeAct === 2 ? 'Sunken Lantern Ruins' : 'Misty Pinewood',
+    subZoneName:
+      currentArea === 'overworld'
+        ? getSubZoneName(heroState)
+        : currentArea === 'act2_overworld'
+          ? getAct2SubZoneName(heroState)
+          : ALL_INTERIOR_SPECS[currentArea].name,
+    activeTea: rpg.activeTea,
+    level: rpg.level,
+    xp: rpg.xp,
+    xpToNext: xpForLevel(rpg.level),
+    hp: Math.min(stats.maxHp, Math.round(heroState.hp)),
+    maxHp: stats.maxHp,
+    flaskCharges: heroState.flaskCharges,
+    flaskMaxCharges: ctx.flaskMaxCharges,
+    flaskKillsTowardNext: heroState.flaskKillsTowardNext,
+    hearthDust: rpg.hearthDust,
+    sunkenBrass: rpg.sunkenBrass,
+    runesOwned: { ...rpg.runesOwned },
+    floodgatesOpened: ctx.openedFloodgates.size,
+    lanternGlowStacks: heroState.lanternGlowStacks,
+    magicFindPct: Math.round(stats.magicFind * 100),
+    unspentTalents: getUnspentTalentPoints(rpg, rpg.talents),
+    claimableBounties: countClaimableBounties(rpg.bounties),
+    bagCount: rpg.bag.length,
+    bagMax: ctx.bagMax,
+    equipped: { ...rpg.equipped },
+    bag: [...rpg.bag],
+    stash: [...rpg.stash],
+    stashMax: ctx.stashMax,
+    lockedItemIds: [...rpg.lockedItemIds],
+    hint: ctx.getHint(),
+    hintsOn: rpg.hints.on,
+    keepsakes: rpg.keepsakes,
+    showEpicLooks: rpg.showEpicLooks,
+    transmog: { ...(rpg.transmog ?? {}) },
+    unlockedTransmogs: getUnlockedTransmogs(rpg),
+    dyes: { unlocked: [...dyes.unlocked], applied: { ...dyes.applied } },
+    housing,
+    gardenReadyCount: countReadyGardenPlots(housing),
+    placingFurnitureId: ctx.placingFurnitureId,
+    deletingFurniture: ctx.askedDelete && {
+      id: ctx.askedDelete.id,
+      loss: getDeleteLoss(housing, ctx.askedDelete.id, ctx.askedDelete.uid),
+    },
+    cottageRoom: ctx.cottageRoom,
+    deeds: rpg.deeds,
+    totalKills: rpg.totalKills,
+    runsCleared: rpg.runsCleared,
+    residents: getResidents(rpg.codex),
+    camp: rpg.camp,
+    hunt: ctx.getHuntHud(),
+    stall: ctx.getStall(),
+    hintsSeen: rpg.hints.seen.length,
+    chestKeys: { ...rpg.chestKeys },
+    treasureHints: ([1, 2] as const).flatMap((act) => {
+      const spot = getTreasureSpot(act, rpg.treasureMaps);
+      return spot ? [{ act, hint: spot.hint }] : [];
+    }),
+    dpsMeter,
+    talents: { ...rpg.talents },
+    spellMorphs: { ...rpg.spellMorphs },
+    campUpgrades: { ...rpg.campUpgrades },
+    bounties: [...rpg.bounties],
+    codex: { ...rpg.codex },
+    runProgress: {
+      slain,
+      total: allRunMobs.length,
+      marcusAlive: Boolean(actBoss?.alive),
+      cleared: allRunMobs.length > 0 && slain === allRunMobs.length,
+    },
+    quest,
+    shrineActive:
+      activeAct === 2
+        ? ctx.act2ShrineState === 'wave1'
+          ? { wave: 1, totalWaves: 2 }
+          : ctx.act2ShrineState === 'wave2'
+            ? { wave: 2, totalWaves: 2 }
+            : null
+        : ctx.shrineState === 'wave1'
+          ? { wave: 1, totalWaves: 2 }
+          : ctx.shrineState === 'wave2'
+            ? { wave: 2, totalWaves: 2 }
+            : null,
+    act1Completed: rpg.act1Completed,
+    act2Completed: rpg.act2Completed,
+    act2FinaleSeen: rpg.act2FinaleSeen,
+    travelStops: ctx.getStops(),
+    interactPrompt: ctx.findNearestInteractable(),
+    areaBanner,
+    activeBossBar,
+    lastGambledItem: heroState.lastGambledItem,
+    poisonDebuff: heroState.poisonDebuff
+      ? {
+          stacks: heroState.poisonDebuff.stacks,
+          remainingSec: heroState.poisonDebuff.remainingSec,
+          sourceName: heroState.poisonDebuff.sourceName,
+        }
+      : null,
+    offBalance:
+      ctx.offBalanceHits > 0 && ctx.offBalanceTimer > 0 && getOffBalanceMult(ctx.offBalanceHits, rpg.worldTier) > 1
+        ? {
+            stacks: Math.min(4, ctx.offBalanceHits),
+            bonusPct: Math.round((getOffBalanceMult(ctx.offBalanceHits, rpg.worldTier) - 1) * 100),
+            remainingSec: ctx.offBalanceTimer,
+          }
+        : null,
+    ironbarkWardSec: heroState.ironbarkWardTimer,
+    slowRemainingSec: heroState.slowTimer,
+    hopCooldown: heroState.hopCooldown,
+    hopCooldownMax: 1.05 * stats.hopCooldownMult,
+    blessing: heroState.blessing && { id: heroState.blessing.id, remainingSec: Math.ceil(heroState.blessing.remainingSec) },
+    bossWarning,
+    minimapBlips,
+    storyQuests: rpg.storyQuests,
+    classQuests: { ...(rpg.classQuests ?? {}) },
+    storyQuestNote: ctx.getStoryQuestNote(),
+    atQuestGiver: ctx.isNearQuestGiver(),
+    stats: {
+      power: stats.power,
+      vitality: stats.vitality,
+      critPct: Math.round(stats.critChance * 100),
+      hastePct: Math.round(stats.haste * 100),
+      moveSpeedPct: Math.round(stats.moveSpeedBonus * 100),
+      magicFindPct: Math.round(stats.magicFind * 100),
+    },
+    unlockedSpellRank: getUnlockedSpellRank(rpg.level),
+    gcdRemaining: heroState.gcdRemaining,
+    gcdTotal: heroState.gcdTotal,
+    cooldowns: { ...heroState.cooldowns },
+    activeUltimate: ctx.ultimateState ? { ...ctx.ultimateState } : null,
+    spellReach: Object.fromEntries(getSpellsForClass(rpg.classId).map((s) => [s.id, ctx.getReach(s, stats)])),
+    target: targetMob
+      ? {
+          id: targetMob.id,
+          name: targetMob.name,
+          affix: targetMob.affix,
+          level: targetMob.level,
+          isElite: targetMob.isElite,
+          tier: targetMob.tier,
+          hp: Math.ceil(targetMob.hp),
+          maxHp: targetMob.maxHp,
+          distance: Math.round(distance(heroState, targetMob)),
+          marked: (targetMob.lanternMarkTimer ?? 0) > 0,
+        }
+      : null,
+    recentLootBanner: bannerActive,
+    deepKettle: {
+      active: currentArea === 'deep_kettle',
+      floor: ctx.kettleFloor,
+      bestFloor: rpg.deepKettle?.bestFloor ?? 0,
+      totalFloorsCleared: rpg.deepKettle?.totalFloorsCleared ?? 0,
+      isBossFloor: isKettleBossFloor(ctx.kettleFloor),
+      floorCleared: ctx.kettleFloorCleared,
+      mutatorName: ctx.kettleMutator.name,
+      mutatorIcon: ctx.kettleMutator.icon,
+      mutatorText: ctx.kettleMutator.text,
+      foesLeft: currentArea === 'deep_kettle' ? activeArea.mobs.filter((m) => m.alive && !m.isDummy).length : 0,
+    },
+    nightfall: {
+      active: Boolean(rpg.nightfallMode),
+      inLanternLight: ctx.isNightfallHere() && isHeroInLanternLight(heroState, ctx.getActiveNightLights().slice(1)),
+      canToggleHere: canToggleNightfall(currentArea, heroState),
+      nightfallKills: rpg.nightfallKills ?? 0,
+    },
+    classProc: {
+      name: CLASS_PROC_META[rpg.classId].name,
+      icon: CLASS_PROC_META[rpg.classId].icon,
+      stacks: ctx.classProc.stacks,
+      maxStacks: ctx.classProc.maxStacks,
+      readySec: ctx.classProc.readySec,
+      empoweredSpells: CLASS_PROC_META[rpg.classId].empoweredSpells,
+      shortTip: CLASS_PROC_META[rpg.classId].shortTip,
+    },
+    momentum: {
+      activeSec: ctx.momentum.activeSec,
+      streakCount: ctx.momentum.streakCount,
+    },
+    fallingStar: {
+      active: Boolean(ctx.fallingStar && isOverworldArea(currentArea)),
+      remainingSec: ctx.fallingStar ? Math.max(0, ctx.fallingStar.durationSec - ctx.fallingStar.elapsedSec) : 0,
+      rivalName: ctx.fallingStar?.rivalMobId
+        ? (activeArea.mobs.find((m) => m.id === ctx.fallingStar!.rivalMobId && m.alive)?.name ?? null)
+        : null,
+      starlightBuffSec: ctx.starlightBuffSec,
+    },
+    bossRush: {
+      active: currentArea === 'boss_rush' && ctx.bossRushState !== null,
+      mode: ctx.bossRushState?.mode ?? null,
+      stageIndex: ctx.bossRushState?.stageIndex ?? 0,
+      totalStages: ctx.bossRushState ? BOSS_RUSH_ROSTER[ctx.bossRushState.mode].length : 0,
+      bossName: ctx.bossRushState ? (BOSS_RUSH_ROSTER[ctx.bossRushState.mode][ctx.bossRushState.stageIndex]?.name ?? '') : '',
+      elapsedSec: ctx.bossRushState?.elapsedSec ?? 0,
+      bests: { ...(rpg.bossRushBests ?? {}) },
+    },
+    snailMount: {
+      feedings: sm.feedings,
+      unlocked: sm.unlocked,
+      mounted: sm.mounted,
+      dismountCooldownSec: sm.dismountCooldownSec,
+      onRoad: snailSpd.onRoad,
+      speedBonusPct: Math.round(snailSpd.bonus * 100),
+    },
+    jokeLevel: {
+      portalUnlocked: jl.portalUnlocked,
+      clears: jl.clears,
+      bestClearSec: jl.bestClearSec,
+      active: currentArea === 'steeped_pasture',
+      foesLeft: currentArea === 'steeped_pasture' ? activeArea.mobs.filter((m) => m.alive && !m.isDummy).length : 0,
+      elapsedSec: currentArea === 'steeped_pasture' ? Math.max(0, elapsed - jokeStartElapsed) : 0,
+    },
+    lootFilter: rpg.lootFilter ?? 'off',
+    loadouts: rpg.loadouts ?? [],
+    combatWarning: heroState.combatWarning,
+    pendingReforge: ctx.pendingReforge,
+    finale: ctx.finale
+      ? {
+          act: ctx.finale.act,
+          beat: getFinaleBeat(ctx.finale).id,
+          locked: isFinaleLocked(ctx.finale),
+          again: ctx.finale.again ?? false,
+          totalKills: rpg.totalKills,
+          epicsFound: rpg.codex.discoveredEpics.filter((name) => ACT_EPIC_NAMES[ctx.finale!.act].has(name)).length,
+          epicsTotal: ACT_EPIC_NAMES[ctx.finale.act].size,
+        }
+      : null,
+    statusMessage: heroState.statusMessage,
+  };
+}
+
+export function formatQueuedFindBanner(id: FurnitureId, note: string, now: number): NonNullable<HeroHudSnapshot['areaBanner']> {
+  return { title: `${FURNITURE_MAP[id].icon} ${FURNITURE_MAP[id].name}`, subtitle: note, timestamp: now };
+}

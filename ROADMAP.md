@@ -148,7 +148,7 @@ More ideas, to take in this order once everything above is done ("anything else 
   - [ ] Verify all 3 classes across 2nd-floor dungeons (`Rootway Below`, `Engine Deeps`, `Sunken Stacks`) on Adventurer & Heroic.
 
 ### Phase 2 — Pre-Act 3 Architecture Refactor *(Zero Behavior Change)*
-- [ ] Extract cohesive controllers out of `src/render/HearthboundCanvas.tsx` (`bossAiController.ts`, `interactController.ts`, `heroInputController.ts`, `hudSnapshotBuilder.ts`) to cut canvas file size roughly in half before Act 3, verified by full Vitest + Playwright gates.
+- [x] (done 2027-01-02) Extracted 4 cohesive controllers out of `src/render/HearthboundCanvas.tsx` (`interactController.ts`, `heroInputController.ts`, `hudSnapshotBuilder.ts`, `bossAiController.ts` — ~1,210 net lines removed), verified by `typecheck` (0 errors), Vitest (487/487), `build`, and Playwright E2E (5/5).
 
 ### Phase 3 — `v2.0` Act 3: Amber Tidecoast *(Lv 21–30 Expansion)*
 - [ ] Sun-drenched coastal cliffs, tidal coves, shipwreck reefs, and **Lanternkeep Harbor** hub.
