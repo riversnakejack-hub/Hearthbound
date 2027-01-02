@@ -4,7 +4,7 @@ import { CHESTS, getChestKind, getLandingSpot, HOP_GAP_SEC, HOP_HEIGHT, HOP_SEC,
 import { createMimic, getMimicId } from '../sim/mimic';
 import { getItemLook } from '../sim/relics';
 import type { Rng } from '../sim/rng';
-import type { ActId, ChestKey, ChestNode, GearItem, GroundLootEntity, MobEntity, MobTier, Vec2, WorldTier } from '../sim/types';
+import type { ActId, ChestKey, ChestKind, ChestNode, GearItem, GroundLootEntity, MobEntity, MobTier, Vec2, WorldTier } from '../sim/types';
 import { createChestVisual, type ChestVisual } from './chestVisuals';
 
 export interface ChestRuntimeHost {
@@ -37,7 +37,7 @@ export interface ChestRuntimeHost {
   status: (text: string) => void;
 }
 
-export type ChestSpoils = Pick<ChestPlan, 'dust' | 'brass' | 'rune' | 'key' | 'map'>;
+export type ChestSpoils = Pick<ChestPlan, 'dust' | 'brass' | 'rune' | 'key' | 'map' | 'dye'> & { kind?: ChestKind };
 
 const TOUCH_RANGE = 42;
 const CLICK_RANGE = 140;
@@ -128,14 +128,14 @@ export class ChestRuntime {
     const act = host.getAct();
     const items = chest.cursed ? [host.makeCursedItem()] : [];
     const plan: ChestPlan = chest.cursed
-      ? { loot: [], dust: act === 2 ? 18 : 12, brass: act === 2 ? 5 : 0, rune: act === 2, key: false, map: false }
+      ? { loot: [], dust: act === 2 ? 18 : 12, brass: act === 2 ? 5 : 0, rune: act === 2, key: false, map: false, dye: host.rng() < 0.4 }
       : planChest(kind, act, host.rng);
     for (const tier of plan.loot) items.push(host.makeItem(tier, chest));
     const rattleSec = chest.cursed ? 0.9 : spec.rattleSec;
     this.dropFrom(chest, items, rattleSec + LID_SEC * 0.6);
     const best = items.reduce<GearItem | null>((top, i) => (!top || RARITY_RANK[i.rarity] > RARITY_RANK[top.rarity] ? i : top), null);
     const color = best ? getItemLook(best).hex : 0xffe27a;
-    const announce = host.giveSpoils({ ...plan, rune: plan.rune || (act === 2 && host.hasRuneGift()) }, chest);
+    const announce = host.giveSpoils({ ...plan, kind, rune: plan.rune || (act === 2 && host.hasRuneGift()) }, chest);
     host.onOpened();
     this.shows.push({
       chest,
@@ -187,7 +187,7 @@ export class ChestRuntime {
     this.dropFrom(at, items, 0.15);
     const spec = CHESTS.wooden;
     const act = host.getAct();
-    host.giveSpoils({ dust: spec.dust[act] * 2, brass: act === 2 ? spec.brass * 2 : 0, rune: false, key: host.rng() < 0.3, map: false }, at)();
+    host.giveSpoils({ dust: spec.dust[act] * 2, brass: act === 2 ? spec.brass * 2 : 0, rune: false, key: host.rng() < 0.3, map: false, dye: host.rng() < 0.45, kind: 'wooden' }, at)();
     host.onOpened();
     host.status('🦷 The mimic coughs up everything it ever swallowed.');
     return true;

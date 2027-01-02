@@ -1,6 +1,8 @@
 import { createCampState } from './campLife';
 import { createDeedState } from './deeds';
+import { createDefaultDyeState } from './dyes';
 import { createHintState } from './hints';
+import { createDefaultHousingState } from './housing';
 import { createStarterWeapon } from '../data/items';
 import { createDefaultCampUpgrades, createDefaultCodex, createInitialBounties } from './bounties';
 import { parseRpgSaveWithZod } from './saveSchema';
@@ -37,6 +39,8 @@ export function createDefaultSaveState(): PersistentRpgState {
     hints: createHintState(true),
     showEpicLooks: true,
     transmog: {},
+    dyes: createDefaultDyeState(),
+    housing: createDefaultHousingState(),
     deepKettle: { bestFloor: 0, totalFloorsCleared: 0 },
     bossEpicPity: 0,
     nightfallMode: false,

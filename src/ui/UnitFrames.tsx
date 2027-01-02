@@ -2,6 +2,7 @@ import { countClaimableChapters } from '../sim/bestiary';
 import { DEED_MAP } from '../sim/deeds';
 import { toPaces } from '../sim/twists';
 import { MEAL_MAP } from '../data/camp';
+import { GARDEN_RECIPE_MAP } from '../data/housing';
 import { BLESSINGS } from '../data/wilds';
 import { WORLD_TIERS } from '../sim/difficulty';
 import { CAMPFIRE_TEAS } from '../sim/world';
@@ -10,7 +11,7 @@ import { Minimap } from './Minimap';
 import { getWaitingMorphs } from '../sim/morphs';
 import { getQuestTrack } from './storyQuestTrack';
 
-export type ActiveDrawer = 'character' | 'talents' | 'acts' | 'camp' | 'rowan' | 'stash' | 'orin' | 'travel' | 'quests' | 'sound' | ResidentId | null;
+export type ActiveDrawer = 'character' | 'talents' | 'acts' | 'camp' | 'rowan' | 'stash' | 'orin' | 'travel' | 'quests' | 'housing' | 'sound' | ResidentId | null;
 
 interface UnitFramesProps {
   hud: HeroHudSnapshot;
@@ -122,6 +123,15 @@ export function UnitFrames({
               {hud.camp.meal && (
                 <span className="hb-pill-badge" title={`${MEAL_MAP[hud.camp.meal].name}, until your next New Run`}>
                   {MEAL_MAP[hud.camp.meal].icon} {MEAL_MAP[hud.camp.meal].effect}
+                </span>
+              )}
+              {hud.housing.activeBuff && (
+                <span
+                  className="hb-pill-badge hb-garden-buff-badge"
+                  title={`${GARDEN_RECIPE_MAP[hud.housing.activeBuff.id].name} — ${GARDEN_RECIPE_MAP[hud.housing.activeBuff.id].effectText}`}
+                >
+                  {GARDEN_RECIPE_MAP[hud.housing.activeBuff.id].icon} {GARDEN_RECIPE_MAP[hud.housing.activeBuff.id].name} ·{' '}
+                  {Math.ceil(hud.housing.activeBuff.remainingSec / 60)}m
                 </span>
               )}
               {(hud.actNumber === 2 || hud.sunkenBrass > 0) && (
@@ -363,6 +373,15 @@ export function UnitFrames({
 
         <div className="hb-right-stack">
           <div className="hb-frame hb-controls-pill">
+            <button
+              type="button"
+              className={`hb-nav-btn ${activeDrawer === 'housing' ? 'is-active' : ''}`}
+              onClick={() => onToggleDrawer('housing')}
+              title="Hearthside Cottage & Garden — Decorate freely, grow crops & cook buff dishes"
+            >
+              🏡 Home
+              {hud.gardenReadyCount > 0 && <span className="hb-badge-dot is-gold">{hud.gardenReadyCount}</span>}
+            </button>
             <button
               type="button"
               className={`hb-nav-btn ${activeDrawer === 'orin' ? 'is-active' : ''}`}

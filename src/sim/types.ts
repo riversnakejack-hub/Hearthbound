@@ -59,6 +59,90 @@ export type ExtraTransmogId =
 export type LookId = ChasePassiveId | ExtraTransmogId;
 export type TransmogMap = Partial<Record<GearSlot, LookId | 'none'>>;
 
+export type DyeId =
+  | 'hearth_amber'
+  | 'pine_moss'
+  | 'cinder_crimson'
+  | 'lantern_teal'
+  | 'moonmoss_violet'
+  | 'sunken_cobalt'
+  | 'honey_ochre'
+  | 'rose_thorn'
+  | 'frost_silver'
+  | 'obsidian_soot'
+  | 'starlight_gold'
+  | 'abyssal_amethyst';
+
+export type DyeChannel = 'cloak' | 'weapon' | 'helm';
+
+export interface DyeState {
+  unlocked: DyeId[];
+  applied: Partial<Record<DyeChannel, DyeId>>;
+}
+
+export type FurnitureId =
+  | 'hearth_rug'
+  | 'oak_table'
+  | 'lantern_stand'
+  | 'flower_vase'
+  | 'armchair'
+  | 'cat_cushion'
+  | 'potted_pine'
+  | 'tea_kettle_set'
+  | 'bookshelf'
+  | 'alchemy_rack'
+  | 'grand_banner'
+  | 'weapon_rack'
+  | 'marcus_trophy'
+  | 'bellkeeper_chime';
+
+export type SeedId =
+  | 'sunpetal'
+  | 'ember_pepper'
+  | 'moon_mint'
+  | 'iron_root'
+  | 'star_berry'
+  | 'golden_truffle';
+
+export type GardenBuffId =
+  | 'sunpetal_broth'
+  | 'ember_chili'
+  | 'moon_tart'
+  | 'iron_pie'
+  | 'starberry_glaze'
+  | 'hearth_feast';
+
+export interface PlacedFurniture {
+  uid: string;
+  furnitureId: FurnitureId;
+  x: number;
+  y: number;
+}
+
+export interface GardenPlotState {
+  index: number;
+  seedId: SeedId | null;
+  plantedAtMs: number;
+  /** Seconds shaved off by watering or defeating foes out in the wilds. */
+  bonusSec: number;
+  watered: boolean;
+}
+
+export interface ActiveGardenBuff {
+  id: GardenBuffId;
+  remainingSec: number;
+  totalSec: number;
+}
+
+export interface HousingState {
+  ownedFurniture: FurnitureId[];
+  placed: PlacedFurniture[];
+  seeds: Partial<Record<SeedId, number>>;
+  harvests: Partial<Record<SeedId, number>>;
+  plots: GardenPlotState[];
+  activeBuff: ActiveGardenBuff | null;
+}
+
 export type TeaId = 'pine_classic' | 'misty_mint' | 'spiced_cider' | 'starlight_chamomile';
 
 export type WorldTier = 'cozy' | 'adventurer' | 'heroic';
@@ -115,7 +199,8 @@ export type AreaId =
   | 'engine_deeps'
   | 'sunken_stacks'
   | 'deep_kettle'
-  | 'boss_rush';
+  | 'boss_rush'
+  | 'player_cottage';
 
 export interface PortalDef {
   id: string;
@@ -815,6 +900,10 @@ export interface PersistentRpgState {
   showEpicLooks: boolean;
   /** Optional per-slot Wardrobe transmog overrides (purely cosmetic). */
   transmog?: TransmogMap;
+  /** Roadmap Item K: Unlocked chest dyes & currently dyed channels at Orin's Forge. */
+  dyes?: DyeState;
+  /** Roadmap Item N: Personal cottage furniture layout, 6-bed garden, harvests & active buff. */
+  housing?: HousingState;
   /** Endless Deep Kettle progression (best floor reached & total floors cleared). */
   deepKettle?: {
     bestFloor: number;
@@ -900,6 +989,10 @@ export interface HeroHudSnapshot {
   showEpicLooks: boolean;
   transmog: TransmogMap;
   unlockedTransmogs: LookId[];
+  dyes: DyeState;
+  housing: HousingState;
+  gardenReadyCount: number;
+  placingFurnitureId: FurnitureId | null;
   residents: ResidentId[];
   camp: CampState;
   hunt: { offers: HuntOffer[]; wanted: HuntOffer | null; done: boolean };
@@ -979,7 +1072,7 @@ export interface HeroHudSnapshot {
     keyLabel: string;
     title: string;
     subtitle: string;
-    kind: 'rowan' | 'portal' | 'stash' | 'gate' | 'orin' | 'floodgate' | 'skiff' | 'bell_shrine' | 'merchant' | 'waystone' | 'hatch' | 'dig' | 'fish' | 'resident' | 'kettle_hatch' | 'kettle_descend' | 'kettle_exit';
+    kind: 'rowan' | 'portal' | 'stash' | 'gate' | 'orin' | 'floodgate' | 'skiff' | 'bell_shrine' | 'merchant' | 'waystone' | 'hatch' | 'dig' | 'fish' | 'resident' | 'kettle_hatch' | 'kettle_descend' | 'kettle_exit' | 'cottage_gate' | 'cottage_exit' | 'cottage_workbench' | 'garden_plot';
     portalId?: string;
     targetId?: string;
   } | null;

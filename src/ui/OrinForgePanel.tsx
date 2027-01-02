@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DYE_CHANNELS, DYES } from '../data/dyes';
 import { SLOT_ICONS, SLOT_LABELS } from '../data/items';
 import {
   canForgeItem,
@@ -9,7 +10,7 @@ import {
   MAX_FORGE_RANK,
 } from '../sim/forging';
 import { canReforgeItem, getReforgeCost } from '../sim/reforge';
-import type { GearSlot, HeroHudSnapshot, RuneId, StatKey } from '../sim/types';
+import type { DyeChannel, DyeId, GearSlot, HeroHudSnapshot, RuneId, StatKey } from '../sim/types';
 import { HelpTip } from './HelpTip';
 import { RUNE_PAIRS } from '../data/relics';
 import { getItemLook, getRunePairs } from '../sim/relics';
@@ -23,6 +24,8 @@ interface OrinForgePanelProps extends StoryQuestActions {
   onSocketRune: (slot: GearSlot, runeId: RuneId) => void;
   onRollReforge: (slot: GearSlot, statKey: StatKey) => void;
   onResolveReforge: (keepNew: boolean) => void;
+  onApplyDye: (channel: DyeChannel, dyeId: DyeId | null) => void;
+  onApplyDyeAll: (dyeId: DyeId | null) => void;
 }
 
 const STAT_LABELS: Record<StatKey, string> = {
@@ -48,8 +51,12 @@ export function OrinForgePanel({
   onSocketRune,
   onRollReforge,
   onResolveReforge,
+  onApplyDye,
+  onApplyDyeAll,
   ...questActions
 }: OrinForgePanelProps) {
+  const [tab, setTab] = useState<'forge' | 'dyes'>('forge');
+  const [dyeChannel, setDyeChannel] = useState<DyeChannel>('cloak');
   const [selectedSlot, setSelectedSlot] = useState<GearSlot>('weapon');
   const selectedItem = hud.equipped[selectedSlot];
   const rank = selectedItem?.forgeRank ?? 0;
@@ -57,6 +64,7 @@ export function OrinForgePanel({
   const canForge = canForgeItem(selectedItem, hud.hearthDust, hud.sunkenBrass);
 
   const activePairs = new Set(getRunePairs(new Set(Object.values(hud.equipped).flatMap((i) => (i?.runeId ? [i.runeId] : [])))).map((p) => p.id));
+  const unlockedDyes = new Set(hud.dyes.unlocked);
 
   return (
     <aside className="hb-drawer hb-drawer-right hb-orin-drawer" aria-label="Tinker-Smith Orin Forge">
@@ -79,6 +87,101 @@ export function OrinForgePanel({
 
       {hud.actNumber === 2 && <StoryQuestCard hud={hud} {...questActions} />}
 
+      <div className="hb-tab-strip hb-tab-two" role="tablist" aria-label="Orin Forge Sections">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'forge'}
+          className={`hb-tab-btn ${tab === 'forge' ? 'is-active' : ''}`}
+          onClick={() => setTab('forge')}
+        >
+          ⚒️ Forge &amp; Runes
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'dyes'}
+          className={`hb-tab-btn ${tab === 'dyes' ? 'is-active' : ''}`}
+          onClick={() => setTab('dyes')}
+        >
+          🎨 Dye Vat ({hud.dyes.unlocked.length}/{DYES.length})
+        </button>
+      </div>
+
+      {tab === 'dyes' ? (
+        <section className="hb-dye-vat" aria-label="Orin Dye Vat">
+          <p className="hb-rowan-hint">
+            Recolor your outfit, weapon glow, and worn Epic Looks freely! Open Wooden, Brass, Treasure &amp; Royal Chests to discover all {DYES.length} dyes.
+          </p>
+
+          <div className="hb-dye-channels" role="tablist" aria-label="Dye Channels">
+            {DYE_CHANNELS.map((ch) => (
+              <button
+                key={ch.id}
+                type="button"
+                role="tab"
+                aria-selected={dyeChannel === ch.id}
+                className={`hb-mini-btn ${dyeChannel === ch.id ? 'is-play' : ''}`}
+                onClick={() => setDyeChannel(ch.id)}
+                title={ch.desc}
+              >
+                {ch.icon} {ch.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="hb-dye-actions-row">
+            <button
+              type="button"
+              className="hb-mini-btn"
+              onClick={() => onApplyDye(dyeChannel, null)}
+            >
+              Clear {DYE_CHANNELS.find((c) => c.id === dyeChannel)?.label}
+            </button>
+            <button
+              type="button"
+              className="hb-mini-btn"
+              disabled={!hud.dyes.applied[dyeChannel]}
+              onClick={() => hud.dyes.applied[dyeChannel] && onApplyDyeAll(hud.dyes.applied[dyeChannel]!)}
+            >
+              ✨ Match All Slots
+            </button>
+            <button type="button" className="hb-mini-btn" onClick={() => onApplyDyeAll(null)}>
+              ↺ Reset All
+            </button>
+          </div>
+
+          <div className="hb-dye-grid">
+            {DYES.map((dye) => {
+              const owned = unlockedDyes.has(dye.id);
+              const selected = hud.dyes.applied[dyeChannel] === dye.id;
+              return (
+                <button
+                  key={dye.id}
+                  type="button"
+                  disabled={!owned}
+                  className={`hb-dye-swatch-card ${selected ? 'is-selected' : ''} ${owned ? '' : 'is-locked'}`}
+                  onClick={() => owned && onApplyDye(dyeChannel, selected ? null : dye.id)}
+                  title={owned ? `Apply ${dye.name}` : dye.sourceHint}
+                >
+                  <span
+                    className="hb-dye-orb"
+                    style={{ background: `linear-gradient(135deg, ${dye.cssHex}, ${dye.accentCss})` }}
+                  />
+                  <div className="hb-dye-meta">
+                    <strong>
+                      {selected ? '✓ ' : ''}
+                      {dye.name}
+                    </strong>
+                    <span>{owned ? 'Ready' : `🔒 ${dye.source === 'chest' ? 'Any Chest' : 'Brass / Royal Chest'}`}</span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      ) : (
+        <>
       <HelpTip topic="forge" />
       <HelpTip topic="runes" />
 
@@ -242,6 +345,8 @@ export function OrinForgePanel({
           Currently inspecting{' '}
           <strong style={{ color: getItemLook(selectedItem).color }}>{selectedItem.name}</strong>
         </div>
+      )}
+        </>
       )}
     </aside>
   );

@@ -14,6 +14,7 @@ export interface ChestSpec {
   runeChance: number;
   keyChance: number;
   mapChance: number;
+  dyeChance: number;
 }
 
 /**
@@ -21,10 +22,10 @@ export interface ChestSpec {
  * brings home as much as before. Cursed chests are their own thing and never need a key.
  */
 export const CHESTS: Record<ChestKind, ChestSpec> = {
-  wooden: { name: 'Wooden Chest', key: null, rattleSec: 0.7, loot: [{ tier: 'normal', chance: 0.55 }], dust: { 1: 8, 2: 12 }, brass: 3, runeChance: 0.3, keyChance: 0.06, mapChance: 0.03 },
-  brass: { name: 'Brass Chest', key: 'brass', rattleSec: 1.1, loot: [{ tier: 'miniboss', chance: 1 }, { tier: 'normal', chance: 0.35 }], dust: { 1: 12, 2: 16 }, brass: 5, runeChance: 0.55, keyChance: 0, mapChance: 0.1 },
-  royal: { name: 'Royal Chest', key: 'royal', rattleSec: 1.7, loot: [{ tier: 'actboss', chance: 1 }, { tier: 'miniboss', chance: 1 }, { tier: 'normal', chance: 0.6 }], dust: { 1: 25, 2: 35 }, brass: 10, runeChance: 1, keyChance: 0, mapChance: 0 },
-  treasure: { name: 'Buried Treasure', key: null, rattleSec: 1.2, loot: [{ tier: 'miniboss', chance: 1 }, { tier: 'normal', chance: 0.3 }], dust: { 1: 18, 2: 24 }, brass: 8, runeChance: 0.6, keyChance: 0.3, mapChance: 0 },
+  wooden: { name: 'Wooden Chest', key: null, rattleSec: 0.7, loot: [{ tier: 'normal', chance: 0.55 }], dust: { 1: 8, 2: 12 }, brass: 3, runeChance: 0.3, keyChance: 0.06, mapChance: 0.03, dyeChance: 0.28 },
+  brass: { name: 'Brass Chest', key: 'brass', rattleSec: 1.1, loot: [{ tier: 'miniboss', chance: 1 }, { tier: 'normal', chance: 0.35 }], dust: { 1: 12, 2: 16 }, brass: 5, runeChance: 0.55, keyChance: 0, mapChance: 0.1, dyeChance: 0.55 },
+  royal: { name: 'Royal Chest', key: 'royal', rattleSec: 1.7, loot: [{ tier: 'actboss', chance: 1 }, { tier: 'miniboss', chance: 1 }, { tier: 'normal', chance: 0.6 }], dust: { 1: 25, 2: 35 }, brass: 10, runeChance: 1, keyChance: 0, mapChance: 0, dyeChance: 0.95 },
+  treasure: { name: 'Buried Treasure', key: null, rattleSec: 1.2, loot: [{ tier: 'miniboss', chance: 1 }, { tier: 'normal', chance: 0.3 }], dust: { 1: 18, 2: 24 }, brass: 8, runeChance: 0.6, keyChance: 0.3, mapChance: 0, dyeChance: 0.65 },
 };
 
 export const getChestKind = (chest: Pick<ChestNode, 'kind'>): ChestKind => chest.kind ?? 'wooden';
@@ -36,6 +37,7 @@ export interface ChestPlan {
   rune: boolean;
   key: boolean;
   map: boolean;
+  dye: boolean;
 }
 
 /** Decides everything a chest holds the moment it is touched, before the lid has even moved. */
@@ -48,6 +50,7 @@ export function planChest(kind: ChestKind, act: ActId, rng: Rng): ChestPlan {
     rune: act === 2 && rng() < spec.runeChance,
     key: rng() < spec.keyChance,
     map: rng() < spec.mapChance,
+    dye: rng() < spec.dyeChance,
   };
 }
 

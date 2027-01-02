@@ -13,11 +13,16 @@ import type {
   ActId,
   CampUpgradeId,
   ClassId,
+  DyeChannel,
+  DyeId,
+  FurnitureId,
+  GardenBuffId,
   GearSlot,
   HeroHudSnapshot,
   LookId,
   MealId,
   RuneId,
+  SeedId,
   SpellId,
   SpellMorphChoice,
   SpellMorphSlot,
@@ -29,6 +34,8 @@ import type {
 import type { BossRushMode } from './sim/bossRush';
 import { GATE_REQUIRED_KILLS } from './sim/quest';
 import { createCampState } from './sim/campLife';
+import { createDefaultDyeState } from './sim/dyes';
+import { createDefaultHousingState } from './sim/housing';
 import { createStoryQuestState } from './sim/storyQuests';
 import {
   createNewCharacterSlot,
@@ -54,6 +61,7 @@ const ActsPanel = lazy(() => import('./ui/ActsPanel').then((m) => ({ default: m.
 const BossRushModal = lazy(() => import('./ui/BossRushModal').then((m) => ({ default: m.BossRushModal })));
 const CampfireHubPanel = lazy(() => import('./ui/CampfireHubPanel').then((m) => ({ default: m.CampfireHubPanel })));
 const CharacterPanel = lazy(() => import('./ui/CharacterPanel').then((m) => ({ default: m.CharacterPanel })));
+const HousingPanel = lazy(() => import('./ui/HousingPanel').then((m) => ({ default: m.HousingPanel })));
 const KettleModal = lazy(() => import('./ui/KettleModal').then((m) => ({ default: m.KettleModal })));
 const OrinForgePanel = lazy(() => import('./ui/OrinForgePanel').then((m) => ({ default: m.OrinForgePanel })));
 const PauseMenu = lazy(() => import('./ui/PauseMenu').then((m) => ({ default: m.PauseMenu })));
@@ -100,6 +108,10 @@ const INITIAL_HUD: HeroHudSnapshot = {
   showEpicLooks: true,
   transmog: {},
   unlockedTransmogs: [],
+  dyes: createDefaultDyeState(),
+  housing: createDefaultHousingState(),
+  gardenReadyCount: 0,
+  placingFurnitureId: null,
   residents: [],
   camp: createCampState(),
   hunt: { offers: [], wanted: null, done: false },
@@ -320,6 +332,21 @@ export function App() {
     [],
   );
   const handleClearTransmog = useCallback(() => bridgeRef.current?.clearAllTransmog(), []);
+  const handleApplyDye = useCallback((channel: DyeChannel, dyeId: DyeId | null) => bridgeRef.current?.applyDye(channel, dyeId), []);
+  const handleApplyDyeAll = useCallback((dyeId: DyeId | null) => bridgeRef.current?.applyDyeAll(dyeId), []);
+  const handleEnterCottage = useCallback(() => bridgeRef.current?.enterCottage(), []);
+  const handleExitCottage = useCallback(() => bridgeRef.current?.exitCottage(), []);
+  const handleBuyFurniture = useCallback((id: FurnitureId) => bridgeRef.current?.buyFurniture(id), []);
+  const handleSelectPlaceFurniture = useCallback((id: FurnitureId | null) => bridgeRef.current?.setPlacingFurniture(id), []);
+  const handlePlaceAtHero = useCallback((id: FurnitureId) => bridgeRef.current?.placeFurnitureAtHero(id), []);
+  const handleRemovePlaced = useCallback((uid: string) => bridgeRef.current?.removePlacedFurniture(uid), []);
+  const handleClearPlaced = useCallback(() => bridgeRef.current?.clearPlacedFurniture(), []);
+  const handleBuySeeds = useCallback((seedId: SeedId) => bridgeRef.current?.buySeeds(seedId), []);
+  const handlePlantPlot = useCallback((plotIndex: number, seedId: SeedId) => bridgeRef.current?.plantPlot(plotIndex, seedId), []);
+  const handleWaterPlot = useCallback((plotIndex: number) => bridgeRef.current?.waterPlot(plotIndex), []);
+  const handleHarvestPlot = useCallback((plotIndex: number) => bridgeRef.current?.harvestPlot(plotIndex), []);
+  const handleHarvestAll = useCallback(() => bridgeRef.current?.harvestAllPlots(), []);
+  const handleCookGardenBuff = useCallback((buffId: GardenBuffId) => bridgeRef.current?.cookGardenBuff(buffId), []);
   const handleSetHints = useCallback((on: boolean) => bridgeRef.current?.setHints(on), []);
   const handleRestartHints = useCallback(() => bridgeRef.current?.restartHints(), []);
   const handleDismissHint = useCallback(() => bridgeRef.current?.dismissHint(), []);
@@ -574,8 +601,33 @@ export function App() {
                 onSocketRune={handleSocketRune}
                 onRollReforge={handleRollReforge}
                 onResolveReforge={handleResolveReforge}
+                onApplyDye={handleApplyDye}
+                onApplyDyeAll={handleApplyDyeAll}
                 onAcceptQuest={handleAcceptQuest}
                 onFinishQuest={handleFinishQuest}
+              />
+            )}
+
+            {drawer === 'housing' && (
+              <HousingPanel
+                hud={hud}
+                onClose={() => {
+                  handleSelectPlaceFurniture(null);
+                  setDrawer(null);
+                }}
+                onBuyFurniture={handleBuyFurniture}
+                onSelectPlaceFurniture={handleSelectPlaceFurniture}
+                onPlaceAtHero={handlePlaceAtHero}
+                onRemovePlaced={handleRemovePlaced}
+                onClearPlaced={handleClearPlaced}
+                onBuySeeds={handleBuySeeds}
+                onPlantPlot={handlePlantPlot}
+                onWaterPlot={handleWaterPlot}
+                onHarvestPlot={handleHarvestPlot}
+                onHarvestAll={handleHarvestAll}
+                onCookGardenBuff={handleCookGardenBuff}
+                onEnterCottage={handleEnterCottage}
+                onExitCottage={handleExitCottage}
               />
             )}
 
@@ -585,6 +637,7 @@ export function App() {
                 hud={hud}
                 onClose={() => setDrawer(null)}
                 onCook={handleCook}
+                onCookGardenBuff={handleCookGardenBuff}
                 onTakeHunt={handleTakeHunt}
                 onBuyFromStall={handleBuyFromStall}
               />

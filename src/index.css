@@ -4425,3 +4425,223 @@ button.hb-travel-stop:focus-visible {
   color: #ffe49e;
   font-size: 0.86rem;
 }
+
+/* ===== Roadmap K: Orin's Dye Vat & Roadmap N: Player Housing & Garden ===== */
+.hb-dye-vat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hb-dye-channels,
+.hb-dye-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hb-dye-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+}
+
+.hb-dye-swatch-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  border: 1.5px solid rgba(217, 168, 78, 0.34);
+  background: rgba(18, 14, 11, 0.88);
+  color: var(--cream);
+  text-align: left;
+  cursor: pointer;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.hb-dye-swatch-card:hover:not(:disabled) {
+  border-color: var(--gold-bright);
+  background: rgba(45, 34, 22, 0.92);
+}
+
+.hb-dye-swatch-card.is-selected {
+  border-color: #8df5a6;
+  background: rgba(28, 52, 34, 0.9);
+}
+
+.hb-dye-swatch-card.is-locked {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.hb-dye-orb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 240, 200, 0.65);
+  flex-shrink: 0;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.45);
+}
+
+.hb-dye-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.hb-dye-meta strong {
+  font-size: 0.78rem;
+  color: #fff0cc;
+}
+
+.hb-dye-meta span {
+  font-size: 0.66rem;
+  color: #bfb095;
+}
+
+.hb-housing-drawer {
+  overflow: hidden;
+  padding-bottom: 12px;
+}
+
+.hb-cottage-nav-row {
+  display: flex;
+  gap: 8px;
+}
+
+.hb-cottage-nav-row button {
+  flex: 1;
+  justify-content: center;
+  padding: 6px 10px;
+}
+
+.hb-cottage-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1.5px solid #8df5a6;
+  background: rgba(26, 54, 34, 0.88);
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.74rem;
+  color: #e6ffec;
+}
+
+.hb-placed-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.hb-placed-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px 3px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(217, 168, 78, 0.35);
+  background: rgba(18, 14, 10, 0.85);
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.72rem;
+}
+
+.hb-seed-pouch {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.hb-seed-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 5px 6px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(217, 168, 78, 0.28);
+  background: rgba(16, 13, 10, 0.85);
+}
+
+.hb-seed-card.is-selected {
+  border-color: #8df5a6;
+  background: rgba(26, 50, 32, 0.85);
+}
+
+.hb-seed-select {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--cream);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.hb-seed-select strong {
+  font-size: 0.73rem;
+  color: #ffe8b0;
+}
+
+.hb-seed-select span {
+  font-size: 0.65rem;
+  color: #bfb095;
+}
+
+.hb-garden-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+}
+
+.hb-plot-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  border-radius: 9px;
+  border: 1.5px solid rgba(217, 168, 78, 0.32);
+  background: rgba(18, 14, 11, 0.88);
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.hb-plot-card.is-ready {
+  border-color: #8df5a6;
+  box-shadow: 0 0 12px rgba(141, 245, 166, 0.2);
+}
+
+.hb-plot-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: #d8c7a3;
+}
+
+.hb-plot-crop {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fff2cc;
+}
+
+.hb-plot-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.hb-plot-bar > div {
+  height: 100%;
+  background: linear-gradient(90deg, #56b877, #ffe27a);
+}
+
+.hb-garden-buff-badge {
+  border-color: rgba(141, 245, 166, 0.6);
+  color: #b5ffd0;
+}

@@ -223,3 +223,46 @@ test('Multi-slot named Level 1 character creation, Nightfall toggle, and Pause S
 
   expect(errors).toEqual([]);
 });
+
+test('Orin Dye Vat (K) and Hearthside Cottage & Garden (N) work end-to-end with zero errors', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text());
+  });
+  page.on('pageerror', (err) => errors.push(err.message));
+
+  await page.goto('/');
+  await expect(page.locator('canvas')).toBeVisible({ timeout: 10_000 });
+  await page.getByRole('button', { name: /Hearth Warden/i }).click();
+  await expect(page.getByRole('toolbar', { name: /Spell Action Bar/i })).toBeVisible();
+
+  // Open Orin (O) -> Dye Vat tab and apply starter dye
+  await page.keyboard.press('o');
+  const orinDrawer = page.getByRole('complementary', { name: /Tinker-Smith Orin Forge/i });
+  await expect(orinDrawer).toBeVisible();
+  await orinDrawer.getByRole('tab', { name: /Dye Vat/i }).click();
+  await orinDrawer.getByRole('button', { name: /Hearth Amber/i }).click();
+  await expect(orinDrawer.getByRole('button', { name: /✓ Hearth Amber/i })).toBeVisible();
+
+  // Open Home drawer -> enter Cottage -> place furniture -> plant & water Garden Bed 1
+  await page.getByRole('button', { name: /🏡 Home/i }).click();
+  const housingDrawer = page.getByRole('complementary', { name: /Hearthside Cottage & Garden/i });
+  await expect(housingDrawer).toBeVisible();
+  await housingDrawer.getByRole('button', { name: /Visit Your Cottage Interior/i }).click();
+  await expect(housingDrawer.getByRole('button', { name: /Step Back Outside to Camp/i })).toBeVisible();
+
+  await housingDrawer.getByRole('button', { name: /\+ Place/i }).first().click();
+  await expect(housingDrawer.getByText(/4\/24 Placed/i)).toBeVisible();
+
+  await housingDrawer.getByRole('tab', { name: /Garden/i }).click();
+  await housingDrawer.getByRole('button', { name: /Plant 🌻 Sunpetal/i }).first().click();
+  await expect(housingDrawer.getByRole('button', { name: /Water \(-25%\)/i }).first()).toBeVisible();
+  await housingDrawer.getByRole('button', { name: /Water \(-25%\)/i }).first().click();
+  await expect(housingDrawer.getByRole('button', { name: /💧 Watered/i }).first()).toBeVisible();
+
+  // Step back outside to camp cleanly
+  await housingDrawer.getByRole('button', { name: /Step Back Outside to Camp/i }).click();
+  await expect(housingDrawer.getByRole('button', { name: /Visit Your Cottage Interior/i })).toBeVisible();
+
+  expect(errors).toEqual([]);
+});

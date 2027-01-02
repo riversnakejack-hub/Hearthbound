@@ -1,6 +1,7 @@
 import { Graphics } from 'pixi.js';
+import { DYE_MAP } from '../data/dyes';
 import { ALL_LOOKS } from '../data/epicLooks';
-import type { ClassId, EquipmentMap, GearSlot, LookId } from '../sim/types';
+import type { ClassId, DyeChannel, DyeId, EquipmentMap, GearSlot, LookId } from '../sim/types';
 
 const INK = 0x22150e;
 type Spot = readonly [x: number, y: number];
@@ -56,10 +57,18 @@ export class EpicLooks {
   /** Lives in the weapon's own container, so it turns with every swing. */
   readonly weapon = new Graphics();
   worn: Worn = {};
+  dyes: Partial<Record<DyeChannel, DyeId>> = {};
 
-  /** Color for the swing, if the weapon has one. */
+  /** Color for the swing, if the weapon has one (recolored by weapon dye if set). */
   get trail(): number | undefined {
-    return this.worn.weapon && ALL_LOOKS[this.worn.weapon]?.color;
+    const dyed = this.dyes.weapon && DYE_MAP[this.dyes.weapon]?.color;
+    return dyed ?? (this.worn.weapon && ALL_LOOKS[this.worn.weapon]?.color);
+  }
+
+  private palette(channel: DyeChannel, look: { color: number; accent: number }): { color: number; accent: number } {
+    const dyeId = this.dyes[channel];
+    if (dyeId && DYE_MAP[dyeId]) return { color: DYE_MAP[dyeId].color, accent: DYE_MAP[dyeId].accent };
+    return look;
   }
 
   private isClear = false;
@@ -81,7 +90,7 @@ export class EpicLooks {
   private drawWeapon(id: LookId, time: number, along: number, reach: number): void {
     const look = ALL_LOOKS[id];
     if (!look) return;
-    const { color, accent } = look;
+    const { color, accent } = this.palette('weapon', look);
     const g = this.weapon;
     const at = (far: number, side = 0): Spot => [
       Math.cos(along) * far - Math.sin(along) * side,
@@ -200,7 +209,7 @@ export class EpicLooks {
   private drawHelm(id: LookId, body: (typeof BODY)[ClassId], time: number): void {
     const look = ALL_LOOKS[id];
     if (!look) return;
-    const { color, accent } = look;
+    const { color, accent } = this.palette('helm', look);
     if (id === 'grumble_crush') {
       for (const [x, y] of body.ears) {
         this.behind.circle(x, y, 9.5).fill({ color }).stroke({ color: INK, width: 2 });
@@ -302,7 +311,7 @@ export class EpicLooks {
   private drawChest(id: LookId, body: (typeof BODY)[ClassId], time: number): void {
     const look = ALL_LOOKS[id];
     if (!look) return;
-    const { color, accent } = look;
+    const { color, accent } = this.palette('cloak', look);
     const sway = Math.sin(time * 3.2) * 5;
 
     // Flowing Robes, Heavy Armor & Cloaks (back cape + ornate shoulders + chest emblem!)
@@ -412,7 +421,7 @@ export class EpicLooks {
   private drawTrinket(id: LookId, time: number): void {
     const look = ALL_LOOKS[id];
     if (!look) return;
-    const { color, accent } = look;
+    const { color, accent } = this.palette('helm', look);
     if (id === 'bramble_echo' || id === 'tideglass_haste') {
       const n = id === 'bramble_echo' ? 9 : 6;
       for (let i = 0; i < n; i++) {

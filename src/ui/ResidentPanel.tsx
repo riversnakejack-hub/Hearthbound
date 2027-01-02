@@ -1,12 +1,15 @@
 import { FISH, FISH_MAP, FISHING_SPOTS, HUNT, MEAL_MAP, MEALS, RESIDENT_MAP } from '../data/camp';
+import { GARDEN_RECIPES, GARDEN_RECIPE_MAP, SEED_MAP } from '../data/housing';
 import type { HelpTopic } from '../data/help';
 import { canCook, getBitesLeft, getStallKeyId, getStallPrice, getStallSaleId, STALL_KEY_PRICE } from '../sim/campLife';
-import type { FishId, HeroHudSnapshot, HuntOffer, MealId, ResidentId } from '../sim/types';
+import { canCookGardenRecipe } from '../sim/housing';
+import type { FishId, GardenBuffId, HeroHudSnapshot, HuntOffer, MealId, ResidentId, SeedId } from '../sim/types';
 import { HelpTip } from './HelpTip';
 import { ItemTooltip } from './ItemTooltip';
 
 export interface ResidentActions {
   onCook: (mealId: MealId) => void;
+  onCookGardenBuff: (buffId: GardenBuffId) => void;
   onTakeHunt: (mobId: string) => void;
   onBuyFromStall: (pick: number | 'key') => void;
 }
@@ -17,7 +20,7 @@ const HELP_FOR: Record<ResidentId, HelpTopic> = { cook: 'meals', fisher: 'fishin
 export function ResidentPanel({ id, hud, onClose, ...actions }: { id: ResidentId; hud: HeroHudSnapshot; onClose: () => void } & ResidentActions) {
   const def = RESIDENT_MAP[id];
   return (
-    <aside className="hb-drawer hb-drawer-right" aria-label={def.name}>
+    <aside className="hb-drawer hb-drawer-right hb-housing-drawer" aria-label={def.name}>
       <div className="hb-drawer-head">
         <div>
           <h2>
@@ -31,18 +34,28 @@ export function ResidentPanel({ id, hud, onClose, ...actions }: { id: ResidentId
           ✕
         </button>
       </div>
-      <blockquote className="hb-rowan-quote">{def.greetings[hud.runProgress.slain % def.greetings.length]}</blockquote>
-      <HelpTip topic={HELP_FOR[id]} />
-      {id === 'cook' && <Kitchen hud={hud} onCook={actions.onCook} />}
-      {id === 'fisher' && <CatchBook hud={hud} />}
-      {id === 'board' && <Hunts hud={hud} onTakeHunt={actions.onTakeHunt} />}
-      {id === 'peddler' && <Stall hud={hud} onBuy={actions.onBuyFromStall} />}
+      <div className="hb-drawer-scroll">
+        <blockquote className="hb-rowan-quote">{def.greetings[hud.runProgress.slain % def.greetings.length]}</blockquote>
+        <HelpTip topic={HELP_FOR[id]} />
+        {id === 'cook' && <Kitchen hud={hud} onCook={actions.onCook} onCookGardenBuff={actions.onCookGardenBuff} />}
+        {id === 'fisher' && <CatchBook hud={hud} />}
+        {id === 'board' && <Hunts hud={hud} onTakeHunt={actions.onTakeHunt} />}
+        {id === 'peddler' && <Stall hud={hud} onBuy={actions.onBuyFromStall} />}
+      </div>
     </aside>
   );
 }
 
-function Kitchen({ hud, onCook }: { hud: HeroHudSnapshot; onCook: ResidentActions['onCook'] }) {
-  const { camp } = hud;
+function Kitchen({
+  hud,
+  onCook,
+  onCookGardenBuff,
+}: {
+  hud: HeroHudSnapshot;
+  onCook: ResidentActions['onCook'];
+  onCookGardenBuff: ResidentActions['onCookGardenBuff'];
+}) {
+  const { camp, housing } = hud;
   return (
     <div className="hb-hub-list">
       <p className="hb-camp-note">
@@ -79,6 +92,55 @@ function Kitchen({ hud, onCook }: { hud: HeroHudSnapshot; onCook: ResidentAction
               </span>
               <button type="button" className="hb-mini-btn hb-claim-btn" disabled={!canCook(meal.id, camp)} onClick={() => onCook(meal.id)}>
                 {eaten ? 'Eaten' : 'Cook'}
+              </button>
+            </div>
+          </div>
+        );
+      })}
+
+      <h3 className="hb-camp-h">🌱 Garden Buff Dishes (Stacks with Fish Meals!)</h3>
+      <p className="hb-camp-note">
+        {housing.activeBuff ? (
+          <>
+            Active Garden Buff:{' '}
+            <strong>
+              {GARDEN_RECIPE_MAP[housing.activeBuff.id].icon} {GARDEN_RECIPE_MAP[housing.activeBuff.id].name}
+            </strong>{' '}
+            ({GARDEN_RECIPE_MAP[housing.activeBuff.id].effectText})
+          </>
+        ) : (
+          'Grow crops in your Cottage Garden (🏡) and bring them to Hattie for 15–20m combat & XP buffs.'
+        )}
+      </p>
+      {GARDEN_RECIPES.map((rec) => {
+        const active = housing.activeBuff?.id === rec.id;
+        return (
+          <div key={rec.id} className={`hb-upgrade-card ${active ? 'is-maxed' : ''}`}>
+            <div className="hb-upgrade-head">
+              <span className="hb-upgrade-icon">{rec.icon}</span>
+              <div className="hb-upgrade-info">
+                <strong>{rec.name}</strong>
+                <span className="hb-upgrade-rank">{rec.effectText}</span>
+              </div>
+            </div>
+            <div className="hb-bounty-foot">
+              <span className="hb-recipe">
+                {(Object.entries(rec.recipe) as Array<[SeedId, number]>).map(([sid, n]) => {
+                  const held = housing.harvests[sid] ?? 0;
+                  return (
+                    <em key={sid} className={held >= n ? 'is-held' : ''}>
+                      {SEED_MAP[sid].icon} {SEED_MAP[sid].cropName} {Math.min(held, n)}/{n}
+                    </em>
+                  );
+                })}
+              </span>
+              <button
+                type="button"
+                className="hb-mini-btn hb-claim-btn"
+                disabled={!canCookGardenRecipe(rec.id, housing)}
+                onClick={() => onCookGardenBuff(rec.id)}
+              >
+                {active ? 'Refresh' : 'Cook Buff'}
               </button>
             </div>
           </div>

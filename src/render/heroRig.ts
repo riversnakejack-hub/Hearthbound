@@ -1,5 +1,6 @@
 import { Container, Graphics, Sprite, type Texture } from 'pixi.js';
-import type { ClassId, SpellId } from '../sim/types';
+import { blendHeroSpriteTint, DYE_MAP } from '../data/dyes';
+import type { ClassId, DyeChannel, DyeId, SpellId } from '../sim/types';
 import { EpicLooks, type Worn } from './epicLooks';
 
 /** The hero in layers: whatever is held can move on its own. All layers of a class share one canvas. */
@@ -74,6 +75,9 @@ export class HeroRig {
   private hold: Hold = HOLD.hearth_warden;
   private classId: ClassId = 'hearth_warden';
   private move: { kind: Move; spellId: SpellId; age: number; aim: number } | null = null;
+  private bodyDyeTint = 0xffffff;
+  private weaponDyeTint = 0xffffff;
+  private overrideTint = 0xffffff;
 
   constructor(private readonly layers: Record<ClassId, HeroLayers>) {
     this.weapon.addChild(this.looks.weapon, this.weaponSprite);
@@ -119,10 +123,28 @@ export class HeroRig {
     this.looks.worn = worn;
   }
 
+  setDyes(applied: Partial<Record<DyeChannel, DyeId>>): void {
+    this.looks.dyes = applied;
+    this.bodyDyeTint = applied.cloak && DYE_MAP[applied.cloak] ? blendHeroSpriteTint(DYE_MAP[applied.cloak].color, 0.45) : 0xffffff;
+    this.weaponDyeTint = applied.weapon && DYE_MAP[applied.weapon] ? blendHeroSpriteTint(DYE_MAP[applied.weapon].color, 0.56) : 0xffffff;
+    this.applyCurrentTints();
+  }
+
   set tint(color: number) {
-    this.body.tint = color;
-    this.weaponSprite.tint = color;
-    this.shieldSprite.tint = color;
+    this.overrideTint = color;
+    this.applyCurrentTints();
+  }
+
+  private applyCurrentTints(): void {
+    if (this.overrideTint !== 0xffffff) {
+      this.body.tint = this.overrideTint;
+      this.weaponSprite.tint = this.overrideTint;
+      this.shieldSprite.tint = this.overrideTint;
+      return;
+    }
+    this.body.tint = this.bodyDyeTint;
+    this.weaponSprite.tint = this.weaponDyeTint;
+    this.shieldSprite.tint = this.bodyDyeTint;
   }
 
   /** `aim` is the way to the target, already turned for the hero's facing: 0 is straight ahead. */

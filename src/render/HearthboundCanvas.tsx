@@ -295,6 +295,31 @@ import {
   stepSpellQueue,
   type QueuedSpell,
 } from '../sim/combatFeel';
+import { DYE_MAP } from '../data/dyes';
+import { COTTAGE_EXIT_POS, COTTAGE_WORKBENCH_POS, FURNITURE_MAP, GARDEN_PLOT_SPOTS, SEED_MAP } from '../data/housing';
+import { applyDyeToAll, applyDyeToChannel, createDefaultDyeState, rollNewDyeDrop, unlockDye } from '../sim/dyes';
+import {
+  advanceGardenOnKill,
+  applyGardenBuff,
+  buyFurniture,
+  buySeeds,
+  clearAllPlacedFurniture,
+  cookGardenRecipe,
+  COTTAGE_GATE_ACT1_POS,
+  COTTAGE_GATE_ACT2_POS,
+  countReadyGardenPlots,
+  createDefaultHousingState,
+  getPlotProgress,
+  harvestAllReadyPlots,
+  harvestPlot,
+  placeFurniture,
+  plantSeedInPlot,
+  PLAYER_COTTAGE_SPEC,
+  removePlacedFurniture,
+  tickGardenBuff,
+  waterPlot,
+} from '../sim/housing';
+import { HousingSceneController } from './housingRenderer';
 import { loadRpgState } from '../sim/save';
 import { autosaveActCompletion, saveAsNamedSlot, saveToActiveSlot } from '../sim/saveSlots';
 import { computeHeroStats, MAX_LANTERN_GLOW_STACKS } from '../sim/stats';
@@ -307,7 +332,11 @@ import type {
   CampUpgradeId,
   ChestKey,
   ClassId,
+  DyeChannel,
+  DyeId,
   FinaleBeatId,
+  FurnitureId,
+  GardenBuffId,
   GearItem,
   GearSlot,
   GroundLootEntity,
@@ -323,6 +352,7 @@ import type {
   PortalDef,
   ResidentId,
   RuneId,
+  SeedId,
   SpellDefinition,
   SpellId,
   SpellMorphChoice,
@@ -509,6 +539,21 @@ export interface GameBridge {
   setEpicLooks: (on: boolean) => void;
   setTransmog: (slot: GearSlot, lookId: LookId | 'none' | null) => void;
   clearAllTransmog: () => void;
+  applyDye: (channel: DyeChannel, dyeId: DyeId | null) => void;
+  applyDyeAll: (dyeId: DyeId | null) => void;
+  enterCottage: () => void;
+  exitCottage: () => void;
+  buyFurniture: (id: FurnitureId) => void;
+  setPlacingFurniture: (id: FurnitureId | null) => void;
+  placeFurnitureAtHero: (id: FurnitureId) => void;
+  removePlacedFurniture: (uid: string) => void;
+  clearPlacedFurniture: () => void;
+  buySeeds: (seedId: SeedId) => void;
+  plantPlot: (plotIndex: number, seedId: SeedId) => void;
+  waterPlot: (plotIndex: number) => void;
+  harvestPlot: (plotIndex: number) => void;
+  harvestAllPlots: () => void;
+  cookGardenBuff: (buffId: GardenBuffId) => void;
   restartHints: () => void;
   dismissHint: () => void;
   continueFinale: () => void;
@@ -525,7 +570,7 @@ interface HearthboundCanvasProps {
   onTitle: boolean;
   /** Esc, outside of cutscenes. */
   onEscape: () => void;
-  onToggleDrawer: (drawer: 'character' | 'talents' | 'acts' | 'camp' | 'rowan' | 'stash' | 'orin' | 'travel' | 'quests' | ResidentId | null) => void;
+  onToggleDrawer: (drawer: 'character' | 'talents' | 'acts' | 'camp' | 'rowan' | 'stash' | 'orin' | 'travel' | 'quests' | 'housing' | ResidentId | null) => void;
   onOpenKettleModal?: () => void;
   onOpenBossRushModal?: () => void;
 }
@@ -885,6 +930,12 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
       let kettleFloorCleared = false;
       let kettleReturnAct: ActId = activeAct;
       let kettleControls: KettleInteriorControls | null = null;
+      let housingScene: HousingSceneController | null = null;
+      let cottageReturnAct: ActId = activeAct;
+      let placingFurnitureId: FurnitureId | null = null;
+      let lastWorldMouse: Vec2 | null = null;
+      const getDyes = () => (rpg.dyes ??= createDefaultDyeState());
+      const getHousing = () => (rpg.housing ??= createDefaultHousingState());
       let queuedSpell: QueuedSpell | null = null;
       let hitStopSec = 0;
       let ultimateState: {
@@ -983,22 +1034,25 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
       const isNightfallHere = () => Boolean(rpg.nightfallMode) && isNightfallSupportedArea(currentArea);
 
       const getStats = () => {
-        const base = applyMeal(
-          applyBlessing(
-            computeHeroStats(
-              rpg.level,
-              rpg.classId,
-              rpg.equipped,
-              rpg.talents,
-              heroState.lanternGlowStacks,
-              rpg.activeTea,
-              rpg.campUpgrades,
-              rpg.codex,
-              rpg.worldTier,
+        const base = applyGardenBuff(
+          applyMeal(
+            applyBlessing(
+              computeHeroStats(
+                rpg.level,
+                rpg.classId,
+                rpg.equipped,
+                rpg.talents,
+                heroState.lanternGlowStacks,
+                rpg.activeTea,
+                rpg.campUpgrades,
+                rpg.codex,
+                rpg.worldTier,
+              ),
+              heroState.blessing?.id ?? null,
             ),
-            heroState.blessing?.id ?? null,
+            rpg.camp.meal,
           ),
-          rpg.camp.meal,
+          getHousing().activeBuff,
         );
         let haste = base.haste;
         let magicFind = base.magicFind;
@@ -1384,15 +1438,19 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
             ? kettleReturnAct
             : targetArea === 'boss_rush'
               ? (bossRushState?.returnAct ?? activeAct)
-              : isAct2Area(targetArea)
-                ? 2
-                : 1;
+              : targetArea === 'player_cottage'
+                ? cottageReturnAct
+                : isAct2Area(targetArea)
+                  ? 2
+                  : 1;
         rpg.activeAct = activeAct;
         activeArea = areas[targetArea];
         worldVisuals = null;
         act2WorldVisuals = null;
         interiorVisuals = null;
         kettleControls = null;
+        housingScene = null;
+        if (targetArea !== 'player_cottage') placingFurnitureId = null;
 
         if (targetArea === 'overworld') {
           worldVisuals = buildAct1World(
@@ -1406,6 +1464,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
             touchGate,
             enterDeepKettle,
             rpg.deepKettle?.bestFloor ?? 0,
+            enterCottage,
+            countReadyGardenPlots(getHousing()),
           );
           weather.container.visible = true;
         } else if (targetArea === 'act2_overworld') {
@@ -1425,9 +1485,39 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
               onClickGate: touchGate,
               onClickKettle: enterDeepKettle,
               kettleBestFloor: rpg.deepKettle?.bestFloor ?? 0,
+              onClickCottage: enterCottage,
+              gardenReadyCount: countReadyGardenPlots(getHousing()),
             },
           );
           weather.container.visible = true;
+        } else if (targetArea === 'player_cottage') {
+          housingScene = new HousingSceneController(groundLayer, entityLayer, {
+            onExit: exitCottage,
+            onOpenPanel: () => toggleDrawerRef.current('housing'),
+            onClickFloor: (pos) => {
+              if (!placingFurnitureId) return;
+              const res = placeFurniture(getHousing(), placingFurnitureId, pos);
+              if (res.ok) {
+                rpg.housing = res.housing;
+                cozyAudio.playChestOpen();
+                spawnRing(pos.x, pos.y, 44, 0x9cf5b8, 0.35);
+                setStatus(res.message);
+                persist();
+                pushHud();
+              } else {
+                setStatus(res.message);
+              }
+            },
+            onClickPlacedFurniture: (piece) => {
+              rpg.housing = removePlacedFurniture(getHousing(), piece.uid);
+              placingFurnitureId = piece.furnitureId;
+              setStatus(`🪑 Picked up ${FURNITURE_MAP[piece.furnitureId].name} — click the floor to place it!`);
+              persist();
+              pushHud();
+            },
+            onClickGardenPlot: (plotIndex) => handleGardenPlotInteract(plotIndex),
+          });
+          weather.container.visible = false;
         } else {
           interiorVisuals = buildInteriorArea(
             ALL_INTERIOR_SPECS[targetArea],
@@ -1518,6 +1608,79 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
             : `🪜 Deep Kettle Floor ${floor} · ${enc.mutator.icon} ${enc.mutator.name} — clear all foes to descend!`,
         );
         pushHud();
+      }
+
+      function enterCottage() {
+        cottageReturnAct = activeAct;
+        enterArea('player_cottage', PLAYER_COTTAGE_SPEC.spawnPos.x, PLAYER_COTTAGE_SPEC.spawnPos.y, { silent: true });
+        cozyAudio.playPortalEnter();
+        heroState.areaBanner = {
+          title: '🏡 Hearthside Cottage & Garden',
+          subtitle: 'Decorate freely · Grow crops for Hattie’s combat & XP buffs',
+          timestamp: gameMs(),
+        };
+        setStatus('🏡 Welcome home! Click the Workbench or Home button to decorate & tend your garden.');
+        pushHud();
+      }
+
+      function exitCottage() {
+        placingFurnitureId = null;
+        const target: AreaId = cottageReturnAct === 2 ? 'act2_overworld' : 'overworld';
+        const gatePos = cottageReturnAct === 2 ? COTTAGE_GATE_ACT2_POS : COTTAGE_GATE_ACT1_POS;
+        enterArea(target, gatePos.x + 56, gatePos.y + 16);
+        setStatus(`🌲 Returned to ${cottageReturnAct === 2 ? 'The Dry Pier' : 'Campfire Sanctuary'}.`);
+      }
+
+      function handleGardenPlotInteract(plotIndex: number) {
+        const housing = getHousing();
+        const plot = housing.plots[plotIndex];
+        if (!plot) return;
+        const spot = GARDEN_PLOT_SPOTS[plotIndex];
+        if (!plot.seedId) {
+          const firstAvailable = (Object.entries(housing.seeds) as Array<[SeedId, number]>).find(([, n]) => n > 0)?.[0];
+          if (firstAvailable) {
+            const res = plantSeedInPlot(housing, plotIndex, firstAvailable);
+            if (res.ok) {
+              rpg.housing = res.housing;
+              cozyAudio.playHerbPick();
+              spawnRing(spot.x, spot.y, 44, SEED_MAP[firstAvailable].color, 0.35);
+              setStatus(res.message);
+              persist();
+              pushHud();
+              return;
+            }
+          }
+          toggleDrawerRef.current('housing');
+          return;
+        }
+        const prog = getPlotProgress(plot);
+        if (prog.ready) {
+          const res = harvestPlot(housing, plotIndex);
+          if (res.ok) {
+            rpg.housing = res.housing;
+            cozyAudio.playChestOpen();
+            spawnRing(spot.x, spot.y, 56, 0xffe484, 0.45);
+            spawnFloatingText(spot.x, spot.y - 36, `+${res.count} ${res.cropName}`, '#a8ffbc', true);
+            setStatus(res.message);
+            persist();
+            pushHud();
+          }
+          return;
+        }
+        if (!plot.watered) {
+          const res = waterPlot(housing, plotIndex);
+          if (res.ok) {
+            rpg.housing = res.housing;
+            cozyAudio.playHerbPick();
+            spawnRing(spot.x, spot.y, 46, 0x6ff5dd, 0.38);
+            spawnFloatingText(spot.x, spot.y - 32, '💧 Watered!', '#8ce8ff', false);
+            setStatus(res.message);
+            persist();
+            pushHud();
+          }
+        } else {
+          setStatus(`🌱 ${SEED_MAP[plot.seedId].cropName} is growing (${Math.ceil(prog.remainingSec)}s left — wild kills speed it up!).`);
+        }
       }
 
       function enterDeepKettle(startFloor?: number) {
@@ -2280,11 +2443,20 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           const rune = spoils.rune ? takeRandomRune() : null;
           if (spoils.key) rpg.chestKeys = addKey(rpg.chestKeys, 'brass');
           const spot = spoils.map ? takeTreasureMap() : null;
+          const newDye = spoils.dye ? rollNewDyeDrop(getDyes().unlocked, spoils.kind ?? 'wooden', rng) : null;
+          if (newDye) {
+            rpg.dyes = unlockDye(getDyes(), newDye);
+          }
           return () => {
             spawnFloatingText(at.x, at.y - 46, `+${spoils.dust} Dust${spoils.brass > 0 ? ` · +${spoils.brass} Brass` : ''}`, '#ffe07a', true);
             if (rune) announceRune(rune, 'Chest Rune', { x: at.x, y: at.y - 82 });
             if (spoils.key) announceKey('brass', at);
             if (spot) announceMap(spot, at);
+            if (newDye) {
+              const def = DYE_MAP[newDye];
+              spawnFloatingText(at.x, at.y - 108, `🎨 New Dye: ${def.name}!`, def.cssHex, true);
+              setStatus(`🎨 Found ${def.name} Dye in a chest! Visit Orin (O) → Dye Vat to recolor your gear.`);
+            }
           };
         },
         hasRuneGift: () => getGiftPerks(rpg.storyQuests).chestRunes,
@@ -3570,6 +3742,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           mob.charge = undefined;
           if (mob.isElite) hitStopSec = Math.max(hitStopSec, mob.tier === 'actboss' ? 0.085 : HIT_STOP_BOSS_DEFEAT_SEC);
           combatJuice.spawnDeathPop(vfxLayer, groundLayer, mob.x, mob.y, mob.kind, mob.isElite);
+          if (!mob.isDummy && !mob.isSummon) {
+            rpg.housing = advanceGardenOnKill(getHousing(), 1);
+          }
           const momRes = recordMomentumKill(momentum, elapsed);
           momentum = momRes.next;
           if (momRes.triggeredStreak) {
@@ -4032,6 +4207,56 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         if (trader) return trader;
         const hatch = quests.getPrompt() ?? treasureHunt.getPrompt() ?? campLife.getPrompt();
         if (hatch) return hatch;
+        if (currentArea === 'player_cottage') {
+          const dExit = distance(heroState, COTTAGE_EXIT_POS);
+          if (dExit < 115) {
+            return {
+              keyLabel: 'E',
+              title: 'Step Back Outside to Camp',
+              subtitle: `Return to ${cottageReturnAct === 2 ? 'The Dry Pier' : 'Campfire Sanctuary'}`,
+              kind: 'cottage_exit',
+            };
+          }
+          const dWb = distance(heroState, COTTAGE_WORKBENCH_POS);
+          if (dWb < 110) {
+            return {
+              keyLabel: 'E',
+              title: 'Decorate & Cook Hearth',
+              subtitle: 'Place furniture, tend seeds & cook buff dishes',
+              kind: 'cottage_workbench',
+            };
+          }
+          const housing = getHousing();
+          let bestPlot: { idx: number; d: number } | null = null;
+          for (const spot of GARDEN_PLOT_SPOTS) {
+            const d = distance(heroState, spot);
+            if (d < 92 && (!bestPlot || d < bestPlot.d)) bestPlot = { idx: spot.index, d };
+          }
+          if (bestPlot) {
+            const plot = housing.plots[bestPlot.idx];
+            const seed = plot?.seedId ? SEED_MAP[plot.seedId] : null;
+            const prog = plot ? getPlotProgress(plot) : { ready: false, remainingSec: 0 };
+            return {
+              keyLabel: 'E',
+              title: !seed
+                ? `Garden Bed ${bestPlot.idx + 1} (Empty)`
+                : prog.ready
+                  ? `Harvest ${seed.icon} ${seed.cropName}`
+                  : plot.watered
+                    ? `${seed.icon} ${seed.cropName} (${Math.ceil(prog.remainingSec)}s)`
+                    : `Water ${seed.icon} ${seed.cropName}`,
+              subtitle: !seed
+                ? 'Plant a seed from your pouch or open Garden'
+                : prog.ready
+                  ? `Collect +${seed.yieldCount} ${seed.cropName} for buff cooking`
+                  : plot.watered
+                    ? 'Growing (wild kills ripen crops faster!)'
+                    : 'Water once to shave 25% off grow time',
+              kind: 'garden_plot',
+              targetId: String(bestPlot.idx),
+            };
+          }
+        }
         if (currentArea === 'deep_kettle') {
           const dExit = distance(heroState, KETTLE_EXIT_POS);
           const dDesc = distance(heroState, KETTLE_DESCEND_POS);
@@ -4055,9 +4280,19 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           }
         }
         if (currentArea === 'overworld') {
+          const dCottage = distance(heroState, COTTAGE_GATE_ACT1_POS);
           const dKettle = distance(heroState, KETTLE_HATCH_ACT1_POS);
           const dRowan = distance(heroState, ELDER_NPC_POS);
           const dStash = distance(heroState, STASH_POS);
+          if (dCottage < 110 && dCottage <= dRowan && dCottage <= dStash && dCottage <= dKettle) {
+            const ready = countReadyGardenPlots(getHousing());
+            return {
+              keyLabel: 'E',
+              title: 'Hearthside Cottage & Garden',
+              subtitle: ready > 0 ? `🌾 ${ready} garden crop${ready === 1 ? '' : 's'} ready to harvest!` : 'Decorate freely & grow buff crops',
+              kind: 'cottage_gate',
+            };
+          }
           if (dKettle < 110 && dKettle <= dStash && dKettle <= dRowan) {
             const best = rpg.deepKettle?.bestFloor ?? 0;
             return {
@@ -4131,6 +4366,19 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
                 title: 'Lantern Skiff → Act 1',
                 subtitle: 'Sail back to Misty Pinewood',
                 kind: 'skiff',
+              },
+            });
+          }
+          const dCottage2 = distance(heroState, COTTAGE_GATE_ACT2_POS);
+          if (dCottage2 < 115) {
+            const ready = countReadyGardenPlots(getHousing());
+            candidates.push({
+              dist: dCottage2,
+              prompt: {
+                keyLabel: 'E',
+                title: 'Hearthside Cottage & Garden',
+                subtitle: ready > 0 ? `🌾 ${ready} garden crop${ready === 1 ? '' : 's'} ready to harvest!` : 'Decorate freely & grow buff crops',
+                kind: 'cottage_gate',
               },
             });
           }
@@ -4261,6 +4509,22 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         }
         if (prompt.kind === 'skiff') {
           travelToAct(1);
+          return;
+        }
+        if (prompt.kind === 'cottage_gate') {
+          enterCottage();
+          return;
+        }
+        if (prompt.kind === 'cottage_exit') {
+          exitCottage();
+          return;
+        }
+        if (prompt.kind === 'cottage_workbench') {
+          toggleDrawerRef.current('housing');
+          return;
+        }
+        if (prompt.kind === 'garden_plot' && prompt.targetId !== undefined) {
+          handleGardenPlotInteract(Number(prompt.targetId));
           return;
         }
         if (prompt.kind === 'kettle_hatch') {
@@ -5587,6 +5851,124 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           window.location.reload();
           return { ok: true, message: `Restored into new slot “${slot.name}”! Reloading...` };
         },
+        applyDye: (channel, dyeId) => {
+          rpg.dyes = applyDyeToChannel(getDyes(), channel, dyeId);
+          cozyAudio.playHerbPick();
+          setStatus(dyeId ? `🎨 Applied ${DYE_MAP[dyeId].name} to ${channel}!` : `🎨 Cleared ${channel} dye.`);
+          persist();
+          pushHud();
+        },
+        applyDyeAll: (dyeId) => {
+          rpg.dyes = applyDyeToAll(getDyes(), dyeId);
+          cozyAudio.playChestOpen();
+          setStatus(dyeId ? `🎨 Dyed all outfit channels in ${DYE_MAP[dyeId].name}!` : '🎨 Reset all gear dyes.');
+          persist();
+          pushHud();
+        },
+        enterCottage,
+        exitCottage,
+        buyFurniture: (id) => {
+          const res = buyFurniture(getHousing(), id, rpg.hearthDust, rpg);
+          if (res.ok) {
+            rpg.hearthDust -= res.dustSpent;
+            rpg.housing = res.housing;
+            cozyAudio.playChestOpen();
+          }
+          setStatus(res.message);
+          persist();
+          pushHud();
+        },
+        setPlacingFurniture: (id) => {
+          placingFurnitureId = id;
+          if (id) setStatus(`🪑 Click anywhere on your cottage floor to place ${FURNITURE_MAP[id].name}!`);
+          pushHud();
+        },
+        placeFurnitureAtHero: (id) => {
+          const spot = currentArea === 'player_cottage' ? { x: heroState.x + 32, y: heroState.y } : { x: 455, y: 420 };
+          const res = placeFurniture(getHousing(), id, spot);
+          if (res.ok) {
+            rpg.housing = res.housing;
+            cozyAudio.playChestOpen();
+          }
+          setStatus(res.message);
+          persist();
+          pushHud();
+        },
+        removePlacedFurniture: (uid) => {
+          rpg.housing = removePlacedFurniture(getHousing(), uid);
+          setStatus('🪑 Stored furniture piece back in your catalog.');
+          persist();
+          pushHud();
+        },
+        clearPlacedFurniture: () => {
+          rpg.housing = clearAllPlacedFurniture(getHousing());
+          placingFurnitureId = null;
+          setStatus('🪑 Stored all placed cottage furniture.');
+          persist();
+          pushHud();
+        },
+        buySeeds: (seedId) => {
+          const res = buySeeds(getHousing(), seedId, rpg.hearthDust, 2);
+          if (res.ok) {
+            rpg.hearthDust -= res.dustSpent;
+            rpg.housing = res.housing;
+            cozyAudio.playHerbPick();
+          }
+          setStatus(res.message);
+          persist();
+          pushHud();
+        },
+        plantPlot: (plotIndex, seedId) => {
+          const res = plantSeedInPlot(getHousing(), plotIndex, seedId);
+          if (res.ok) {
+            rpg.housing = res.housing;
+            cozyAudio.playHerbPick();
+          }
+          setStatus(res.message);
+          persist();
+          pushHud();
+        },
+        waterPlot: (plotIndex) => {
+          const res = waterPlot(getHousing(), plotIndex);
+          if (res.ok) {
+            rpg.housing = res.housing;
+            cozyAudio.playHerbPick();
+          }
+          setStatus(res.message);
+          persist();
+          pushHud();
+        },
+        harvestPlot: (plotIndex) => {
+          const res = harvestPlot(getHousing(), plotIndex);
+          if (res.ok) {
+            rpg.housing = res.housing;
+            cozyAudio.playChestOpen();
+          }
+          setStatus(res.message);
+          persist();
+          pushHud();
+        },
+        harvestAllPlots: () => {
+          const res = harvestAllReadyPlots(getHousing());
+          if (res.harvestedCount > 0) {
+            rpg.housing = res.housing;
+            cozyAudio.playChestOpen();
+            persist();
+          }
+          setStatus(res.summary);
+          pushHud();
+        },
+        cookGardenBuff: (buffId) => {
+          const res = cookGardenRecipe(buffId, getHousing());
+          if (res.ok) {
+            rpg.housing = res.housing;
+            cozyAudio.playChestOpen();
+            spawnRing(heroState.x, heroState.y - 16, 86, 0xffe484, 0.55);
+            persist();
+          }
+          setStatus(res.message);
+          pushHud();
+        },
         continueFinale: () => finale && setFinale(continueFinale(finale)),
         skipFinale: () => finale && setFinale(skipFinaleToCard(finale)),
         chooseEnding,
@@ -5933,6 +6315,13 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
       };
 
       const onPointerMove = (e: PointerEvent) => {
+        if (currentArea === 'player_cottage' && placingFurnitureId) {
+          const rect = pixiApp.canvas.getBoundingClientRect();
+          lastWorldMouse = {
+            x: camera.x - pixiApp.screen.width * 0.5 + (e.clientX - rect.left),
+            y: camera.y - pixiApp.screen.height * 0.5 + (e.clientY - rect.top),
+          };
+        }
         if (rightMouseHeld) {
           rightMouseScreen = { x: e.clientX, y: e.clientY };
         }
@@ -6145,6 +6534,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           showEpicLooks: rpg.showEpicLooks,
           transmog: { ...(rpg.transmog ?? {}) },
           unlockedTransmogs: getUnlockedTransmogs(rpg),
+          dyes: { unlocked: [...getDyes().unlocked], applied: { ...getDyes().applied } },
+          housing: getHousing(),
+          gardenReadyCount: countReadyGardenPlots(getHousing()),
+          placingFurnitureId,
           deeds: rpg.deeds,
           totalKills: rpg.totalKills,
           runsCleared: rpg.runsCleared,
@@ -6321,7 +6714,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
 
       // Mount initial Overworld scene (respecting saved activeAct; never cold-resume empty Kettle / Boss Rush)
       const resumeArea = savedRun?.areaId;
-      if (resumeArea && resumeArea !== 'deep_kettle' && resumeArea !== 'boss_rush' && !isOverworldArea(resumeArea) && isAct2Area(resumeArea) === (activeAct === 2)) {
+      if (resumeArea && resumeArea !== 'deep_kettle' && resumeArea !== 'boss_rush' && resumeArea !== 'player_cottage' && !isOverworldArea(resumeArea) && isAct2Area(resumeArea) === (activeAct === 2)) {
         const spec = ALL_INTERIOR_SPECS[resumeArea as keyof typeof ALL_INTERIOR_SPECS];
         enterArea(resumeArea, spec.spawnPos.x, spec.spawnPos.y, { silent: true });
       } else if (activeAct === 2) {
@@ -7202,6 +7595,14 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         const unlockedLooks = getUnlockedTransmogs(rpg);
         const worn = resolveDisplayedLooks(rpg.equipped, rpg.transmog, unlockedLooks, rpg.showEpicLooks);
         heroRig.setWorn(worn);
+        heroRig.setDyes(getDyes().applied);
+        if (rpg.housing?.activeBuff) {
+          rpg.housing = tickGardenBuff(rpg.housing, dt);
+        }
+        if (housingScene) {
+          housingScene.sync(getHousing(), dt);
+          housingScene.updateGhost(placingFurnitureId, lastWorldMouse);
+        }
         heroRig.step(dt);
         if (moving && worn.boots) {
           const step = Math.floor(heroState.walkBob / Math.PI);

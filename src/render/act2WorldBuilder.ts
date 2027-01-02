@@ -27,7 +27,9 @@ import { LASTING_WAYSTONES } from '../sim/waystones';
 import { buildAct2Frontier, isFrontierProp, isOnFrontierRoad, NORTH_HEIGHT } from './act2FrontierBuilder';
 import { createNorthRuin, dressNorth, pave } from './act2Ground';
 import { KETTLE_HATCH_ACT2_POS } from '../sim/deepKettle';
+import { COTTAGE_GATE_ACT2_POS } from '../sim/housing';
 import { createPortalArchway } from './dungeonBuilder';
+import { createCottageGateProp } from './housingRenderer';
 import { createKettleHatchProp } from './kettleVisuals';
 import { createMasonry, type RoadCurve } from './scenery';
 import { createWaystone, type WaystoneVisual } from './southlandsBuilder';
@@ -48,6 +50,7 @@ export interface Act2WorldVisuals {
   tidalGraphics: Map<string, Graphics>;
   portalRings: Graphics[];
   kettleHatchLabel: Text;
+  cottageGateLabel: Text;
   waystones: WaystoneVisual[];
   godray: GodrayFilter | null;
 }
@@ -68,6 +71,8 @@ export function buildAct2World(
     onClickGate: () => void;
     onClickKettle: () => void;
     kettleBestFloor: number;
+    onClickCottage?: () => void;
+    gardenReadyCount?: number;
   },
 ): Act2WorldVisuals {
   const rng = createRng(26005);
@@ -557,6 +562,9 @@ export function buildAct2World(
   const kettleHatch = createKettleHatchProp(KETTLE_HATCH_ACT2_POS, callbacks.kettleBestFloor, callbacks.onClickKettle);
   entityLayer.addChild(kettleHatch.container);
 
+  const cottageGate = createCottageGateProp(COTTAGE_GATE_ACT2_POS, callbacks.gardenReadyCount ?? 0, () => callbacks.onClickCottage?.());
+  entityLayer.addChild(cottageGate.container);
+
   // 5 Act 2 Dungeon & Belfry Archway Portals
   const portalRings: Graphics[] = [];
   for (const p of ACT2_PORTALS) {
@@ -581,6 +589,7 @@ export function buildAct2World(
     tidalGraphics,
     portalRings,
     kettleHatchLabel: kettleHatch.label,
+    cottageGateLabel: cottageGate.label,
     waystones,
     godray,
   };
