@@ -178,7 +178,7 @@ export interface PlacedFurniture {
   room?: BuiltRoomId;
   /** Turned to face the other way. */
   flip?: true;
-  /** Steps of 30 degrees, 1 to 11. Only for what lies flat or hangs: anything on feet would look like it falls over. */
+  /** Steps of 30 degrees, 1 to 11. Furniture on feet has only 3 and 9, which show it from the side. */
   turn?: number;
 }
 

@@ -11,7 +11,7 @@ import {
   ROOM_MAP,
 } from '../data/housing';
 import { VISITOR_MAP, VISITOR_POS } from '../data/visitors';
-import { fitInRoom, getRoomOf, snapToGrid, TURN_STEPS } from '../sim/cottageRoom';
+import { fitInRoom, getFacing, getRoomOf, getTilt, snapToGrid } from '../sim/cottageRoom';
 import { getCharmColors } from '../sim/holidays';
 import { getPlotProgress, hasRoom } from '../sim/housing';
 import type { Rng } from '../sim/rng';
@@ -375,12 +375,13 @@ export class HousingSceneController {
     if (sig !== this.ghostSig) {
       this.ghostSig = sig;
       for (const old of this.ghost.removeChildren()) old.destroy({ children: true });
-      const { wall, radius } = FURNITURE_MAP[held.id];
+      const { wall, radius, side } = FURNITURE_MAP[held.id];
+      const r = getFacing(held.id, held.turn) === 'front' ? radius : (side ?? radius);
       const ring = new Graphics();
       if (wall) ring.roundRect(-wall.w - 4, -wall.h - 4, wall.w * 2 + 8, wall.h * 2 + 8, 8);
-      else ring.ellipse(0, 4, radius * 1.25, radius * 0.6);
+      else ring.ellipse(0, 4, r * 1.25, radius * 0.6);
       ring.stroke({ color: 0x9cf5b8, width: 2, alpha: 0.8 });
-      ring.rotation = ((held.turn ?? 0) * Math.PI * 2) / TURN_STEPS;
+      ring.rotation = getTilt(held.id, held.turn);
       const { container } = createFurnitureArt(held.id, { ...held, charms: this.charms });
       container.alpha = 0.62;
       this.ghost.addChild(ring, container);
@@ -435,7 +436,7 @@ export class HousingSceneController {
     if (wall) {
       const grow = 7 + Math.sin(this.time * 5) * 2;
       this.mark.position.copyFrom(marked);
-      this.mark.rotation = ((marked.turn ?? 0) * Math.PI * 2) / TURN_STEPS;
+      this.mark.rotation = getTilt(marked.furnitureId, marked.turn);
       this.mark.roundRect(-wall.w - grow, -wall.h - grow, (wall.w + grow) * 2, (wall.h + grow) * 2, 10).stroke({ color: 0xffe484, width: 3, alpha: 0.95 });
       return;
     }

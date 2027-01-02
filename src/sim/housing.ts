@@ -368,7 +368,7 @@ export function deleteFurniture(housing: HousingState, id: FurnitureId, uid: str
   return getDeleteLoss(housing, id, uid) === 'gone' ? { ...rest, ownedFurniture: rest.ownedFurniture.filter((f) => f !== id) } : rest;
 }
 
-/** One step of 30 degrees. Near an edge the piece moves in a little, so it still fits. */
+/** One step further round. Near an edge the piece moves in a little, so it still fits. */
 export function turnFurniture(housing: HousingState, uid: string, way: 1 | -1 = 1): HousingState {
   const piece = housing.placed.find((p) => p.uid === uid);
   if (!piece || !canTurn(piece.furnitureId)) return housing;

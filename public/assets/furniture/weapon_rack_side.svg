@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Far/back upright post & horizontal rails receding slightly for 3/4 depth -->
+  <g stroke="#2A1A10" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="103" y="128" width="7" height="48.5" rx="2" fill="#5F3B22"/>
+    <rect x="85" y="135" width="25" height="8" rx="2.5" fill="#5F3B22"/>
+    <rect x="85" y="164" width="25" height="8.5" rx="2.5" fill="#5F3B22"/>
+  </g>
+
+  <!-- Sword leaning upright in the rack -->
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <polygon points="93,114 97.5,106.5 102,114 102,152 94,152" fill="#C6D8EC" stroke-width="2.5"/>
+    <line x1="97.5" y1="112" x2="97.5" y2="149" stroke="#E8F1FA" stroke-width="1.8"/>
+    <rect x="90" y="150" width="16" height="5" rx="2" fill="#E2B04F" stroke-width="1.8"/>
+    <rect x="96" y="155" width="4.5" height="12" rx="2" fill="#5F3B22" stroke-width="1.8"/>
+  </g>
+
+  <!-- Fire staff standing upright forward-right of sword -->
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="105" y="121" width="5" height="52" rx="2" fill="#A8733F" stroke-width="2.5"/>
+    <circle cx="107.5" cy="116" r="7.5" fill="#FF9640" stroke-width="2.5"/>
+    <circle cx="105.5" cy="114" r="2.5" fill="#FFE9A8" stroke="none"/>
+  </g>
+
+  <!-- Near wooden frame rails & upright left-wall post -->
+  <g stroke="#2A1A10" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Upper & lower horizontal side rails with slight top highlight -->
+    <rect x="81" y="138" width="33" height="9" rx="2.5" fill="#8A5A35"/>
+    <line x1="84" y1="140.5" x2="111" y2="140.5" stroke="#A8733F" stroke-width="2"/>
+    <rect x="81" y="166" width="33" height="9.5" rx="2.5" fill="#8A5A35"/>
+    <line x1="84" y1="168.5" x2="111" y2="168.5" stroke="#A8733F" stroke-width="2"/>
+    <!-- Near left-side upright post -->
+    <rect x="78" y="130" width="8.5" height="48.75" rx="2.5" fill="#5F3B22"/>
+    <line x1="81" y1="133" x2="81" y2="175" stroke="#8A5A35" stroke-width="1.8"/>
+    <!-- Near front-right upright leg foot -->
+    <rect x="105.5" y="168" width="7.5" height="10.75" rx="2" fill="#5F3B22"/>
+  </g>
+
+  <!-- Round shield resting on the front (right) face in 3/4 side profile -->
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="111.5" cy="153" rx="8.5" ry="14" fill="#5F3B22" stroke-width="2.5"/>
+    <ellipse cx="115" cy="153" rx="8" ry="13.5" fill="#9C5540" stroke-width="2.5"/>
+    <ellipse cx="115.5" cy="153" rx="5.2" ry="9" fill="none" stroke="#E2B04F" stroke-width="2"/>
+    <ellipse cx="118.5" cy="153" rx="3.2" ry="4.5" fill="#E2B04F" stroke-width="1.6"/>
+  </g>
+</svg>

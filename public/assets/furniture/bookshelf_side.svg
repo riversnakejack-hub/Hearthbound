@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Top surface (slightly from above, clean perspective receding up-left) -->
+    <polygon points="78,117.5 83,113.25 119,113.25 123,117.5" fill="#A8733F" stroke-width="2.5"/>
+
+    <!-- Narrow front face frame (right side) -->
+    <rect x="103" y="117" width="20" height="61.75" rx="2.5" fill="#8A5A35" stroke-width="2.5"/>
+
+    <!-- Three dark recessed shelf niches on the front slice -->
+    <rect x="105" y="121.5" width="15" height="15" fill="#3B2414" stroke="none"/>
+    <rect x="105" y="140.5" width="15" height="15" fill="#3B2414" stroke="none"/>
+    <rect x="105" y="159.5" width="15" height="14.5" fill="#3B2414" stroke="none"/>
+
+    <!-- Row 1 books (top shelf) -->
+    <rect x="105" y="124.5" width="5" height="12" fill="#C9503F" stroke-width="1.2"/>
+    <rect x="110.5" y="122.5" width="5" height="14" fill="#4D88A8" stroke-width="1.2"/>
+    <rect x="116" y="125.5" width="4" height="11" fill="#E2B04F" stroke-width="1.2"/>
+
+    <!-- Row 2 books (middle shelf) -->
+    <rect x="105" y="142.5" width="5.5" height="13" fill="#56936A" stroke-width="1.2"/>
+    <rect x="111" y="144.5" width="4.5" height="11" fill="#6A5A86" stroke-width="1.2"/>
+    <rect x="116" y="141.5" width="4" height="14" fill="#D48544" stroke-width="1.2"/>
+
+    <!-- Row 3 books (bottom shelf) -->
+    <rect x="105" y="162" width="5" height="12" fill="#4D88A8" stroke-width="1.2"/>
+    <rect x="110.5" y="160" width="5" height="14" fill="#C9503F" stroke-width="1.2"/>
+    <rect x="116" y="163" width="4" height="11" fill="#56936A" stroke-width="1.2"/>
+
+    <!-- Horizontal shelf dividers -->
+    <line x1="104" y1="137" x2="121.5" y2="137" stroke="#8A5A35" stroke-width="3.5"/>
+    <line x1="104" y1="138.5" x2="121.5" y2="138.5" stroke="#2A1A10" stroke-width="1.5"/>
+    <line x1="104" y1="156" x2="121.5" y2="156" stroke="#8A5A35" stroke-width="3.5"/>
+    <line x1="104" y1="157.5" x2="121.5" y2="157.5" stroke="#2A1A10" stroke-width="1.5"/>
+
+    <!-- Crisp right outer front rim -->
+    <path d="M104,117 L120.5,117 Q123,117 123,119.5 L123,176.25 Q123,178.75 120.5,178.75 L104,178.75" fill="none" stroke-width="2.5"/>
+
+    <!-- Left side panel (broad warm oak side facing viewer) -->
+    <rect x="78" y="117" width="27" height="61.75" rx="3" fill="#8A5A35" stroke-width="2.5"/>
+    <!-- Subtle inset oak panel & warm highlight -->
+    <rect x="83" y="123" width="17" height="47" rx="2" fill="#8A5A35" stroke="#5F3B22" stroke-width="1.6"/>
+    <line x1="81" y1="120.5" x2="101.5" y2="120.5" stroke="#A8733F" stroke-width="2"/>
+    <!-- Bottom plinth -->
+    <rect x="78" y="172" width="27" height="6.75" rx="1.5" fill="#5F3B22" stroke-width="2"/>
+  </g>
+</svg>

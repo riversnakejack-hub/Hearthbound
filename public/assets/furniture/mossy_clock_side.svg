@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Bottom plinth (side + narrow front slice on right) -->
+    <polygon points="74,167 79,163 121,163 125,167" fill="#8A5A35" stroke-width="2"/>
+    <rect x="104" y="166" width="21" height="12.75" rx="2.5" fill="#5F3B22" stroke-width="2.5"/>
+    <rect x="74" y="166" width="32" height="12.75" rx="2.5" fill="#5F3B22" stroke-width="2.5"/>
+
+    <!-- Tall middle clock trunk: narrow front slice on right with recessed pendulum window -->
+    <rect x="104" y="117" width="17" height="50" fill="#8A5A35" stroke-width="2.5"/>
+    <!-- Recessed dark pendulum chamber on front slice -->
+    <rect x="107" y="124" width="11" height="37" rx="3" fill="#2A1A10" stroke-width="1.6"/>
+    <!-- Golden pendulum peeking inside -->
+    <line x1="112.5" y1="126" x2="112.5" y2="151" stroke="#E2B04F" stroke-width="2"/>
+    <ellipse cx="112.5" cy="152.5" rx="3.8" ry="5" fill="#E2B04F" stroke-width="1.4"/>
+
+    <!-- Broad wooden left side of middle trunk -->
+    <rect x="79" y="117" width="27" height="50" fill="#8A5A35" stroke-width="2.5"/>
+    <rect x="84" y="124" width="17" height="36" rx="2" fill="#8A5A35" stroke="#5F3B22" stroke-width="1.6"/>
+
+    <!-- Upper clock hood (wider head, oak light) -->
+    <!-- Narrow front face of hood on right -->
+    <rect x="104" y="82" width="21" height="36" rx="5" fill="#A8733F" stroke-width="2.5"/>
+    <!-- Left side of hood -->
+    <rect x="74" y="82" width="32" height="36" rx="5" fill="#A8733F" stroke-width="2.5"/>
+    <line x1="78" y1="113" x2="103" y2="113" stroke="#8A5A35" stroke-width="2.5"/>
+
+    <!-- 3/4 elliptical clock dial on the right front face -->
+    <ellipse cx="115" cy="100" rx="8.5" ry="13.5" fill="#F6E9CF" stroke-width="2.2"/>
+    <!-- Clock tick marks -->
+    <circle cx="115" cy="90" r="1.2" fill="#2A1A10" stroke="none"/>
+    <circle cx="115" cy="110" r="1.2" fill="#2A1A10" stroke="none"/>
+    <circle cx="109.5" cy="100" r="1.2" fill="#2A1A10" stroke="none"/>
+    <circle cx="120.5" cy="100" r="1.2" fill="#2A1A10" stroke="none"/>
+    <!-- Clock hands -->
+    <line x1="115" y1="100" x2="112" y2="94" stroke="#2A1A10" stroke-width="1.8"/>
+    <line x1="115" y1="100" x2="119" y2="97" stroke="#2A1A10" stroke-width="1.8"/>
+
+    <!-- Dyeable moss cap draped over the top of the clock hood -->
+    <!-- Darker moss under-edge shadow -->
+    <path d="M71,84 Q78,73 91,77 Q103,70.5 114,77 Q127,74 128,85 Q122,90 114,85 Q102,91 91,85 Q80,93 71,84 Z" fill="#C0504D" stroke-width="2.5"/>
+    <path d="M75,85 Q82,89 91,84 Q102,88 114,83 Q121,87 125,84" fill="none" stroke="#7A302E" stroke-width="2.4"/>
+    <!-- Light moss highlight puffs -->
+    <circle cx="83" cy="79" r="2.4" fill="#DDA09B" stroke="none"/>
+    <circle cx="99" cy="76.5" r="2.4" fill="#DDA09B" stroke="none"/>
+    <circle cx="116" cy="79.5" r="2.2" fill="#DDA09B" stroke="none"/>
+
+    <!-- Dyeable moss patch hugging the bottom-left base (matching front view) -->
+    <ellipse cx="83" cy="171.5" rx="11" ry="5.5" fill="#C0504D" stroke-width="1.8"/>
+    <path d="M75,174 Q83,176.5 91,173.5" fill="none" stroke="#7A302E" stroke-width="2"/>
+    <circle cx="81" cy="170" r="2.2" fill="#DDA09B" stroke="none"/>
+  </g>
+</svg>

@@ -6634,7 +6634,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         if (!placingFurnitureId || isAskingDelete || e.ctrlKey || pausedRef.current) return;
         e.preventDefault();
         if (!canTurn(placingFurnitureId)) {
-          setStatus(`🪑 ${FURNITURE_MAP[placingFurnitureId].name} stands on its feet, so it does not turn yet. R flips it.`);
+          setStatus(`🪑 ${FURNITURE_MAP[placingFurnitureId].name} looks the same from every side. R flips it.`);
           return;
         }
         const delta = e.deltaMode === WheelEvent.DOM_DELTA_PIXEL ? e.deltaY : e.deltaY * 40;

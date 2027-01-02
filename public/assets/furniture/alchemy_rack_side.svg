@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Far/right wooden post & back-to-front top rail receding slightly -->
+  <g stroke="#2A1A10" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="108" y="117" width="6.5" height="59" rx="2" fill="#5F3B22"/>
+    <!-- Lower wooden stretcher bar -->
+    <rect x="83" y="167" width="30" height="6" rx="2" fill="#8A5A35" stroke-width="2"/>
+  </g>
+
+  <!-- Three hanging herb bunches spaced in 3/4 depth (back yellow, middle mint, front terracotta) -->
+  <!-- Back bunch (yellow) -->
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <line x1="109" y1="120" x2="109" y2="128" stroke="#D9C29A" stroke-width="2"/>
+    <line x1="109" y1="128" x2="104" y2="144" stroke="#4C8A55" stroke-width="2.8"/>
+    <line x1="109" y1="128" x2="109" y2="145" stroke="#4C8A55" stroke-width="2.8"/>
+    <line x1="109" y1="128" x2="114" y2="144" stroke="#4C8A55" stroke-width="2.8"/>
+    <circle cx="104" cy="145" r="4.2" fill="#FFD54F" stroke-width="1.6"/>
+    <circle cx="109" cy="146" r="4.4" fill="#FFD54F" stroke-width="1.6"/>
+    <circle cx="114" cy="145" r="4.2" fill="#FFD54F" stroke-width="1.6"/>
+  </g>
+
+  <!-- Middle bunch (mint) -->
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <line x1="100" y1="121" x2="100" y2="129" stroke="#D9C29A" stroke-width="2"/>
+    <line x1="100" y1="129" x2="94" y2="146" stroke="#4C8A55" stroke-width="3"/>
+    <line x1="100" y1="129" x2="100" y2="147" stroke="#4C8A55" stroke-width="3"/>
+    <line x1="100" y1="129" x2="106" y2="146" stroke="#4C8A55" stroke-width="3"/>
+    <circle cx="94" cy="147" r="4.4" fill="#7FD6BD" stroke-width="1.6"/>
+    <circle cx="100" cy="148" r="4.6" fill="#7FD6BD" stroke-width="1.6"/>
+    <circle cx="106" cy="147" r="4.4" fill="#7FD6BD" stroke-width="1.6"/>
+  </g>
+
+  <!-- Front-right bunch (terracotta) -->
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <line x1="91" y1="122" x2="91" y2="130" stroke="#D9C29A" stroke-width="2"/>
+    <line x1="91" y1="130" x2="86" y2="147" stroke="#4C8A55" stroke-width="3"/>
+    <line x1="91" y1="130" x2="91" y2="148" stroke="#4C8A55" stroke-width="3"/>
+    <line x1="91" y1="130" x2="97" y2="147" stroke="#4C8A55" stroke-width="3"/>
+    <circle cx="86" cy="148" r="4.4" fill="#D9694B" stroke-width="1.6"/>
+    <circle cx="91" cy="149" r="4.6" fill="#D9694B" stroke-width="1.6"/>
+    <circle cx="97" cy="148" r="4.4" fill="#D9694B" stroke-width="1.6"/>
+  </g>
+
+  <!-- Near left-wall wooden upright post & top hanging beam -->
+  <g stroke="#2A1A10" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Near left upright post -->
+    <rect x="79" y="119" width="7.5" height="59.75" rx="2.5" fill="#5F3B22"/>
+    <line x1="81.5" y1="122" x2="81.5" y2="175" stroke="#8A5A35" stroke-width="1.6"/>
+    <!-- Small side foot brace so stand feels stable -->
+    <rect x="76" y="172.75" width="14" height="6" rx="2" fill="#8A5A35" stroke-width="2"/>
+    <rect x="104" y="170.5" width="14" height="6" rx="2" fill="#8A5A35" stroke-width="2"/>
+    <!-- Top beam seen slightly from above -->
+    <polygon points="77,117 82,113.25 117,113.25 121,117" fill="#A8733F" stroke-width="2.2"/>
+    <rect x="77" y="116.5" width="44" height="6.5" rx="2.5" fill="#8A5A35" stroke-width="2.5"/>
+  </g>
+</svg>

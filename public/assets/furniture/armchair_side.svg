@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Wooden legs underneath -->
+  <g stroke="#2A1A10" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Far front leg slightly offset up-right for 3/4 depth -->
+    <rect x="122" y="166" width="7" height="10.5" rx="2" fill="#5F3B22"/>
+    <!-- Back-left leg -->
+    <rect x="70" y="168" width="8" height="10.75" rx="2" fill="#5F3B22"/>
+    <!-- Near front-right leg -->
+    <rect x="113" y="168" width="8" height="10.75" rx="2" fill="#5F3B22"/>
+  </g>
+
+  <!-- Far armrest peeking on the upper-right behind the seat cushion -->
+  <rect x="108" y="131" width="24" height="33" rx="9" fill="#7A302E" stroke="#2A1A10" stroke-width="2.5" stroke-linejoin="round"/>
+
+  <!-- Plush backrest on the left, standing upright -->
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Outer dark frame matching front view's dark backrest shell -->
+    <path d="M74,106 Q96,104 101,119 L104,164 Q104,170 96,170 L72,170 Q65,170 65,161 L65,119 Q65,107 74,106 Z" fill="#7A302E" stroke-width="2.5"/>
+    <!-- Inner plush backrest cushion (main color, clearly visible facing right) -->
+    <path d="M81,112 Q97,111 100,124 L103,149 L82,149 Q76,129 81,112 Z" fill="#C0504D" stroke="none"/>
+    <!-- Tufted buttons matching front view -->
+    <circle cx="89" cy="123" r="2" fill="#7A302E" stroke="none"/>
+    <circle cx="97" cy="126" r="2" fill="#7A302E" stroke="none"/>
+    <circle cx="92" cy="136" r="2" fill="#7A302E" stroke="none"/>
+  </g>
+
+  <!-- Plush light seat cushion clearly visible from slightly above and extending right -->
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Lower frame base beneath seat -->
+    <rect x="76" y="156" width="56" height="14" rx="5" fill="#7A302E" stroke-width="2.5"/>
+    <!-- Main light plush seat cushion (clearly visible above near armrest & on right front) -->
+    <path d="M88,139 L126,139 Q135,139 135,150 Q135,161 124,161 L88,161 Q82,161 82,150 Q82,139 88,139 Z" fill="#DDA09B" stroke-width="2.5"/>
+  </g>
+
+  <!-- Near (foreground) rolled padded armrest facing viewer, proportioned so seat cushion shows nicely above & right -->
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M74,142 L114,142 Q124,142 124,153 L124,163 Q124,170 116,170 L74,170 Q67,170 67,162 L67,150 Q67,142 74,142 Z" fill="#C0504D" stroke-width="2.5"/>
+    <!-- Soft rolled front-end pill on the armrest matching front view's rounded arm front -->
+    <rect x="108" y="143" width="15" height="26" rx="7.5" fill="#C0504D" stroke="#2A1A10" stroke-width="2"/>
+    <!-- Subtle top highlight on armrest -->
+    <path d="M75,146 L112,146" fill="none" stroke="#DDA09B" stroke-width="2.5"/>
+    <!-- Subtle lower base shadow -->
+    <path d="M72,166 L106,166" fill="none" stroke="#7A302E" stroke-width="2.5"/>
+  </g>
+</svg>

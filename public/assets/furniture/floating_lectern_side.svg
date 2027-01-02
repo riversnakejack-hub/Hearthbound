@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- NO glow, NO floor shadow -->
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Round oak pedestal base resting on y=180 -->
+    <ellipse cx="98" cy="171.75" rx="20" ry="7" fill="#5F3B22" stroke-width="2.5"/>
+    <ellipse cx="98" cy="169.5" rx="14" ry="3.8" fill="#8A5A35" stroke="none"/>
+
+    <!-- Vertical oak pedestal shaft -->
+    <rect x="93" y="140" width="10" height="31" rx="3" fill="#8A5A35" stroke-width="2.5"/>
+    <line x1="99.5" y1="143" x2="99.5" y2="167" stroke="#A8733F" stroke-width="2"/>
+
+    <!-- Angled wooden lectern tray facing RIGHT (book floats above it) -->
+    <polygon points="80,139 117,143 115,147 78,143" fill="#5F3B22" stroke-width="2"/>
+    <polygon points="80,139 88,132 120,136 117,143" fill="#A8733F" stroke-width="2.5"/>
+
+    <!-- Floating open grimoire hovering above pedestal (height matches 84px front view), tilted to face RIGHT -->
+    <!-- Dyeable hard cover (crisp open-book V silhouette turned in 3/4 view) -->
+    <polygon points="78,103 99,111 125,108 123,120 97,126 76,115" fill="#C0504D" stroke-width="2.5"/>
+    <!-- Dark shaded underside & central spine -->
+    <polygon points="76,115 97,126 123,120 123,116 97,122 76,111" fill="#7A302E" stroke-width="1.6"/>
+    <!-- Light dye accent dot on spine base (matches front view's light dot at book spine) -->
+    <circle cx="97" cy="123.5" r="2.8" fill="#DDA09B" stroke="none"/>
+
+    <!-- Left/far arched open cream page wing -->
+    <path d="M98,113 Q91,95 79,98 L79,110 Q90,110 98,120 Z" fill="#F6E9CF" stroke-width="1.8"/>
+    <!-- Right/near arched open cream page wing facing right -->
+    <path d="M98,113 Q111,96 123,103 L122,115 Q110,113 98,120 Z" fill="#F6E9CF" stroke-width="1.8"/>
+    <!-- Subtle curved text lines on both open pages -->
+    <line x1="83" y1="102" x2="93" y2="106" stroke="#A58C6A" stroke-width="1.4"/>
+    <line x1="83" y1="106" x2="93" y2="110" stroke="#A58C6A" stroke-width="1.4"/>
+    <line x1="104" y1="106" x2="118" y2="105.5" stroke="#A58C6A" stroke-width="1.4"/>
+    <line x1="104" y1="110" x2="118" y2="109.5" stroke="#A58C6A" stroke-width="1.4"/>
+    <line x1="104" y1="114" x2="117" y2="113.5" stroke="#A58C6A" stroke-width="1.4"/>
+  </g>
+</svg>

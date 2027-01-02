@@ -1,6 +1,7 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { COTTAGE_EXIT_POS, FURNITURE_CATALOG, GARDEN_PLOT_SPOTS, HOME_ROOMS, MAX_PLACED_FLOOR, MAX_PLACED_WALL, ROOM_CATALOG } from '../data/housing';
-import { countPlaced, findWallSpot, fitInRoom, canTurn, getNearestDoor, getNextTurn, getCottageStep, walkInCottage } from './cottageRoom';
+import { countPlaced, findWallSpot, fitInRoom, getFacing, getNearestDoor, getTilt, getNextTurn, getCottageStep, walkInCottage } from './cottageRoom';
 import { buildRoom, hasRoom, clearAllPlacedFurniture, createDefaultHousingState, deleteFurniture, getDeleteLoss, flipFurniture, placeFurniture, sanitizeHousingState, turnFurniture } from './housing';
 import type { HousingState, Vec2 } from './types';
 
@@ -65,7 +66,7 @@ describe('Rooms and walls', () => {
 
   it('turns rugs and wall pieces all the way round, and never through a wall', () => {
     const corners = [{ x: -999, y: -999 }, { x: 9999, y: 9999 }, { x: 600, y: 400 }];
-    for (const f of FURNITURE_CATALOG.filter((x) => canTurn(x.id))) {
+    for (const f of FURNITURE_CATALOG.filter((x) => x.flat || x.wall)) {
       const b = f.wall ? HOME_ROOMS.loft.wall : HOME_ROOMS.loft;
       const base = f.wall ?? { w: f.radius * 1.4, h: f.radius * 0.95 };
       for (const way of [1, -1] as const) {
@@ -91,6 +92,25 @@ describe('Rooms and walls', () => {
     expect(getNextTurn('xmas_lights', 1, 1)).toBe(5);
   });
 
+  it('shows standing pieces from the front and both sides, never tipped over', () => {
+    const sided = FURNITURE_CATALOG.filter((f) => f.side !== undefined);
+    expect(sided).toHaveLength(15);
+    for (const { id, radius, side } of sided) {
+      expect(existsSync(`public/assets/furniture/${id}_side.svg`), id).toBe(true);
+      expect([getNextTurn(id, 0, 1), getNextTurn(id, 3, 1), getNextTurn(id, 9, 1)]).toEqual([3, 9, 0]);
+      expect([getNextTurn(id, 0, -1), getNextTurn(id, 9, -1), getNextTurn(id, 3, -1)]).toEqual([9, 3, 0]);
+      expect([0, 3, 9].map((t) => getFacing(id, t))).toEqual(['front', 'left', 'right']);
+      for (const t of [0, 3, 9]) expect(getTilt(id, t)).toBe(0);
+      // It gets closer to a side wall than it does from the front
+      expect(side).toBeLessThan(Math.min(radius * 1.4, 64));
+      expect(fitInRoom({ x: 0, y: 400 }, id, 'main', 3).x).toBe(HOME_ROOMS.main.xMin + (side ?? 0));
+    }
+    const at = (turn: unknown) => sanitizeHousingState({ ownedFurniture: ['armchair'], placed: [{ uid: 'a', furnitureId: 'armchair', x: 236, y: 400, turn }] }).placed[0];
+    expect(at(3)).toMatchObject({ turn: 3, x: 236 });
+    for (const turn of [1, 2, 4, 6, 11]) expect(at(turn)).not.toHaveProperty('turn');
+    expect(getFacing('hearth_rug', 3)).toBe('front');
+  });
+
   it('keeps its turn through a save, and throws out turns that make no sense', () => {
     let h = placeFurniture(rich(), 'hearth_rug', { x: 500, y: 400 }, { uid: 'r', turn: 2, flip: true, dye: 'pine_moss' }).housing;
     h = turnFurniture(h, 'r');
@@ -98,10 +118,10 @@ describe('Rooms and walls', () => {
     expect(sanitizeHousingState(JSON.parse(JSON.stringify(h))).placed).toEqual(h.placed);
     for (let i = 0; i < 9; i++) h = turnFurniture(h, 'r');
     expect(h.placed[0]).not.toHaveProperty('turn');
-    // A chair stands on its feet
-    const chair = placeFurniture(rich(), 'armchair', { x: 400, y: 400 }, { uid: 'a', turn: 2 }).housing;
-    expect(chair.placed[0]).not.toHaveProperty('turn');
-    expect(turnFurniture(chair, 'a')).toBe(chair);
+    // A round table looks the same from everywhere
+    const table = placeFurniture(rich(), 'oak_table', { x: 400, y: 400 }, { uid: 'a', turn: 3 }).housing;
+    expect(table.placed[0]).not.toHaveProperty('turn');
+    expect(turnFurniture(table, 'a')).toBe(table);
     for (const turn of [0, 12, -1, 1.5, '2', null, NaN]) {
       expect(sanitizeHousingState({ placed: [{ uid: 'r', furnitureId: 'hearth_rug', x: 500, y: 400, turn }] }).placed[0]).not.toHaveProperty('turn');
     }

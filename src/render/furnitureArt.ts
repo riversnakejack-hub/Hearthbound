@@ -1,6 +1,7 @@
 import { Assets, Container, Graphics, Sprite, type Texture } from 'pixi.js';
 import { DYE_MAP } from '../data/dyes';
-import { TURN_STEPS } from '../sim/cottageRoom';
+import { FURNITURE_MAP } from '../data/housing';
+import { getFacing, getTilt } from '../sim/cottageRoom';
 import type { DyeId, FurnitureId } from '../sim/types';
 
 const INK = 0x22150e;
@@ -47,6 +48,42 @@ function loadPicture(file: string): Promise<Texture | null> {
   const wait = loaded.get(url) ?? Assets.load<Texture>(url).catch(() => null);
   loaded.set(url, wait);
   return wait;
+}
+
+const sides = new Map<FurnitureId, Promise<string | null>>();
+/** Drawings from the side, facing right. Fetched once somebody picks such a piece up. */
+function loadSide(id: FurnitureId): Promise<string | null> {
+  const wait =
+    sides.get(id) ??
+    fetch(`/assets/furniture/${id}_side.svg`)
+      .then((res) => res.text())
+      .then((text) => (text.startsWith('<svg') ? text : null))
+      .catch(() => null);
+  sides.set(id, wait);
+  return wait;
+}
+
+/** The three shades in those files that stand for the part that takes a dye. */
+const SIDE_SHADES = { main: /#C0504D/gi, light: /#DDA09B/gi, dark: /#7A302E/gi };
+/** The middle of the floor line in those files, and where that is on the floor of the room. */
+const SIDE_FEET = { x: 100, y: 180, floor: 16 };
+const SIDE_GLOW: Partial<Record<FurnitureId, { y: number; r: number; color: number }>> = {
+  bellkeeper_chime: { y: -28, r: 48, color: 0x6ff5dd },
+  floating_lectern: { y: -52, r: 42, color: 0x8fd6ff },
+};
+
+function drawSide(id: FurnitureId, { g, layer, main, light, dark }: Brush): Animate | void {
+  shadow(g, (FURNITURE_MAP[id].side ?? 30) + 4, SIDE_FEET.floor - 3);
+  const halo = SIDE_GLOW[id];
+  if (halo) glow(g, 0, halo.y, halo.r, halo.color);
+  const art = layer(0, SIDE_FEET.floor);
+  art.pivot.set(SIDE_FEET.x, SIDE_FEET.y);
+  void loadSide(id).then((text) => {
+    if (!text || art.destroyed) return;
+    const hex = (color: number) => `#${color.toString(16).padStart(6, '0')}`;
+    art.svg(text.replace(SIDE_SHADES.main, hex(main)).replace(SIDE_SHADES.light, hex(light)).replace(SIDE_SHADES.dark, hex(dark)));
+  });
+  if (id === 'bear_rocker') return (t) => (art.rotation = Math.sin(t * 1.2) * 0.035);
 }
 
 /** Where the bulbs hang in the painted string of lights, from its middle. */
@@ -910,8 +947,12 @@ export function createFurnitureArt(id: FurnitureId, { dye, flip, turn = 0, charm
   };
   const { color, draw } = ART[id];
   const main = dye ? DYE_MAP[dye].color : color;
-  const animate = draw({ g: layer(), layer, picture, charms, main, light: mixColor(main, 0xfff4dc, 0.34), dark: mixColor(main, INK, 0.34) });
-  if (flip) container.scale.x = -1;
-  container.rotation = (turn * Math.PI * 2) / TURN_STEPS;
+  const brush: Brush = { g: layer(), layer, picture, charms, main, light: mixColor(main, 0xfff4dc, 0.34), dark: mixColor(main, INK, 0.34) };
+  const facing = getFacing(id, turn);
+  const animate = facing === 'front' ? draw(brush) : drawSide(id, brush);
+  // So it is there by the time the wheel asks for it
+  if (FURNITURE_MAP[id].side) void loadSide(id);
+  if ((facing === 'left') !== (flip === true)) container.scale.x = -1;
+  container.rotation = getTilt(id, turn);
   return { container, animate: animate ?? (() => undefined) };
 }

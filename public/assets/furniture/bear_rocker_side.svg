@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Far curved rocker runner & far legs peeking slightly up-right -->
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M68,162 Q105,179 140,161" fill="none" stroke="#2A1A10" stroke-width="8.5"/>
+    <path d="M68,162 Q105,179 140,161" fill="none" stroke="#8A5A35" stroke-width="3.6"/>
+    <rect x="119" y="141" width="6" height="25" rx="2" fill="#5F3B22" stroke-width="1.8"/>
+    <!-- Far wooden armrest peeking on right -->
+    <path d="M90,122 L123,122 Q129,122 129,128 L129,138 L122,138 L122,130 L90,130 Z" fill="#8A5A35" stroke-width="2.2"/>
+  </g>
+
+  <!-- Bear ears at top of backrest (far ear slightly right, near ear on left) -->
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="91" cy="83.5" r="8.5" fill="#8A5A35" stroke-width="2.5"/>
+    <circle cx="91" cy="83.5" r="4" fill="#5F3B22" stroke="none"/>
+    <circle cx="75" cy="84.5" r="9.5" fill="#8A5A35" stroke-width="2.5"/>
+    <circle cx="75" cy="84.5" r="4.5" fill="#5F3B22" stroke="none"/>
+  </g>
+
+  <!-- Tall wooden backrest standing upright with cozy rocker angle -->
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Far/right face of backrest showing wooden slats -->
+    <path d="M77,85 L91,85 Q97,85 96,95 L93,144 L77,144 Z" fill="#8A5A35" stroke-width="2.5"/>
+    <line x1="87" y1="95" x2="85" y2="136" stroke="#5F3B22" stroke-width="3.2"/>
+    <line x1="92" y1="96" x2="90" y2="136" stroke="#5F3B22" stroke-width="2.8"/>
+    <!-- Near left edge stile of backrest -->
+    <path d="M68,94 Q67,85 75,85 L81,85 Q84,85 83,95 L81,146 L72,146 Q68,146 68,139 Z" fill="#8A5A35" stroke-width="2.5"/>
+    <line x1="74" y1="91" x2="74" y2="141" stroke="#A8733F" stroke-width="2"/>
+  </g>
+
+  <!-- Wooden seat slab extending right -->
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M74,137 L124,137 Q131,137 131,143 Q131,149 124,149 L74,149 Q69,149 69,143 Q69,137 74,137 Z" fill="#A8733F" stroke-width="2.5"/>
+    <line x1="75" y1="145.5" x2="125" y2="145.5" stroke="#8A5A35" stroke-width="2.5"/>
+  </g>
+
+  <!-- Dyeable cozy striped blanket draped over top of backrest, down seat, and over front/side edge -->
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M73,84 Q82,81 89,84 Q91,110 92,135 L119,136 Q125,137 125,148 L124,158 L106,158 L107,145 L82,145 L77,114 Q74,97 73,84 Z" fill="#C0504D" stroke-width="2.5"/>
+    <!-- Light horizontal weave stripes -->
+    <line x1="76" y1="97" x2="88" y2="96" stroke="#DDA09B" stroke-width="3.5"/>
+    <line x1="78" y1="114" x2="90" y2="113" stroke="#DDA09B" stroke-width="3.5"/>
+    <line x1="87" y1="140" x2="121" y2="140" stroke="#DDA09B" stroke-width="3.5"/>
+    <line x1="108" y1="152" x2="122" y2="152" stroke="#DDA09B" stroke-width="3"/>
+    <!-- Dark vertical plaid stripe & shadow fold -->
+    <path d="M82,85 L85,138 L115,139 L115,156" fill="none" stroke="#7A302E" stroke-width="2.8"/>
+  </g>
+
+  <!-- Near legs, near wooden armrest, and near curved rocker runner -->
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Near back & front wooden legs -->
+    <rect x="77" y="147" width="6.5" height="23" rx="2" fill="#5F3B22" stroke-width="2"/>
+    <rect x="111" y="147" width="6.5" height="23" rx="2" fill="#5F3B22" stroke-width="2"/>
+    <!-- Near wooden armrest + front support post -->
+    <rect x="109" y="128" width="6.5" height="17" rx="2" fill="#8A5A35" stroke-width="2"/>
+    <rect x="76" y="122" width="44" height="9" rx="4.5" fill="#A8733F" stroke-width="2.5"/>
+    <!-- Near iconic curved wooden rocker runner (lowest point touches y=180) -->
+    <path d="M61,166 Q99,185 137,165" fill="none" stroke="#2A1A10" stroke-width="9"/>
+    <path d="M61,166 Q99,185 137,165" fill="none" stroke="#A8733F" stroke-width="4"/>
+  </g>
+</svg>

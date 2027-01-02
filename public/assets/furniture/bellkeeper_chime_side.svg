@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Far upright post peeking behind-right -->
+  <g stroke="#2A1A10" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="109" y="111" width="7" height="64" rx="2" fill="#5F3B22"/>
+    <rect x="105" y="170" width="15" height="6.5" rx="2.5" fill="#8A5A35" stroke-width="2.2"/>
+  </g>
+
+  <!-- Golden bell hanging in the frame (side-3/4 view, no glow) -->
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Hanging loop / yoke -->
+    <rect x="99" y="113" width="6" height="7" rx="2" fill="#5F3B22" stroke-width="2"/>
+    <!-- Underside hollow rim & aqua clapper -->
+    <ellipse cx="102" cy="151.5" rx="18" ry="5" fill="#9A742B" stroke-width="2"/>
+    <circle cx="103" cy="156" r="5" fill="#9EF7E8" stroke-width="1.8"/>
+    <!-- Main golden bell silhouette -->
+    <path d="M94,119 Q91,138 83,150 Q102,155 121,150 Q113,138 110,119 Z" fill="#E2B04F" stroke-width="2.5"/>
+    <!-- Teal decorative band curving around the lower bell -->
+    <path d="M87.5,142.5 Q102,146 116.5,142.5" fill="none" stroke="#3F8F84" stroke-width="3.2"/>
+    <!-- Warm cream highlight along right/front curve -->
+    <path d="M107,125 Q109,135 113.5,142" fill="none" stroke="#FFF0B8" stroke-width="3"/>
+    <!-- Subtle shadow curve on left/wall side -->
+    <path d="M95,125 Q93,135 89,143" fill="none" stroke="#B88935" stroke-width="2.2"/>
+  </g>
+
+  <!-- Near left-wall wooden upright post & heavy top beam -->
+  <g stroke="#2A1A10" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="78" y="112" width="8" height="66.75" rx="2.5" fill="#5F3B22"/>
+    <line x1="80.5" y1="115" x2="80.5" y2="174" stroke="#8A5A35" stroke-width="1.6"/>
+    <!-- Near side foot base -->
+    <rect x="75" y="172.25" width="16" height="6.5" rx="2.5" fill="#8A5A35" stroke-width="2.2"/>
+    <!-- Top beam (slightly from above) -->
+    <polygon points="75,109 80,105.25 119,105.25 123,109" fill="#A8733F" stroke-width="2.2"/>
+    <rect x="75" y="108.5" width="48" height="7.5" rx="2.5" fill="#8A5A35" stroke-width="2.5"/>
+  </g>
+</svg>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Stands along LEFT wall, open front side facing RIGHT, slight 3/4 shift showing left-wall side & right-facing quilt drape -->
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Tall wooden headboard at back (upper-left against left wall) -->
+    <!-- Far-right headboard post slightly lower/offset for 3/4 angle -->
+    <rect x="114" y="97.5" width="9" height="48" rx="3" fill="#5F3B22" stroke-width="2.5"/>
+    <!-- Headboard oak panel -->
+    <rect x="74" y="100" width="42" height="36" rx="4" fill="#8A5A35" stroke-width="2.5"/>
+    <line x1="78" y1="104" x2="112" y2="104" stroke="#A8733F" stroke-width="2.5"/>
+    <!-- Near left-wall headboard post (solid against left wall) -->
+    <rect x="66" y="95.25" width="11" height="77" rx="3" fill="#5F3B22" stroke-width="2.5"/>
+    <line x1="70" y1="99" x2="70" y2="168" stroke="#8A5A35" stroke-width="1.8"/>
+
+    <!-- Wooden bed frame base & cream mattress extending right into the room -->
+    <rect x="73" y="148" width="58" height="22" rx="4" fill="#8A5A35" stroke-width="2.5"/>
+    <rect x="73" y="124" width="57" height="34" rx="7" fill="#F6E9CF" stroke-width="2.5"/>
+
+    <!-- Fluffy cream/white pillow resting against the headboard -->
+    <rect x="76" y="114" width="40" height="19" rx="7" fill="#FFFAF0" stroke-width="2.5"/>
+    <path d="M81,129 Q96,132 111,129" fill="none" stroke="#E5D6BC" stroke-width="2"/>
+
+    <!-- Dyeable patchwork quilt draped across top & hanging cleanly down the RIGHT (room-facing) side -->
+    <path d="M74,132 Q74,127 80,127 L122,127 Q132,127 133,136 L133,163 Q133,168 126,168 L79,168 Q74,168 74,161 Z" fill="#C0504D" stroke-width="2.5"/>
+
+    <!-- Patchwork top squares (slightly from above) -->
+    <rect x="78" y="130.5" width="12.5" height="10.5" rx="2" fill="#DDA09B" stroke="#7A302E" stroke-width="1.2"/>
+    <rect x="92.5" y="130.5" width="12.5" height="10.5" rx="2" fill="#E2B04F" stroke="#7A302E" stroke-width="1.2"/>
+    <rect x="107" y="130.5" width="12" height="10.5" rx="2" fill="#7A302E" stroke="#7A302E" stroke-width="1.2"/>
+
+    <rect x="78" y="143" width="12.5" height="11" rx="2" fill="#F6E9CF" stroke="#7A302E" stroke-width="1.2"/>
+    <rect x="92.5" y="143" width="12.5" height="11" rx="2" fill="#DDA09B" stroke="#7A302E" stroke-width="1.2"/>
+    <rect x="107" y="143" width="12" height="11" rx="2" fill="#C0504D" stroke="#7A302E" stroke-width="1.2"/>
+
+    <!-- Right-facing draped front edge of quilt (clearly showing front facing RIGHT) -->
+    <rect x="121.5" y="131.5" width="8.5" height="11.5" rx="1.5" fill="#DDA09B" stroke="#7A302E" stroke-width="1.2"/>
+    <rect x="121.5" y="145" width="8.5" height="11.5" rx="1.5" fill="#7A302E" stroke="#7A302E" stroke-width="1.2"/>
+    <line x1="120" y1="128" x2="120" y2="166" stroke="#7A302E" stroke-width="2"/>
+
+    <!-- Lower wooden footboard at front/bottom, feet resting on y=180 -->
+    <rect x="73" y="158" width="51" height="15.5" rx="3.5" fill="#8A5A35" stroke-width="2.5"/>
+    <line x1="77" y1="161.5" x2="120" y2="161.5" stroke="#A8733F" stroke-width="2.2"/>
+    <!-- Left-wall footboard post -->
+    <rect x="66" y="151" width="11" height="27.75" rx="3" fill="#5F3B22" stroke-width="2.5"/>
+    <!-- Right-side footboard post -->
+    <rect x="120" y="152" width="10" height="26.75" rx="3" fill="#5F3B22" stroke-width="2.5"/>
+  </g>
+</svg>

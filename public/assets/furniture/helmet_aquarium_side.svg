@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Heavy dark brass diving collar base resting on y=180 -->
+    <ellipse cx="98" cy="169" rx="31" ry="9.75" fill="#9A6C2C" stroke-width="2.5"/>
+    <!-- Brass collar rivets around rim -->
+    <circle cx="76" cy="169" r="2" fill="#F0CF7C" stroke="none"/>
+    <circle cx="89" cy="172.5" r="2" fill="#F0CF7C" stroke="none"/>
+    <circle cx="105" cy="172.5" r="2" fill="#F0CF7C" stroke="none"/>
+    <circle cx="119" cy="169" r="2" fill="#F0CF7C" stroke="none"/>
+
+    <!-- Top brass air valve cap -->
+    <rect x="89" y="99.25" width="16" height="8.5" rx="3" fill="#9A6C2C" stroke-width="2.5"/>
+    <line x1="92" y1="102" x2="102" y2="102" stroke="#E8BD66" stroke-width="1.8"/>
+
+    <!-- Spherical brass diving helmet dome -->
+    <circle cx="97" cy="136" r="30.5" fill="#C9943F" stroke-width="2.5"/>
+    <!-- Warm brass dome highlight on upper-left -->
+    <path d="M77,120 Q85,110 98,110" fill="none" stroke="#E8BD66" stroke-width="3.5"/>
+
+    <!-- Front glass faceplate protruding on the RIGHT side (facing right) -->
+    <!-- Outer dark brass bezel thickness -->
+    <ellipse cx="115" cy="137" rx="16.5" ry="21.5" fill="#9A6C2C" stroke-width="2.5"/>
+    <!-- Teal aquarium water inside faceplate -->
+    <ellipse cx="116.5" cy="137" rx="13.5" ry="18.5" fill="#3D93A6" stroke-width="2"/>
+    <!-- Sand bed at bottom of aquarium -->
+    <path d="M107,150 Q116.5,147 125.5,150 Q121,155 116.5,155 Q111,155 107,150 Z" fill="#E5CF9A" stroke="none"/>
+    <!-- Green seaweed blades swaying inside -->
+    <path d="M110,151 Q107,143 111,136" fill="none" stroke="#5FB56A" stroke-width="2.6"/>
+    <path d="M114.5,151 Q117,145 114.5,139" fill="none" stroke="#5FB56A" stroke-width="2.4"/>
+
+    <!-- Dyeable fish swimming toward the right inside the glass -->
+    <polygon points="113,136 107,131.5 107,140.5" fill="#7A302E" stroke-width="1.4"/>
+    <ellipse cx="118.5" cy="136" rx="7" ry="4.8" fill="#C0504D" stroke-width="1.5"/>
+    <ellipse cx="119" cy="134.5" rx="3.2" ry="1.6" fill="#DDA09B" stroke="none"/>
+    <circle cx="122" cy="135" r="1.2" fill="#2A1A10" stroke="none"/>
+
+    <!-- Curved white glass reflection on faceplate -->
+    <path d="M112,123 Q118,121 123,125" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-opacity="0.72"/>
+    <!-- Bright brass front porthole rim -->
+    <ellipse cx="116.5" cy="137" rx="13.5" ry="18.5" fill="none" stroke="#E8BD66" stroke-width="2.6"/>
+    <ellipse cx="116.5" cy="137" rx="14.8" ry="19.8" fill="none" stroke="#2A1A10" stroke-width="1.6"/>
+
+    <!-- Near side brass ear-port facing the viewer on left-center -->
+    <ellipse cx="83" cy="137" rx="8" ry="11" fill="#9A6C2C" stroke-width="2.5"/>
+    <ellipse cx="83" cy="137" rx="4.5" ry="7" fill="#3D93A6" stroke-width="1.6"/>
+    <!-- Classic brass protective cross-bars over side ear-port -->
+    <line x1="78.5" y1="137" x2="87.5" y2="137" stroke="#E8BD66" stroke-width="1.8"/>
+    <line x1="83" y1="130" x2="83" y2="144" stroke="#E8BD66" stroke-width="1.8"/>
+  </g>
+</svg>

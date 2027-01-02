@@ -9,14 +9,28 @@ const clamp = (v: number, lo: number, hi: number) => Math.round(Math.max(lo, Mat
 // ===== Turning =====
 
 export const TURN_STEPS = 12;
-export const canTurn = (id: FurnitureId): boolean => isOnWall(id) || FURNITURE_MAP[id].flat === true;
+const QUARTER = TURN_STEPS / 4;
+/** What lies flat or hangs is turned like a picture. What stands shows its front or one of its sides, and never tips over. */
+const isTilting = (id: FurnitureId): boolean => isOnWall(id) || FURNITURE_MAP[id].flat === true;
+export const canTurn = (id: FurnitureId): boolean => isTilting(id) || FURNITURE_MAP[id].side !== undefined;
+
+/** How far to rotate the drawing. */
+export const getTilt = (id: FurnitureId, turn = 0): number => (isTilting(id) ? (turn * Math.PI * 2) / TURN_STEPS : 0);
+
+/** A quarter turn clockwise from facing the room is facing left. */
+export function getFacing(id: FurnitureId, turn = 0): 'front' | 'left' | 'right' {
+  if (isTilting(id) || turn === 0) return 'front';
+  return turn < TURN_STEPS / 2 ? 'left' : 'right';
+}
 
 /** Half the width and height that a piece takes up, turned the way it is. */
 function getHalfSize(id: FurnitureId, turn = 0): { w: number; h: number } {
-  const { radius, flat, wall } = FURNITURE_MAP[id];
+  const { radius, flat, wall, side } = FURNITURE_MAP[id];
   // Tall pieces may lean against the back wall, but a rug has to fit
   const { w, h } = wall ?? { w: Math.min(radius * 1.4, 64), h: radius * (flat ? 0.95 : 0.6) };
-  const angle = (turn * Math.PI * 2) / TURN_STEPS;
+  // Narrow from the side, so it can stand right against a side wall
+  if (getFacing(id, turn) !== 'front') return { w: side ?? w, h };
+  const angle = getTilt(id, turn);
   const [cos, sin] = [Math.abs(Math.cos(angle)), Math.abs(Math.sin(angle))];
   return { w: w * cos + h * sin, h: w * sin + h * cos };
 }
@@ -25,6 +39,7 @@ function getHalfSize(id: FurnitureId, turn = 0): { w: number; h: number } {
 function isTurnAllowed(id: FurnitureId, turn: number): boolean {
   const { wall, yMin } = HOME_ROOMS.main;
   // Down to where the floor begins, a little below where straight pieces stop
+  if (!isTilting(id)) return turn === 0 || turn === QUARTER || turn === QUARTER * 3;
   return !isOnWall(id) || getHalfSize(id, turn).h * 2 <= yMin - wall.yMin;
 }
 

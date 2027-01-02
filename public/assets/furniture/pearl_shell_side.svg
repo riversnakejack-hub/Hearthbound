@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Tall scalloped upper clam shell rising on the LEFT, arching forward slightly toward the RIGHT -->
+    <!-- Back-right far edge of upper shell peeking for 3/4 thickness -->
+    <path d="M84,158 L104,116 Q109,109 102,107 Q94,106 89,112 Q81,106 74,114 Q65,113 65,125 L71,160 Z" fill="#E9DCC6" stroke-width="2.5"/>
+    <!-- Inner visible pearly slice facing right -->
+    <path d="M85,155 L97,114 Q103,110 105,117 L93,157 Z" fill="#F6E9CF" stroke="none"/>
+    <!-- Main curved outer side of upper shell (left side facing viewer/left wall) -->
+    <path d="M72,162 Q64,138 67,120 Q72,110 80,113 Q85,105.5 93,109 Q100,106 103,115 Q96,136 86,158 Z" fill="#E9DCC6" stroke-width="2.5"/>
+    <!-- Radiating shell ribs on the curved upper shell -->
+    <path d="M76,155 Q72,136 74,118" fill="none" stroke="#BFA88A" stroke-width="2.2"/>
+    <path d="M80,155 Q80,133 85,112" fill="none" stroke="#BFA88A" stroke-width="2.2"/>
+    <path d="M85,155 Q89,134 95,112" fill="none" stroke="#BFA88A" stroke-width="2.2"/>
+
+    <!-- Lower clam shell bowl extending RIGHT, resting flat on y=180 -->
+    <ellipse cx="100" cy="164.75" rx="34" ry="14" fill="#D9C7A8" stroke-width="2.5"/>
+    <!-- Subtle scalloped groove ticks on lower shell outer edge -->
+    <path d="M82,175 Q84,171 86,168" fill="none" stroke="#BFA88A" stroke-width="2"/>
+    <path d="M100,177.5 Q100,173 100,169" fill="none" stroke="#BFA88A" stroke-width="2"/>
+    <path d="M118,175 Q116,171 114,168" fill="none" stroke="#BFA88A" stroke-width="2"/>
+
+    <!-- Dyeable plush silk cushion nestled inside the lower shell bowl -->
+    <ellipse cx="101" cy="160.5" rx="28" ry="10" fill="#7A302E" stroke-width="1.8"/>
+    <ellipse cx="101" cy="159.5" rx="25" ry="8" fill="#C0504D" stroke="none"/>
+    <ellipse cx="96" cy="157.5" rx="14" ry="3.8" fill="#DDA09B" stroke="none"/>
+
+    <!-- Lustrous white pearl resting near the front-right rim (no external sparkle/glow) -->
+    <circle cx="122" cy="154.5" r="7" fill="#FDF8EE" stroke-width="2"/>
+    <circle cx="120" cy="152" r="2.2" fill="#FFFFFF" stroke="none"/>
+  </g>
+</svg>

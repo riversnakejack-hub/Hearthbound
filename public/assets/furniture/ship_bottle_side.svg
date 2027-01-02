@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Wooden cradle stand resting on y=180 -->
+    <polygon points="75,178.75 84,178.75 83,164 78,164" fill="#5F3B22" stroke-width="2.5"/>
+    <polygon points="108,178.75 117,178.75 114,164 109,164" fill="#5F3B22" stroke-width="2.5"/>
+    <rect x="70" y="170" width="52" height="6.5" rx="3" fill="#8A5A35" stroke-width="2.5"/>
+    <line x1="74" y1="172.2" x2="118" y2="172.2" stroke="#A8733F" stroke-width="1.6"/>
+
+    <!-- Glass bottle back tint (3/4 side view, rounded base on left, corked neck protruding right) -->
+    <path d="M84,121.25 L104,121.25 Q116,121.25 118,136 L126,136 Q128,136 128,139 L128,151 Q128,154 126,154 L118,154 Q116,168 104,168 L84,168 Q67,168 67,144.5 Q67,121.25 84,121.25 Z" fill="#BFEAF5" fill-opacity="0.22" stroke="none"/>
+
+    <!-- Subtle curved glass base ellipse on left showing 3/4 cylinder depth -->
+    <ellipse cx="77" cy="144.5" rx="7" ry="18" fill="#BFEAF5" fill-opacity="0.16" stroke="#2A1A10" stroke-width="1.5" stroke-opacity="0.35"/>
+
+    <!-- Miniature ship inside the bottle (3/4 view sailing toward the right) -->
+    <!-- Blue water inside bottle -->
+    <ellipse cx="95" cy="161" rx="22" ry="5.5" fill="#4D9CB0" stroke="none"/>
+    <!-- Ship dark wood mast -->
+    <line x1="94" y1="156" x2="94" y2="128" stroke="#5F3B22" stroke-width="3"/>
+    <!-- Dyeable sails (ONLY #C0504D, #DDA09B, #7A302E) -->
+    <!-- Back shaded jib sail -->
+    <polygon points="92,131 80,149 92,149" fill="#7A302E" stroke-width="1.6"/>
+    <!-- Front main billowing sail facing right -->
+    <path d="M96,129 Q107,139 112,149 L96,149 Z" fill="#C0504D" stroke-width="1.6"/>
+    <!-- Light highlight curve on front sail -->
+    <path d="M98.5,134 Q103,140 105.5,146.5" fill="none" stroke="#DDA09B" stroke-width="2.4"/>
+    <!-- Wooden ship hull -->
+    <polygon points="78,151 112,151 106,161 84,161" fill="#9C5540" stroke-width="1.8"/>
+
+    <!-- Cork stopper protruding on the right neck -->
+    <rect x="125" y="139" width="9" height="11" rx="2" fill="#C9985E" stroke-width="2.5"/>
+    <line x1="128" y1="141.5" x2="128" y2="147.5" stroke="#A8733F" stroke-width="1.6"/>
+
+    <!-- Crisp outer glass bottle contour & neck highlight -->
+    <path d="M84,121.25 L104,121.25 Q116,121.25 118,137 L126,137 Q128,137 128,139.5 L128,149.5 Q128,152 126,152 L118,152 Q116,168 104,168 L84,168 Q67,168 67,144.5 Q67,121.25 84,121.25 Z" fill="none" stroke="#2A1A10" stroke-width="2.5"/>
+    <!-- Glass bottle neck lip -->
+    <rect x="117" y="137" width="10" height="15" rx="2" fill="#BFEAF5" fill-opacity="0.32" stroke="#2A1A10" stroke-width="2.2"/>
+    <!-- Glossy white glass highlight streak along upper curve -->
+    <path d="M77,128 Q90,124 106,126" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-opacity="0.75"/>
+  </g>
+</svg>

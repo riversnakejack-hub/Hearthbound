@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Round wooden pedestal base resting on y=180 -->
+    <ellipse cx="98" cy="172.25" rx="18" ry="6.5" fill="#5F3B22" stroke-width="2.5"/>
+    <ellipse cx="98" cy="170.5" rx="13" ry="3.5" fill="#8A5A35" stroke="none"/>
+
+    <!-- Vertical oak column -->
+    <rect x="94" y="138" width="8" height="33" rx="3" fill="#8A5A35" stroke-width="2.5"/>
+    <line x1="99" y1="141" x2="99" y2="168" stroke="#A8733F" stroke-width="1.8"/>
+
+    <!-- Slanted wooden podium desk facing RIGHT (high edge left, lip right) -->
+    <!-- Desk underside thickness -->
+    <polygon points="79,130 120,141 118,146 77,135" fill="#5F3B22" stroke-width="2.2"/>
+    <!-- Desk slanted top surface (seen slightly from above) -->
+    <polygon points="79,130 89,124 126,135 119,142" fill="#A8733F" stroke-width="2.5"/>
+    <!-- Front book-stop ledge on right edge -->
+    <line x1="118" y1="141.5" x2="125.5" y2="134.5" stroke="#5F3B22" stroke-width="3"/>
+
+    <!-- Dyeable open guest book resting on the slanted podium facing right -->
+    <!-- Hard cover base (main + dark spine edge) -->
+    <polygon points="83,128.5 92,122 122,132 114,139" fill="#C0504D" stroke-width="2"/>
+    <polygon points="83,128.5 114,139 114,142 82,131.5" fill="#7A302E" stroke-width="1.8"/>
+
+    <!-- Arched open cream pages resting on cover -->
+    <!-- Upper/far page -->
+    <path d="M87,125.5 Q95,121 103,124.5 L118,131 Q110,130 102,132 Z" fill="#F6E9CF" stroke-width="1.6"/>
+    <!-- Lower/near page -->
+    <path d="M85,127.5 Q95,127 102,132 L114,137.5 Q104,136.5 95,133 Z" fill="#F6E9CF" stroke-width="1.6"/>
+    <!-- Tiny blue ink writing squiggles on visible page -->
+    <path d="M93,125.5 Q97,125 101,126.5" fill="none" stroke="#4D6A9A" stroke-width="1.3"/>
+    <path d="M99,128 Q104,127.5 109,129.5" fill="none" stroke="#4D6A9A" stroke-width="1.3"/>
+    <path d="M92,130 Q97,130.5 102,132.5" fill="none" stroke="#4D6A9A" stroke-width="1.3"/>
+
+    <!-- Feather quill standing up from the right side of the book (light dye shade, matching front view) -->
+    <path d="M111,132 Q121,119 117,106.5 Q107,114 109,130 Z" fill="#DDA09B" stroke-width="1.8"/>
+    <!-- Quill central spine & darker base accent -->
+    <path d="M110,132 Q114,120 116,109" fill="none" stroke="#7A302E" stroke-width="1.4"/>
+    <path d="M109.5,125 Q113,124 114.5,126" fill="none" stroke="#C0504D" stroke-width="1.4"/>
+  </g>
+</svg>

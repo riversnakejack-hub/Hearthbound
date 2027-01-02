@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Floor stand wooden base resting on y=180 -->
+    <rect x="83" y="170.75" width="28" height="8" rx="3" fill="#5F3B22" stroke-width="2.5"/>
+    <line x1="87" y1="173" x2="107" y2="173" stroke="#8A5A35" stroke-width="2"/>
+
+    <!-- Tall vertical wooden banner pole -->
+    <rect x="92" y="91.25" width="6.5" height="81" rx="3" fill="#8A5A35" stroke-width="2.5"/>
+    <line x1="95.5" y1="94" x2="95.5" y2="169" stroke="#A8733F" stroke-width="1.6"/>
+
+    <!-- Dyeable banner cloth hanging from crossbar, angled in 3/4 view facing RIGHT -->
+    <!-- Shaded back/left side fold behind pole -->
+    <polygon points="88,99 95,101 95,151 89,147" fill="#7A302E" stroke-width="2.2"/>
+    <!-- Main front-facing 3/4 banner cloth pointing right -->
+    <polygon points="94,99 116,101 116,149 105,162 94,148" fill="#C0504D" stroke-width="2.5"/>
+    <!-- Inner gold border trim matching front view -->
+    <polygon points="97.5,103.5 112.5,105 112.5,146.5 105,156.5 97.5,145.5" fill="none" stroke="#E2B04F" stroke-width="1.8"/>
+    <!-- Soft vertical light highlight stripe along near crease -->
+    <line x1="99.5" y1="107" x2="99.5" y2="142" stroke="#DDA09B" stroke-width="1.8"/>
+
+    <!-- Foreshortened cottage/lantern emblem on the banner front slice -->
+    <rect x="101.5" y="120" width="8.5" height="16" rx="2" fill="#FFE9A8" stroke-width="1.5"/>
+    <polygon points="100,120.5 106,113 111.5,120.5" fill="#E2B04F" stroke-width="1.5"/>
+    <ellipse cx="106" cy="128" rx="2.4" ry="3.6" fill="#FF9640" stroke="none"/>
+
+    <!-- Horizontal crossbar at top seen in 3/4 angle -->
+    <polygon points="86,95.5 118,98 118,103.5 86,101" fill="#A8733F" stroke-width="2.5"/>
+    <!-- Near finial cap on left end of crossbar -->
+    <circle cx="86" cy="98.25" r="3" fill="#8A5A35" stroke-width="1.8"/>
+  </g>
+</svg>
