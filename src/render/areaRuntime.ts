@@ -9,6 +9,16 @@ import {
   createAct2Herbs,
   createAct2WorldMobs,
 } from '../sim/act2World';
+import { ACT3_INTERIOR_SPECS, type Act3InteriorId } from '../sim/act3Dungeons';
+import {
+  ACT3_HEIGHT,
+  ACT3_PORTALS,
+  ACT3_WIDTH,
+  createAct3Chests,
+  createAct3Herbs,
+  createAct3WorldMobs,
+} from '../sim/act3World';
+import { ACT_HOMES } from '../sim/actHomes';
 import { DEEP_KETTLE_SPEC } from '../sim/deepKettle';
 import { BOSS_RUSH_SPEC } from '../sim/bossRush';
 import { PLAYER_COTTAGE_SPEC } from '../sim/housing';
@@ -54,10 +64,13 @@ export interface AreaRuntimeState {
 
 export type AreasMap = Record<AreaId, AreaRuntimeState>;
 
-export const ALL_INTERIOR_SPECS: Record<Exclude<AreaId, 'overworld' | 'act2_overworld'>, InteriorAreaSpec> = {
+export type OutdoorAreaId = 'overworld' | 'act2_overworld' | 'act3_overworld';
+
+export const ALL_INTERIOR_SPECS: Record<Exclude<AreaId, OutdoorAreaId>, InteriorAreaSpec> = {
   ...INTERIOR_AREAS,
   ...ACT2_INTERIOR_AREAS,
   ...SECOND_FLOORS,
+  ...ACT3_INTERIOR_SPECS,
   deep_kettle: DEEP_KETTLE_SPEC,
   boss_rush: BOSS_RUSH_SPEC,
   player_cottage: PLAYER_COTTAGE_SPEC,
@@ -78,10 +91,18 @@ export function isAct2Area(areaId: AreaId): boolean {
   );
 }
 
-export function isOverworldArea(areaId: AreaId): boolean {
-  return areaId === 'overworld' || areaId === 'act2_overworld';
+export function isAct3Area(areaId: AreaId): boolean {
+  return areaId === 'act3_overworld' || areaId in ACT3_INTERIOR_SPECS;
 }
 
+/** The act an area belongs to. The kettle, the cottage and the arena belong to whichever act the hero came from. */
+export const getActOfArea = (areaId: AreaId): ActId => (isAct3Area(areaId) ? 3 : isAct2Area(areaId) ? 2 : 1);
+
+export function isOverworldArea(areaId: AreaId): areaId is OutdoorAreaId {
+  return areaId === 'overworld' || areaId === 'act2_overworld' || areaId === 'act3_overworld';
+}
+
+type Act3AreaId = 'act3_overworld' | Act3InteriorId;
 type Act1AreaId = 'overworld' | 'mossy_burrow' | 'thornback_hollow' | 'mill_cellar' | 'keepers_cellar' | 'rootway_deep' | 'marcus_sanctum' | 'deep_kettle' | 'boss_rush' | 'player_cottage' | 'steeped_pasture';
 
 /** An act's areas and surprises, dealt from its own seed so that one act can start over without the other. */
@@ -103,7 +124,7 @@ export function createActRun(act: ActId, heroLevel: number, worldTier: WorldTier
   for (const floor of Object.values(SECOND_FLOORS)) {
     if (floor.act === act) areas[floor.id]!.mobs.push(...createDeepElite(floor.id, heroLevel, worldTier, seed));
   }
-  (act === 1 ? areas.overworld : areas.act2_overworld)!.mobs.push(...mobs);
+  areas[ACT_HOMES[act].area]!.mobs.push(...mobs);
   return { areas, events };
 }
 
@@ -111,6 +132,7 @@ export function createAllAreaStates(heroLevel: number, worldTier: WorldTier, rng
   return {
     ...createActAreaStates(1, heroLevel, worldTier, rng, createRng(1)),
     ...createActAreaStates(2, heroLevel, worldTier, rng, createRng(2)),
+    ...createActAreaStates(3, heroLevel, worldTier, rng, createRng(3)),
   } as AreasMap;
 }
 
@@ -157,6 +179,24 @@ function createActAreaStates(act: ActId, heroLevel: number, worldTier: WorldTier
     } satisfies Pick<AreasMap, Act1AreaId>;
   }
 
+  if (act === 3) {
+    return {
+      act3_overworld: {
+        id: 'act3_overworld' as const,
+        mobs: scaleList(createAct3WorldMobs()),
+        herbs: createAct3Herbs(),
+        chests: createAct3Chests(),
+        groundLootEntities: [],
+        portals: ACT3_PORTALS,
+        sporeTraps: [],
+      },
+      seaglass_grotto: buildInterior(ACT3_INTERIOR_SPECS.seaglass_grotto),
+      signal_tower: buildInterior(ACT3_INTERIOR_SPECS.signal_tower),
+      barnacle_drydock: buildInterior(ACT3_INTERIOR_SPECS.barnacle_drydock),
+      great_lighthouse: buildInterior(ACT3_INTERIOR_SPECS.great_lighthouse),
+    } satisfies Pick<AreasMap, Act3AreaId>;
+  }
+
   const oldAreas = {
     act2_overworld: {
       id: 'act2_overworld' as const,
@@ -182,7 +222,7 @@ function createActAreaStates(act: ActId, heroLevel: number, worldTier: WorldTier
     tangled_conservatory: conservatory,
     engine_deeps: buildInterior(SECOND_FLOORS.engine_deeps),
     sunken_stacks: buildInterior(SECOND_FLOORS.sunken_stacks),
-  } satisfies Omit<AreasMap, Act1AreaId>;
+  } satisfies Omit<AreasMap, Act1AreaId | Act3AreaId>;
 }
 
 /** Returns Act 1 run mobs (preserved for backward compatibility with Act 1 tests & run snapshots). */
@@ -199,6 +239,15 @@ export function getAllRunMobs(areas: AreasMap): MobEntity[] {
 
 export function getActRunMobs(areas: AreasMap, act: ActId): MobEntity[] {
   if (act === 1) return getAllRunMobs(areas);
+  if (act === 3) {
+    return [
+      ...areas.act3_overworld.mobs,
+      ...areas.seaglass_grotto.mobs,
+      ...areas.signal_tower.mobs,
+      ...areas.barnacle_drydock.mobs,
+      ...areas.great_lighthouse.mobs,
+    ];
+  }
   return [
     ...areas.act2_overworld.mobs,
     ...areas.clockwork_cistern.mobs,
@@ -215,6 +264,7 @@ export function getActRunMobs(areas: AreasMap, act: ActId): MobEntity[] {
 export function getAreaDimensions(areaId: AreaId): { width: number; height: number } {
   if (areaId === 'overworld') return { width: WORLD_WIDTH, height: WORLD_HEIGHT };
   if (areaId === 'act2_overworld') return { width: ACT2_WIDTH, height: ACT2_HEIGHT };
+  if (areaId === 'act3_overworld') return { width: ACT3_WIDTH, height: ACT3_HEIGHT };
   const spec = ALL_INTERIOR_SPECS[areaId];
   return { width: spec.width, height: spec.height };
 }
@@ -225,6 +275,9 @@ export function getAreaBannerInfo(areaId: AreaId): { title: string; subtitle: st
   }
   if (areaId === 'act2_overworld') {
     return { title: 'Act 2 · Sunken Lantern Ruins', subtitle: 'Causeway, Amber Mire, Lily Market, Glass Gardens & Belfry' };
+  }
+  if (areaId === 'act3_overworld') {
+    return { title: 'Act 3 · Amber Tidecoast', subtitle: 'Harbor, Driftwood Piers, Tidepools, Shipwreck Reef & Causeway' };
   }
   const spec = ALL_INTERIOR_SPECS[areaId];
   return { title: spec.name, subtitle: spec.subtitle };

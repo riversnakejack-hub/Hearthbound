@@ -32,7 +32,11 @@ export type DeedId =
   | 'splendid_home'
   | 'good_host'
   | 'snail_whisperer'
-  | 'tea_party_crasher';
+  | 'tea_party_crasher'
+  | 'untouched_barnacle_king'
+  | 'heroic_barnacle_king'
+  | 'tidecoast_explorer'
+  | 'bottle_collector';
 
 export interface Deed {
   id: DeedId;
@@ -40,6 +44,8 @@ export interface Deed {
   title: string;
   /** What to do for it. */
   task: string;
+  /** Cannot be done yet, and says when it will be. */
+  soon?: string;
 }
 
 /** Only for show: no deed makes the hero stronger. */
@@ -81,4 +87,8 @@ export const DEEDS: readonly Deed[] = [
   { id: 'good_host', title: 'Good Host', task: 'Grant ten visitors a wish' },
   { id: 'snail_whisperer', title: 'Snail Whisperer', task: 'Befriend Mossback the Giant Snail by feeding it 3 treats' },
   { id: 'tea_party_crasher', title: 'Guest of Honor', task: 'Defeat The Sovereign of Steeped Tea inside The Steeped Pasture' },
+  { id: 'untouched_barnacle_king', title: 'Dry-Footed Monarch', task: 'Beat Old Barnacle King on Adventurer or Heroic without being hurt once' },
+  { id: 'heroic_barnacle_king', title: 'Keeper of the Amber Beacon', task: 'Beat Old Barnacle King on Heroic' },
+  { id: 'tidecoast_explorer', title: 'Tidecoast Wayfarer', task: 'Give the Great Lighthouse its light back' },
+  { id: 'bottle_collector', title: 'Beachcomber', task: 'Find all 4 Low-Tide Messages in a Bottle along Amber Tidecoast' },
 ];

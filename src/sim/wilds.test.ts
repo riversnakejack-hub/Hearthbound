@@ -1,8 +1,10 @@
+import { ACT3_OBSTACLES, ACT3_PORTALS, resolveAct3WorldPosition } from './act3World';
+import { ACT_HOMES } from './actHomes';
 import { ADMIRAL_ID } from './admiral';
 import { describe, expect, it } from 'vitest';
 import { BLESSINGS, ELITE_TRAITS, NAMED_ELITES, WANDERERS } from '../data/wilds';
 import { createActRun, type AreasMap } from '../render/areaRuntime';
-import { ACT2_OBSTACLES, ACT2_PORTALS, DRY_PIER_POS, resolveAct2WorldPosition } from './act2World';
+import { ACT2_OBSTACLES, ACT2_PORTALS, resolveAct2WorldPosition } from './act2World';
 import { recordNamedElite } from './bounties';
 import { resolveWorldPosition } from './collision';
 import { getKillXp } from './combat';
@@ -39,13 +41,14 @@ import {
 } from './wilds';
 import { ACT1_OBSTACLES, CAMPFIRE_POS } from './world';
 
-const ACTS: readonly ActId[] = [1, 2];
+const ACTS: readonly ActId[] = [1, 2, 3];
 const SEEDS = Array.from({ length: 60 }, (_, i) => i * 7919 + 13);
 const gap = (a: Vec2, b: Vec2) => Math.hypot(a.x - b.x, a.y - b.y);
 const buildRun = (seed1: number, seed2: number, tier: WorldTier = 'cozy') => {
   const one = createActRun(1, 5, tier, seed1);
   const two = createActRun(2, 14, tier, seed2);
-  return { areas: { ...one.areas, ...two.areas } as AreasMap, events: [...one.events, ...two.events] };
+  const three = createActRun(3, 21, tier, seed2 + 1);
+  return { areas: { ...one.areas, ...two.areas, ...three.areas } as AreasMap, events: [...one.events, ...two.events, ...three.events] };
 };
 
 describe('separate runs', () => {
@@ -102,16 +105,16 @@ describe('separate runs', () => {
 describe('where the wilds turn up', () => {
   it('only uses open ground, away from home, portals, packs and each other', () => {
     for (const act of ACTS) {
-      const obstacles = act === 1 ? ACT1_OBSTACLES : ACT2_OBSTACLES;
-      const portals = act === 1 ? OVERWORLD_PORTALS : ACT2_PORTALS;
-      const home = act === 1 ? CAMPFIRE_POS : DRY_PIER_POS;
+      const obstacles = { 1: ACT1_OBSTACLES, 2: ACT2_OBSTACLES, 3: ACT3_OBSTACLES }[act];
+      const portals = { 1: OVERWORLD_PORTALS, 2: ACT2_PORTALS, 3: ACT3_PORTALS }[act];
+      const home = ACT_HOMES[act].pos;
       for (const [i, spot] of WILD_SPOTS[act].entries()) {
         const at = `act ${act} spot ${spot.x},${spot.y}`;
         for (const o of obstacles) expect(gap(spot, o) - o.radius, at).toBeGreaterThan(100);
         for (const p of portals) expect(gap(spot, p), at).toBeGreaterThan(200);
         expect(gap(spot, home), at).toBeGreaterThan(450);
         for (const other of WILD_SPOTS[act].slice(i + 1)) expect(gap(spot, other), at).toBeGreaterThan(250);
-        const walked = act === 1 ? resolveWorldPosition(spot, spot, false) : resolveAct2WorldPosition(spot, spot, false);
+        const walked = (act === 1 ? resolveWorldPosition : act === 2 ? resolveAct2WorldPosition : resolveAct3WorldPosition)(spot, spot, false);
         expect([walked.x, walked.y], at).toEqual([spot.x, spot.y]);
       }
     }
@@ -140,7 +143,7 @@ describe('where the wilds turn up', () => {
 
   it('sends wanderers along paths that never cross a rock', () => {
     for (const act of ACTS) {
-      const obstacles = act === 1 ? ACT1_OBSTACLES : ACT2_OBSTACLES;
+      const obstacles = { 1: ACT1_OBSTACLES, 2: ACT2_OBSTACLES, 3: ACT3_OBSTACLES }[act];
       for (const seed of SEEDS) {
         for (const mob of dealWilds(act, 5, 'cozy', seed).mobs.filter((m) => m.patrol)) {
           let closest = Infinity;
@@ -204,7 +207,7 @@ describe('elites and champions', () => {
           const ground = getGroundAt(act, { x: m.homeX, y: m.homeY });
           expect(m.nativeLevel).toBe(ground.level + 1);
           // Several regular foes' worth of fight, still well short of a dungeon boss
-          if (tier === 'cozy') expect(Math.round(m.maxHp / ground.foeHp)).toBe(act === 1 ? 6 : 11);
+          if (tier === 'cozy') expect(Math.round(m.maxHp / ground.foeHp)).toBe({ 1: 6, 2: 11, 3: 13 }[act]);
         }
       }
     }

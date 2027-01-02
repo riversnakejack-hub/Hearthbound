@@ -72,6 +72,18 @@ const MOVEMENT: Record<MobKind, MobMovement> = {
   turnip_knight: { aggroRadius: 280, chaseSpeed: 158, standoff: 78 },
   bouncing_cheese: { aggroRadius: 290, chaseSpeed: 175, standoff: 72 },
   sovereign_kettle: { aggroRadius: 420, chaseSpeed: 122, standoff: 105, leashRadius: 1300 },
+  // Act 3: Amber Tidecoast
+  coral_hermit_crab: { aggroRadius: 255, chaseSpeed: 152, standoff: 76 },
+  tidepool_jelly: { aggroRadius: 265, chaseSpeed: 138, standoff: 86 },
+  driftwood_shade: { aggroRadius: 315, chaseSpeed: 146, standoff: 220 },
+  saltglass_gull: { aggroRadius: 325, chaseSpeed: 184, standoff: 155 },
+  kelp_automaton: { aggroRadius: 255, chaseSpeed: 126, standoff: 84 },
+  captain_clackclaw: { aggroRadius: 380, chaseSpeed: 154, standoff: 86, leashRadius: 1300 },
+  lighthouse_wisp: { aggroRadius: 410, chaseSpeed: 142, standoff: 215, leashRadius: 1300 },
+  tideglass_kraken: { aggroRadius: 400, chaseSpeed: 128, standoff: 112, leashRadius: 1300 },
+  old_barnacle_king: { aggroRadius: 480, chaseSpeed: 126, standoff: 104, leashRadius: 1400 },
+  harbor_buoy: { aggroRadius: 0, chaseSpeed: 0, standoff: 0, leashRadius: 1400 },
+  kraken_tentacle: { aggroRadius: 0, chaseSpeed: 0, standoff: 0, leashRadius: 1400 },
 };
 
 export function getMobMovement(kind: MobKind): MobMovement {
@@ -125,7 +137,7 @@ export interface ChargeSpec {
 }
 
 /** Foes whose signature move is planned in southFoes.ts or frontierFoes.ts. They open a fight with it, like any charger. */
-const OPENERS: ReadonlySet<MobKind> = new Set<MobKind>(['dusk_owl', 'thistle_hedgehog', 'snapping_teapot', 'mirror_moth', 'diving_knight']);
+const OPENERS: ReadonlySet<MobKind> = new Set<MobKind>(['dusk_owl', 'thistle_hedgehog', 'snapping_teapot', 'mirror_moth', 'diving_knight', 'coral_hermit_crab', 'tidepool_jelly', 'driftwood_shade', 'saltglass_gull', 'kelp_automaton']);
 
 const CHARGES: Partial<Record<MobKind, ChargeSpec>> = {
   bramble_boar: {

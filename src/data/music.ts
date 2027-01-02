@@ -1,4 +1,4 @@
-export type MusicTrackId = 'campfire' | 'trail' | 'boss' | 'ruins' | 'bellkeeper' | 'joke';
+export type MusicTrackId = 'campfire' | 'trail' | 'boss' | 'ruins' | 'bellkeeper' | 'joke' | 'tidecoast' | 'barnacle_king';
 export type MusicVoice = 'musicbox' | 'guitar' | 'pad' | 'flute' | 'bass' | 'cello' | 'horn' | 'drum' | 'shaker' | 'bell';
 
 /**
@@ -93,6 +93,19 @@ const JOKE_TUNE = `
   D5:2 F#5:2 A5:2 F#5:2 | G5:2 B5:2 A5:2 -:2 | F#5:2 G5:2 A5:2 D5:2 | E5:4 A4:4 |
   D5:2 F#5:2 A5:2 B5:2 | A5:2 G5:2 F#5:2 D5:2 | E5:2 F#5:2 G5:2 E5:2 | D5:6 -:2`;
 
+const TIDECOAST_CHORDS = [
+  'D3+A3+D4+F#4', 'A2+E3+A3+C#4', 'G2+D3+G3+B3', 'D3+A3+D4+F#4',
+  'G2+D3+G3+B3', 'B2+F#3+B3+D4', 'E3+B3+E4+G4', 'A2+E3+A3+C#4',
+];
+
+const TIDECOAST_TUNE = `
+  A4:2 D5:2 F#5:3 E5:1 | C#5:4 A4:4 | B4:2 D5:2 G5:3 F#5:1 | D5:6 -:2 |
+  G5:2 B5:2 A5:2 G5:2 | F#5:4 D5:4 | E5:2 G5:2 B5:2 A5:2 | E5:6 -:2`;
+
+const BARNACLE_KING_TUNE = `
+  B4:3 D5:1 F#5:4 | B5:4 A5:2 F#5:2 | G5:3 A5:1 B5:4 | A5:4 E5:4 |
+  D5:2 F#5:2 B5:4 | A5:3 G5:1 F#5:4 | E5:2 G5:2 B5:2 A5:2 | F#5:6 -:2`;
+
 /** Everything is in D major or its relative minor, so loot and spell chimes always fit on top. */
 export const MUSIC_TRACKS: Record<MusicTrackId, MusicTrack> = {
   // A slow fireside waltz
@@ -177,6 +190,34 @@ export const MUSIC_TRACKS: Record<MusicTrackId, MusicTrack> = {
       { voice: 'shaker', level: 0.14, notes: '-:2 A4:1 A4:1 -:2 A4:1 A4:1' },
       { voice: 'musicbox', level: 0.52, notes: JOKE_TUNE },
       { voice: 'flute', level: 0.24, notes: JOKE_TUNE, onPasses: [1] },
+    ],
+  },
+  // Sun-drenched golden-hour coastal breeze (Act 3: Amber Tidecoast)
+  tidecoast: {
+    bpm: 94,
+    eighthsPerBar: 8,
+    bars: 8,
+    passes: 3,
+    parts: [
+      { voice: 'pad', level: 0.14, notes: sustain(TIDECOAST_CHORDS, 8) },
+      { voice: 'guitar', level: 0.4, notes: arpeggiate(TIDECOAST_CHORDS, [[0, 2], [1, 1], [2, 1], [3, 2], [2, 1], [1, 1]]) },
+      { voice: 'shaker', level: 0.11, notes: '-:2 A4:1 A4:1 -:2 A4:1 A4:1' },
+      { voice: 'flute', level: 0.24, notes: TIDECOAST_TUNE, onPasses: [0, 2] },
+      { voice: 'musicbox', level: 0.42, notes: TIDECOAST_TUNE, onPasses: [1] },
+    ],
+  },
+  // Harbor horn & sea-drum shanty storm (Old Barnacle King / Act 3 Bosses)
+  barnacle_king: {
+    bpm: 136,
+    eighthsPerBar: 8,
+    bars: 8,
+    passes: 2,
+    parts: [
+      { voice: 'cello', level: 0.48, notes: arpeggiate(BOSS_CHORDS.slice(0, 8), [[0, 2], [0, 1], [2, 1], [1, 2], [2, 2]]) },
+      { voice: 'drum', level: 0.8, notes: 'B1:3 B1:2 B1:3' },
+      { voice: 'horn', level: 0.36, notes: BARNACLE_KING_TUNE },
+      { voice: 'bell', level: 0.3, notes: 'B3:8 | -:8 | G3:8 | A3:8 | B3:8 | -:8 | E3:8 | F#3:8' },
+      { voice: 'musicbox', level: 0.26, notes: BARNACLE_KING_TUNE, onPasses: [1] },
     ],
   },
 };

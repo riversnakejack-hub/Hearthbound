@@ -2,6 +2,7 @@ import { CLASSES } from '../data/classes';
 import {
   ACT1_CHASE_EPICS,
   ACT2_CHASE_EPICS,
+  ACT3_CHASE_EPICS,
   ALL_CHASE_EPICS,
   ITEM_PREFIXES,
   SLOT_BASE_NOUNS,
@@ -168,14 +169,21 @@ export function generateSmartLootItem(params: {
       gilded_dredge_crab: 'dredge_king_carapace',
       prize_pumpkin: 'marrowby_vine_greaves',
       admiral_pelican: 'admiral_brass_tricorne',
+      captain_clackclaw: 'clackclaw_reefbreaker',
+      lighthouse_wisp: 'lighthouse_prism_mantle',
+      tideglass_kraken: 'kraken_ink_greaves',
+      old_barnacle_king: 'barnacle_king_crown',
     };
     const specificKey = bossKind ? bossKeyMap[bossKind] : undefined;
-    const specificPool = specificKey ? ALL_CHASE_EPICS.filter((e) => e.key === specificKey) : [];
-    const baseActPool = actNumber === 2 ? ACT2_CHASE_EPICS : ACT1_CHASE_EPICS;
+    const specificPool = specificKey ? ALL_CHASE_EPICS.filter((e) => e.key === specificKey && !e.soon) : [];
+    const coastEpics = ACT3_CHASE_EPICS.filter((e) => !e.soon);
+    const baseActPool = actNumber === 3 ? coastEpics : actNumber === 2 ? ACT2_CHASE_EPICS : ACT1_CHASE_EPICS;
     const actBossPool =
-      actNumber === 2
-        ? ACT2_CHASE_EPICS.filter((e) => e.key === 'bellkeeper_clapper' || e.key === 'sunken_stoneguard' || e.key === 'tideglass_band')
-        : ACT1_CHASE_EPICS.filter((e) => e.key.startsWith('marcus_'));
+      actNumber === 3
+        ? coastEpics.filter((e) => e.key === 'barnacle_king_crown' || e.key === 'clackclaw_reefbreaker' || e.key === 'tideglass_charm')
+        : actNumber === 2
+          ? ACT2_CHASE_EPICS.filter((e) => e.key === 'bellkeeper_clapper' || e.key === 'sunken_stoneguard' || e.key === 'tideglass_band')
+          : ACT1_CHASE_EPICS.filter((e) => e.key.startsWith('marcus_'));
     const tierPool =
       specificPool.length > 0
         ? specificPool
@@ -223,7 +231,13 @@ export function generateSmartLootItem(params: {
     itemLevel,
     icon: SLOT_ICONS[slot],
     stats,
-    sourceLabel: sourceLabel ?? 'Act 1 · Misty Pinewood',
+    sourceLabel:
+      sourceLabel ??
+      (actNumber === 3
+        ? 'Act 3 · Amber Tidecoast'
+        : actNumber === 2
+          ? 'Act 2 · Sunken Lantern Ruins'
+          : 'Act 1 · Misty Pinewood'),
     ...special,
   };
 }

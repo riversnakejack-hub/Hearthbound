@@ -48,6 +48,8 @@ export interface ChaseEpicTemplate {
   passiveId: ChasePassiveId;
   passiveText: string;
   sourceLabel: string;
+  /** Its passive is not built yet, so it does not drop and is not listed. */
+  soon?: true;
 }
 
 export const ACT1_CHASE_EPICS: readonly ChaseEpicTemplate[] = [
@@ -246,7 +248,74 @@ export const ACT2_CHASE_EPICS: readonly ChaseEpicTemplate[] = [
   },
 ];
 
-export const ALL_CHASE_EPICS: readonly ChaseEpicTemplate[] = [...ACT1_CHASE_EPICS, ...ACT2_CHASE_EPICS];
+export const ACT3_CHASE_EPICS: readonly ChaseEpicTemplate[] = [
+  {
+    key: 'tideglass_charm',
+    name: 'Tideglass Charm',
+    slot: 'trinket',
+    minLevel: 22,
+    stats: { power: 36, haste: 0.12, magicFind: 0.2 },
+    passiveId: 'tideglass_surge',
+    passiveText: 'Unique: Every fourth critical hit bursts into sea-glass: 60% of that hit to everything within 14 paces.',
+    sourceLabel: 'Act 3 Chase Epic · Amber Tidecoast',
+  },
+  {
+    key: 'harborlight_boots',
+    name: 'Harborlight Boots',
+    slot: 'boots',
+    minLevel: 23,
+    stats: { power: 32, moveSpeed: 0.15, haste: 0.1 },
+    passiveId: 'harborlight_glide',
+    passiveText: 'Unique: Water, goo and ink never slow you down, and a hop makes you 20% faster for 2.5s.',
+    sourceLabel: 'Act 3 Chase Epic · Lanternkeep Harbor',
+  },
+  {
+    key: 'clackclaw_reefbreaker',
+    name: "Clackclaw's Reefbreaker",
+    slot: 'weapon',
+    minLevel: 24,
+    stats: { power: 58, critChance: 0.13, vitality: 22 },
+    passiveId: 'clackclaw_snare',
+    passiveText: 'Unique: Three hits with spell 1 crack a foe open: it takes 25% more damage for 5s.',
+    sourceLabel: 'Act 3 Boss Chase Epic · Captain Clackclaw',
+  },
+  {
+    key: 'lighthouse_prism_mantle',
+    name: "Beacon-Keeper's Prism Mantle",
+    slot: 'chest',
+    minLevel: 26,
+    stats: { vitality: 44, power: 34, haste: 0.09 },
+    passiveId: 'lighthouse_prism',
+    passiveText: 'Unique: Take 10% less damage. Being hit sends a beam of light back, at most every 2s.',
+    sourceLabel: 'Act 3 Boss Chase Epic · The Lighthouse Wisp',
+  },
+  {
+    key: 'kraken_ink_greaves',
+    name: 'Kraken-Ink Greaves',
+    slot: 'boots',
+    minLevel: 28,
+    stats: { power: 40, critChance: 0.11, moveSpeed: 0.14 },
+    passiveId: 'kraken_undertow',
+    passiveText: 'Unique: Hopping through an attack bursts into ink around you and takes 4s off your Ultimate’s cooldown.',
+    sourceLabel: 'Act 3 Boss Chase Epic · Tide-Glass Kraken',
+  },
+  {
+    key: 'barnacle_king_crown',
+    name: "Barnacle King's Lighthouse Crown",
+    slot: 'helm',
+    minLevel: 30,
+    stats: { power: 48, vitality: 38, critChance: 0.12 },
+    passiveId: 'barnacle_king_crown',
+    passiveText: 'Unique: Your Ultimate plants a beacon for 14s. In its light you deal 20% more damage and spells recharge 25% faster.',
+    sourceLabel: 'Act 3 Boss Chase Epic · Old Barnacle King',
+  },
+];
+
+export const ALL_CHASE_EPICS: readonly ChaseEpicTemplate[] = [
+  ...ACT1_CHASE_EPICS,
+  ...ACT2_CHASE_EPICS,
+  ...ACT3_CHASE_EPICS,
+];
 
 export function createStarterWeapon(): GearItem {
   return {

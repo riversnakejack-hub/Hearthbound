@@ -191,6 +191,22 @@ export class EpicLooks {
       return;
     }
 
+    if (id === 'clackclaw_snare') {
+      const tip = at(reach * 1.05);
+      const pincerL = at(reach * 0.72, -10);
+      const pincerR = at(reach * 0.72, 10);
+      const base = at(reach * 0.35);
+      g.poly([...tip, ...pincerL, ...base, ...pincerR])
+        .fill({ color, alpha: 0.5 })
+        .stroke({ color: accent, width: 2.2, join: 'round' });
+      for (let i = 0; i < 3; i++) {
+        const t = (time * 0.9 + i / 3) % 1;
+        const [sx, sy] = at(reach * (0.45 + i * 0.2), Math.sin(time * 4 + i * 2) * 7);
+        g.circle(sx, sy, 2.5 * (1 - t * 0.4)).fill({ color: accent, alpha: 1 - t * 0.6 });
+      }
+      return;
+    }
+
     for (let i = 0; i < 4; i++) {
       const t = (time * 0.7 + i / 4) % 1;
       const [x, y] = at(reach * (0.35 + 0.2 * i), Math.sin(i * 2.4) * 6);
@@ -317,6 +333,17 @@ export class EpicLooks {
       // Tiny rising steam puffs
       const t = (time * 0.8) % 1;
       g.circle(cx + Math.sin(time * 3) * 4, cy - 25 - t * 14, 2.6 * (1 - t * 0.5)).fill({ color: 0xffffff, alpha: (1 - t) * 0.75 });
+      return;
+    }
+    if (id === 'barnacle_king_crown') {
+      const g = this.front;
+      // Sea-carved coral-gold crown with a spinning miniature lighthouse beacon!
+      g.poly([cx - 18, cy + 5, cx - 19, cy - 9, cx - 9, cy - 2, cx, cy - 15, cx + 9, cy - 2, cx + 19, cy - 9, cx + 18, cy + 5])
+        .fill({ color })
+        .stroke({ color: INK, width: 2, join: 'round' });
+      const sweep = Math.sin(time * 3.5);
+      g.poly([cx, cy - 15, cx + sweep * 26, cy - 24, cx + sweep * 26, cy - 8]).fill({ color: accent, alpha: 0.3 });
+      g.circle(cx, cy - 15, 4.2).fill({ color: 0xffffff }).stroke({ color: accent, width: 1.8 });
     }
   }
 
@@ -332,7 +359,8 @@ export class EpicLooks {
       id === 'tmog_bulwark_plate' ||
       id === 'tmog_starlight_cloak' ||
       id === 'tmog_midnight_mantle' ||
-      id === 'tmog_boilerplate_mantle'
+      id === 'tmog_boilerplate_mantle' ||
+      id === 'lighthouse_prism'
     ) {
       const topY = body.cloakTopY;
       // Billowing cape/robe silhouette behind the hero
@@ -434,14 +462,14 @@ export class EpicLooks {
     const look = ALL_LOOKS[id];
     if (!look) return;
     const { color, accent } = this.palette('helm', look);
-    if (id === 'bramble_echo' || id === 'tideglass_haste') {
+    if (id === 'bramble_echo' || id === 'tideglass_haste' || id === 'tideglass_surge') {
       const n = id === 'bramble_echo' ? 9 : 6;
       for (let i = 0; i < n; i++) {
         const a = time * (id === 'bramble_echo' ? 0.9 : 1.7) + (i / n) * Math.PI * 2;
         const x = Math.cos(a) * 42;
         const y = -30 + Math.sin(a) * 13 + Math.sin(time * 2 + i) * 2;
         const g = Math.sin(a) < 0 ? this.behind : this.front;
-        if (id === 'tideglass_haste') {
+        if (id === 'tideglass_haste' || id === 'tideglass_surge') {
           g.moveTo(x, y - 6).quadraticCurveTo(x + 5, y + 1, x, y + 4).quadraticCurveTo(x - 5, y + 1, x, y - 6).fill({ color }).stroke({ color: INK, width: 1.3 });
           g.circle(x - 1, y, 1.1).fill({ color: accent });
         } else if (i % 3 === 0) {

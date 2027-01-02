@@ -1,7 +1,7 @@
 import type { ART_MANIFEST } from './art-manifest';
 import type { MobKind } from '../sim/types';
 
-export type BestiaryChapterId = 'act1_foes' | 'act1_bosses' | 'act2_foes' | 'act2_bosses' | 'tricksters';
+export type BestiaryChapterId = 'act1_foes' | 'act1_bosses' | 'act2_foes' | 'act2_bosses' | 'act3_foes' | 'act3_bosses' | 'tricksters';
 
 export interface FoePage {
   kind: MobKind;
@@ -25,6 +25,8 @@ export const BESTIARY_CHAPTERS: ReadonlyArray<{ id: BestiaryChapterId; title: st
   { id: 'act1_bosses', title: 'Big Names of the Pinewood', keepsakes: 2 },
   { id: 'act2_foes', title: 'Folk of the Sunken Ruins', keepsakes: 2 },
   { id: 'act2_bosses', title: 'Big Names of the Ruins', keepsakes: 2 },
+  { id: 'act3_foes', title: 'Folk of Amber Tidecoast', keepsakes: 2 },
+  { id: 'act3_bosses', title: 'Big Names of the Coast', keepsakes: 2 },
   { id: 'tricksters', title: 'Tricksters', keepsakes: 1 },
 ];
 
@@ -435,5 +437,105 @@ export const FOE_PAGES: readonly FoePage[] = [
     lore: 'Ruler of the Steeped Pasture. Judges every adventurer’s posture through a brass monocle.',
     does: 'Sends out hoppable tea rings, rains three biscuit circles, and drops a Royal Steep Slam.',
     tip: 'Hop over the tea ring, sidestep the biscuit circles, and strike while it pauses to admire its mustache.',
+  },
+  // ===== Act 3: Amber Tidecoast =====
+  {
+    kind: 'coral_hermit_crab',
+    chapter: 'act3_foes',
+    art: 'mobCoralHermitCrab',
+    name: 'Coral Hermit Crabs',
+    place: 'Driftwood Piers',
+    need: 10,
+    lore: 'Moved into the tallest pink coral shells on the beach and charge rent to passing pebbles.',
+    does: 'Tucks briefly into its shell, then scuttles forward in a snapping pinch.',
+    tip: 'Sidestep its snap and punish it while its claws are wide.',
+  },
+  {
+    kind: 'tidepool_jelly',
+    chapter: 'act3_foes',
+    art: 'mobTidepoolJelly',
+    name: 'Tidepool Jellies',
+    place: 'Driftwood Piers & Tidepools',
+    need: 10,
+    lore: 'Glowing golden bells that drift in with the tide and hum when bumped.',
+    does: 'Floats steadily closer and pulses a crackling brine ring around itself.',
+    tip: 'Back out as its bell brightens, or hop clean over the shock pulse.',
+  },
+  {
+    kind: 'driftwood_shade',
+    chapter: 'act3_foes',
+    art: 'mobDriftwoodShade',
+    name: 'Driftwood Shades',
+    place: 'Shipwreck Reef',
+    need: 10,
+    lore: 'Old figureheads and harbor timbers that remembered how to walk when the beacon went dark.',
+    does: 'Lobs splintering sea-salt bolts from afar.',
+    tip: 'Close the distance quickly or dodge through its glowing bolts.',
+  },
+  {
+    kind: 'saltglass_gull',
+    chapter: 'act3_foes',
+    art: 'mobSaltglassGull',
+    name: 'Saltglass Gulls',
+    place: 'Sea-Glass Tidepools',
+    need: 10,
+    lore: 'Nest in broken prism lenses. Their feathers chime like wind-bells before a dive.',
+    does: 'Marks a bright wind-lane and swoops along it.',
+    tip: 'Step off the marked dive lane—their swoop commits in a straight line.',
+  },
+  {
+    kind: 'kelp_automaton',
+    chapter: 'act3_foes',
+    art: 'mobKelpAutomaton',
+    name: 'Kelp-Woven Automatons',
+    place: 'Lighthouse Causeway',
+    need: 10,
+    lore: 'Brass lighthouse tenders wrapped in living sea-kelp. Still polishing lenses on schedule.',
+    does: 'Slams a heavy brass anchor ring onto the sand.',
+    tip: 'Walk out of the slam telegraph, then strike while it hauls the anchor back up.',
+  },
+  {
+    kind: 'captain_clackclaw',
+    chapter: 'act3_bosses',
+    art: 'bossCaptainClackclaw',
+    name: 'Captain Clackclaw',
+    place: 'Sea-Glass Grotto',
+    need: 1,
+    lore: 'Self-appointed harbormaster of the tide-caves. Keeps his prism lens polished with sea-salt.',
+    does: 'Drags his anchor across the grotto and fills the floor with bubbles. Hurt, he pulls on a shell of sea-glass that turns most blows. On harder tiers he whirls his claws, and on Heroic he calls two mates.',
+    tip: 'Stand in front of a crystal and step aside when he drags his anchor. The crash cracks his shell and leaves him on his back.',
+  },
+  {
+    kind: 'lighthouse_wisp',
+    chapter: 'act3_bosses',
+    art: 'bossLighthouseWisp',
+    name: 'The Lighthouse Wisp',
+    place: 'Old Signal Tower',
+    need: 1,
+    lore: 'The lonely keeper flame of the old cliff tower, grown wild after years of sweeping an empty bay.',
+    does: 'Lights the floor near it, then farther out. Sends a searchlight round the room, and builds up to a blinding flash.',
+    tip: 'Hide behind a pillar for the flash and it burns itself out. Hop through the searchlight, or stay in the shade.',
+  },
+  {
+    kind: 'tideglass_kraken',
+    chapter: 'act3_bosses',
+    art: 'bossTideglassKraken',
+    name: 'Tide-Glass Kraken',
+    place: 'Barnacle Drydock',
+    need: 1,
+    lore: 'Curled up inside an abandoned drydock hull, hoarding glass floats and brass bells.',
+    does: 'Slaps the dock with its arms, pulls you into a whirlpool, and dives under the boards to come up beneath you. Arms of its own break through as it tires.',
+    tip: 'Keep moving while it dives. After its last jump it lies high and dry, and everything hurts it more. Cut down loose arms early.',
+  },
+  {
+    kind: 'old_barnacle_king',
+    chapter: 'act3_bosses',
+    art: 'bossOldBarnacleKing',
+    name: 'Old Barnacle King',
+    place: 'The Great Lighthouse',
+    need: 1,
+    lore: 'Ancient monarch of the amber reef who claimed the lighthouse summit as his gilded throne.',
+    does: 'Three phases. First his scepter and his storms, then walls of water behind a shield of three buoys, and last the great lamp itself.',
+    tip: 'Break all three buoys and the lamp blinds him. In a storm stand in the green: the dry slices move on by one each time, always the same way round.',
   },
 ];

@@ -94,7 +94,7 @@ describe('Rooms and walls', () => {
 
   it('shows standing pieces from the front and both sides, never tipped over', () => {
     const sided = FURNITURE_CATALOG.filter((f) => f.side !== undefined);
-    expect(sided).toHaveLength(16);
+    expect(sided).toHaveLength(17);
     for (const { id, radius, side } of sided) {
       expect(existsSync(`public/assets/furniture/${id}_side.svg`), id).toBe(true);
       expect([getNextTurn(id, 0, 1), getNextTurn(id, 3, 1), getNextTurn(id, 9, 1)]).toEqual([3, 9, 0]);
@@ -178,10 +178,10 @@ describe('Rooms and walls', () => {
   });
 
   it('builds every room once, for dust, when its act is beaten', () => {
-    const won = { act1Completed: true, act2Completed: true };
+    const won = { act1Completed: true, act2Completed: true, act3Completed: true };
     let h = createDefaultHousingState();
     for (const { id, cost, act } of ROOM_CATALOG) {
-      expect(buildRoom(h, id, 9999, { act1Completed: act === 2, act2Completed: act === 1 }).ok, id).toBe(false);
+      expect(buildRoom(h, id, 9999, { act1Completed: act !== 1, act2Completed: act !== 2, act3Completed: act !== 3 }).ok, id).toBe(false);
       expect(buildRoom(h, id, cost - 1, won).ok).toBe(false);
       const built = buildRoom(h, id, cost, won);
       expect(built).toMatchObject({ ok: true, dustSpent: cost });
@@ -194,7 +194,7 @@ describe('Rooms and walls', () => {
 
   it('keeps rooms and what is in them through a save, and brings old lofts along', () => {
     const piece = (room: unknown, uid = 'x') => ({ uid, furnitureId: 'hearth_rug', x: 500, y: 400, room });
-    const all = sanitizeHousingState({ rooms: ['hall', 'loft', 'cellar', 'sunroom'], placed: ROOM_CATALOG.map((r) => piece(r.id, r.id)) });
+    const all = sanitizeHousingState({ rooms: ['hall', 'loft', 'balcony', 'cellar', 'sunroom'], placed: ROOM_CATALOG.map((r) => piece(r.id, r.id)) });
     expect(all.placed.map((p) => p.room)).toEqual(ROOM_CATALOG.map((r) => r.id));
     expect(sanitizeHousingState(JSON.parse(JSON.stringify(all)))).toEqual(all);
     const old = sanitizeHousingState({ loft: true, placed: [piece('loft')] });

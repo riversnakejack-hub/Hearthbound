@@ -15,6 +15,7 @@ import { HelpTip } from './HelpTip';
 import { RUNE_PAIRS } from '../data/relics';
 import { getItemLook, getRunePairs } from '../sim/relics';
 import { ItemTooltip } from './ItemTooltip';
+import { QUEST_GIVERS } from '../data/storyQuests';
 import { StoryQuestCard, type StoryQuestActions } from './StoryQuestCard';
 
 interface OrinForgePanelProps extends StoryQuestActions {
@@ -85,7 +86,7 @@ export function OrinForgePanel({
         “Bring me Sunken Brass from the ruins and I’ll temper your gear to +5—100% guaranteed, never breaks, with a 15% Masterwork Crit for an extra bonus stat!”
       </blockquote>
 
-      {hud.actNumber === 2 && <StoryQuestCard hud={hud} {...questActions} />}
+      {QUEST_GIVERS[hud.actNumber].id === 'orin' && <StoryQuestCard hud={hud} {...questActions} />}
 
       <div className="hb-tab-strip hb-tab-two" role="tablist" aria-label="Orin Forge Sections">
         <button

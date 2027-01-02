@@ -1,4 +1,5 @@
 import { DRY_PIER_POS } from './act2World';
+import { HARBOR_POS } from './act3World';
 import type { AreaId, Vec2 } from './types';
 import { CAMPFIRE_POS } from './world';
 
@@ -26,7 +27,7 @@ export interface NightLightSource {
 }
 
 export function isNightfallSupportedArea(areaId: AreaId): boolean {
-  return areaId === 'overworld' || areaId === 'act2_overworld';
+  return areaId === 'overworld' || areaId === 'act2_overworld' || areaId === 'act3_overworld';
 }
 
 export function canToggleNightfall(areaId: AreaId, heroPos: Vec2): boolean {
@@ -35,6 +36,9 @@ export function canToggleNightfall(areaId: AreaId, heroPos: Vec2): boolean {
   }
   if (areaId === 'act2_overworld') {
     return Math.hypot(heroPos.x - DRY_PIER_POS.x, heroPos.y - DRY_PIER_POS.y) <= 410;
+  }
+  if (areaId === 'act3_overworld') {
+    return Math.hypot(heroPos.x - HARBOR_POS.x, heroPos.y - HARBOR_POS.y) <= 410;
   }
   return false;
 }

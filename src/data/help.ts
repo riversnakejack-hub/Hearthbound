@@ -72,7 +72,7 @@ export const HELP: Record<HelpTopic, { title: string; lines: readonly string[] }
       'Cozy: foes keep their own level, and hits are softer while you are under level 8.',
       'Adventurer: foes match your level and hit harder, with better drops and more XP.',
       'Heroic: foes are 2 levels above you. Hop out of everything marked on the ground.',
-      'Changing the tier starts a fresh run in both acts.',
+      'Changing the tier starts a fresh run in every act.',
     ],
   },
   gear: {

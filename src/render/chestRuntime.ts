@@ -14,6 +14,8 @@ export interface ChestRuntimeHost {
   getAct: () => ActId;
   getChests: () => ChestNode[];
   getMobs: () => MobEntity[];
+  /** Under water right now: shown faintly, and out of reach. */
+  isSunk: (chest: ChestNode) => boolean;
   getRun: () => { seed: number; heroLevel: number };
   getScaling: () => { heroLevel: number; tier: WorldTier };
   /** What level foes around this spot are. */
@@ -88,7 +90,7 @@ export class ChestRuntime {
   }
 
   touch(chest: ChestNode): void {
-    if (this.isBusy(chest)) return;
+    if (this.isBusy(chest) || this.host.isSunk(chest)) return;
     const { host } = this;
     const run = host.getRun();
     if (isMimic(chest, run.seed, run.heroLevel)) {
@@ -128,14 +130,14 @@ export class ChestRuntime {
     const act = host.getAct();
     const items = chest.cursed ? [host.makeCursedItem()] : [];
     const plan: ChestPlan = chest.cursed
-      ? { loot: [], dust: act === 2 ? 18 : 12, brass: act === 2 ? 5 : 0, rune: act === 2, key: false, map: false, dye: host.rng() < 0.4 }
+      ? { loot: [], dust: act === 3 ? 24 : act === 2 ? 18 : 12, brass: act === 3 ? 7 : act === 2 ? 5 : 0, rune: act >= 2, key: false, map: false, dye: host.rng() < 0.4 }
       : planChest(kind, act, host.rng);
     for (const tier of plan.loot) items.push(host.makeItem(tier, chest));
     const rattleSec = chest.cursed ? 0.9 : spec.rattleSec;
     this.dropFrom(chest, items, rattleSec + LID_SEC * 0.6);
     const best = items.reduce<GearItem | null>((top, i) => (!top || RARITY_RANK[i.rarity] > RARITY_RANK[top.rarity] ? i : top), null);
     const color = best ? getItemLook(best).hex : 0xffe27a;
-    const announce = host.giveSpoils({ ...plan, kind, rune: plan.rune || (act === 2 && host.hasRuneGift()) }, chest);
+    const announce = host.giveSpoils({ ...plan, kind, rune: plan.rune || (act >= 2 && host.hasRuneGift()) }, chest);
     host.onOpened();
     this.shows.push({
       chest,
@@ -187,7 +189,7 @@ export class ChestRuntime {
     this.dropFrom(at, items, 0.15);
     const spec = CHESTS.wooden;
     const act = host.getAct();
-    host.giveSpoils({ dust: spec.dust[act] * 2, brass: act === 2 ? spec.brass * 2 : 0, rune: false, key: host.rng() < 0.3, map: false, dye: host.rng() < 0.45, kind: 'wooden' }, at)();
+    host.giveSpoils({ dust: spec.dust[act] * 2, brass: act >= 2 ? spec.brass * 2 : 0, rune: false, key: host.rng() < 0.3, map: false, dye: host.rng() < 0.45, kind: 'wooden' }, at)();
     host.onOpened();
     host.status('🦷 The mimic coughs up everything it ever swallowed.');
     return true;
@@ -200,6 +202,7 @@ export class ChestRuntime {
       const visual = this.visuals.get(chest.id);
       if (!visual) continue;
       visual.container.visible = !this.isAwake(chest);
+      visual.container.alpha = this.host.isSunk(chest) ? 0.35 : 1;
       if (canTouch && !chest.opened && Math.hypot(hero.x - chest.x, hero.y - chest.y) < TOUCH_RANGE) this.touch(chest);
     }
     if (this.refused) {

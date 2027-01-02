@@ -4,6 +4,7 @@ import type { DoorState } from './rooms';
 import { MAX_LANTERN_GLOW_STACKS } from './stats';
 import type {
   Act2RunProgress,
+  Act3RunProgress,
   AreaId,
   ChestNode,
   GearItem,
@@ -37,6 +38,11 @@ const AREA_ID_SET: Record<AreaId, true> = {
   boss_rush: true,
   player_cottage: true,
   steeped_pasture: true,
+  act3_overworld: true,
+  seaglass_grotto: true,
+  signal_tower: true,
+  barnacle_drydock: true,
+  great_lighthouse: true,
 };
 const AREA_IDS = Object.keys(AREA_ID_SET) as AreaId[];
 const SLOTS: readonly string[] = ['weapon', 'helm', 'chest', 'boots', 'trinket'];
@@ -60,6 +66,7 @@ export interface RunFlags {
   shrineCleared: boolean;
   clearRewarded: boolean;
   act2?: Act2RunProgress;
+  act3?: Act3RunProgress;
   doneEventIds?: string[];
   areaId?: AreaId;
   lanternGlow?: number;
@@ -176,6 +183,17 @@ export function sanitizeRunSnapshot(raw: unknown, worldTier: WorldTier): RunSnap
             : {}),
         }
       : undefined,
+    ...(isRecord(raw.act3) && isSeed(raw.act3.seed) && isLevel(raw.act3.heroLevel)
+      ? {
+          act3: {
+            seed: raw.act3.seed,
+            heroLevel: Math.floor(raw.act3.heroLevel),
+            waystoneLit: raw.act3.waystoneLit === true,
+            shrineCleared: raw.act3.shrineCleared === true,
+            clearRewarded: raw.act3.clearRewarded === true,
+          },
+        }
+      : {}),
     doneEventIds: stringList(raw.doneEventIds),
     openedDoorIds: stringList(raw.openedDoorIds),
     lanternGlow: isSeed(raw.lanternGlow) ? Math.min(MAX_LANTERN_GLOW_STACKS, Math.max(0, Math.floor(raw.lanternGlow))) : 0,

@@ -17,7 +17,10 @@ export const SNAIL_CROP_FEED_ORDER: readonly SeedId[] = [
   'moon_mint',
   'iron_root',
   'star_berry',
+  'sea_kelp',
+  'sun_fig',
   'golden_truffle',
+  'amber_lotus',
 ];
 
 /**
@@ -28,6 +31,7 @@ export const SNAIL_CROP_FEED_ORDER: readonly SeedId[] = [
 export const SNAIL_CAMP_POS: Record<ActId, Vec2> = {
   1: { x: 635, y: 1055 },
   2: { x: 780, y: 1525 },
+  3: { x: 785, y: 1585 },
 };
 
 export const SNAIL_FEED_LINES = {

@@ -173,7 +173,7 @@ export function HousingPanel({
   const card = (item: FurnitureDef) => {
     const owned = ownedSet.has(item.id);
     const elsewhere = item.find ? `${item.find.who} · ${item.find.where}` : item.holiday ? `In a ${HOLIDAY_MAP[item.holiday].gift}` : item.source;
-    const lockedByAct = (item.unlockAct === 1 && !hud.act1Completed) || (item.unlockAct === 2 && !hud.act2Completed);
+    const lockedByAct = (item.unlockAct === 1 && !hud.act1Completed) || (item.unlockAct === 2 && !hud.act2Completed) || (item.unlockAct === 3 && !hud.act3Completed);
     const hidden = !owned && elsewhere !== undefined;
     return (
       <div key={item.id} className={`hb-upgrade-card ${hud.placingFurnitureId === item.id ? 'is-maxed' : ''} ${hidden ? 'hb-find-missing' : ''}`}>

@@ -2,6 +2,7 @@ import { CHAMPION_TRAITS, ELITE_TRAITS, EVENT_FOES, NAMED_ELITES, WANDERERS, typ
 import { HUNT } from '../data/camp';
 import { createFrontierMobs, FRONTIER_WILD_SPOTS } from './act2Frontier';
 import { ACT2_OBSTACLES, createAct2WorldMobs } from './act2World';
+import { ACT3_OBSTACLES, createAct3WorldMobs } from './act3World';
 import { getRegularMobHit, scaleMobForWorldTier, WORLD_TIERS } from './difficulty';
 import { PACK_LINK_RADIUS } from './encounters';
 import { createRng, type Rng } from './rng';
@@ -77,24 +78,39 @@ export const WILD_SPOTS: Record<ActId, readonly Vec2[]> = {
     { x: 830, y: 1970 },
     ...FRONTIER_WILD_SPOTS,
   ],
+  3: [
+    { x: 1120, y: 1450 },
+    { x: 1800, y: 1260 },
+    { x: 1520, y: 2150 },
+    { x: 1960, y: 1850 },
+    { x: 2740, y: 1580 },
+    { x: 2980, y: 2180 },
+    { x: 1780, y: 2840 },
+    { x: 3120, y: 1120 },
+    { x: 3320, y: 2240 },
+    { x: 2280, y: 620 },
+    { x: 3560, y: 1180 },
+    { x: 1180, y: 2420 },
+  ],
 };
 
-export const NAMED_PER_RUN: Record<ActId, number> = { 1: 5, 2: 6 };
-export const SHRINES_PER_RUN: Record<ActId, number> = { 1: 3, 2: 3 };
+export const NAMED_PER_RUN: Record<ActId, number> = { 1: 5, 2: 6, 3: 5 };
+export const SHRINES_PER_RUN: Record<ActId, number> = { 1: 3, 2: 3, 3: 3 };
 /** One card always stays in the deck, so a run never shows everything. */
 const SURPRISE_DECK: Record<ActId, readonly WildEventKind[]> = {
   1: ['merchant', 'thief', 'burrow', 'burrow', 'wanderer'],
   2: ['merchant', 'thief', 'burrow', 'burrow', 'wanderer'],
+  3: ['merchant', 'thief', 'burrow', 'burrow', 'wanderer'],
 };
-export const SURPRISES_PER_RUN: Record<ActId, number> = { 1: 4, 2: 4 };
+export const SURPRISES_PER_RUN: Record<ActId, number> = { 1: 4, 2: 4, 3: 4 };
 export const MERCHANT_WARES = 2;
 export const MERCHANT_PRICE = 30;
 
 export const TRAITS_BY_TIER: Record<WorldTier, number> = { cozy: 1, adventurer: 2, heroic: 3 };
 export const HELPERS_BY_TIER: Record<WorldTier, number> = { cozy: 2, adventurer: 2, heroic: 3 };
 
-/** Heroes hit relatively harder by Act 2, so its elites need more to give them a proper fight. */
-const NAMED_HP: Record<ActId, number> = { 1: 6, 2: 10 };
+/** Heroes hit relatively harder by Act 2 & Act 3, so elites need more to give them a proper fight. */
+const NAMED_HP: Record<ActId, number> = { 1: 6, 2: 10, 3: 12 };
 const WILD_HP = { helper: 0.8, champion: 1.9, thief: 4.2, robber: 0.9, burrower: 0.8 };
 const WILD_HIT: Record<WildRank, number> = { named: 1.5, helper: 0.8, champion: 1.2 };
 
@@ -117,6 +133,11 @@ const KIND_SCALE: Partial<Record<MobKind, number>> = {
   thistle_hedgehog: 0.42,
   mill_mouse: 0.4,
   chest_mimic: 0.44,
+  coral_hermit_crab: 0.45,
+  tidepool_jelly: 0.44,
+  driftwood_shade: 0.46,
+  saltglass_gull: 0.44,
+  kelp_automaton: 0.5,
 };
 
 const dist = (a: Vec2, b: Vec2) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -207,7 +228,12 @@ interface Ground {
 }
 
 const getActFoes = (act: ActId) =>
-  (act === 1 ? [...createAct1WorldMobs(), ...createSouthlandMobs()] : [...createAct2WorldMobs(), ...createFrontierMobs()]).filter((m) => m.tier === 'normal' && !m.isDummy);
+  (act === 3
+    ? createAct3WorldMobs()
+    : act === 2
+      ? [...createAct2WorldMobs(), ...createFrontierMobs()]
+      : [...createAct1WorldMobs(), ...createSouthlandMobs()]
+  ).filter((m) => m.tier === 'normal' && !m.isDummy);
 
 /** Health of a regular foe of about this level, wherever in the act it lives. */
 export function getFoeHpAtLevel(act: ActId, level: number): number {
@@ -290,7 +316,11 @@ const HELPER_OFFSETS: readonly Vec2[] = [
   { x: 0, y: -74 },
 ];
 
-const OBSTACLES: Record<ActId, ReadonlyArray<Vec2 & { radius: number }>> = { 1: ACT1_OBSTACLES, 2: ACT2_OBSTACLES };
+const OBSTACLES: Record<ActId, ReadonlyArray<Vec2 & { radius: number }>> = {
+  1: ACT1_OBSTACLES,
+  2: ACT2_OBSTACLES,
+  3: ACT3_OBSTACLES,
+};
 
 /** A short stroll around the spot that stays clear of rocks and trees. */
 function strollAround(act: ActId, spot: Vec2, reach: number, rng: Rng): Vec2[] {
@@ -397,7 +427,12 @@ const WANDERER_MIN_GROUND = 4;
 
 /** Elites that stand in the act in every run. */
 function getSettledElites(act: ActId): Vec2[] {
-  const mobs = act === 1 ? [...createAct1WorldMobs(), ...createSouthlandMobs()] : [...createAct2WorldMobs(), ...createFrontierMobs()];
+  const mobs =
+    act === 3
+      ? createAct3WorldMobs()
+      : act === 2
+        ? [...createAct2WorldMobs(), ...createFrontierMobs()]
+        : [...createAct1WorldMobs(), ...createSouthlandMobs()];
   return mobs.filter((m) => m.isElite && !m.isDummy).map((m) => ({ x: m.homeX, y: m.homeY }));
 }
 
@@ -504,7 +539,7 @@ function createWanderer(event: WildEvent, places: readonly Vec2[], elites: reado
       id: `${event.id}-${who.id}`,
       kind: who.kind,
       name: who.name,
-      level: event.act === 1 ? 6 : 17,
+      level: event.act === 3 ? 26 : event.act === 2 ? 17 : 6,
       hp: who.hp,
       at: event,
       scale: who.scale / (KIND_SCALE[who.kind] ?? 0.44),

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { STORY_QUEST_MAP, STORY_QUESTS, type QuestStep } from '../data/storyQuests';
 import { createActRun } from '../render/areaRuntime';
 import { ACT2_OBSTACLES, ACT2_PORTALS, DRY_PIER_POS, resolveAct2WorldPosition } from './act2World';
+import { ACT3_OBSTACLES, ACT3_PORTALS, getSecToLowTide, getTideState, HARBOR_POS, isInHighTidePool, resolveAct3WorldPosition } from './act3World';
 import { resolveWorldPosition } from './collision';
 import { INTERIOR_AREAS, OVERWORLD_PORTALS } from './dungeons';
 import { createDefaultSaveState } from './save';
@@ -36,16 +37,16 @@ import type { ActId, StoryQuestState, Vec2, WorldTier } from './types';
 import { MERCHANT_PRICE } from './wilds';
 import { ACT1_OBSTACLES, CAMPFIRE_POS } from './world';
 
-const ACTS: readonly ActId[] = [1, 2];
+const ACTS: readonly ActId[] = [1, 2, 3];
 const gap = (a: Vec2, b: Vec2) => Math.hypot(a.x - b.x, a.y - b.y);
-const obstaclesOf = (act: ActId) => (act === 1 ? ACT1_OBSTACLES : ACT2_OBSTACLES);
-const resolveOf = (act: ActId, p: Vec2) => (act === 1 ? resolveWorldPosition(p, p, false) : resolveAct2WorldPosition(p, p, false));
+const obstaclesOf = (act: ActId) => ({ 1: ACT1_OBSTACLES, 2: ACT2_OBSTACLES, 3: ACT3_OBSTACLES })[act];
+const resolveOf = (act: ActId, p: Vec2) => ({ 1: resolveWorldPosition, 2: resolveAct2WorldPosition, 3: resolveAct3WorldPosition })[act](p, p, false);
 
 /** Plays one act's stories through by the rules alone. */
 function playThrough(act: ActId, count = 6): StoryQuestState {
   let s = createStoryQuestState();
   for (let i = 0; i < count; i++) {
-    s = acceptQuest(s, act, 20);
+    s = acceptQuest(s, act, 30);
     const quest = getCurrentQuest(s, act)!;
     while (getActiveStep(s, act)) s = finishStep(s, act);
     s = completeQuest(s, act, quest.gifts?.[0].id)!;
@@ -62,7 +63,7 @@ describe('the stories', () => {
       expect(new Set(quests.flatMap((q) => q.steps.map((s) => s.kind))).size).toBeGreaterThanOrEqual(6);
       expect(quests.filter((q) => q.gifts)).toHaveLength(1);
     }
-    expect(new Set(STORY_QUESTS.map((q) => q.id)).size).toBe(12);
+    expect(new Set(STORY_QUESTS.map((q) => q.id)).size).toBe(18);
   });
 
   it('is open to a brand-new hero from the first minute', () => {
@@ -95,7 +96,7 @@ describe('the stories', () => {
 
   it('asks who gets the lantern before the last quest can end', () => {
     for (const act of ACTS) {
-      let s = acceptQuest(playThrough(act, 5), act, 20);
+      let s = acceptQuest(playThrough(act, 5), act, 30);
       while (getActiveStep(s, act)) s = finishStep(s, act);
       expect(completeQuest(s, act)).toBeNull();
       expect(completeQuest(s, act, 'nobody')).toBeNull();
@@ -160,8 +161,8 @@ describe('rewards', () => {
 
   it('gives each lantern its own lasting thanks', () => {
     const plain = getGiftPerks(createStoryQuestState());
-    expect(plain).toEqual({ xpMult: 1, relicPrice: MERCHANT_PRICE, blessingMult: 1, moveSpeed: 0, bossBrass: 0, chestRunes: false });
-    for (const id of ['a1_last', 'a2_watch'] as const) {
+    expect(plain).toEqual({ xpMult: 1, relicPrice: MERCHANT_PRICE, blessingMult: 1, moveSpeed: 0, bossBrass: 0, chestRunes: false, flaskMult: 1, magicFind: 0, takenMult: 1 });
+    for (const id of ['a1_last', 'a2_watch', 'a3_lamp'] as const) {
       for (const g of STORY_QUEST_MAP[id].gifts!) {
         const perks = getGiftPerks({ gifts: { [id]: g.id } });
         const changed = (Object.keys(plain) as Array<keyof typeof plain>).filter((k) => perks[k] !== plain[k]);
@@ -177,7 +178,7 @@ describe('where the quests lead', () => {
 
   it('puts nothing inside a rock, a gate or a doorway', () => {
     for (const act of ACTS) {
-      const doors = act === 1 ? OVERWORLD_PORTALS : ACT2_PORTALS;
+      const doors = { 1: OVERWORLD_PORTALS, 2: ACT2_PORTALS, 3: ACT3_PORTALS }[act];
       for (const [id, step] of outdoors(act)) {
         for (const p of placesOf(step)) {
           const where = `${id} ${p.x},${p.y}`;
@@ -191,9 +192,9 @@ describe('where the quests lead', () => {
 
   it('keeps fights out of the sanctuaries, where foes lose interest', () => {
     for (const act of ACTS) {
-      const [home, reach] = act === 1 ? [CAMPFIRE_POS, 250] : [DRY_PIER_POS, 280];
+      const [home, reach] = ({ 1: [CAMPFIRE_POS, 250], 2: [DRY_PIER_POS, 280], 3: [HARBOR_POS, 280] } as const)[act];
       for (const [id, step] of outdoors(act)) {
-        const fights = step.kind === 'escort' ? step.ambushes.map((a) => step.path[a.at]) : step.kind === 'light' || step.kind === 'search' ? [] : placesOf(step);
+        const fights = step.kind === 'escort' ? step.ambushes.map((a) => step.path[a.at]) : step.kind === 'light' || step.kind === 'search' || step.kind === 'race' ? [] : placesOf(step);
         for (const p of fights) expect(gap(home, p), id).toBeGreaterThan(reach + 25);
       }
     }
@@ -211,6 +212,30 @@ describe('where the quests lead', () => {
           }
         }
       }
+    }
+  });
+
+  it('can run every race on foot with time to spare, and on no tier by standing about', () => {
+    for (const q of STORY_QUESTS) {
+      for (const s of q.steps) {
+        if (s.kind !== 'race') continue;
+        const way = s.spots.slice(1).reduce((sum, p, i) => sum + gap(s.spots[i], p), 0);
+        const sec = way / 225;
+        expect(s.sec.heroic).toBeGreaterThan(sec * 1.5);
+        expect(s.sec.cozy).toBeGreaterThan(sec * 2.5);
+        expect(s.sec.cozy).toBeGreaterThan(s.sec.adventurer);
+        expect(s.sec.adventurer).toBeGreaterThan(s.sec.heroic);
+      }
+    }
+  });
+
+  it('hides low-tide things where the tide really comes in, and knows how long it takes', () => {
+    const high = getTideState(30);
+    for (const q of STORY_QUESTS) for (const s of q.steps) if (s.kind === 'search' && s.lowTide) for (const p of s.spots) expect(isInHighTidePool(p, high), `${p.x}`).toBe(true);
+    for (let t = 0; t < 60; t += 0.5) {
+      const wait = getSecToLowTide(getTideState(t));
+      expect(getTideState(t + wait + 0.01).isLowTide, `${t}`).toBe(true);
+      if (wait > 0.5) expect(getTideState(t + wait - 0.3).isLowTide).toBe(false);
     }
   });
 

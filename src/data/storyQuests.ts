@@ -1,9 +1,11 @@
-import type { ActId, AreaId, EliteTrait, GearSlot, MobKind, StoryQuestId, Vec2 } from '../sim/types';
+import type { ActId, AreaId, EliteTrait, GearSlot, MobKind, StoryQuestId, Vec2, WorldTier } from '../sim/types';
 
 /** Who turns up, in order round the spot. */
 export type QuestCast = ReadonlyArray<readonly [MobKind, string]>;
 
-export type QuestProp = 'post' | 'flame' | 'tool' | 'page' | 'hatch' | 'lamp' | 'clock' | 'chest';
+export type QuestProp = 'post' | 'flame' | 'tool' | 'page' | 'hatch' | 'lamp' | 'clock' | 'chest' | 'basket' | 'bell';
+
+export type CompanionId = 'pip' | 'wren' | 'maren';
 
 interface StepBase {
   area: AreaId;
@@ -19,9 +21,11 @@ export type QuestStep =
   /** Each spot is guarded: beat what springs out to get what lies there. */
   | (StepBase & { kind: 'recover'; prop: QuestProp; item: string; spots: readonly Vec2[]; guards: readonly QuestCast[] })
   /** Nothing marks the exact spot, only the area to look in. */
-  | (StepBase & { kind: 'search'; prop: QuestProp; item: string; radius: number; areas: readonly Vec2[]; spots: readonly Vec2[] })
+  | (StepBase & { kind: 'search'; prop: QuestProp; item: string; radius: number; areas: readonly Vec2[]; spots: readonly Vec2[]; lowTide?: boolean })
+  /** Touch each spot in order before the time is up. The first one starts the clock. */
+  | (StepBase & { kind: 'race'; prop: QuestProp; item: string; sec: Record<WorldTier, number>; spots: readonly Vec2[] })
   | (StepBase & { kind: 'hunt'; at: Vec2; foe: { kind: MobKind; name: string; trait: EliteTrait; helper: string; quip: string } })
-  | (StepBase & { kind: 'escort'; who: 'pip' | 'wren'; hello: string; path: readonly Vec2[]; ambushes: ReadonlyArray<{ at: number; cast: QuestCast }> })
+  | (StepBase & { kind: 'escort'; who: CompanionId; hello: string; path: readonly Vec2[]; ambushes: ReadonlyArray<{ at: number; cast: QuestCast }> })
   /** Foes come in waves; the snuffers among them go for the light. */
   | (StepBase & { kind: 'defend'; at: Vec2; from: readonly Vec2[]; waves: readonly QuestCast[] });
 
@@ -52,11 +56,13 @@ export interface StoryQuest {
 export const QUEST_GIVERS: Record<ActId, { id: 'rowan' | 'orin'; name: string; home: string }> = {
   1: { id: 'rowan', name: 'Kettle-Keeper Rowan', home: 'Campfire Sanctuary' },
   2: { id: 'orin', name: 'Tinker-Smith Orin', home: 'The Dry Pier' },
+  3: { id: 'orin', name: 'Tinker-Smith Orin', home: 'Lanternkeep Harbor' },
 };
 
-export const COMPANIONS: Record<'pip' | 'wren', { name: string; home: Vec2 & { area: AreaId }; idle: string }> = {
-  pip: { name: 'Pip', home: { area: 'overworld', x: 310, y: 1180 }, idle: 'Pip' },
-  wren: { name: 'Wren', home: { area: 'act2_overworld', x: 355, y: 1625 }, idle: 'Wren' },
+export const COMPANIONS: Record<CompanionId, { name: string; home: Vec2 & { area: AreaId }; idle: string; from: StoryQuestId }> = {
+  pip: { name: 'Pip', home: { area: 'overworld', x: 310, y: 1180 }, idle: 'Pip', from: 'a1_pip' },
+  wren: { name: 'Wren', home: { area: 'act2_overworld', x: 355, y: 1625 }, idle: 'Wren', from: 'a2_wren' },
+  maren: { name: 'Keeper Maren', home: { area: 'act3_overworld', x: 440, y: 1830 }, idle: 'Maren', from: 'a3_maren' },
 };
 
 /** In the order they are told: each one opens when the one before it is finished. */
@@ -585,6 +591,269 @@ export const STORY_QUESTS: readonly StoryQuest[] = [
         effect: '+5% Move Speed, for good',
         reply: 'It hangs where the pier meets the road, and every step past it feels shorter.',
         lantern: { area: 'act2_overworld', x: 860, y: 1440 },
+      },
+    ],
+  },
+
+  // ===== Act 3: the keeper who would not leave =====
+  {
+    id: 'a3_buns',
+    act: 3,
+    title: 'While They’re Hot',
+    level: 21,
+    offer:
+      '“First morning here, and the baker’s already in tears. Six baskets of cinnamon sea-buns for the pier folk, and nobody brave enough to carry them past the crabs. They go cold in no time. Take the snail, if he’ll let you. Ride with the wind and don’t stop to fight.”',
+    thanks:
+      '“Look at you, all sugar. The pier folk say the lighthouse keeper used to do that run. Every morning, till the lamp went dark. Maren, her name was. Nobody’s seen her since. …Eat something, traveler.”',
+    steps: [
+      {
+        kind: 'race',
+        area: 'act3_overworld',
+        prop: 'basket',
+        item: 'Hot sea-buns',
+        objective: 'Bring the sea-buns round the piers while they’re hot',
+        done: 'Six baskets, still steaming. Somebody on a roof is clapping.',
+        sec: { cozy: 46, adventurer: 34, heroic: 27 },
+        spots: [
+          { x: 880, y: 1400 },
+          { x: 1250, y: 1110 },
+          { x: 1460, y: 690 },
+          { x: 1850, y: 900 },
+          { x: 1620, y: 1300 },
+          { x: 1060, y: 1390 },
+        ],
+      },
+    ],
+    rewardSlots: ['boots', 'trinket'],
+  },
+  {
+    id: 'a3_log',
+    act: 3,
+    title: 'The Keeper’s Log',
+    level: 23,
+    offer:
+      '“Wren’s been reading again. Says a keeper writes in a log every night, and a log is only paper, and paper floats. So. The tide took it into the coves. When the water’s out you can walk right up to it. When the water’s in, have a biscuit and wait.”',
+    thanks:
+      '“‘Ninth night. He came up out of the water in a crown and asked me to turn the lamp off. He asked so politely. I said no, and he took the lenses instead.’ …So that’s how it went dark. She never turned it off.”',
+    steps: [
+      {
+        kind: 'search',
+        area: 'act3_overworld',
+        prop: 'page',
+        item: 'Salt-Stiff Page',
+        objective: 'Search the coves for the keeper’s log at low tide',
+        done: 'Three pages, and a pressed sea-pink.',
+        radius: 185,
+        lowTide: true,
+        areas: [
+          { x: 1330, y: 1230 },
+          { x: 2150, y: 1100 },
+          { x: 2610, y: 1470 },
+        ],
+        spots: [
+          { x: 1400, y: 1275 },
+          { x: 2060, y: 1070 },
+          { x: 2690, y: 1500 },
+        ],
+      },
+    ],
+    rewardSlots: ['helm', 'chest'],
+  },
+  {
+    id: 'a3_hat',
+    act: 3,
+    title: 'The Baker’s Hat',
+    level: 24,
+    offer:
+      '“There’s a gull on the Tidepools wearing a baker’s hat. It’s the baker’s. He’d like it back, and I’d like to know what’s shining underneath it. Gulls don’t wear hats for the weather.”',
+    thanks:
+      '“A bell clapper, stuffed up in the lining. ‘Property of the Lighthouse.’ There’s a bell out on the wrecks she used to ring in fog. Three rings for ‘come home’. Somebody’s been picking it apart.”',
+    steps: [
+      {
+        kind: 'hunt',
+        area: 'act3_overworld',
+        objective: 'Take the baker’s hat back from the gull on the Tidepools',
+        done: 'One hat. Slightly pecked. Something rattles inside.',
+        at: { x: 2060, y: 1640 },
+        foe: { kind: 'saltglass_gull', name: 'Gerald, Who Wears the Hat', trait: 'swift', helper: 'Jealous Gull', quip: 'KRAA! (Finders, keepers.)' },
+      },
+    ],
+    rewardSlots: ['weapon', 'boots'],
+  },
+  {
+    id: 'a3_bells',
+    act: 3,
+    title: 'Three Rings for Home',
+    level: 26,
+    offer:
+      '“The fog bell’s in three pieces across Shipwreck Reef, and every piece has made friends. Bring them back. If she’s anywhere she can hear it, she’ll know what three rings mean. Everybody on this coast does.”',
+    thanks:
+      '“There. Listen. One. Two. Three. …Hush a moment. There! Out past the causeway. Three rings back. Traveler, somebody just rang three rings back.”',
+    steps: [
+      {
+        kind: 'recover',
+        area: 'act3_overworld',
+        prop: 'bell',
+        item: 'Piece of the Fog Bell',
+        objective: 'Bring back the three pieces of the fog bell',
+        done: 'A crown, a lip and a yoke. It hums when you hold them together.',
+        spots: [
+          { x: 1440, y: 2560 },
+          { x: 2060, y: 2940 },
+          { x: 2640, y: 2340 },
+        ],
+        guards: [
+          [
+            ['coral_hermit_crab', 'Bell-Backed Crab'],
+            ['tidepool_jelly', 'Ringing Jelly'],
+            ['coral_hermit_crab', 'Bell-Backed Crab'],
+          ],
+          [
+            ['driftwood_shade', 'Fog-Lost Sailor'],
+            ['saltglass_gull', 'Magpie Gull'],
+            ['driftwood_shade', 'Fog-Lost Sailor'],
+          ],
+          [
+            ['kelp_automaton', 'Salvage Automaton'],
+            ['coral_hermit_crab', 'Bell-Backed Crab'],
+            ['saltglass_gull', 'Magpie Gull'],
+          ],
+        ],
+      },
+    ],
+    rewardSlots: ['chest', 'trinket'],
+  },
+  {
+    id: 'a3_maren',
+    act: 3,
+    title: 'The Keeper',
+    level: 28,
+    offer:
+      '“She’s out on the Causeway, and she won’t come in unless there’s light to come in by. Keepers are like that. Light the three old braziers so she can see the road. Then walk with her. She’s been alone out there a long while. Talk about anything but the sea.”',
+    thanks:
+      '“She sat down, looked at the kettle, and asked what it does for a living. I like her. She says he was a keeper too, once. The king. He kept the first lamp on this coast, and the sea came for it, and he went in after it. He’s been putting lamps out ever since, so nobody else will have to.”',
+    steps: [
+      {
+        kind: 'light',
+        area: 'act3_overworld',
+        prop: 'post',
+        objective: 'Light the braziers on the Causeway',
+        done: 'Three lights in a row. Out by the shoal, someone stands up.',
+        spots: [
+          { x: 2900, y: 1540 },
+          { x: 3240, y: 1540 },
+          { x: 3480, y: 1880 },
+        ],
+      },
+      {
+        kind: 'escort',
+        area: 'act3_overworld',
+        who: 'maren',
+        objective: 'Walk Keeper Maren off the Causeway',
+        hello: '“You’re not a fish. Good. I’ve had quite enough of fish.”',
+        done: 'Maren stops, turns round, and salutes the dark tower. Then she walks on alone, quite fast.',
+        path: [
+          { x: 3500, y: 2020 },
+          { x: 3380, y: 1780 },
+          { x: 3190, y: 1650 },
+          { x: 2940, y: 1580 },
+          { x: 2700, y: 1470 },
+        ],
+        ambushes: [
+          {
+            at: 1,
+            cast: [
+              ['driftwood_shade', 'Shade in a Crown of Weed'],
+              ['tidepool_jelly', 'Lamp-Dimmer Jelly'],
+              ['driftwood_shade', 'Shade in a Crown of Weed'],
+            ],
+          },
+          {
+            at: 3,
+            cast: [
+              ['kelp_automaton', 'King’s Ferryman'],
+              ['saltglass_gull', 'King’s Herald'],
+              ['coral_hermit_crab', 'King’s Footman'],
+              ['saltglass_gull', 'King’s Herald'],
+            ],
+          },
+        ],
+      },
+    ],
+    rewardSlots: ['helm', 'weapon'],
+  },
+  {
+    id: 'a3_lamp',
+    act: 3,
+    title: 'One Small Light',
+    level: 29,
+    offer:
+      '“Maren carried a hand lamp all that time. Never let it out. She wants to hang it above the harbor tonight, and she says he’ll feel it, and he’ll send for it. I told her we’ve done this before, you and I. She said, ‘Then you’ll know to go for the snuffers.’ I like her a lot.”',
+    thanks:
+      '“It burned all night. You know what I saw, right at the end? Something big, out in the water, with a crown on. Not fighting. Just looking at it. …Go gently with him, traveler. As gently as he’ll let you.”',
+    steps: [
+      {
+        kind: 'defend',
+        area: 'act3_overworld',
+        objective: 'Keep Maren’s lamp burning above the harbor',
+        done: 'The last wave slides back. The little lamp is still there.',
+        at: { x: 1080, y: 1680 },
+        from: [
+          { x: 1400, y: 1860 },
+          { x: 1380, y: 1470 },
+          { x: 1180, y: 2010 },
+        ],
+        waves: [
+          [
+            ['tidepool_jelly', 'Snuffer'],
+            ['coral_hermit_crab', 'King’s Footman'],
+            ['driftwood_shade', 'Fog-Lost Sailor'],
+          ],
+          [
+            ['saltglass_gull', 'Snuffer'],
+            ['coral_hermit_crab', 'King’s Footman'],
+            ['tidepool_jelly', 'Snuffer'],
+            ['kelp_automaton', 'King’s Ferryman'],
+          ],
+          [
+            ['tidepool_jelly', 'Snuffer'],
+            ['driftwood_shade', 'Shade in a Crown of Weed'],
+            ['saltglass_gull', 'Snuffer'],
+            ['kelp_automaton', 'King’s Ferryman'],
+            ['tidepool_jelly', 'Snuffer'],
+          ],
+          [
+            ['saltglass_gull', 'Snuffer'],
+            ['kelp_automaton', 'King’s Ferryman'],
+            ['tidepool_jelly', 'Snuffer'],
+            ['driftwood_shade', 'Shade in a Crown of Weed'],
+            ['saltglass_gull', 'Snuffer'],
+            ['coral_hermit_crab', 'King’s Footman'],
+          ],
+        ],
+      },
+    ],
+    rewardSlots: ['trinket', 'weapon'],
+    gifts: [
+      {
+        id: 'maren',
+        label: 'Maren, who kept it',
+        effect: 'Your Hearth Flask heals 15% more, for good',
+        reply: 'She holds it a while. Then she tops up your flask from it, somehow, and won’t explain.',
+        lantern: { area: 'act3_overworld', x: 360, y: 1790 },
+      },
+      {
+        id: 'boats',
+        label: 'The boats, for the way in',
+        effect: '+8% Magic Find, for good',
+        reply: 'It goes up on the mast of the smallest boat. By morning the whole fleet is following it.',
+        lantern: { area: 'act3_overworld', x: 235, y: 1745 },
+      },
+      {
+        id: 'king',
+        label: 'The king, who lost his',
+        effect: 'You take 3% less damage, for good',
+        reply: 'You set it afloat past the breakwater. It goes a long way out. Then, very carefully, something picks it up.',
       },
     ],
   },

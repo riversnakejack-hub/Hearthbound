@@ -32,7 +32,7 @@ export function ActsPanel({ hud, onClose, onSwitchClass, onTravelAct, onToggleNi
           <p>
             {hud.nightfall.active
               ? 'Road lanterns carve warm +10% Haste safe pools through the dark · +25% MF · 1.25× Epics · +15% foe dmg.'
-              : 'Shift to twilight at Campfire Sanctuary or The Dry Pier for glowing lantern pools and richer loot.'}
+              : 'Shift to twilight at any act’s campfire for glowing lantern pools and richer loot.'}
           </p>
         </div>
         <button type="button" className="hb-mini-btn is-play" onClick={onToggleNightfall}>
@@ -42,10 +42,10 @@ export function ActsPanel({ hud, onClose, onSwitchClass, onTravelAct, onToggleNi
 
       <div className="hb-acts-list">
         {ACTS.map((act) => {
-          const isPlayableAct = act.actNumber === 1 || act.actNumber === 2;
+          const isPlayableAct = act.actNumber <= 3;
           const isCurrent = hud.actNumber === act.actNumber;
           const act2Ready = act.actNumber === 2 && (hud.act1Completed || hud.level >= 10);
-          const canTravel = act.actNumber === 1 || act2Ready;
+          const canTravel = act.actNumber === 1 || act2Ready || (act.actNumber === 3 && hud.act2Completed);
           return (
             <div
               key={act.actNumber}
@@ -81,7 +81,9 @@ export function ActsPanel({ hud, onClose, onSwitchClass, onTravelAct, onToggleNi
                   >
                     {canTravel
                       ? `⛵ Travel to Act ${act.actNumber}: ${act.name}`
-                      : '🔒 Silence Marcus or reach Lv 10 to unlock Act 2'}
+                      : act.actNumber === 3
+                        ? '🔒 Silence the Bellkeeper to sail to Act 3'
+                        : '🔒 Silence Marcus or reach Lv 10 to unlock Act 2'}
                   </button>
                 </div>
               )}

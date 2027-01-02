@@ -22,13 +22,15 @@ export function DeedsList({ hud, onWearTitle }: DeedsListProps) {
             <div>
               <strong>{deed.title}</strong>
               <span>{deed.task}</span>
+              {deed.soon && !earned && <span>🚧 {deed.soon}</span>}
             </div>
             {earned ? (
               <button type="button" className={`hb-mini-btn ${title === deed.id ? 'hb-claim-btn' : ''}`} aria-pressed={title === deed.id} onClick={() => onWearTitle(deed.id)}>
                 {title === deed.id ? 'Worn' : 'Wear'}
               </button>
             ) : (
-              count && (
+              count &&
+              !deed.soon && (
                 <em>
                   {count.have}/{count.need}
                 </em>

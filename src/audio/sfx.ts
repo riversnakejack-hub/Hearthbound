@@ -731,6 +731,18 @@ class CozyAudioEngine {
     setTimeout(() => this.playTone(1480, 0.22, 'triangle', 0.08, 1760), 210);
   }
 
+  /** Shorter and brighter than the Admiral's: a brass horn on the harbor wall. */
+  public playHarborHorn(): void {
+    this.playTone(110, 0.78, 'sawtooth', 0.11, 98);
+    this.playTone(164.81, 0.72, 'triangle', 0.09, 146.83);
+  }
+
+  /** Crisp cork-pop & sea-glass sparkle when opening a low-tide Message in a Bottle. */
+  public playBottlePop(): void {
+    this.playTone(260, 0.09, 'sine', 0.15, 760);
+    setTimeout(() => this.playTone(880, 0.22, 'triangle', 0.1, 1174.66), 75);
+  }
+
   private playTone(
     startFreq: number,
     durationSec: number,

@@ -6,9 +6,16 @@
 ---
 
 ## 0. Where We Are Right Now (2027-01-02)
-**Read this first.** Acts 1 & 2 are **v1.0 feature-complete** (`76ee2b2`), **Phase 1 (`v1.1` Polish, QoL & Endgame Flow)** (`e74eebe`) is live, and **Phase 2 (Pre-Act 3 Architecture Refactor)** is complete and verified — ready for **Phase 3 (`v2.0` Act 3: Amber Tidecoast)**!
+**Read this first.** Acts 1 and 2 are finished (`v1.0`, `v1.1`, and the controller refactor are in git). **All three acts can be played from start to end**. What follows is a long round of upgrades, listed in `ROADMAP.md` section 6, before any fourth act.
 
-- **Done (Latest — Phase 2 Pre-Act 3 Architecture Refactor):**
+- **Act 3, Amber Tidecoast, is complete:**
+  - Harbor, coast and tide, three dungeons (Sea-Glass Grotto, Old Signal Tower, Barnacle Drydock), the gate (3 lenses + 45 foes), the Great Lighthouse, and an ending.
+  - **Four bosses** with moves reshaped from World of Warcraft fights: Captain Clackclaw, the Lighthouse Wisp, the Tide-Glass Kraken and the three-phase Old Barnacle King. Rules in `act3Bosses.ts` + `act3Moves.ts`, fights in `act3Fights.ts` and one file per boss. More moves at once on Adventurer and Heroic.
+  - **Six story quests** from Orin (Keeper Maren's story), with two new kinds of step: `race` (touch spots in order before time runs out) and `search` with `lowTide`.
+  - **Six epics** with powers of their own (`EPIC_POWER` in `relics.ts`, `gearPowers.ts`), **ultimate forms** at Lv 25 (`getUltimateForm`), the **Sun-Balcony** (500 Dust after Act 3), three deeds, and a **Tidecoast Gauntlet** of its own in the Boss Rush.
+- **Art waiting to be used:** `assets-raw/upgrade-art/` has 77 checked SVGs from Antigravity (fish, crops, pets, harbor repairs, home pieces, rods, camp). Their file names are the ids to use.
+
+- **Done (Phase 2 Pre-Act 3 Architecture Refactor):**
   - Extracted 4 cohesive, zero-behavior-change controllers out of `src/render/HearthboundCanvas.tsx` (~1,210 net lines removed; `HearthboundCanvas.tsx` down to ~8,630 lines):
     - `src/render/interactController.ts` (`findNearestInteractablePrompt` + `executeInteraction`)
     - `src/render/heroInputController.ts` (`attachHeroInputController` — keyboard/mouse/wheel bindings, primed for Phase 4 Gamepad support)
@@ -32,9 +39,8 @@
   - **K. Dyes at Orin’s Forge** & **N. Player Housing & Garden** + stages 0–9 + P1–P3 + A–I + L — all complete.
 - **Next Up (`ROADMAP.md` §5):**
   1. **1D remainder:** 2nd-floor (`Rootway Below`, `Engine Deeps`, `Sunken Stacks`) balance verification across all 3 classes on Adventurer & Heroic.
-  2. **Phase 2 — Pre-Act 3 Architecture Refactor:** Extract `bossAiController.ts`, `interactController.ts`, `heroInputController.ts`, and `hudSnapshotBuilder.ts` out of `HearthboundCanvas.tsx` (~9,850 lines) with zero behavior change.
-  3. **Phase 3 — `v2.0` Act 3: Amber Tidecoast (Lv 21–30):** Sun-drenched coastal cliffs, tidal coves, Lanternkeep Harbor, Spell Rank V, Ultimate Morphs, Act 3 coastal seeds/cottage wing, and Great Amber Lighthouse final boss.
-  4. **Phase 4 — `v2.1` Forever Endgame & Release Prep:** Deep Kettle Mythic Keystones (F15–F30), Grand 3-Act Boss Rush, and Gamepad/Controller support.
+  2. The upgrade list in `ROADMAP.md` section 6, in its order: garden, loot, quests, difficulty, then fishing and the rest.
+  3. **Phase 4 — `v2.1` Forever Endgame & Release Prep:** Deep Kettle Mythic Keystones (F15–F30), Grand 3-Act Boss Rush, and Gamepad/Controller support.
 - **Git:** `feat/living-wilds` is merged into **`main`**. New work is committed straight on `main`, which can be ahead of `origin` (`https://github.com/riversnakejack-hub/Hearthbound`): check with `git status -sb`. Commit or push only when the player says so.
 - **Working order:** the player likes work to go straight down the list. Finish a stage, run full verification (`typecheck`, Vitest, `build`, Playwright E2E, live check on `localhost:5173`), bring `AGENTS.md` / `HANDOFF.md` / `ROADMAP.md` up to date, then start the next.
 - **How the player works:** simple words, and they play live on `http://localhost:5173` (currently Lv 21 `"Main Expedition"` Ironbark Knight + `"aurelius"` Lv 1 Pyromancer saved in browser `localStorage` — **NEVER corrupt or delete `"Main Expedition"` or `"aurelius"` during QA; always clone into a temporary `"QA ..."` slot via `Save As` and delete only that temporary slot afterward!**).
@@ -57,20 +63,20 @@
 - `ACT2_PLAN.md` and `POST_MVP.md` are the first plans, kept for history. Where they disagree with the files above, they are out of date.
 
 ### How fights are tested
-A Playwright bot plays real fights in the real game: it circles at its class's range, casts on cooldown, and dodges about 85% of warned attacks. A second mode stands still, which must lose on Adventurer. Always test all three classes, all three tiers, and both ordinary and good gear. The bots were throwaway scripts outside the project, so the next agent has to write new ones. The trick is to drive `requestAnimationFrame` three to four times faster and expose `heroState` by patching `const gameMs` in the served file.
+`tools/playtest/play.mjs` plays real fights in the real game with players of four skill levels (relaxed, average, good, expert), for any boss, hero and tier, at several times the speed or slowly enough to watch. How to use it, what results to aim for, and every lesson learned so far are in `.claude/skills/game-testing/SKILL.md`. Example: `node tools/playtest/play.mjs boss=king hero=all tier=heroic skill=good runs=3`.
 
 ---
 
 ## 1. Current Project Status
 - **Location:** `C:\Users\marco\OneDrive\Desktop\Hearthbound`
 - **Dev Server:** `npm run dev -- --port 5173 --strictPort` → `http://localhost:5173/`
-- **Checks (Last Verified Green):** `npm run typecheck` (`0` errors) · `npm test` (**487/487 Vitest tests across 65 suites**) · `npm run test:e2e` (**5/5 Playwright E2E tests** covering Act 1 + Act 2 Orin Forging/Wardrobe + Named Lv 1 Multi-Slot Save/Reload/Switch + Orin Dye Vat & Hearthside Cottage/Garden + Mossback Snail Mount, Steeped Pasture, Cozy Loot Filter & Build Loadouts, `0` console errors) · `npm run build` (clean `React.lazy` code-split `dist/` bundle).
+- **Checks (Last Verified Green):** `npm run typecheck` (`0` errors) · `npm test` (**545/545 Vitest tests across 71 suites**) · `npm run test:e2e` (**6/6 Playwright E2E tests** covering Act 1 + Act 2 Orin Forging/Wardrobe + Named Lv 1 Multi-Slot Save/Reload/Switch + Orin Dye Vat & Hearthside Cottage/Garden + Mossback Snail Mount, Steeped Pasture, Cozy Loot Filter & Build Loadouts, `0` console errors) · `npm run build` (clean `React.lazy` code-split `dist/` bundle).
 - **Act 1 (*Misty Pinewood*, Lv 1–10):** **COMPLETE.** Camp and 6 zones on a `3400 × 3200` map, 5 dungeons (the Mossy Burrow, its second floor the Rootway Below, Thornback Hollow, the Miller's Cellar, the Keeper's Cellar) and Marcus's Sunken Sanctum, the Honey Badger gate ambush, 3-phase Marcus De Rattlesnake, and the ending scene.
 - **Act 2 (*Sunken Lantern Ruins*, Lv 11–20):** **COMPLETE!** `4600 × 4200` flooded overworld with GPU `GodrayFilter`, 7 zones, *The Dry Pier* hub, **Tinker-Smith Orin (`O`)** with 100% cozy guaranteed **Hearth-Forging (`+0→+5`) + 15% Masterwork Crits**, **Mystic Stat Reforge**, **6 swappable Hearth Runes**, and **🎨 Dye Vat (12 chest dyes)**, **Spell Rank IV (Lv 12)**, **Tier 4 Capstone Talents (Lv 15)**, **8 Act 2 Chase Epics**, 2 Floodgate Wheels, Shallow Water + Aqueduct Tidal Surge Lanes, 3-Bell Resonance Shrine, **7 Dungeons** (the Clockwork Cistern, Mire-Lantern Grotto, Drowned Scriptorium, Barnacle Vault, Tangled Conservatory, and the second floors Engine Deeps and Sunken Stacks) **+ The Sunken Belfry**, Admiral Billowbeak's gate ambush (bosses include 3-Phase **☠ Bellkeeper Sentinel** with GPU `ShockwaveFilter` + cathedral-bell boss score + the Act 2 ending scene teasing Act 3: *Amber Tidecoast*).
 - **Personal Hub (*Hearthside Cottage & Garden*):** **COMPLETE!** Walkable `player_cottage` area off both Act 1 Campfire Sanctuary and Act 2 The Dry Pier (and `🏡 Home` button), with craftable, boss-dropped and holiday furniture for floor and walls, four rooms to buy, chairs to sit in, lamps to put out, comfort, sets with titles, visitors, packed suppers, furniture dyes, Pip and the Lantern Owl living there, 6 sunlit garden beds, and 6 stackable temporary combat/XP buff dishes cookable at both the cottage hearth and Hattie Crumb’s kitchen.
 - **Music & volume:** campfire waltz, trail tune (muffled in dungeons), Act 1 boss theme, Act 2 *Sunken Lantern Ruins* theme (`ruins`, with bronze `bell` instrument), and Act 2 *Bellkeeper Sentinel* boss score (`bellkeeper`) in `src/data/music.ts`. The 🔊 button opens Overall / Music / Effects sliders (`hearthbound.audio.v1`).
-- **Pause menu & Dev Console:** `Esc` / ⏸ pauses everything cleanly (`gameMs()`) with 3 tabs (`Saves` | `Audio & Hints` | `Controls`), `F5` quick-saves, and `F9` opens the dev-only Tweakpane live tuning & Act 1 / Act 2 teleport console (`src/render/devConsole.ts`).
-- **Next up:** **Act 3 (*Amber Tidecoast*, Lv 21–30)** — sun-drenched coastal cliffs, tidal coves, new crafting/endgame hooks, Act 3 garden seeds, and Act 3 Chase Epics in [`ROADMAP.md`](./ROADMAP.md).
+- **Pause menu & Dev Console:** `Esc` / ⏸ pauses everything cleanly (`gameMs()`) with 3 tabs (`Saves` | `Audio & Hints` | `Controls`), `F5` quick-saves, and `F9` opens the dev-only Tweakpane live tuning and teleport console (all three acts). Its **Last Fight** folder shows how long the last fight took and what it cost, dresses you in ordinary rares for your level, jumps to Lv 21 or 25, and sets the tide (`src/render/devConsole.ts`).
+- **Next up:** the upgrade list. See section 0.
 
 ---
 
@@ -311,7 +317,12 @@ A Playwright bot plays real fights in the real game: it circles at its class's r
 
 ---
 
-## 5. Later: Act 3 (*Amber Tidecoast*, Lv 21–30)
-- Comes after the roadmap, once Acts 1 and 2 feel right. Build it on the same `ActId` + `ALL_INTERIOR_SPECS` + `ActsPanel` travel pattern as Act 2.
-- **A new area** needs its id in `AREA_ID_SET` (`runSnapshot.ts`), in `isAct2Area` or its own act's check (`areaRuntime.ts`), and a look in `DRESSINGS` (`floorDressing.ts`). **A new foe** needs a row in `MOVEMENT` (`encounters.ts`), a drawing in `resolveMobTexture` (`entityVisuals.ts`) and a bestiary page.
+## 5. Act 3 (*Amber Tidecoast*, Lv 21–30): How It Works
+- **Where things live:** map, foes, chests, letters and the tide's clock in `act3World.ts`; the shoreline, Gull Rock and the sandbar in `act3Shore.ts`; the foes' moves in `coastFoes.ts` (rules) and `coastFights.ts` (what you see). `coastBuilder.ts` draws the coast, and `coastRuntime.ts` runs it: tide, letters, waystone and shrine.
+- **Each act's home** is one row in `ACT_HOMES` (`actHomes.ts`): campfire, people, boat, cottage gate, safe ring, and the lowest level of gear found there. Use it instead of asking "is this Act 2?".
+- **The tide** goes round in one minute and is the same for everyone at the same second, so it is not saved. Under half height the sandbar is dry and the coves can be searched. When the water comes back, whoever stands on the sandbar is put ashore unharmed. At high tide the coves slow you like Act 2's water, and their chests and letters are out of reach.
+- **Each foe's move:** the crab pinches along a lane and its claws stick open; the jelly pulses a ring around itself; the shade throws salt that flies straight (three at once on Heroic); the gull dives a long lane; the automaton drops its anchor where you stand, then has to haul it up. In a pack only one makes a big move at a time. They are in `OPENERS` (`encounters.ts`): without that, heroes beat them before they ever used it.
+- **Balance:** `balance.test.ts` measures kill times and hits for all three heroes in ordinary rares, and keeps Act 3 in step with Act 2. Played by a bot at Lv 22: a foe lasts 2 to 7 seconds on Cozy, 5 to 9 on Adventurer and 4 to 8 on Heroic, for all three heroes. Five Heroic foes in a row cost a Pyromancer nearly a full health bar.
+- **Anything new a hero looks for** must stand on land: `act3World.test.ts` checks every spot.
+- **A new area** needs its id in `AREA_ID_SET` (`runSnapshot.ts`), in its act's check (`areaRuntime.ts`), and a look in `DRESSINGS` (`floorDressing.ts`). **A new foe** needs a row in `MOVEMENT` (`encounters.ts`), a drawing in `resolveMobTexture` (`entityVisuals.ts`) and a bestiary page.
 - Where every module lives is listed in `AGENTS.md` §1.

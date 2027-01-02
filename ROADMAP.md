@@ -151,11 +151,199 @@ More ideas, to take in this order once everything above is done ("anything else 
 - [x] (done 2027-01-02) Extracted 4 cohesive controllers out of `src/render/HearthboundCanvas.tsx` (`interactController.ts`, `heroInputController.ts`, `hudSnapshotBuilder.ts`, `bossAiController.ts` — ~1,210 net lines removed), verified by `typecheck` (0 errors), Vitest (487/487), `build`, and Playwright E2E (5/5).
 
 ### Phase 3 — `v2.0` Act 3: Amber Tidecoast *(Lv 21–30 Expansion)*
-- [ ] Sun-drenched coastal cliffs, tidal coves, shipwreck reefs, and **Lanternkeep Harbor** hub.
-- [ ] **Coastal Mechanics:** Rising/falling Tides (timed shortcuts & sunken treasure coves), Coastal Gust Lanes (*Tide-Shell Saddle* boost for Mossback), and Act 3 Sun-Amber Runes & rune pairs.
+Built one playable piece at a time. The player tries each before the next starts. How it works: `HANDOFF.md` §5.
+- [x] (built 2027-01-01) **Harbor and coast:** Lanternkeep Harbor, four zones, five new foes with a move each, the tide with its sandbar and coves, wind lanes for Mossback, letters in bottles, the foghorn shrine, three coast runes.
+- [ ] **Ideas from similar games:** a short list for the player to pick from, before the first boss.
+- [ ] **Dungeon 1:** the Sea-Glass Grotto and Captain Clackclaw. Borrow boss mechanics from World of Warcraft dungeons and raids, several at once on Heroic.
+- [ ] **Dungeon 2:** the Old Signal Tower and the Lighthouse Wisp.
+- [ ] **Dungeon 3:** the Barnacle Drydock and the Tideglass Kraken.
+- [ ] **The Great Lighthouse:** the Old Barnacle King and the ending.
+- [ ] **Quests, then balance** for all three heroes on all three tiers. Also the parts marked `soon`: epics, ultimate forms, the balcony, three deeds.
 - [ ] **Content & Progression:** 3 Coastal Zones + 3 Dungeons + 1 Second-Floor Lighthouse Vault, 6 Act 3 Story Quests, Bestiary chapter, Gate Ambush, **Act 3 Final Boss** atop the Great Amber Lighthouse (+ original coastal & boss music scores + ending scene).
 - [ ] **Lv 21–30 Progression & Cozy Tie-Ins:** Spell Rank V (Lv 24), **Ultimate Morphs** (Lv 25 — 2 choices per class Ultimate), 8 Act 3 Chase Epics + 2 Coastal Gear Sets, 3 coastal garden seeds (*Sea-Kelp*, *Sun-Fig*, *Amber Lotus*) + 3 buff dishes, Coastal Sun-Balcony cottage room, and Lighthouse Trophies.
 
 ### Phase 4 — `v2.1` Forever Endgame & Release Prep
 - [ ] **Deep Kettle Mythic Keystones** (F15–F30 scaling + cosmetic lantern auras & titles) & **Grand 3-Act Boss Rush**.
 - [ ] **Controller / Gamepad Support** (`Gamepad API` + live button glyphs) and optional desktop packaging prep.
+
+## 6. The Big Upgrade (asked for 2027-01-01: "upgrade every single thing before we add any more acts")
+
+No Act 4 until this is done. Worked from top to bottom. Every line is tested before it is ticked, and old saves keep working.
+
+### What brings players back (this shapes every section below)
+
+A browser game competes with bigger games by being open in seconds and always having something nearly finished.
+No lost streaks and no "play today or miss it": nobody should return out of worry.
+
+- [ ] **Playing within seconds:** Continue puts you right where you were, with one clear thing to do next
+- [ ] **While you were away:** a short card on return says what grew, who visited and what sold
+- [ ] **Always nearly there:** the three closest goals on one list (a level, a deed, a recipe, a set piece, a harvest)
+- [ ] **A good ten minutes:** every short visit can finish something, and a long evening has a bigger goal
+- [ ] **One small surprise a day:** it waits for you, and a missed day costs nothing
+- [ ] **A home that answers:** what you do out there shows up at camp and at home
+- [ ] **Loot worth stopping for:** pieces that change how you play, and a way to work toward the one you want
+
+What the research says (2027-01-01; rankings and sizes are judgment, and why single hits keep players is thinly documented):
+- People come back when the next step is clear, something is nearly done, and what they earned keeps its worth
+- Loot stays exciting when a drop can plausibly be an upgrade, drops are few and readable, and crafting never destroys progress
+- Blizzard said WoW's garrisons over-rewarded players and pulled them out of the world; later tables paid too little. So trips pay
+  in home things and **leads** the player has to go and play, never in epics or much XP
+
+Order after Act 3 (asked for 2027-01-01): garden, loot, quests, difficulty, then fishing and the rest. Controller support comes last.
+
+### A. Finish Act 3
+- [x] Captain Clackclaw (Sea-Glass Grotto), fought to the end by all three heroes on all three tiers
+- [x] The Lighthouse Wisp (Old Signal Tower)
+- [x] The Tideglass Kraken (Barnacle Drydock)
+- [x] The Old Barnacle King (Great Lighthouse), three phases, and the Act 3 ending
+- [x] Each boss borrows mechanics from World of Warcraft bosses, and gets extra ones on Adventurer and Heroic
+- [x] Six Act 3 story quests
+- [x] The six Act 3 epics get real powers and start to drop
+- [x] Ultimate forms at Lv 25, two to choose from for each hero
+- [x] The Coastal Sun-Balcony, with a door of its own
+- [x] The three waiting deeds
+- [x] Act 3 bosses in the Boss Rush
+
+### B. New things to do (ideas from games people love)
+- [ ] Repair the harbor: bring materials, and the bakery, pier, boathouse, bell and lamp come back to life, each with a visible change and a lasting perk (Stardew Valley)
+- [ ] Lantern vows: choose your own extra rules for better rewards, with a best score to beat (Hades)
+- [ ] Market stall: put spare gear out for sale at your price, and see who buys it while you adventure (Moonlighter)
+- [ ] Rested bonus: time by the fire or at home stores bonus XP for the road (World of Warcraft)
+- [ ] The day's challenge: one seeded run rule a day, with a small reward (Spelunky, Slay the Spire)
+
+### B2. The story board: send rescued friends on trips (after garden and loot)
+Like the mission tables in World of Warcraft, but small and cozy.
+- [ ] A board in the cottage. Send Barnaby, Hattie, Pemberton and others you have rescued. Trips run in real time, from ten minutes to overnight
+- [ ] Their own loot table: seeds, bait, fish, harbor materials, dyes, furniture, now and then a rare piece, and keepsakes found nowhere else. Boss epics only ever drop from bosses, so trips add to playing and never replace it
+- [ ] Lengths of about 20 minutes, 2 hours and 8 hours. Longer trips pay less per hour but bring nicer things, and one hour of playing always beats a day of trips
+- [ ] The result is settled when they set out, so reloading cannot change it, and the likely rewards are shown first
+- [ ] Two trips at once at first, more as the camp grows. They wait for you to collect, and nothing is ever lost
+- [ ] Twists: everybody is good at something, and everybody comes home with a short story. A trip that goes wrong brings back something funny, or asks you to come and help
+- [ ] Rarely, a trip finds a secret spot and marks it on your map
+- [ ] What you do out there decides which trips appear: beat a boss, and its lair can be picked over
+
+### B3. Borrowed from games people love
+- [ ] **Pets (Pokemon):** befriend a few of the foes you beat. They live at camp, follow you, and can join a trip from the story board
+- [ ] **Map scrolls (Path of Exile 2):** a scroll opens a dungeon you know, remixed, with its own rule and its own reward
+- [ ] **Secret recipes (Diablo 2):** put the right things in the kettle together and something new comes out. Hints are hidden in letters and books
+- [ ] **A roaming giant (World of Warcraft):** one big foe somewhere in the acts each day. It waits until you find it
+- [ ] **A book of looks (World of Warcraft):** every weapon and helm you ever found, to wear over your gear
+- [ ] **Gathering (New World):** wood, ore and herbs with a skill of their own, for cooking, bait, harbor repairs and crafting
+
+### B4. From the research
+- [ ] **Second Journey (Kingdom of Loathing):** replay an act under a chosen vow for a lasting keepsake. Always optional, never wipes the hero
+- [ ] **Boons in the Deep Kettle (Hades, Vampire Survivors):** pick one of three every few floors, for that run only
+- [ ] **Trophy hall (Animal Crossing's museum):** fish, relics and bosses fill one room at home
+- [ ] **Supper before the road (Dave the Diver):** a dish gives one chosen perk for the next outing, pleasant and never needed
+- [ ] **Challenge shelf instead of a daily:** seeded challenges that stay playable, so there is no missed day
+- [ ] **Keep saves safe:** ask the browser to keep them, and now and then remind the player to export one
+
+### B5. Raid mechanics that work for one hero
+Named by the player: Barrow Deeps, Hyjal Summit, Onyxia, Molten Core, and the Season of Discovery Blackfathom, Sunken Temple and
+Naxxramas. Anything that needs a tank swap, a healer or a second player is left out. For Act 1 and 2 bosses, Heroic and map scrolls.
+- [ ] **Breath across the room (Onyxia):** takes off, then sweeps one marked lane; small foes hatch meanwhile. Later the floor cracks open
+- [ ] **Walk into the wind (Tracker Stillwind):** a gale pushes toward a bad edge, with traps that arm after three seconds
+- [ ] **Turn with the crystals (Amethrax):** ticking crystals grow one after another, always the same way round
+- [ ] **Do not feed him (Wild King, Gloomlurker):** pools or fog that heal the boss while you, or his helpers, stand in them
+- [ ] **Four totems (Elder Tangleclaw):** each does one thing, so which one falls first is your choice; all four return near the end
+- [ ] **Two with one life (Ravus and Darlissa):** a pair sharing one health bar, each with half of the moves
+- [ ] **Leave it by the wall (Ancient of Decay, Grobbulus):** a marked hero drops a lasting patch, so put it somewhere harmless
+- [ ] **Hands off (Bandalar):** thorns for a few seconds, when hitting hurts you
+- [ ] **Survive the dream (Nythus, Kelris):** a hard half minute, after which the boss lies stunned and takes double
+- [ ] **Two colours (Thaddius):** you and the floor are charged; stand on your own colour when it goes off
+- [ ] **Under the lava (Ragnaros):** he sinks away and sends helpers; beat them in time and he comes back weaker
+- [ ] **The right order (Atal'alarion):** statues lit in a shown order open a secret boss
+
+### C. Fishing as a profession
+- [ ] Throw a line anywhere at the water's edge, not just at marked spots
+- [ ] The float bobs and splashes: click the float itself to catch the fish, like in World of Warcraft. E still works
+- [ ] Fishing skill from 1 to 300, with ranks, and no-catch "got away" below the water's level
+- [ ] Shoals that move around the map, richer and worth a detour
+- [ ] Better rods and bait, and a fishing hat
+- [ ] More fish: a full set for every act, at night, at high and low tide, and one legendary fish per act
+- [ ] Junk, treasure and the odd surprise on the hook
+- [ ] Fish dishes for Act 3, and an aquarium at home that shows what you caught
+
+### D. Boards
+- [ ] Bounty board: harder jobs to choose from, for each act, with Act 3 jobs
+- [ ] Hunt Board: Act 3 elites, and a wanted streak that pays more
+- [ ] A reputation with the camp that grows with each job done and opens rewards
+
+### E. Talents and spells
+- [ ] Check all 60 talents: every one works, says what it does in plain numbers, and none is a must or a waste
+- [ ] A fifth row of talents for Lv 20 to 30, so levels in Act 3 give something to look forward to
+- [ ] Check every spell and form, with a look that grows at Rank V
+- [ ] Free practice: try a talent or form on the dummy before you keep it
+- [ ] Combat readout at the dummy: damage by spell
+
+### F. Codex
+- [ ] One collection page with a percentage for each part: foes, bosses, epics, sets, fish, dishes, furniture, letters
+- [ ] Fish book with places, best size and hints for the ones still missing
+- [ ] Boss pages that list every move and how to dodge it, and your best time
+- [ ] Act 3 pages complete
+
+### G. Screens and controls
+- [ ] Go through every window at small and large screen sizes and fix what overlaps or is hard to read
+- [ ] Text size and less-motion settings, colour-safe warnings
+- [ ] Gear compare that says what you gain and lose in one line
+- [ ] Sort and mark several pieces in the backpack at once
+- [ ] The map: bigger view, pins, and what is left to find in each zone
+
+### H. Garden and housing
+Already there: real-time growth, watering, golden and giant crops, visitors with wishes.
+- [ ] Crops for every act, and night or tide plants with seeds found out in the world
+- [ ] Crossing two neighbours for a new plant, with a page in the codex to fill
+- [ ] Crops used in more places: dishes, bait, potions, harbor repairs and orders from camp
+- [ ] Orders board: camp folk ask for a few crops or dishes and pay in things Dust cannot buy
+- [ ] A sprinkler and a scarecrow, so a grown garden is less work, not more
+- [ ] See every growth stage on the bed itself
+- [ ] An aquarium, trophies for the Act 3 bosses, and a coastal furniture set with a title
+
+### I. Loot
+- [ ] Go through every epic, set and rune: each must change what you press or where you stand
+- [ ] Bad-luck help: every boss win without its epic fills a visible bar toward it
+- [ ] Say which boss drops what, before the fight
+- [ ] **Power book (Diablo 4):** salvaging a named epic keeps its power for good. One kept power can be worn at a time
+- [ ] **Boss tokens:** every win pays one, and a few buy the piece you are after
+- [ ] **Rune recipes (Diablo 2):** a handful of rune orders that wake something special
+- [ ] **A shown reforge budget (Last Epoch):** a reforge never ruins a piece, and you see how many are left
+- [ ] New rare effects that work with a class's own spells
+- [ ] Fewer pieces nobody wants: smarter junk handling and one-press salvage
+
+### J. Quests
+- [ ] Check all twelve quests of Acts 1 and 2: no "beat ten of these" without a twist
+- [ ] Act 3's six quests follow one story, each with a different kind of job
+- [ ] Small wandering quests that differ on every run
+- [ ] Quests that change the world you walk through afterwards
+
+### K. Difficulty
+- [ ] Cozy: relaxed but never asleep. Adventurer: mistakes hurt, and a fight can be turned around. Heroic: bosses gain moves, not just health
+- [ ] Measure it: fight length, damage taken and falls for each hero on each tier, with a target for each
+- [ ] Test tools: a bot that fights every boss (made for Act 3), one that plays a whole act as a new hero, a loot simulator that rolls
+  thousands of drops, and one table of fight times and falls for every hero on every tier
+- [ ] More for the same tool: load old saves and check nothing is lost, pictures of every window at small and large sizes, the speed of busy
+  fights on a slow computer, and a fast-forward for garden and trip timers
+- [ ] Starting points for play by hand (`?preset=act2-entry-heroic`, dev only): an act's start or a boss door, with the gear and talents a hero
+  usually has there, in a save of its own
+- [ ] Targets: a relaxed player gets through Cozy, an average one manages Adventurer with some falls, and Heroic pushes an expert
+- [ ] Measured on Heroic: plain boss bites cost far more health than the big moves. Turn them around: give each bite a short wind-up that can
+  be stepped out of, so health is lost to mistakes and not to standing next to a boss
+- [ ] Cozy: small foes and the first five levels stay gentle, but the big boss warnings bite a little more (`groundAttackMult` 0.8 → 1.0, still
+  never one-shot). Try it with the relaxed test player first
+- [ ] After Act 1 on Cozy, a friendly nudge: “Ready for a real fight?” with what Adventurer gives (+25% XP, +40% Magic Find). Once, never again
+- [ ] After a fall, say what hit you and how to dodge it
+
+### L. A careful walk through each act
+- [ ] Act 1: play it start to end as a new hero and fix what is slow, unclear or plain
+- [ ] Act 2: the same
+- [ ] Act 3: the same
+- [ ] Second floors on Adventurer and Heroic with all three heroes (a known gap)
+- [ ] The Knight can no longer scrape past bosses standing still (a known gap)
+- [ ] Last balance pass over everything new, and the speed of the game on a slow computer
+
+### M. Ready for Steam one day (long-term)
+The game is web technology, so it can be wrapped as a desktop program later without a rewrite. Until then it has to stay
+quick to load and smooth in a browser.
+- [ ] Keep every save exportable, so a browser hero can move to a desktop version
+- [ ] Controller support (moved here from above), full screen and remappable keys
+- [ ] Deeds named and described so that they can become Steam achievements

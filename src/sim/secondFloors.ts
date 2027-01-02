@@ -322,7 +322,7 @@ export const SECOND_FLOORS: Record<SecondFloorId, SecondFloorSpec> = {
 
 export const isSecondFloor = (area: AreaId): area is SecondFloorId => area in SECOND_FLOORS;
 
-const ELITE_HP: Record<ActId, number> = { 1: 7.5, 2: 12 };
+const ELITE_HP: Record<ActId, number> = { 1: 7.5, 2: 12, 3: 12 };
 
 /** Whoever runs the floor, with fresh traits every run, and the staff. */
 export function createDeepElite(floor: SecondFloorId, heroLevel: number, tier: WorldTier, seed: number): MobEntity[] {

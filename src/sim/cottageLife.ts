@@ -33,6 +33,7 @@ const HOME_SPOTS: Record<HomeRoomId, Record<HomeCompanionId, RestSpot>> = {
   sunroom: besideDoor('sunroom'),
   cellar: besideDoor('cellar'),
   hall: besideDoor('hall'),
+  balcony: besideDoor('balcony'),
 };
 
 export function getRestSpots(id: HomeCompanionId, placed: readonly PlacedFurniture[], room: HomeRoomId = 'main'): RestSpot[] {

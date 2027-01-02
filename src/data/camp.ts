@@ -25,7 +25,7 @@ export const RESIDENTS: readonly ResidentDef[] = [
     freedText: 'Hattie Crumb climbs out of the slime. She is moving into camp, and she brought her pot',
     missing: 'Something large and green in the Mossy Burrow swallowed a cook',
     prompt: 'Cook a meal for this run',
-    home: { 1: { x: 175, y: 1110 }, 2: { x: 470, y: 1715 } },
+    home: { 1: { x: 175, y: 1110 }, 2: { x: 470, y: 1715 }, 3: { x: 440, y: 1805 } },
     greetings: [
       '“Forty minutes inside that slime, and all I could think was: needs salt.”',
       '“Sit. Eat. The monsters will still be rude after supper.”',
@@ -41,7 +41,7 @@ export const RESIDENTS: readonly ResidentDef[] = [
     freedText: 'Barnaby Reed untangles himself from the thorns. He is moving into camp, and he has a spare rod for you',
     missing: 'Somebody is stuck in the brambles of Thornback Hollow, whistling',
     prompt: 'Your catch, and where they bite',
-    home: { 1: { x: 460, y: 1320 }, 2: { x: 165, y: 1625 } },
+    home: { 1: { x: 460, y: 1320 }, 2: { x: 165, y: 1625 }, 3: { x: 130, y: 1800 } },
     greetings: [
       '“Shh. …No, go on. I talk to them too.”',
       '“The trick is to want nothing. And then pull like mad.”',
@@ -57,7 +57,7 @@ export const RESIDENTS: readonly ResidentDef[] = [
     freedText: 'With the Mouse Baron gone, Pemberton has his stall back and sets it up in camp',
     missing: 'Pemberton’s stall was carried off to a cellar under the Old Mill, by mice',
     prompt: 'Three good pieces every run',
-    home: { 1: { x: 175, y: 915 }, 2: { x: 705, y: 1445 } },
+    home: { 1: { x: 175, y: 915 }, 2: { x: 705, y: 1445 }, 3: { x: 695, y: 1420 } },
     greetings: [
       '“No mystery today, friend. What you see is what you get. Terrifying way to do business.”',
       '“The mice kept everything in alphabetical order. I hardly know where anything is now.”',
@@ -73,7 +73,7 @@ export const RESIDENTS: readonly ResidentDef[] = [
     freedText: 'Rowan nails a board to a post. Word is out that you can handle the ones with names',
     missing: 'Beat any elite with a ★ name, and Rowan will put up a board',
     prompt: 'Pick a harder fight for a better reward',
-    home: { 1: { x: 625, y: 875 }, 2: { x: 195, y: 1335 } },
+    home: { 1: { x: 625, y: 875 }, 2: { x: 195, y: 1335 }, 3: { x: 205, y: 1320 } },
     greetings: ['Somebody has drawn moustaches on all of them.'],
   },
 ];
@@ -118,6 +118,8 @@ export const FISHING_SPOTS: readonly FishingSpot[] = [
   { id: 'fish-2-causeway', act: 2, name: 'Causeway Shallows', x: 930, y: 1090, water: { x: 1030, y: 1100 } },
   { id: 'fish-2-lily', act: 2, name: 'Lily Market Steps', x: 805, y: 3585, water: { x: 900, y: 3590 } },
   { id: 'fish-2-aqueduct', act: 2, name: 'Under the Aqueduct', x: 3060, y: 1800, water: { x: 3060, y: 1715 } },
+  { id: 'fish-3-harbor', act: 3, name: 'Lanternkeep Jetty', x: 150, y: 2010, water: { x: 55, y: 2015 } },
+  { id: 'fish-3-cove', act: 3, name: 'Drydock Shallows', x: 2300, y: 3455, water: { x: 2300, y: 3550 } },
 ];
 
 export interface MealDef {
@@ -140,6 +142,6 @@ export const MEALS: readonly MealDef[] = [
 ];
 
 /** What changes when a named elite goes up on the hunt board. Dust is per act, on top of a brass key. */
-export const HUNT = { hp: 1.5, hit: 1.15, dust: { 1: 25, 2: 35 } } as const;
+export const HUNT = { hp: 1.5, hit: 1.15, dust: { 1: 25, 2: 35, 3: 50 } } as const;
 
 export const MEAL_MAP = Object.fromEntries(MEALS.map((m) => [m.id, m])) as Record<MealId, MealDef>;

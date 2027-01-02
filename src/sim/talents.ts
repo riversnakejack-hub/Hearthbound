@@ -2,7 +2,7 @@ import { TALENT_MAP } from '../data/talents';
 import type { PersistentRpgState, TalentAllocations, TalentId } from './types';
 
 /** What a hero has done that earns talent points. */
-export type TalentProgress = Pick<PersistentRpgState, 'level' | 'act1Completed' | 'act2Completed'>;
+export type TalentProgress = Pick<PersistentRpgState, 'level' | 'act1Completed' | 'act2Completed' | 'act3Completed'>;
 
 const LEVELS_PER_TALENT_POINT = 2;
 export const CAPSTONE_MIN_LEVEL = 15;
@@ -14,8 +14,8 @@ function getLevelPoints(level: number): number {
 }
 
 /** One point at level 1, another every second level, and one for the first win over each act boss. */
-export function getTotalTalentPoints({ level, act1Completed, act2Completed }: TalentProgress): number {
-  return getLevelPoints(level) + (act1Completed ? 1 : 0) + (act2Completed ? 1 : 0);
+export function getTotalTalentPoints({ level, act1Completed, act2Completed, act3Completed }: TalentProgress): number {
+  return getLevelPoints(level) + (act1Completed ? 1 : 0) + (act2Completed ? 1 : 0) + (act3Completed ? 1 : 0);
 }
 
 /** True when reaching this level hands out a talent point. */

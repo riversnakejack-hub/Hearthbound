@@ -1,3 +1,5 @@
+import { isOnMainland } from './act3Shore';
+import { ACT3_OBSTACLES, resolveAct3WorldPosition } from './act3World';
 import { describe, expect, it } from 'vitest';
 import { FISH, FISHING_SPOTS, HUNT, MEALS, RESIDENTS } from '../data/camp';
 import { ACT2_OBSTACLES, isInShallowWater, resolveAct2WorldPosition } from './act2World';
@@ -53,12 +55,12 @@ describe('who lives in camp', () => {
 describe('fishing', () => {
   it('puts every spot where the hero can stand, with water in reach', () => {
     for (const spot of FISHING_SPOTS) {
-      const at = spot.act === 1 ? resolveWorldPosition(spot, spot, false) : resolveAct2WorldPosition(spot, spot, false);
+      const at = (spot.act === 1 ? resolveWorldPosition : spot.act === 2 ? resolveAct2WorldPosition : resolveAct3WorldPosition)(spot, spot, false);
       expect(Math.hypot(at.x - spot.x, at.y - spot.y), spot.id).toBeLessThan(1);
       expect(Math.hypot(spot.water.x - spot.x, spot.water.y - spot.y), spot.id).toBeLessThan(110);
-      const isWet = (p: { x: number; y: number }) => (spot.act === 1 ? isInCreekWater(p.x, p.y) : isInShallowWater(p, new Set()));
+      const isWet = (p: { x: number; y: number }) => (spot.act === 1 ? isInCreekWater(p.x, p.y) : spot.act === 2 ? isInShallowWater(p, new Set()) : !isOnMainland(p));
       expect([isWet(spot), isWet(spot.water)], spot.id).toEqual([false, true]);
-      const rocks = spot.act === 1 ? ACT1_OBSTACLES : ACT2_OBSTACLES;
+      const rocks = { 1: ACT1_OBSTACLES, 2: ACT2_OBSTACLES, 3: ACT3_OBSTACLES }[spot.act];
       expect(rocks.every((o) => Math.hypot(o.x - spot.water.x, o.y - spot.water.y) > o.radius), spot.id).toBe(true);
     }
   });

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Carved driftwood trophy pedestal (left-wall side view facing RIGHT, feet centered at x=100, y=180) -->
+    <!-- Lower stepped carved driftwood base -->
+    <path d="M68,169 L123,169 L132,166 L132,177 L123,180 L68,180 Z" fill="#7A5438" stroke-width="2.5"/>
+    <!-- Narrow right-front slice of lower driftwood base -->
+    <path d="M123,169 L132,166 L132,177 L123,180 Z" fill="#563823" stroke-width="2.2"/>
+
+    <!-- Upper carved driftwood pedestal block -->
+    <path d="M73,148 L119,148 L127,145 L127,168 L119,170 L73,170 Z" fill="#7A5438" stroke-width="2.5"/>
+    <!-- Slightly visible top driftwood shelf surface -->
+    <path d="M73,148 L81,145 L127,145 L119,148 Z" fill="#A37855" stroke-width="2"/>
+    <!-- Narrow right-front slice of upper driftwood pedestal -->
+    <path d="M119,148 L127,145 L127,168 L119,170 Z" fill="#563823" stroke-width="2.2"/>
+    <!-- Carved driftwood grain, bevel highlight & tiny coastal barnacles -->
+    <path d="M76,152 L116,152" fill="none" stroke="#A37855" stroke-width="1.8"/>
+    <path d="M77,158 Q88,155 100,158 M104,165 Q111,163 117,165" fill="none" stroke="#563823" stroke-width="1.5"/>
+    <path d="M74,169 L77,163 L82,164 L84,169 Z" fill="#F6EAD4" stroke-width="1.6"/>
+    <path d="M83,169 L85,165 L89,166 L90,169 Z" fill="#DEC8A4" stroke-width="1.4"/>
+    <!-- Miniature gilded harbor plaque on driftwood face -->
+    <rect x="92" y="156" width="21" height="7" rx="1.5" fill="#D9A24A" stroke-width="1.6"/>
+    <line x1="96" y1="159.5" x2="109" y2="159.5" stroke="#F7D27B" stroke-width="1.4"/>
+
+    <!-- Plump Royal Velvet Cushion & Hanging Corner Tassel (facing RIGHT) -->
+    <!-- STRICT FURNITURE DYE RULE: ONLY the cushion & royal tassel use #C0504D (main), #DDA09B (light), #7A302E (dark) -->
+    <!-- Main plump velvet cushion body -->
+    <path d="M74,146 C71,137 78,131 98,131 C118,131 126,136 125,146 C113,149 86,149 74,146 Z" fill="#C0504D" stroke-width="2.5"/>
+    <!-- Soft upper-left velvet cushion highlight -->
+    <path d="M78,139 C81,134 91,132 103,133 C95,135 88,138 83,142 C80,142 78,141 78,139 Z" fill="#DDA09B" stroke="none"/>
+    <!-- Deep right/lower velvet cushion shading -->
+    <path d="M110,134 C120,135 124,139 123,145 C112,148 92,148 77,145 C92,146 108,145 117,141 C118,138 115,135 110,134 Z" fill="#7A302E" stroke="none"/>
+    <!-- Velvet seam & piped cushion welt -->
+    <path d="M75,141 C90,144 111,144 124,140" fill="none" stroke="#DDA09B" stroke-width="1.7"/>
+    <!-- Hanging Royal Tassel on right-front corner (facing RIGHT) -->
+    <path d="M123,141 C128,142 130,146 129,151" fill="none" stroke="#2A1A10" stroke-width="3.4"/>
+    <path d="M123,141 C128,142 130,146 129,151" fill="none" stroke="#DDA09B" stroke-width="1.5"/>
+    <circle cx="129" cy="151" r="2.8" fill="#DDA09B" stroke-width="1.8"/>
+    <path d="M126.5,153 L131.5,153 L133.5,163 C130.5,164.5 127.5,164.5 124.5,163 Z" fill="#C0504D" stroke-width="2"/>
+    <path d="M129.5,153 L131.5,153 L133,162.5 L130,163.5 Z" fill="#7A302E" stroke="none"/>
+    <line x1="128" y1="154" x2="127.5" y2="162" stroke="#DDA09B" stroke-width="1.2"/>
+
+    <!-- Old Barnacle King's Miniature Golden Lighthouse Crown resting atop the cushion (oriented facing RIGHT) -->
+    <!-- Soft radiant amber lantern halo (no filters) -->
+    <circle cx="101" cy="109" r="19" fill="#FFE29C" fill-opacity="0.34" stroke="none"/>
+    <!-- Miniature glowing Fresnel lighthouse glass dome -->
+    <path d="M88,125 L88,107 C88,98 113,98 113,107 L113,125 Z" fill="#F2B857" stroke-width="2.4"/>
+    <ellipse cx="101" cy="112" rx="9.5" ry="8" fill="#FFE29C" stroke="none"/>
+    <ellipse cx="102" cy="111" rx="4.5" ry="4" fill="#FFFDF7" stroke="none"/>
+    <!-- Miniature wrought-iron lantern ribs -->
+    <path d="M95,102 L95,124 M102,101 L102,124 M109,103 L109,124" fill="none" stroke="#244B5C" stroke-width="1.7"/>
+    <path d="M88,113 L113,113" fill="none" stroke="#C68B2E" stroke-width="1.4"/>
+    <!-- Miniature weathered verdigris cupola cap & golden spire finial -->
+    <path d="M85,105 C88,95 94,91 101,91 C108,91 114,95 117,105 Z" fill="#348C82" stroke-width="2.3"/>
+    <path d="M90,101 C93,96 97,94 101,93" fill="none" stroke="#A7ECE0" stroke-width="1.8"/>
+    <path d="M101,84 L101,91" fill="none" stroke="#2A1A10" stroke-width="3.6"/>
+    <path d="M101,84 L101,91" fill="none" stroke="#F7D27B" stroke-width="1.7"/>
+    <circle cx="101" cy="84" r="2.6" fill="#FFE29C" stroke-width="1.6"/>
+
+    <!-- Ornate spiked golden crown circlet with higher front-right royal peak (facing RIGHT!) -->
+    <path d="M80,132 L82,118 L92,125 L103,115 L112,124 L121,114 L121,132 C108,129 92,129 80,132 Z" fill="#D9A24A" stroke-width="2.5"/>
+    <!-- Highlight on left crown rim & deep gold shade on right edge -->
+    <path d="M83,128 L84,121 L92,126 L98,121 L95,129 Z" fill="#F7D27B" stroke="none"/>
+    <path d="M113,124 L120,116 L120,131 L113,130 Z" fill="#9E6E24" stroke="none"/>
+    <!-- Thick beveled golden crown base band -->
+    <path d="M79,130 C92,127 109,127 122,130 L121,136 C108,133 93,133 80,136 Z" fill="#F7D27B" stroke-width="2.4"/>
+    <path d="M112,129 L122,130 L121,136 L111,135 Z" fill="#9E6E24" stroke="none"/>
+    <!-- Seafoam-teal sea-glass crown jewels & miniature right-facing anchor crest -->
+    <circle cx="91" cy="131.5" r="2.6" fill="#5EC8B8" stroke-width="1.5"/>
+    <circle cx="104" cy="130.5" r="3.2" fill="#5EC8B8" stroke-width="1.6"/>
+    <circle cx="103" cy="129.5" r="1.1" fill="#A7ECE0" stroke="none"/>
+    <circle cx="116" cy="131.5" r="2.4" fill="#F2B857" stroke-width="1.5"/>
+    <!-- Tiny brass royal prow finial jutting slightly right on the front peak -->
+    <path d="M121,114 L125,112 L123,118 Z" fill="#F7D27B" stroke-width="1.6"/>
+  </g>
+</svg>

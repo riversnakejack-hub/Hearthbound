@@ -100,7 +100,7 @@ export function describeGateNeeds(
 ): string {
   const needs: string[] = [];
   if (quest.miniBossesSlain < quest.miniBossesRequired) {
-    needs.push(`claim ${act === 2 ? 'all three Bell Seals' : 'both Hearth Shards'} (${quest.miniBossesSlain}/${quest.miniBossesRequired})`);
+    needs.push(`claim ${act === 3 ? 'all three Lighthouse Lenses' : act === 2 ? 'all three Bell Seals' : 'both Hearth Shards'} (${quest.miniBossesSlain}/${quest.miniBossesRequired})`);
   }
   if (quest.gateKills < quest.gateKillsRequired) {
     needs.push(`defeat more foes (${quest.gateKills}/${quest.gateKillsRequired})`);

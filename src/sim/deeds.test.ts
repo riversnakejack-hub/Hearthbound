@@ -18,8 +18,9 @@ describe('deeds and titles', () => {
       ...getFightDeeds({ kind: 'grumble_bear', tier: 'miniboss' }, 'cozy', true),
       ...getFightDeeds(marcus, 'heroic', true, true),
       ...getFightDeeds({ kind: 'bellkeeper_sentinel', tier: 'actboss' }, 'heroic', true, true),
+      ...getFightDeeds({ kind: 'old_barnacle_king', tier: 'actboss' }, 'heroic', true),
     ];
-    for (const deed of DEEDS) expect(inFights.includes(deed.id) || getDeedCount(createDefaultSaveState(), deed.id) !== null, deed.id).toBe(true);
+    for (const deed of DEEDS.filter((d) => !d.soon)) expect(inFights.includes(deed.id) || getDeedCount(createDefaultSaveState(), deed.id) !== null, deed.id).toBe(true);
   });
 
   it('asks for a clean win, and for more than Cozy against act bosses', () => {

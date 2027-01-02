@@ -102,6 +102,8 @@ export const SET_POWER = {
   honeyThief: { radius: 175, stuckSec: 1.6, healPctPerSec: 0.03, healSec: 5 },
   sundayBest: { sec: 4, extraRecharge: 0.5 },
   drownedChoir: { everyCrits: 6, radius: 190, mult: 1.3, healPct: 0.05 },
+  harborWatch: { sec: 4, takenMult: 0.5, radius: 165, mult: 1.1 },
+  amberTidecaller: { everyCasts: 5, radius: 205, mult: 1.25, healPct: 0.06 },
 };
 
 export const SPELL_POWER = {
@@ -119,6 +121,16 @@ export const SPELL_POWER = {
   knight_breadbasket: { range: 210, perFoePct: 0.035, maxFoes: 5 },
 } as const satisfies Record<SpellPowerId, Record<string, number>>;
 
+/** The six epics of the Amber Tidecoast. */
+export const EPIC_POWER = {
+  tideglassSurge: { everyCrits: 4, share: 0.6, radius: 140 },
+  harborlightGlide: { sec: 2.5, speed: 0.2 },
+  clackclawSnare: { hits: 3, mult: 1.25, sec: 5 },
+  lighthousePrism: { takenMult: 0.9, mult: 1.5, everySec: 2 },
+  krakenUndertow: { radius: 155, mult: 1.5, ultimateSec: 4, everySec: 1 },
+  kingsBeacon: { sec: 14, radius: 190, mult: 1.2, extraRecharge: 0.25 },
+} as const;
+
 export const PAIR_POWER = {
   tidalChime: { radius: 130, mult: 0.9 },
   stillWaterHealMult: 1.5,
@@ -128,5 +140,5 @@ export const PAIR_POWER = {
 };
 
 /** Points on the item card, next to the 6 to 12 that chase epics are worth. */
-export const SPELL_POWER_SCORE: Record<ActId, number> = { 1: 6, 2: 10 };
-export const SET_FOUR_SCORE: Record<ActId, number> = { 1: 12, 2: 20 };
+export const SPELL_POWER_SCORE: Record<ActId, number> = { 1: 6, 2: 10, 3: 14 };
+export const SET_FOUR_SCORE: Record<ActId, number> = { 1: 12, 2: 20, 3: 28 };

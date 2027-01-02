@@ -271,7 +271,7 @@ export class HousingSceneController {
         if (ev.button === 0) this.callbacks.onDoor(def.id);
       });
       const art = new Graphics();
-      const label = makeLabel('', 0, def.id === 'loft' ? (isInside ? -52 : 4) : isInside ? 4 : -24);
+      const label = makeLabel('', 0, def.id === 'loft' ? (isInside ? -52 : 4) : isInside ? 4 : def.id === 'balcony' ? -60 : -24);
       c.addChild(art, label);
       this.entityLayer.addChild(c);
       this.doors.push({ id: def.id, c, art, label, isBuilt: null });

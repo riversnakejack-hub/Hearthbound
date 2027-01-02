@@ -21,7 +21,7 @@ interface Count {
 
 type Countable = Pick<
   PersistentRpgState,
-  'level' | 'codex' | 'camp' | 'campUpgrades' | 'storyQuests' | 'classQuests' | 'totalKills' | 'runsCleared' | 'deepKettle' | 'nightfallKills' | 'starsCaught' | 'bossRushBests' | 'housing' | 'snailMount' | 'jokeLevel'
+  'level' | 'codex' | 'camp' | 'campUpgrades' | 'storyQuests' | 'classQuests' | 'totalKills' | 'runsCleared' | 'deepKettle' | 'nightfallKills' | 'starsCaught' | 'bossRushBests' | 'housing' | 'snailMount' | 'jokeLevel' | 'act3Completed' | 'driftBottlesOpened'
 >;
 
 /** One deed for every furniture set that stands complete in the house. */
@@ -60,6 +60,8 @@ const COUNTS: Partial<Record<DeedId, (s: Countable) => Count>> = {
   gauntlet_champion: (s) => ({ have: Object.keys(s.bossRushBests ?? {}).length, need: 1 }),
   snail_whisperer: (s) => ({ have: s.snailMount?.feedings ?? 0, need: 3 }),
   tea_party_crasher: (s) => ({ have: s.jokeLevel?.clears ?? 0, need: 1 }),
+  tidecoast_explorer: (s) => ({ have: s.act3Completed ? 1 : 0, need: 1 }),
+  bottle_collector: (s) => ({ have: s.driftBottlesOpened?.length ?? 0, need: 4 }),
 };
 
 /** How far along a deed is, or null for one that is won in a single fight. */
@@ -77,7 +79,14 @@ export function getFightDeeds(
 ): DeedId[] {
   const won: DeedId[] = [];
   if (unhurt && mob.tier === 'miniboss' && !mob.wildRank) won.push('nimble');
-  const name = mob.kind === 'marcus_rattlesnake' ? 'marcus' : mob.kind === 'bellkeeper_sentinel' ? 'bellkeeper' : null;
+  const name =
+    mob.kind === 'marcus_rattlesnake'
+      ? 'marcus'
+      : mob.kind === 'bellkeeper_sentinel'
+        ? 'bellkeeper'
+        : mob.kind === 'old_barnacle_king'
+          ? 'barnacle_king'
+          : null;
   if (name && unhurt && tier !== 'cozy') won.push(`untouched_${name}`);
   if (name && tier === 'heroic') won.push(`heroic_${name}`);
   if (name && nightfallActive) won.push('night_boss_slayer');

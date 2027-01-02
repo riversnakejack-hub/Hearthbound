@@ -1,7 +1,7 @@
 import { Container, Graphics, Sprite, Text, TextStyle, type Texture } from 'pixi.js';
 import { cozyAudio } from '../audio/sfx';
-import { COMPANIONS, QUEST_GIVERS, STORY_QUEST_MAP, STORY_QUESTS, type QuestProp, type QuestStep, type StoryQuest } from '../data/storyQuests';
-import { ORIN_NPC_POS } from '../sim/act2World';
+import { COMPANIONS, QUEST_GIVERS, STORY_QUEST_MAP, STORY_QUESTS, type CompanionId, type QuestProp, type QuestStep, type StoryQuest } from '../data/storyQuests';
+import { getOutdoorHome } from '../sim/actHomes';
 import { distance } from '../sim/combat';
 import { INTERIOR_AREAS } from '../sim/dungeons';
 import {
@@ -29,13 +29,15 @@ import {
   type Warmth,
 } from '../sim/storyQuests';
 import type { ActId, AreaId, HeroHudSnapshot, MinimapBlip, MobEntity, StoryQuestState, Vec2, WorldTier } from '../sim/types';
-import { ELDER_NPC_POS } from '../sim/world';
 
 /** Everything the quests need from the game around them. */
 export interface QuestHost {
   hero: Vec2;
   entityLayer: Container;
+  /** Maren is drawn by hand below. */
   companionTex: Record<'pip' | 'wren', Texture | null>;
+  /** Seconds until the coves fall dry, or 0 while they are. */
+  getSecToLowTide: () => number;
   getAct: () => ActId;
   getAreaId: () => AreaId;
   getMobs: () => MobEntity[];
@@ -55,7 +57,7 @@ export interface QuestHost {
 }
 
 const INK = 0x22150e;
-const LIT: Record<ActId, number> = { 1: 0xffc46b, 2: 0x6ff5dd };
+const LIT: Record<ActId, number> = { 1: 0xffc46b, 2: 0x6ff5dd, 3: 0xffd166 };
 const TOUCH = 78;
 const SPRINGS_AT = 128;
 const HUNT_WAKES_AT = 460;
@@ -117,6 +119,12 @@ const createScene = (): Scene => ({
   naggedAt: -10,
 });
 
+/** Rowan tells Act 1's stories, and Orin the others. */
+function getGiverPos(area: AreaId): Vec2 | null {
+  const home = getOutdoorHome(area);
+  return home ? (home.orin ?? home.rowan) : null;
+}
+
 export class QuestRuntime {
   private spots = new Map<number, SpotVisual>();
   private extras: Container[] = [];
@@ -177,9 +185,9 @@ export class QuestRuntime {
     const area = host.getAreaId();
     const state = host.getState();
 
-    for (const who of ['pip', 'wren'] as const) {
-      const { home, name } = COMPANIONS[who];
-      if (home.area !== area || !state.done.includes(who === 'pip' ? 'a1_pip' : 'a2_wren')) continue;
+    for (const who of ['pip', 'wren', 'maren'] as const) {
+      const { home, name, from } = COMPANIONS[who];
+      if (home.area !== area || !state.done.includes(from)) continue;
       const c = this.add(home);
       c.addChild(this.drawCompanion(who), label(name, '#ffe49e', who === 'pip' ? -62 : -96));
       this.extras.push(c);
@@ -197,7 +205,7 @@ export class QuestRuntime {
       this.extras.push(c);
     }
 
-    const giverAt = area === 'overworld' ? ELDER_NPC_POS : area === 'act2_overworld' ? ORIN_NPC_POS : null;
+    const giverAt = getGiverPos(area);
     if (giverAt) {
       this.giverMark = label('!', '#ffd94a', 0, 34);
       this.giverMark.x = giverAt.x;
@@ -213,6 +221,11 @@ export class QuestRuntime {
         const gone = marks.includes(i) && step.kind !== 'light';
         if (gone) return;
         const c = this.add(spot, step.prop === 'hatch' ? -40 : 0);
+        if (step.kind === 'race') {
+          c.addChild(drawProp(step.prop, true, LIT[act]), label(i === 0 ? 'Start here' : String(i + 1), '#ffe49e', -74, i === 0 ? 12 : 15));
+          this.spots.set(i, { container: c });
+          return;
+        }
         const flame = step.kind === 'recover' ? new Graphics().circle(0, -18, 46).fill({ color: LIT[act], alpha: 0.2 }) : undefined;
         if (flame) c.addChild(flame);
         c.addChild(drawProp(step.prop, step.kind !== 'light' || marks.includes(i), LIT[act]));
@@ -234,10 +247,14 @@ export class QuestRuntime {
     }
   }
 
-  private drawCompanion(who: 'pip' | 'wren'): Container {
+  private drawCompanion(who: CompanionId): Container {
     const c = new Container();
     c.label = 'body';
     c.addChild(new Graphics().ellipse(0, 3, who === 'pip' ? 17 : 21, 8).fill({ color: 0x0b120e, alpha: 0.45 }));
+    if (who === 'maren') {
+      c.addChild(drawMaren());
+      return c;
+    }
     const tex = this.host.companionTex[who];
     if (tex) {
       const s = new Sprite(tex);
@@ -262,6 +279,7 @@ export class QuestRuntime {
     if (step.kind === 'light') this.stepLighting(step, marks);
     else if (step.kind === 'recover') this.stepRecover(quest, step, marks);
     else if (step.kind === 'search') this.stepSearch(step, marks, dt);
+    else if (step.kind === 'race') this.stepRace(step, dt);
     else if (step.kind === 'hunt') this.stepHunt(quest, step);
     else if (step.kind === 'escort') this.stepEscort(quest, step, marks, dt);
     else this.stepDefend(quest, step, dt);
@@ -276,7 +294,7 @@ export class QuestRuntime {
     const status = quest && getQuestStatus(state, quest, host.getScaling().heroLevel);
     this.giverMark.visible = status === 'offered' || status === 'ready';
     this.giverMark.text = status === 'ready' ? '?' : '!';
-    this.giverMark.y = (act === 1 ? ELDER_NPC_POS.y : ORIN_NPC_POS.y) - 112 + Math.sin(this.clock * 3.2) * 4;
+    this.giverMark.y = (getGiverPos(host.getAreaId())?.y ?? 0) - 112 + Math.sin(this.clock * 3.2) * 4;
   }
 
   private livingFoes(): MobEntity[] {
@@ -366,8 +384,44 @@ export class QuestRuntime {
     this.mark(i, step.done);
   }
 
+  /** `scene.spot` is the last one reached, and `scene.pause` the time left. Running out starts it over. */
+  private stepRace(step: Extract<QuestStep, { kind: 'race' }>, dt: number): void {
+    const { host, scene } = this;
+    const last = scene.spot ?? -1;
+    for (const [i, { container }] of this.spots) {
+      container.alpha = i <= last ? 0.25 : i === last + 1 ? 1 : 0.5;
+      container.scale.set(i === last + 1 ? 1.08 + Math.sin(this.clock * 5) * 0.06 : 1);
+    }
+    if (last >= 0) {
+      const before = scene.pause;
+      scene.pause -= dt;
+      if (scene.pause <= 0) {
+        this.scene = createScene();
+        host.banner('Stone cold', 'The baker hands you a fresh batch. Start again at the first basket');
+        cozyAudio.playTelegraphWarn();
+        return;
+      }
+      if (scene.pause < 5 && Math.ceil(before) !== Math.ceil(scene.pause)) host.text(host.hero.x, host.hero.y - 104, `${Math.ceil(scene.pause)}…`, '#ffb3a0', true);
+    }
+    const next = step.spots[last + 1];
+    if (distance(host.hero, next) > TOUCH) return;
+    if (last < 0) {
+      scene.pause = step.sec[host.getScaling().tier];
+      host.banner(step.item, `${scene.pause} seconds. Go!`);
+    }
+    scene.spot = last + 1;
+    host.ring(next.x, next.y - 20, 90, LIT[host.getAct()], 0.45);
+    host.text(next.x, next.y - 84, `${last + 2}/${step.spots.length}`, '#ffe49e', true);
+    cozyAudio.playLanternIgnite();
+    if (last + 2 >= step.spots.length) this.endStep(step.done);
+  }
+
   private stepSearch(step: Extract<QuestStep, { kind: 'search' }>, marks: readonly number[], dt: number): void {
     const { host, scene } = this;
+    if (step.lowTide && host.getSecToLowTide() > 0) {
+      for (const { container } of this.spots.values()) container.alpha = 0;
+      return;
+    }
     let nearest = -1;
     let gap = Infinity;
     step.spots.forEach((s, i) => {
@@ -540,6 +594,11 @@ export class QuestRuntime {
     if (!at) return null;
     const { scene } = this;
     if (at.step.kind === 'defend' && scene.wave > 0) return `Wave ${scene.wave}/${at.step.waves.length} · Light ${Math.ceil(scene.light)}%`;
+    if (at.step.kind === 'race') return scene.spot === null ? null : `Basket ${scene.spot + 1}/${at.step.spots.length} · ${Math.ceil(scene.pause)}s left`;
+    if (at.step.kind === 'search' && at.step.lowTide) {
+      const sec = this.host.getSecToLowTide();
+      if (sec > 0) return `The coves are under water for ${Math.ceil(sec)}s more`;
+    }
     if (at.step.kind === 'escort' && scene.walking) {
       if (scene.spot !== null) return 'Beat the ambush!';
       return scene.walker && distance(this.host.hero, scene.walker) >= ESCORT_KEEPS_UP ? `${COMPANIONS[at.step.who].name} is waiting for you` : null;
@@ -549,7 +608,7 @@ export class QuestRuntime {
 
   isNearGiver(): boolean {
     const area = this.host.getAreaId();
-    const at = area === 'overworld' ? ELDER_NPC_POS : area === 'act2_overworld' ? ORIN_NPC_POS : null;
+    const at = getGiverPos(area);
     return at !== null && distance(this.host.hero, at) < 330;
   }
 
@@ -571,8 +630,8 @@ export class QuestRuntime {
     if (area === 'overworld' && isCellarOpen(state)) blips.push({ ...HATCH_SPOT, kind: 'portal' });
     const quest = getCurrentQuest(state, act);
     const status = quest && getQuestStatus(state, quest, host.getScaling().heroLevel);
-    if ((status === 'offered' || status === 'ready') && (area === 'overworld' || area === 'act2_overworld')) {
-      const at = act === 1 ? ELDER_NPC_POS : ORIN_NPC_POS;
+    if ((status === 'offered' || status === 'ready') && getGiverPos(area)) {
+      const at = getGiverPos(area)!;
       blips.push({ x: at.x, y: at.y, kind: 'quest' });
     }
     const active = getActiveStep(state, act);
@@ -584,6 +643,8 @@ export class QuestRuntime {
     }
     if (step.kind === 'search') {
       step.areas.forEach((a, i) => !marks.includes(i) && blips.push({ ...a, kind: 'quest', radius: step.radius }));
+    } else if (step.kind === 'race') {
+      blips.push({ ...step.spots[(this.scene.spot ?? -1) + 1], kind: 'quest' });
     } else if ('spots' in step) {
       step.spots.forEach((s, i) => !marks.includes(i) && blips.push({ ...s, kind: 'quest' }));
     } else if (step.kind === 'escort') {
@@ -598,6 +659,24 @@ export class QuestRuntime {
     }
     return blips;
   }
+}
+
+/** The keeper: a yellow oilskin, a grey braid, and a lamp she never puts down. */
+function drawMaren(): Graphics {
+  const g = new Graphics();
+  for (const x of [-7, 7]) g.roundRect(x - 5, -14, 10, 16, 3).fill({ color: 0x3f4a54 }).stroke({ color: INK, width: 2.5 });
+  g.poly([-19, -12, -12, -54, 12, -54, 19, -12]).fill({ color: 0xe7b13c }).stroke({ color: INK, width: 3, join: 'round' });
+  g.moveTo(0, -52).lineTo(0, -14).stroke({ color: 0xa87a20, width: 2 });
+  for (const y of [-44, -33, -22]) g.circle(4, y, 1.8).fill({ color: INK });
+  g.moveTo(-13, -48).lineTo(-21, -28).moveTo(13, -48).lineTo(24, -36).stroke({ color: INK, width: 11, cap: 'round' }).moveTo(-13, -48).lineTo(-21, -28).moveTo(13, -48).lineTo(24, -36).stroke({ color: 0xe7b13c, width: 6, cap: 'round' });
+  g.moveTo(-9, -62).quadraticCurveTo(-19, -50, -14, -36).stroke({ color: INK, width: 9, cap: 'round' }).moveTo(-9, -62).quadraticCurveTo(-19, -50, -14, -36).stroke({ color: 0xc9c6bd, width: 5, cap: 'round' });
+  g.circle(0, -66, 13).fill({ color: 0xc98f67 }).stroke({ color: INK, width: 3 });
+  g.ellipse(0, -74, 21, 6).fill({ color: 0xe7b13c }).stroke({ color: INK, width: 2.5 });
+  g.moveTo(-12, -75).bezierCurveTo(-11, -93, 11, -93, 12, -75).closePath().fill({ color: 0xe7b13c }).stroke({ color: INK, width: 2.5, join: 'round' });
+  g.circle(-4, -66, 1.8).circle(5, -66, 1.8).fill({ color: INK }).moveTo(-3, -60).quadraticCurveTo(1, -57, 5, -60).stroke({ color: INK, width: 1.8, cap: 'round' });
+  g.circle(26, -24, 22).fill({ color: 0xffd166, alpha: 0.25 });
+  g.roundRect(20, -34, 13, 18, 4).fill({ color: 0xffe9b0 }).stroke({ color: INK, width: 2.5 }).ellipse(26.5, -24, 3, 6).fill({ color: 0xffa53d });
+  return g;
 }
 
 function drawProp(prop: QuestProp, lit: boolean, color: number): Graphics {
@@ -644,6 +723,26 @@ function drawProp(prop: QuestProp, lit: boolean, color: number): Graphics {
     g.poly([-17, -2, -11, -32, 17, -27, 12, 2]).fill({ color: 0xf0e2bd }).stroke({ color: INK, width: 3, join: 'round' });
     for (let i = 0; i < 3; i++) g.moveTo(-7 - i, -24 + i * 7).lineTo(9 - i, -21 + i * 7).stroke({ color: 0x6b5b45, width: 2, cap: 'round' });
     g.circle(5, -7, 4).stroke({ color: 0x3f7a86, width: 2 });
+    return g;
+  }
+  if (prop === 'basket') {
+    g.ellipse(0, 3, 28, 9).fill({ color: 0x0b120e, alpha: 0.42 });
+    for (const [x, y] of [[-12, -24], [2, -30], [14, -23]] as const) {
+      g.circle(x, y, 9).fill({ color: 0xd98a45 }).stroke({ color: INK, width: 2.5 });
+      g.moveTo(x - 4, y).quadraticCurveTo(x, y - 6, x + 4, y).stroke({ color: 0x8a4d22, width: 2, cap: 'round' });
+      g.moveTo(x, y - 14).quadraticCurveTo(x + 5, y - 20, x, y - 26).stroke({ color: 0xffffff, width: 2.5, alpha: 0.5, cap: 'round' });
+    }
+    g.poly([-26, -20, 26, -20, 20, 2, -20, 2]).fill({ color: 0xb98a55 }).stroke({ color: INK, width: 3, join: 'round' });
+    for (const x of [-14, -5, 5, 14]) g.moveTo(x, -18).lineTo(x * 0.84, 0);
+    g.moveTo(-24, -11).lineTo(24, -11).stroke({ color: 0x7d5730, width: 2 });
+    return g;
+  }
+  if (prop === 'bell') {
+    g.ellipse(0, 3, 26, 9).fill({ color: 0x0b120e, alpha: 0.42 });
+    g.moveTo(-24, 0).bezierCurveTo(-14, -8, -18, -38, 0, -40).bezierCurveTo(14, -38, 12, -20, 16, -12).lineTo(8, -14).lineTo(10, -4).lineTo(0, 0).closePath().fill({ color: 0xc08a3a }).stroke({ color: INK, width: 3, join: 'round' });
+    g.moveTo(-10, -10).quadraticCurveTo(-9, -28, -1, -33).stroke({ color: 0xf0cf7c, width: 3, cap: 'round' });
+    g.circle(0, -44, 5).stroke({ color: INK, width: 6 }).circle(0, -44, 5).stroke({ color: 0xe0b35a, width: 3 });
+    for (const [x, y] of [[-15, -6], [6, -24]] as const) g.ellipse(x, y, 6, 4).fill({ color: 0x5f9a86 });
     return g;
   }
   if (prop === 'hatch') {

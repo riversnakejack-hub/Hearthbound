@@ -1,6 +1,6 @@
 import type { Graphics } from 'pixi.js';
 import { pointToSegmentDistance } from '../sim/combat';
-import { PAIR_POWER, SET_POWER, SPELL_POWER } from '../sim/relics';
+import { EPIC_POWER, PAIR_POWER, SET_POWER, SPELL_POWER } from '../sim/relics';
 import type { HeroComputedStats, MobEntity, SpellDefinition, Vec2 } from '../sim/types';
 
 /** What a spell did, as far as gear cares. */
@@ -48,8 +48,17 @@ export class GearPowers {
   private sparks: Spark[] = [];
   private casts = 0;
   private crits = 0;
+  private tideCasts = 0;
+  private wardSec = 0;
   private woundUpSec = 0;
   private burnBackSec = 0;
+  private glassCrits = 0;
+  private glideSec = 0;
+  private prismRestSec = 0;
+  private inkRestSec = 0;
+  /** Foes being cracked open, and how long they stay so. */
+  private cracks = new Map<string, { hits: number; openSec: number }>();
+  private beacon: (Vec2 & { leftSec: number }) | null = null;
   private soothing: { secLeft: number; pctPerSec: number; tickIn: number } | null = null;
 
   constructor(private readonly host: GearPowersHost) {}
@@ -58,6 +67,8 @@ export class GearPowers {
   clear(): void {
     this.queue = [];
     this.sparks = [];
+    this.cracks.clear();
+    this.beacon = null;
   }
 
   private later(inSec: number, run: () => void): void {
@@ -92,6 +103,13 @@ export class GearPowers {
     const here = { x: host.hero.x, y: host.hero.y };
     const has = (id: keyof typeof SPELL_POWER) => stats.spellPowers.has(id);
     const at = cast.target ? { x: cast.target.x, y: cast.target.y } : here;
+
+    if (spell.hotkey === '1' && cast.targetId && cast.amount > 0 && stats.passives.has('clackclaw_snare')) this.crack(cast.targetId, at);
+    if (spell.isUltimate && stats.passives.has('barnacle_king_crown')) {
+      this.beacon = { ...here, leftSec: EPIC_POWER.kingsBeacon.sec };
+      host.ring(here.x, here.y, EPIC_POWER.kingsBeacon.radius, 0xffe27a, 0.6);
+      host.text(here.x, here.y - 160, '🗼 Stand in the light!', '#ffe9a8', true);
+    }
 
     if (spell.id === 'ember_strike' && has('warden_twice_told')) {
       const p = SPELL_POWER.warden_twice_told;
@@ -155,16 +173,77 @@ export class GearPowers {
       this.casts += 1;
       if (this.casts % p.everyCasts === 0) this.throwSparks(here, this.nearest(here, p.range, p.sparks), Math.round(stats.power * p.mult), 0xffd966);
     }
+    if (stats.setPowers.has('amber_tidecaller')) {
+      const p = SET_POWER.amberTidecaller;
+      this.tideCasts += 1;
+      if (this.tideCasts % p.everyCasts === 0) {
+        host.beam({ x: here.x, y: here.y - 320 }, here);
+        host.text(here.x, here.y - 118, '🌅 Tide-Beam!', '#ffd27a', true);
+        host.heal(Math.round(stats.maxHp * p.healPct));
+        this.pulse(here, p.radius, Math.round(stats.power * p.mult), 0xf4b542);
+      }
+    }
     if (spell.hotkey === '3' && stats.setPowers.has('sunday_best')) {
       this.woundUpSec = SET_POWER.sundayBest.sec;
       host.text(here.x, here.y - 112, '⚙️ Wound up!', '#ffd980');
     }
   }
 
-  /** A critical hit of the hero's own, not one of ours. */
-  onCrit(): void {
+  private crack(mobId: string, at: Vec2): void {
+    const p = EPIC_POWER.clackclawSnare;
+    const now = this.cracks.get(mobId) ?? { hits: 0, openSec: 0 };
+    if (now.openSec > 0) return;
+    now.hits += 1;
+    if (now.hits >= p.hits) {
+      now.hits = 0;
+      now.openSec = p.sec;
+      this.host.ring(at.x, at.y - 24, 70, 0xffb37a, 0.4);
+      this.host.text(at.x, at.y - 120, '🦀 CRACKED!', '#ffcf9a', true);
+      this.host.sound('bell');
+    }
+    this.cracks.set(mobId, now);
+  }
+
+  /** A hop that went through an attack. */
+  onDodged(): void {
     const { host } = this;
     const stats = host.getStats();
+    if (this.inkRestSec > 0 || !stats.passives.has('kraken_undertow')) return;
+    const p = EPIC_POWER.krakenUndertow;
+    this.inkRestSec = p.everySec;
+    host.text(host.hero.x, host.hero.y - 136, '🐙 Ink tide!', '#b9c8ff', true);
+    this.pulse(host.hero, p.radius, Math.round(stats.power * p.mult), 0x8a7cff);
+    const { cooldowns } = host.hero;
+    for (const id of Object.keys(cooldowns)) if (host.isUltimate(id)) cooldowns[id] = Math.max(0, (cooldowns[id] ?? 0) - p.ultimateSec);
+  }
+
+  getMoveSpeed(): number {
+    return this.glideSec > 0 ? EPIC_POWER.harborlightGlide.speed : 0;
+  }
+
+  get isSureFooted(): boolean {
+    return this.host.getStats().passives.has('harborlight_glide');
+  }
+
+  private get isInBeacon(): boolean {
+    return this.beacon !== null && gap(this.beacon, this.host.hero) <= EPIC_POWER.kingsBeacon.radius;
+  }
+
+  /** A critical hit of the hero's own, not one of ours. */
+  onCrit(mob: MobEntity, amount: number): void {
+    const { host } = this;
+    const stats = host.getStats();
+    if (stats.passives.has('tideglass_surge')) {
+      const surge = EPIC_POWER.tideglassSurge;
+      this.glassCrits += 1;
+      if (this.glassCrits % surge.everyCrits === 0) {
+        const at = { x: mob.x, y: mob.y };
+        this.later(0.08, () => {
+          this.pulse(at, surge.radius, Math.round(amount * surge.share), 0x7ef5e3);
+          host.sound('bell');
+        });
+      }
+    }
     if (!stats.setPowers.has('drowned_choir')) return;
     const p = SET_POWER.drownedChoir;
     this.crits += 1;
@@ -179,14 +258,42 @@ export class GearPowers {
 
   onHop(): void {
     const stats = this.host.getStats();
+    if (stats.passives.has('harborlight_glide')) {
+      this.glideSec = EPIC_POWER.harborlightGlide.sec;
+      this.host.ring(this.host.hero.x, this.host.hero.y - 6, 60, 0xffd27a, 0.35);
+    }
     if (stats.passives.has('mirehopper_leap')) this.pulse(this.host.hero, 125, Math.round(20 + stats.power * 1.15), 0x8fd14f);
+    if (stats.setPowers.has('harbor_watch')) {
+      this.wardSec = SET_POWER.harborWatch.sec;
+      this.host.ring(this.host.hero.x, this.host.hero.y - 20, 52, 0x6bf0dd, 0.4);
+    }
     if (!stats.runePairs.has('tidal_chime')) return;
     this.pulse(this.host.hero, PAIR_POWER.tidalChime.radius, Math.round(stats.power * PAIR_POWER.tidalChime.mult), 0x6ff5dd);
     this.host.sound('bell');
   }
 
+  /** Share of a hit that gets through. Spends the Harbor Watch's ward, if one is up. */
+  takeWardedHit(): number {
+    const prism = this.host.getStats().passives.has('lighthouse_prism') ? EPIC_POWER.lighthousePrism.takenMult : 1;
+    if (this.wardSec <= 0) return prism;
+    const p = SET_POWER.harborWatch;
+    this.wardSec = 0;
+    this.host.text(this.host.hero.x, this.host.hero.y - 112, '⚓ Warded!', '#6bf0dd');
+    this.host.sound('bell');
+    this.pulse(this.host.hero, p.radius, Math.round(this.host.getStats().power * p.mult), 0x6bf0dd);
+    return p.takenMult * prism;
+  }
+
   onHurt(): void {
     const stats = this.host.getStats();
+    if (this.prismRestSec <= 0 && stats.passives.has('lighthouse_prism')) {
+      const by = this.nearest(this.host.hero, 420, 20).find((m) => m.aggroTimer > 0);
+      if (by) {
+        this.prismRestSec = EPIC_POWER.lighthousePrism.everySec;
+        this.host.beam({ x: this.host.hero.x, y: this.host.hero.y - 34 }, { x: by.x, y: by.y - 30 });
+        this.host.hit(by, Math.round(stats.power * EPIC_POWER.lighthousePrism.mult));
+      }
+    }
     if (this.burnBackSec > 0 || !stats.runePairs.has('hot_stones')) return;
     this.burnBackSec = PAIR_POWER.hotStones.everySec;
     const attacker = this.nearest(this.host.hero, 320, 20).find((m) => m.aggroTimer > 0);
@@ -213,13 +320,59 @@ export class GearPowers {
   /** Share on top of every hit, before armor. */
   getDamageMult(mob: MobEntity): number {
     const big = mob.isElite || mob.wildRank === 'champion' || mob.wildRank === 'named';
-    return big && this.host.getStats().runePairs.has('hunters_eye') ? PAIR_POWER.huntersEyeMult : 1;
+    return (
+      (big && this.host.getStats().runePairs.has('hunters_eye') ? PAIR_POWER.huntersEyeMult : 1) *
+      ((this.cracks.get(mob.id)?.openSec ?? 0) > 0 ? EPIC_POWER.clackclawSnare.mult : 1) *
+      (this.isInBeacon ? EPIC_POWER.kingsBeacon.mult : 1)
+    );
+  }
+
+  private stepCracks(dt: number, g: Graphics): void {
+    if (this.cracks.size === 0) return;
+    const foes = new Map(this.host.getFoes().map((m) => [m.id, m]));
+    for (const [id, c] of this.cracks) {
+      const mob = foes.get(id);
+      if (!mob) {
+        this.cracks.delete(id);
+        continue;
+      }
+      c.openSec = Math.max(0, c.openSec - dt);
+      // One mark for each hit, and a broken ring while it is open
+      for (let i = 0; i < c.hits; i++) g.circle(mob.x - 12 + i * 24, mob.y + 20, 5).fill({ color: 0xffb37a }).stroke({ color: 0x2a1a10, width: 2 });
+      if (c.openSec > 0) for (let i = 0; i < 4; i++) g.moveTo(mob.x + Math.cos(i * 1.57) * 40, mob.y + 4 + Math.sin(i * 1.57) * 17).arc(mob.x, mob.y + 4, 40, i * 1.57, i * 1.57 + 0.9).stroke({ color: 0xffb37a, width: 4, alpha: Math.min(0.9, c.openSec) });
+    }
+  }
+
+  private stepBeacon(dt: number, g: Graphics): void {
+    const { beacon } = this;
+    if (!beacon) return;
+    beacon.leftSec -= dt;
+    if (beacon.leftSec <= 0) {
+      this.beacon = null;
+      return;
+    }
+    const fade = Math.min(1, beacon.leftSec);
+    const r = EPIC_POWER.kingsBeacon.radius;
+    const isIn = this.isInBeacon;
+    g.circle(beacon.x, beacon.y, r).fill({ color: 0xffe27a, alpha: (isIn ? 0.15 : 0.08) * fade }).stroke({ color: 0xffe9a8, width: 3, alpha: (isIn ? 0.9 : 0.45) * fade });
+    g.poly([beacon.x - 11, beacon.y + 4, beacon.x - 7, beacon.y - 54, beacon.x + 7, beacon.y - 54, beacon.x + 11, beacon.y + 4]).fill({ color: 0xf3e3bf, alpha: fade }).stroke({ color: 0x2a1a10, width: 2.5, alpha: fade });
+    g.circle(beacon.x, beacon.y - 62, 20).fill({ color: 0xffe27a, alpha: 0.35 * fade }).circle(beacon.x, beacon.y - 62, 9).fill({ color: 0xfff6d8, alpha: fade }).stroke({ color: 0xb5722a, width: 2, alpha: fade });
+    if (!isIn) return;
+    const { cooldowns } = this.host.hero;
+    for (const id of Object.keys(cooldowns)) if (!this.host.isUltimate(id)) cooldowns[id] = Math.max(0, (cooldowns[id] ?? 0) - dt * EPIC_POWER.kingsBeacon.extraRecharge);
   }
 
   /** Call once a frame, after the hazard layer is cleared. */
   step(dt: number, g: Graphics): void {
     const { host } = this;
     this.burnBackSec = Math.max(0, this.burnBackSec - dt);
+    this.wardSec = Math.max(0, this.wardSec - dt);
+    this.glideSec = Math.max(0, this.glideSec - dt);
+    this.prismRestSec = Math.max(0, this.prismRestSec - dt);
+    this.inkRestSec = Math.max(0, this.inkRestSec - dt);
+    this.stepCracks(dt, g);
+    this.stepBeacon(dt, g);
+    if (this.wardSec > 0) g.ellipse(host.hero.x, host.hero.y - 30, 34, 46).stroke({ color: 0x6bf0dd, width: 3, alpha: Math.min(0.8, this.wardSec) });
 
     if (host.getStats().passives.has('tideglass_haste')) {
       const cooldowns = host.hero.cooldowns;

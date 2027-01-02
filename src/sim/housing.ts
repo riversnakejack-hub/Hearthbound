@@ -100,8 +100,10 @@ export function createDefaultHousingState(): HousingState {
   };
 }
 
-export function getUnlockedTrophyFurniture(progress?: Pick<PersistentRpgState, 'act1Completed' | 'act2Completed'>): FurnitureId[] {
-  const done = { 1: progress?.act1Completed, 2: progress?.act2Completed };
+export function getUnlockedTrophyFurniture(
+  progress?: Pick<PersistentRpgState, 'act1Completed' | 'act2Completed'> & { act3Completed?: boolean },
+): FurnitureId[] {
+  const done = { 1: progress?.act1Completed, 2: progress?.act2Completed, 3: progress?.act3Completed };
   return FURNITURE_CATALOG.filter((f) => f.unlockAct && done[f.unlockAct]).map((f) => f.id);
 }
 
@@ -157,7 +159,7 @@ function cleanLunchbox(raw: unknown): PackedMeal[] {
 
 export function sanitizeHousingState(
   raw: unknown,
-  progress?: Pick<PersistentRpgState, 'act1Completed' | 'act2Completed'>,
+  progress?: Pick<PersistentRpgState, 'act1Completed' | 'act2Completed'> & { act3Completed?: boolean },
 ): HousingState {
   const fallback = createDefaultHousingState();
   const trophies = getUnlockedTrophyFurniture(progress);
@@ -286,7 +288,7 @@ export function buyFurniture(
   housing: HousingState,
   furnitureId: FurnitureId,
   dust: number,
-  progress?: Pick<PersistentRpgState, 'act1Completed' | 'act2Completed'>,
+  progress?: Pick<PersistentRpgState, 'act1Completed' | 'act2Completed'> & { act3Completed?: boolean },
 ): { ok: boolean; housing: HousingState; dustSpent: number; message: string } {
   const def = FURNITURE_MAP[furnitureId];
   if (!def) return { ok: false, housing, dustSpent: 0, message: 'Unknown furniture piece.' };
@@ -304,6 +306,9 @@ export function buyFurniture(
   }
   if (def.unlockAct === 2 && !progress?.act2Completed) {
     return { ok: false, housing, dustSpent: 0, message: 'Defeat the Bellkeeper Sentinel in Act 2 to earn this trophy.' };
+  }
+  if (def.unlockAct === 3 && !progress?.act3Completed) {
+    return { ok: false, housing, dustSpent: 0, message: 'Defeat Old Barnacle King in Act 3 to earn this trophy.' };
   }
   if (dust < def.dustCost) {
     return { ok: false, housing, dustSpent: 0, message: `Need ${def.dustCost} Hearth Dust for ${def.name}.` };
@@ -392,16 +397,25 @@ export function flipFurniture(housing: HousingState, uid: string): HousingState 
 
 export const hasRoom = (housing: HousingState, id: BuiltRoomId): boolean => housing.rooms?.includes(id) ?? false;
 
-const ACT_BOSS = { 1: 'Marcus', 2: 'the Bellkeeper Sentinel' } as const;
+const ACT_BOSS = { 1: 'Marcus', 2: 'the Bellkeeper Sentinel', 3: 'the Old Barnacle King' } as const;
 
 /** What is in the way of building a room, apart from its price. */
-export function getRoomLock(id: BuiltRoomId, progress: { act1Completed: boolean; act2Completed: boolean }): string | null {
+export function getRoomLock(
+  id: BuiltRoomId,
+  progress: { act1Completed: boolean; act2Completed: boolean; act3Completed?: boolean },
+): string | null {
   const { act } = ROOM_MAP[id];
-  return (act === 1 ? progress.act1Completed : progress.act2Completed) ? null : `Beat ${ACT_BOSS[act]} in Act ${act} first`;
+  const unlocked = act === 1 ? progress.act1Completed : act === 2 ? progress.act2Completed : Boolean(progress.act3Completed);
+  return unlocked ? null : `Beat ${ACT_BOSS[act]} in Act ${act} first`;
 }
 
 /** Every door is boarded up until the hero has come far enough and paid the carpenter. */
-export function buildRoom(housing: HousingState, id: BuiltRoomId, dust: number, progress: { act1Completed: boolean; act2Completed: boolean }): { ok: boolean; housing: HousingState; dustSpent: number; message: string } {
+export function buildRoom(
+  housing: HousingState,
+  id: BuiltRoomId,
+  dust: number,
+  progress: { act1Completed: boolean; act2Completed: boolean; act3Completed?: boolean },
+): { ok: boolean; housing: HousingState; dustSpent: number; message: string } {
   const { name, icon, cost } = ROOM_MAP[id];
   const no = (message: string) => ({ ok: false, housing, dustSpent: 0, message });
   if (hasRoom(housing, id)) return no(`The ${name} is already yours.`);
@@ -745,6 +759,27 @@ export function applyGardenBuff(stats: HeroComputedStats, buff: ActiveGardenBuff
         power: Math.round(stats.power * 1.1),
         haste: Math.min(0.65, stats.haste + 0.1),
         magicFind: stats.magicFind + 0.25,
+      };
+    case 'tidecoast_chowder':
+      return {
+        ...stats,
+        maxHp: Math.round(stats.maxHp * 1.15),
+        damageTakenMult: stats.damageTakenMult * 0.9,
+        moveSpeedBonus: stats.moveSpeedBonus + 0.12,
+      };
+    case 'amber_fig_tart':
+      return {
+        ...stats,
+        power: Math.round(stats.power * 1.15),
+        critChance: stats.critChance + 0.08,
+      };
+    case 'lighthouse_elixir':
+      return {
+        ...stats,
+        xpBonusPct: stats.xpBonusPct + 0.25,
+        power: Math.round(stats.power * 1.12),
+        haste: Math.min(0.68, stats.haste + 0.14),
+        magicFind: stats.magicFind + 0.35,
       };
     default:
       return stats;

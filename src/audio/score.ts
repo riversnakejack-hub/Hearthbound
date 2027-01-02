@@ -44,7 +44,7 @@ export interface MusicScene {
   inDungeon: boolean;
   bossFight: boolean;
   finaleBeat: FinaleBeatId | null;
-  actNumber?: 1 | 2;
+  actNumber?: 1 | 2 | 3;
   inJokeLevel?: boolean;
 }
 
@@ -56,9 +56,9 @@ export function pickMusic({ playing, distToCampfire, inDungeon, bossFight, final
   // The wood has gone quiet and a bell tolls: nothing may play over that until the chapter card
   if (finaleBeat) return finaleBeat === 'card' ? { track: 'campfire', muffled: false } : null;
   if (inJokeLevel) return { track: 'joke', muffled: false };
-  if (bossFight) return { track: actNumber === 2 ? 'bellkeeper' : 'boss', muffled: false };
-  if (inDungeon) return { track: actNumber === 2 ? 'ruins' : 'trail', muffled: true };
+  if (bossFight) return { track: actNumber === 3 ? 'barnacle_king' : actNumber === 2 ? 'bellkeeper' : 'boss', muffled: false };
+  if (inDungeon) return { track: actNumber === 3 ? 'tidecoast' : actNumber === 2 ? 'ruins' : 'trail', muffled: true };
   // Leaving takes longer than arriving, so pacing the edge of camp never flips the tune back and forth
   const atCamp = distToCampfire < (playing === 'campfire' ? CAMP_LEAVE : CAMP_ENTER);
-  return { track: atCamp ? 'campfire' : actNumber === 2 ? 'ruins' : 'trail', muffled: false };
+  return { track: atCamp ? 'campfire' : actNumber === 3 ? 'tidecoast' : actNumber === 2 ? 'ruins' : 'trail', muffled: false };
 }

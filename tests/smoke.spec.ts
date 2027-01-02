@@ -435,3 +435,33 @@ test('Mossback Snail Mount (J) and Steeped Pasture Secret Level (M) work end-to-
 
   expect(errors).toEqual([]);
 });
+
+test('Act 3: an old save sails to the Amber Tidecoast, meets its first story, and comes back after a reload', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text());
+  });
+  page.on('pageerror', (err) => errors.push(err.message));
+  // A save from before Act 3 existed: no act3, no letters, no coast runes
+  await page.addInitScript(() => {
+    if (localStorage.getItem('hearthbound.save.v2')) return;
+    const gear = { weapon: null, helm: null, chest: null, boots: null, trinket: null };
+    const run = { version: 1, seed: 5, heroLevel: 20, worldTier: 'cozy', slainMobIds: ['out-slime-1'], act2: { seed: 7, heroLevel: 20, waystoneLit: true } };
+    localStorage.setItem(
+      'hearthbound.save.v2',
+      JSON.stringify({ version: 2, classId: 'ironbark_knight', worldTier: 'cozy', level: 21, xp: 0, hearthDust: 50, activeAct: 2, equipped: gear, bag: [], stash: [], lockedItemIds: [], talents: {}, act1Completed: true, act1FinaleSeen: true, act2Completed: true, act2FinaleSeen: true, runSnapshot: run }),
+    );
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: /Continue/i }).click();
+  await page.getByRole('button', { name: /^Acts/ }).click();
+  await page.getByRole('button', { name: /Act 3|Tidecoast/i }).last().click();
+  await expect(page.getByText(/Sailed to Act 3/)).toBeVisible();
+  await expect(page.locator('.hb-tide')).toBeVisible();
+  await expect(page.getByText('While They’re Hot').first()).toBeVisible();
+  await page.keyboard.press('F5');
+  await page.reload();
+  await page.getByRole('button', { name: /Continue/i }).click();
+  await expect(page.locator('.hb-tide')).toBeVisible();
+  expect(errors).toEqual([]);
+});

@@ -3,7 +3,7 @@ import type { InteriorAreaSpec } from './dungeons';
 import type { Rng } from './rng';
 import type { ActId, ClassId, MobEntity, MobKind, MobTier, Vec2, WorldTier } from './types';
 
-export type BossRushMode = 'act1' | 'grand';
+export type BossRushMode = 'act1' | 'grand' | 'coast';
 
 export interface BossRushStage {
   id: string;
@@ -144,9 +144,25 @@ const ACT2_BOSS_STAGES: readonly BossRushStage[] = [
   },
 ];
 
+const ACT3_BOSS_STAGES: readonly BossRushStage[] = [
+  { id: 'captain_clackclaw', act: 3, kind: 'captain_clackclaw', tier: 'miniboss', name: 'Captain Clackclaw', affix: 'Anchor Drag (Bait a Pillar!) · Sea-Glass Shell', nativeLevel: 24, baseHp: 15500, scale: 0.72 },
+  { id: 'lighthouse_wisp', act: 3, kind: 'lighthouse_wisp', tier: 'miniboss', name: 'The Lighthouse Wisp', affix: 'Searchlight · Blinding Flash (Hide!)', nativeLevel: 26, baseHp: 17500, scale: 0.68 },
+  { id: 'tideglass_kraken', act: 3, kind: 'tideglass_kraken', tier: 'miniboss', name: 'Tide-Glass Kraken', affix: 'Whirlpool · Comes Up From Below', nativeLevel: 28, baseHp: 20000, scale: 0.76 },
+  { id: 'old_barnacle_king', act: 3, kind: 'old_barnacle_king', tier: 'actboss', name: 'Old Barnacle King', affix: '3-Phase · Storms · Buoys · The Great Lamp', nativeLevel: 30, baseHp: 30000, scale: 0.84, extras: { bossPhase: 1 } },
+];
+
 export const BOSS_RUSH_ROSTER: Record<BossRushMode, readonly BossRushStage[]> = {
   act1: ACT1_BOSS_STAGES,
   grand: [...ACT1_BOSS_STAGES, ...ACT2_BOSS_STAGES],
+  // A gauntlet of its own, so nobody's Grand record is measured against four more bosses
+  coast: ACT3_BOSS_STAGES,
+};
+
+/** What beating the last boss of a gauntlet pays. */
+export const BOSS_RUSH_PRIZE: Record<BossRushMode, { name: string; dust: number; brass: number; itemLevel: number; act: 1 | 2 | 3 }> = {
+  act1: { name: 'Act 1', dust: 45, brass: 8, itemLevel: 9, act: 1 },
+  grand: { name: 'Grand', dust: 95, brass: 20, itemLevel: 18, act: 2 },
+  coast: { name: 'Tidecoast', dust: 90, brass: 18, itemLevel: 28, act: 3 },
 };
 
 export const BOSS_RUSH_SPEC: InteriorAreaSpec = {
@@ -219,7 +235,7 @@ export function shouldRefillRushFlask(bossesDefeated: number): boolean {
 export type BossRushBestKey = `${BossRushMode}:${ClassId}:${WorldTier}`;
 export type BossRushBests = Partial<Record<BossRushBestKey, number>>;
 
-const VALID_MODES = new Set<string>(['act1', 'grand']);
+const VALID_MODES = new Set<string>(['act1', 'grand', 'coast']);
 const VALID_CLASSES = new Set<string>(['hearth_warden', 'ember_pyromancer', 'ironbark_knight']);
 const VALID_TIERS = new Set<string>(['cozy', 'adventurer', 'heroic']);
 const MAX_RECORD_SEC = 86_400;

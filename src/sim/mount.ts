@@ -13,6 +13,7 @@ import {
   SNAIL_ROAD_THRESHOLD_PX,
   type OverworldRoadCurve,
 } from '../data/mount';
+import { ACT3_ROAD_CURVES, COASTAL_GUST_MOUNT_BONUS, isInCoastalGustLane } from './act3World';
 import type { ActId, SeedId, Vec2 } from './types';
 
 export interface SnailMountState {
@@ -63,6 +64,7 @@ function sampleCurveSegments(curves: readonly OverworldRoadCurve[]): readonly Ro
 
 const ACT1_ROAD_SEGMENTS = sampleCurveSegments(ACT1_ROAD_CURVES);
 const ACT2_ROAD_SEGMENTS = sampleCurveSegments(ACT2_ROAD_CURVES);
+const ACT3_ROAD_SEGMENTS = sampleCurveSegments(ACT3_ROAD_CURVES);
 
 function distPointToSegmentSq(p: Vec2, a: Vec2, b: Vec2): number {
   const abx = b.x - a.x;
@@ -165,7 +167,7 @@ export function feedSnail(state: SnailMountState, options: FeedSnailOptions): Fe
 
 /** Riding snails stretch out on open overworld trails only—never indoors or in arenas. */
 export function canMountInArea(areaId: string): boolean {
-  return areaId === 'overworld' || areaId === 'act2_overworld';
+  return areaId === 'overworld' || areaId === 'act2_overworld' || areaId === 'act3_overworld';
 }
 
 export function toggleSnailMount(
@@ -245,9 +247,9 @@ export function tickSnailMount(state: SnailMountState, dt: number): SnailMountSt
   };
 }
 
-/** True when `pos` lies within `75px` of any main Act 1 or Act 2 overworld trail segment. */
+/** True when `pos` lies within `75px` of any main Act 1, Act 2, or Act 3 overworld trail segment. */
 export function isPointOnOverworldRoad(act: ActId, pos: Vec2): boolean {
-  const segments = act === 2 ? ACT2_ROAD_SEGMENTS : ACT1_ROAD_SEGMENTS;
+  const segments = act === 3 ? ACT3_ROAD_SEGMENTS : act === 2 ? ACT2_ROAD_SEGMENTS : ACT1_ROAD_SEGMENTS;
   const maxDistSq = SNAIL_ROAD_THRESHOLD_PX * SNAIL_ROAD_THRESHOLD_PX;
   for (const seg of segments) {
     if (distPointToSegmentSq(pos, seg.a, seg.b) <= maxDistSq) return true;
@@ -259,11 +261,14 @@ export function getSnailSpeedBonus(
   state: SnailMountState,
   act: ActId,
   pos: Vec2,
-): { bonus: number; onRoad: boolean } {
+): { bonus: number; onRoad: boolean; inGust?: boolean } {
   if (!state.mounted) return { bonus: 0, onRoad: false };
   const onRoad = isPointOnOverworldRoad(act, pos);
+  const inGust = act === 3 && isInCoastalGustLane(pos);
+  const base = onRoad ? SNAIL_ROAD_SPEED_BONUS : SNAIL_OFFROAD_SPEED_BONUS;
   return {
-    bonus: onRoad ? SNAIL_ROAD_SPEED_BONUS : SNAIL_OFFROAD_SPEED_BONUS,
-    onRoad,
+    bonus: inGust ? base + COASTAL_GUST_MOUNT_BONUS : base,
+    onRoad: onRoad || inGust,
+    ...(inGust ? { inGust } : {}),
   };
 }

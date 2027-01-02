@@ -29,4 +29,12 @@ export const TREASURE_SPOTS: Record<ActId, readonly TreasureSpot[]> = {
     { id: 't2-wall', x: 3730, y: 2890, hint: 'East of the Glass Gardens, on the wrong side of the garden wall.' },
     { id: 't2-belfry', x: 4139, y: 2476, hint: 'South of the Belfry, where the bell is only just too loud.' },
   ],
+  3: [
+    { id: 't3-jetty', x: 440, y: 2240, hint: 'Straight south of Lanternkeep Harbor, under dried coils of kelp.' },
+    { id: 't3-shallows', x: 1880, y: 190, hint: 'On Gull Rock, out in the sea north of the piers. You can walk there, but not at high tide.' },
+    { id: 't3-cliffs', x: 2960, y: 560, hint: 'On the north shore past the Old Signal Tower, where the gulls go to argue.' },
+    { id: 't3-cove', x: 2150, y: 2560, hint: 'On Shipwreck Reef, a few steps below a rib of the old hull.' },
+    { id: 't3-promenade', x: 3560, y: 2380, hint: 'Far south of the Lighthouse Causeway, out on the empty dunes.' },
+    { id: 't3-headland', x: 3460, y: 740, hint: 'On the north-east headland, with the great sea-wall on your right.' },
+  ],
 };

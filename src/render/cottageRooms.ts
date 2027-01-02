@@ -20,6 +20,7 @@ const LOOKS: Record<HomeRoomId, RoomLook> = {
   sunroom: { outside: 0x2f4d34, wall: 0x9a9272, panel: 0x6f7f5c, panelLine: 0x56654a, floor: 0xa0694a, floorLine: 0x7c4d36 },
   cellar: { outside: 0x120f0d, wall: 0x5f5b55, panel: 0x4c4843, panelLine: 0x37332f, floor: 0x57514a, floorLine: 0x3b3631 },
   hall: { outside: 0x1d2c22, wall: 0x6f4a3d, panel: 0x4a2f20, panelLine: 0x35200f, floor: 0x5c3f2a, floorLine: 0x432b1b },
+  balcony: { outside: 0x1c4a5e, wall: 0xd9a86c, panel: 0xb88652, panelLine: 0x8f6438, floor: 0xc9a374, floorLine: 0xa17c50 },
 };
 
 const width = (b: RoomBounds) => b.xMax - b.xMin;
@@ -87,6 +88,28 @@ const DRESSING: Record<HomeRoomId, (g: Graphics, b: RoomBounds) => void> = {
       for (const y of [83, b.yMin - 12]) g.rect(x - 14, y, 28, 12).fill({ color: 0xb98a4a }).stroke({ color: INK, width: 2 });
     }
   },
+  balcony: (g, b) => {
+    // Sandstone sun-deck tiles & panoramic golden-hour Amber Tidecoast ocean overlook!
+    drawTiles(g, b, LOOKS.balcony.floorLine, 48, true);
+    const viewW = b.wall.xMax - b.wall.xMin - 24;
+    const vx = b.wall.xMin + 12;
+    // Golden sunset sky & shimmering coastal sea behind the stone balustrade
+    g.rect(vx, 86, viewW, 64).fill({ color: 0xf4b562 });
+    g.rect(vx, 128, viewW, 54).fill({ color: 0x2c7a8c });
+    g.circle(vx + viewW * 0.72, 126, 22).fill({ color: 0xffe9a6, alpha: 0.92 });
+    for (let sx = vx + 30; sx < vx + viewW - 30; sx += 76) {
+      g.moveTo(sx, 148).lineTo(sx + 34, 148).stroke({ color: 0xffdf99, width: 2.5, alpha: 0.55, cap: 'round' });
+    }
+    // Warm sunlit beams falling onto the balcony deck
+    for (const bx of [vx + viewW * 0.25, vx + viewW * 0.65]) {
+      g.poly([bx - 40, b.yMin, bx + 40, b.yMin, bx + 110, b.yMin + 240, bx + 10, b.yMin + 240]).fill({ color: 0xffe6a1, alpha: 0.11 });
+    }
+    // Carved balustrade pillars across the overlook
+    g.rect(vx, 174, viewW, 8).fill({ color: 0xd9be96 }).stroke({ color: INK, width: 1.8 });
+    for (let px = vx + 22; px < vx + viewW - 14; px += 44) {
+      g.roundRect(px, 182, 12, 34, 3).fill({ color: 0xc9ab80 }).stroke({ color: INK, width: 1.4 });
+    }
+  },
 };
 
 /** Floor, back wall and frame of a room, with the dark or the glade around it. */
@@ -148,6 +171,17 @@ function drawFrontDoor(g: Graphics, room: BuiltRoomId, isBuilt: boolean): void {
   for (const s of [-1, 1]) g.roundRect(s * (half + 5) - 5, 6, 10, 33, 3).fill({ color: 0x8a5f3c }).stroke({ color: INK, width: 2 });
 }
 
+/** Steps up through the right-hand wall, into the evening sun. */
+function drawSideDoor(g: Graphics, isBuilt: boolean): void {
+  g.rect(-4, -40, 32, 80).fill({ color: isBuilt ? 0xf4b562 : 0x2a1c12 });
+  if (isBuilt) {
+    g.rect(14, -40, 14, 80).fill({ color: 0x2c7a8c }).circle(18, -14, 8).fill({ color: 0xffe9a6 });
+    g.poly([-4, -40, -4, 40, -96, 62, -96, -18]).fill({ color: 0xffd27a, alpha: 0.13 });
+    for (let i = 0; i < 3; i++) g.roundRect(-30 + i * 9, -34, 10, 68, 2).fill({ color: i % 2 ? 0xc9a374 : 0xd9be96 }).stroke({ color: INK, width: 1.8 });
+  } else for (const [x, tilt] of [[2, 4], [13, -3]] as const) g.poly([x - tilt, -44, x - tilt + 8, -44, x + tilt + 8, 44, x + tilt, 44]).fill({ color: 0xb98a55 }).stroke({ color: INK, width: 2.2, join: 'round' });
+  for (const y of [-50, 40]) g.roundRect(-8, y, 40, 10, 3).fill({ color: 0x8a5f3c }).stroke({ color: INK, width: 2 });
+}
+
 /** The way back to the main room, in the corner of the back wall. Warm light falls through it. */
 function drawWayBack(g: Graphics): void {
   g.rect(-38, -140, 76, 98).fill({ color: 0x7a4f2c }).rect(-38, -66, 76, 24).fill({ color: 0x6b4b32 });
@@ -163,5 +197,6 @@ export function drawDoor(g: Graphics, to: BuiltRoomId, isInside: boolean, isBuil
     if (to === 'loft') drawHatch(g);
     else drawWayBack(g);
   } else if (to === 'loft') drawStairsUp(g, isBuilt);
+  else if (to === 'balcony') drawSideDoor(g, isBuilt);
   else drawFrontDoor(g, to, isBuilt);
 }

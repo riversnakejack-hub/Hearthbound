@@ -56,6 +56,7 @@ import { HearthboundCanvas, type GameBridge } from './render/HearthboundCanvas';
 import { ActionBar } from './ui/ActionBar';
 import { FinaleOverlay } from './ui/FinaleOverlay';
 import { HintCard } from './ui/HintCard';
+import { LetterCard } from './ui/LetterCard';
 import { TitleScreen } from './ui/TitleScreen';
 import { UnitFrames, type ActiveDrawer } from './ui/UnitFrames';
 
@@ -99,6 +100,8 @@ const INITIAL_HUD: HeroHudSnapshot = {
   flaskKillsTowardNext: 0,
   hearthDust: 15,
   sunkenBrass: 0,
+  driftBottlesOpened: [],
+  openLetter: null,
   runesOwned: {},
   floodgatesOpened: 0,
   lanternGlowStacks: 0,
@@ -168,6 +171,9 @@ const INITIAL_HUD: HeroHudSnapshot = {
   act1Completed: false,
   act2Completed: false,
   act2FinaleSeen: false,
+  act3Completed: false,
+  act3FinaleSeen: false,
+  tideState: null,
   travelStops: [],
   interactPrompt: null,
   areaBanner: null,
@@ -393,6 +399,7 @@ export function App() {
   const handleEatPackedMeal = useCallback((index?: number) => bridgeRef.current?.eatPackedMeal(index), []);
   const handleSetHints = useCallback((on: boolean) => bridgeRef.current?.setHints(on), []);
   const handleRestartHints = useCallback(() => bridgeRef.current?.restartHints(), []);
+  const handleCloseLetter = useCallback(() => bridgeRef.current?.closeLetter(), []);
   const handleDismissHint = useCallback(() => bridgeRef.current?.dismissHint(), []);
 
   const handleContinueFinale = useCallback(() => bridgeRef.current?.continueFinale(), []);
@@ -743,6 +750,7 @@ export function App() {
                 worldTier={hud.worldTier}
                 act1Completed={hud.act1Completed}
                 act2Completed={hud.act2Completed}
+                act3Completed={hud.act3Completed}
                 bests={hud.bossRush.bests}
                 onStartMode={handleStartBossRush}
                 onClose={() => setBossRushModalOpen(false)}
@@ -750,6 +758,7 @@ export function App() {
             )}
           </Suspense>
 
+          {hud.openLetter && !drawer && <LetterCard letter={hud.openLetter} onClose={handleCloseLetter} />}
           {hud.hint && !drawer && <HintCard hint={hud.hint} onDismiss={handleDismissHint} onTurnOff={() => handleSetHints(false)} />}
 
           <ActionBar

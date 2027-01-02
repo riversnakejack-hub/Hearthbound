@@ -3,7 +3,7 @@ import { CLASSES } from '../data/classes';
 import { QUEST_GIVERS, STORY_QUESTS, type StoryQuest } from '../data/storyQuests';
 import { describeClassQuestStep, getClassQuestStatus } from '../sim/classQuests';
 import { describeObjective, getQuestStatus, getRequiredLevel, type StoryQuestStatus } from '../sim/storyQuests';
-import type { ActId, HeroHudSnapshot } from '../sim/types';
+import { ACT_IDS, type ActId, type HeroHudSnapshot } from '../sim/types';
 import { HelpTip } from './HelpTip';
 
 interface QuestLogPanelProps {
@@ -13,7 +13,7 @@ interface QuestLogPanelProps {
   onClose: () => void;
 }
 
-const ACT_STORIES: Record<ActId, string> = { 1: 'Act 1 · Rowan’s lost lanterns', 2: 'Act 2 · Why Orin stayed' };
+const ACT_STORIES: Record<ActId, string> = { 1: 'Act 1 · Rowan’s lost lanterns', 2: 'Act 2 · Why Orin stayed', 3: 'Act 3 · The light across the bay' };
 const MARKS: Record<StoryQuestStatus, string> = { done: '✓', ready: '?', active: '◆', offered: '!', locked: '·' };
 
 function getLine(hud: HeroHudSnapshot, quest: StoryQuest, status: StoryQuestStatus): string {
@@ -35,7 +35,9 @@ function getLine(hud: HeroHudSnapshot, quest: StoryQuest, status: StoryQuestStat
 }
 
 export function QuestLogPanel({ hud, onAcceptClassQuest, onClaimClassQuest, onClose }: QuestLogPanelProps) {
-  const acts: readonly ActId[] = hud.actNumber === 2 ? [2, 1] : hud.act1Completed ? [1, 2] : [1];
+  const known = ACT_IDS.filter((act) => (act === 1 || hud.actNumber >= act || (act === 2 && hud.act1Completed)) && STORY_QUESTS.some((q) => q.act === act));
+  // The act the hero stands in comes first
+  const acts = [...known].sort((a, b) => Number(b === hud.actNumber) - Number(a === hud.actNumber));
   const activeClassQuest = CLASS_ORIGIN_QUESTS[hud.classId];
   const classStatus = getClassQuestStatus(hud.classQuests, hud.classId, hud.level);
   const classEntry = hud.classQuests[hud.classId];

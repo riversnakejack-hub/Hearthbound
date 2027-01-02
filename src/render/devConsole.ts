@@ -1,3 +1,5 @@
+import type { FightMeter } from './fightMeter';
+
 export interface DevTuningState {
   damageMult: number;
   speedMult: number;
@@ -21,6 +23,11 @@ export interface DevConsoleActions {
   refillFlask: () => void;
   teleportArea: (area: string) => void;
   resetDps: () => void;
+  fightMeter: FightMeter;
+  setTide: (high: boolean) => void;
+  setLevel: (level: number) => void;
+  /** Ordinary rares for the hero's level, for an honest test of a fight. */
+  wearEverydayGear: () => void;
 }
 
 /**
@@ -62,6 +69,14 @@ export function createDevConsoleController(actions: DevConsoleActions): {
     combat.addBinding(actions.state, 'speedMult', { min: 0.5, max: 2.5, step: 0.1, label: 'Hero Speed ×' });
     combat.addBinding(actions.state, 'godMode', { label: 'God Mode' });
 
+    const fight = created.addFolder({ title: 'Last Fight' });
+    fight.addBinding(actions.fightMeter, 'summary', { readonly: true, multiline: true, rows: 3, interval: 400, label: 'Result' });
+    fight.addButton({ title: '🧥 Wear Ordinary Gear for My Level' }).on('click', () => actions.wearEverydayGear());
+    fight.addButton({ title: 'Jump to Lv 21 (Act 3 start)' }).on('click', () => actions.setLevel(21));
+    fight.addButton({ title: 'Jump to Lv 25' }).on('click', () => actions.setLevel(25));
+    fight.addButton({ title: '🐚 Low Tide Now' }).on('click', () => actions.setTide(false));
+    fight.addButton({ title: '🌊 High Tide Now' }).on('click', () => actions.setTide(true));
+
     const quick = created.addFolder({ title: 'Quick Actions' });
     quick.addButton({ title: '+100 Hearth Dust' }).on('click', () => actions.grantDust(100));
     quick.addButton({ title: '+15 Sunken Brass' }).on('click', () => actions.grantBrass(15));
@@ -95,6 +110,7 @@ export function createDevConsoleController(actions: DevConsoleActions): {
     tp.addButton({ title: 'Act 2 · Barnacle Vault' }).on('click', () => actions.teleportArea('barnacle_vault'));
     tp.addButton({ title: 'Act 2 · Tangled Conservatory' }).on('click', () => actions.teleportArea('tangled_conservatory'));
     tp.addButton({ title: 'Act 2 · Sunken Belfry' }).on('click', () => actions.teleportArea('sunken_belfry'));
+    tp.addButton({ title: 'Act 3 · Lanternkeep Harbor' }).on('click', () => actions.teleportArea('act3_overworld'));
     tp.addButton({ title: '🪜 Deep Kettle (Floor 1)' }).on('click', () => actions.teleportArea('deep_kettle'));
     tp.addButton({ title: '☠ Deep Kettle (Boss F5)' }).on('click', () => actions.teleportArea('deep_kettle_boss'));
     tp.addButton({ title: '🫖 The Steeped Pasture (Secret)' }).on('click', () => actions.teleportArea('steeped_pasture'));

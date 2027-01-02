@@ -5,6 +5,7 @@ import { generateSmartLootItem } from './loot';
 import { getItemLook, getRunePairs, getSetProgress, rollSpecial, SPECIAL_MIN_LEVEL } from './relics';
 import { createRng } from './rng';
 import { computeHeroStats, computeItemDpsScore, evaluateItemUpgrade } from './stats';
+import { ACT_IDS } from './types';
 import type { ClassId, EquipmentMap, GearItem, GearSlot, RuneId, SetId } from './types';
 
 const CLASS_IDS: readonly ClassId[] = ['hearth_warden', 'ember_pyromancer', 'ironbark_knight'];
@@ -20,14 +21,16 @@ function wear(setId: SetId, pieces: number): EquipmentMap {
 
 describe('sets, named rares and rune pairs', () => {
   it('has two sets of four per act and four named rares per class, on fitting slots', () => {
-    for (const act of [1, 2] as const) expect(GEAR_SETS.filter((s) => s.act === act)).toHaveLength(2);
+    for (const act of ACT_IDS) expect(GEAR_SETS.filter((s) => s.act === act)).toHaveLength(2);
     for (const set of GEAR_SETS) expect(Object.keys(set.pieces)).toHaveLength(4);
     expect(NAMED_RARES).toHaveLength(12);
     for (const c of CLASS_IDS) for (const act of [1, 2]) expect(NAMED_RARES.filter((n) => n.classId === c && n.act === act)).toHaveLength(2);
     const names = [...NAMED_RARES.map((n) => n.name), ...GEAR_SETS.flatMap((s) => Object.values(s.pieces))];
     expect(new Set(names).size).toBe(names.length);
     const ids: readonly RuneId[] = ['bellstrike', 'tideglass', 'mossguard', 'amberfang', 'lantern_eye', 'cinderheart'];
-    for (const id of ids) expect(RUNE_PAIRS.filter((p) => p.runes.includes(id))).toHaveLength(2);
+    const coast: readonly RuneId[] = ['sun_amber', 'saltglass', 'harbor_wind'];
+    for (const id of ids) expect(RUNE_PAIRS.filter((p) => p.runes.includes(id) && !p.runes.some((r) => coast.includes(r)))).toHaveLength(2);
+    for (const id of coast) expect(RUNE_PAIRS.filter((p) => p.runes.includes(id))).toHaveLength(1);
   });
 
   it('gives stats for two pieces and the power only for four', () => {

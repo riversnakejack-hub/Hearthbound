@@ -198,7 +198,15 @@ const ACT2_BOUNTIES: readonly BountyTemplate[] = [
   { kind: 'clear_run', title: '100% Clear an Expedition', goal: 1, dustReward: 60, xpReward: 1600, grantsLootCache: true },
 ];
 
-const BOUNTY_POOLS: Record<ActId, readonly BountyTemplate[]> = { 1: ACT1_BOUNTIES, 2: ACT2_BOUNTIES };
+/** No final boss here until the lighthouse opens. */
+const ACT3_BOUNTIES: readonly BountyTemplate[] = [
+  { kind: 'slay_mobs', title: 'Defeat 8 Foes', goal: 8, dustReward: 28, xpReward: 900, grantsLootCache: false },
+  { kind: 'gather_herbs', title: 'Forage 3 Herbs', goal: 3, dustReward: 24, xpReward: 700, grantsLootCache: false },
+  { kind: 'defeat_miniboss', title: 'Defeat 2 Mini-Bosses (★)', goal: 2, dustReward: 42, xpReward: 1700, grantsLootCache: true },
+  { kind: 'open_chest', title: 'Pop Open 2 Chests', goal: 2, dustReward: 30, xpReward: 800, grantsLootCache: false },
+];
+
+const BOUNTY_POOLS: Record<ActId, readonly BountyTemplate[]> = { 1: ACT1_BOUNTIES, 2: ACT2_BOUNTIES, 3: ACT3_BOUNTIES };
 
 export function createInitialBounties(): BountyEntry[] {
   return [0, 1, 4].map((idx, slot) => {

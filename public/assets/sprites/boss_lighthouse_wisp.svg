@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Radiant golden lighthouse beam cones (soft painterly translucency, NO filters!) -->
+    <path d="M120,120 L26,84 L26,156 Z" fill="#FFE29C" fill-opacity="0.28" stroke="none"/>
+    <path d="M120,120 L214,84 L214,156 Z" fill="#FFE29C" fill-opacity="0.28" stroke="none"/>
+    <circle cx="120" cy="120" r="68" fill="#F2B857" fill-opacity="0.22" stroke="none"/>
+
+    <!-- Delicate golden orbital track connecting the 4 sea-glass prisms -->
+    <ellipse cx="120" cy="120" rx="86" ry="52" transform="rotate(-18 120 120)" fill="none" stroke="#D9A24A" stroke-opacity="0.7" stroke-width="2.2" stroke-dasharray="6 5"/>
+    <ellipse cx="120" cy="120" rx="86" ry="52" transform="rotate(18 120 120)" fill="none" stroke="#5EC8B8" stroke-opacity="0.65" stroke-width="2" stroke-dasharray="5 6"/>
+
+    <!-- Back wrought-iron lantern ribs (creating deep 2.5D cage dimension) -->
+    <path d="M90,74 C78,104 78,136 90,168 M150,74 C162,104 162,136 150,168" fill="none" stroke="#16303D" stroke-width="5"/>
+
+    <!-- Lower ornate wrought-iron scrolled pendant finial ending at baseline y=218 -->
+    <path d="M84,172 L156,172 L144,186 L96,186 Z" fill="#244B5C" stroke-width="3"/>
+    <path d="M90,176 L150,176" fill="none" stroke="#D9A24A" stroke-width="2.6"/>
+    <!-- Decorative wrought-iron side scrolls -->
+    <path d="M98,186 C80,192 80,206 94,206 C100,206 102,200 98,196" fill="none" stroke="#2A1A10" stroke-width="6"/>
+    <path d="M98,186 C80,192 80,206 94,206 C100,206 102,200 98,196" fill="none" stroke="#244B5C" stroke-width="2.8"/>
+    <path d="M142,186 C160,192 160,206 146,206 C140,206 138,200 142,196" fill="none" stroke="#2A1A10" stroke-width="6"/>
+    <path d="M142,186 C160,192 160,206 146,206 C140,206 138,200 142,196" fill="none" stroke="#244B5C" stroke-width="2.8"/>
+    <!-- Central tapered pendant spike + golden lantern-drop tip at y=218 -->
+    <path d="M108,186 L132,186 L124,206 L120,218 L116,206 Z" fill="#244B5C" stroke-width="2.8"/>
+    <circle cx="120" cy="202" r="5.5" fill="#D9A24A" stroke-width="2.2"/>
+    <circle cx="118.5" cy="200.5" r="1.8" fill="#FFE29C" stroke="none"/>
+
+    <!-- Radiant golden Fresnel-lens spirit body (layered luminous glass dome) -->
+    <path d="M74,80 L166,80 C176,108 176,136 164,168 L76,168 C64,136 64,108 74,80 Z" fill="#F2B857" stroke-width="3.2"/>
+    <!-- Concentric Fresnel prism glass rings & radiant core -->
+    <ellipse cx="120" cy="122" rx="44" ry="42" fill="#FFE29C" stroke="#C68B2E" stroke-width="2.2"/>
+    <ellipse cx="120" cy="122" rx="33" ry="31" fill="#FFF4CC" stroke="#D9A24A" stroke-width="2"/>
+    <ellipse cx="120" cy="122" rx="22" ry="20" fill="#FFFDF7" stroke="#F2B857" stroke-width="1.8"/>
+    <!-- Horizontal stepped Fresnel lens glass bands -->
+    <path d="M72,96 C98,90 142,90 168,96 M68,112 C98,108 142,108 172,112 M68,132 C98,136 142,136 172,132 M72,150 C98,156 142,156 168,150" fill="none" stroke="#C68B2E" stroke-opacity="0.7" stroke-width="2"/>
+    <!-- Luminous glass glare highlights -->
+    <path d="M84,92 C92,86 104,84 114,84" fill="none" stroke="#FFFFFF" stroke-width="3.4"/>
+    <circle cx="94" cy="100" r="3.5" fill="#FFFFFF" stroke="none"/>
+
+    <!-- Ethereal luminous spirit face inside the Fresnel core -->
+    <path d="M98,118 Q106,110 114,118 Q106,124 98,118 Z" fill="#244B5C" stroke-width="2.2"/>
+    <circle cx="106" cy="117" r="2.6" fill="#A7ECE0" stroke="none"/>
+    <path d="M126,118 Q134,110 142,118 Q134,124 126,118 Z" fill="#244B5C" stroke-width="2.2"/>
+    <circle cx="134" cy="117" r="2.6" fill="#A7ECE0" stroke="none"/>
+    <!-- Mystic golden brow diamond & serene luminous smile -->
+    <polygon points="120,99 124,105 120,111 116,105" fill="#5EC8B8" stroke-width="1.8"/>
+    <path d="M111,134 Q120,141 129,134" fill="none" stroke="#244B5C" stroke-width="2.6"/>
+
+    <!-- Ornate foreground wrought-iron lantern ribs framing the golden lens -->
+    <path d="M74,78 C58,108 58,140 76,172" fill="none" stroke="#2A1A10" stroke-width="9"/>
+    <path d="M74,78 C58,108 58,140 76,172" fill="none" stroke="#244B5C" stroke-width="4.4"/>
+
+    <path d="M166,78 C182,108 182,140 164,172" fill="none" stroke="#2A1A10" stroke-width="9"/>
+    <path d="M166,78 C182,108 182,140 164,172" fill="none" stroke="#244B5C" stroke-width="4.4"/>
+
+    <path d="M98,78 C90,108 90,140 98,172" fill="none" stroke="#2A1A10" stroke-width="6.5"/>
+    <path d="M98,78 C90,108 90,140 98,172" fill="none" stroke="#244B5C" stroke-width="2.8"/>
+
+    <path d="M142,78 C150,108 150,140 142,172" fill="none" stroke="#2A1A10" stroke-width="6.5"/>
+    <path d="M142,78 C150,108 150,140 142,172" fill="none" stroke="#244B5C" stroke-width="2.8"/>
+
+    <!-- Ornate wrought-iron & weathered verdigris lighthouse cupola crown on top -->
+    <path d="M68,78 L172,78 L164,66 L76,66 Z" fill="#244B5C" stroke-width="3"/>
+    <path d="M76,72 L164,72" fill="none" stroke="#D9A24A" stroke-width="2.6"/>
+    <!-- Curved verdigris lighthouse dome -->
+    <path d="M80,66 C82,42 98,32 120,32 C142,32 158,42 160,66 Z" fill="#348C82" stroke-width="3.2"/>
+    <path d="M88,60 C92,46 102,38 116,36 C106,44 100,52 98,62 Z" fill="#5EC8B8" stroke="none"/>
+    <!-- Brass weathervane spire finial -->
+    <circle cx="120" cy="28" r="7" fill="#D9A24A" stroke-width="2.6"/>
+    <path d="M120,10 L120,22" fill="none" stroke="#2A1A10" stroke-width="4.5"/>
+    <path d="M120,10 L120,22" fill="none" stroke="#F7D27B" stroke-width="2.2"/>
+    <circle cx="120" cy="10" r="3" fill="#FFE29C" stroke-width="1.8"/>
+
+    <!-- Brass decorative rivet studs along upper & lower lantern bands -->
+    <circle cx="80" cy="72" r="2.6" fill="#F7D27B" stroke="none"/>
+    <circle cx="120" cy="72" r="3" fill="#F7D27B" stroke="none"/>
+    <circle cx="160" cy="72" r="2.6" fill="#F7D27B" stroke="none"/>
+    <circle cx="96" cy="176" r="2.6" fill="#F7D27B" stroke="none"/>
+    <circle cx="120" cy="176" r="3" fill="#F7D27B" stroke="none"/>
+    <circle cx="144" cy="176" r="2.6" fill="#F7D27B" stroke="none"/>
+
+    <!-- 4 Orbiting Sea-Glass Prisms (teal & sunlit amber, faceted & framed in brass tips!) -->
+    <!-- Prism 1: Top-Left (Seafoam Teal) -->
+    <g transform="translate(42, 74) rotate(-14)">
+      <polygon points="0,-20 13,0 0,20 -13,0" fill="#5EC8B8" stroke-width="2.6"/>
+      <polygon points="0,-20 13,0 0,4" fill="#A7ECE0" stroke="none"/>
+      <polygon points="0,4 13,0 0,20" fill="#348C82" stroke="none"/>
+      <line x1="-13" y1="0" x2="13" y2="0" stroke="#2A1A10" stroke-width="1.6"/>
+      <line x1="0" y1="-20" x2="0" y2="20" stroke="#2A1A10" stroke-width="1.6"/>
+      <circle cx="-3" cy="-6" r="2.2" fill="#FFFFFF" stroke="none"/>
+    </g>
+
+    <!-- Prism 2: Top-Right (Sunlit Amber) -->
+    <g transform="translate(198, 74) rotate(14)">
+      <polygon points="0,-20 13,0 0,20 -13,0" fill="#F2B857" stroke-width="2.6"/>
+      <polygon points="0,-20 13,0 0,4" fill="#FFE29C" stroke="none"/>
+      <polygon points="0,4 13,0 0,20" fill="#C68B2E" stroke="none"/>
+      <line x1="-13" y1="0" x2="13" y2="0" stroke="#2A1A10" stroke-width="1.6"/>
+      <line x1="0" y1="-20" x2="0" y2="20" stroke="#2A1A10" stroke-width="1.6"/>
+      <circle cx="-3" cy="-6" r="2.2" fill="#FFFFFF" stroke="none"/>
+    </g>
+
+    <!-- Prism 3: Bottom-Left (Sunlit Amber) -->
+    <g transform="translate(44, 166) rotate(16)">
+      <polygon points="0,-18 12,0 0,18 -12,0" fill="#F2B857" stroke-width="2.6"/>
+      <polygon points="0,-18 12,0 0,4" fill="#FFE29C" stroke="none"/>
+      <polygon points="0,4 12,0 0,18" fill="#C68B2E" stroke="none"/>
+      <line x1="-12" y1="0" x2="12" y2="0" stroke="#2A1A10" stroke-width="1.6"/>
+      <line x1="0" y1="-18" x2="0" y2="18" stroke="#2A1A10" stroke-width="1.6"/>
+      <circle cx="-3" cy="-5" r="2" fill="#FFFFFF" stroke="none"/>
+    </g>
+
+    <!-- Prism 4: Bottom-Right (Seafoam Teal) -->
+    <g transform="translate(196, 166) rotate(-16)">
+      <polygon points="0,-18 12,0 0,18 -12,0" fill="#5EC8B8" stroke-width="2.6"/>
+      <polygon points="0,-18 12,0 0,4" fill="#A7ECE0" stroke="none"/>
+      <polygon points="0,4 12,0 0,18" fill="#348C82" stroke="none"/>
+      <line x1="-12" y1="0" x2="12" y2="0" stroke="#2A1A10" stroke-width="1.6"/>
+      <line x1="0" y1="-18" x2="0" y2="18" stroke="#2A1A10" stroke-width="1.6"/>
+      <circle cx="-3" cy="-5" r="2" fill="#FFFFFF" stroke="none"/>
+    </g>
+  </g>
+</svg>

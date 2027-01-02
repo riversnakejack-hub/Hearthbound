@@ -75,6 +75,12 @@ export const NAMED_ELITES: readonly NamedEliteSpec[] = [
   { id: 'vanity', name: 'Vanity Fairwing', kind: 'mirror_moth', act: 2, levels: [14, 19], signature: 'moonstep', helper: 'Flattering Reflection', quip: 'Has never lost a staring contest with herself' },
   { id: 'sir_gurgle', name: 'Sir Gurgle the Damp', kind: 'diving_knight', act: 2, levels: [15, 19], signature: 'frostbitten', helper: 'Soggy Squire', quip: 'Nobody has told him he may come up now' },
   { id: 'earl_grey', name: 'The Late Earl Grey', kind: 'snapping_teapot', act: 2, levels: [16, 19], signature: 'warded', helper: 'Saucer Guard', quip: 'Served cold for two hundred years' },
+  // Act 3: Amber Tidecoast
+  { id: 'coral_baron', name: 'Barnaby Pinch', kind: 'coral_hermit_crab', act: 3, levels: [21, 25], signature: 'stoneskin', helper: 'Coral Snipper', quip: 'Collects shiny boot buckles at low tide' },
+  { id: 'amber_bell', name: 'Gleam-Bell Aurelia', kind: 'tidepool_jelly', act: 3, levels: [21, 26], signature: 'stormkissed', helper: 'Brine Spark', quip: 'Glows brighter than the harbor beacon' },
+  { id: 'plank_captain', name: 'First Mate Splinter', kind: 'driftwood_shade', act: 3, levels: [23, 27], signature: 'moonstep', helper: 'Deck Phantom', quip: 'Still insists the tide is going out' },
+  { id: 'gull_duchess', name: 'Duchess Squawk', kind: 'saltglass_gull', act: 3, levels: [24, 28], signature: 'swift', helper: 'Prism Gull', quip: 'Stole a golden fig right off Orin’s hat' },
+  { id: 'kelp_warden', name: 'Brass-Kelp Sentinel', kind: 'kelp_automaton', act: 3, levels: [25, 29], signature: 'ember_ringed', helper: 'Tide Tender', quip: 'Refuses to let anyone track sand up the tower' },
 ];
 
 export const BLESSINGS: Record<BlessingId, { name: string; text: string; icon: string; color: number; seconds: number }> = {
@@ -100,6 +106,8 @@ export const WANDERERS: ReadonlyArray<{
   { id: 'mother-moss', name: 'Old Mother Moss', kind: 'moss_slime', act: 1, hp: 1500, scale: 0.64, trait: 'ember_ringed', quip: 'Taking herself for a wobble' },
   { id: 'grand-tocksman', name: 'The Grand Tocksman', kind: 'tide_clock_automaton', act: 2, hp: 6400, scale: 0.72, trait: 'stormkissed', quip: 'Making his rounds since the flood' },
   { id: 'mother-mire', name: 'Mother Mire', kind: 'amber_bog_toad', act: 2, hp: 6200, scale: 0.74, trait: 'moonstep', quip: 'Looking for her tadpoles' },
+  { id: 'reef-emperor', name: 'Emperor Pinch-Claw', kind: 'coral_hermit_crab', act: 3, hp: 14500, scale: 0.76, trait: 'stormkissed', quip: 'Patrolling the low-tide sandbars with great dignity' },
+  { id: 'beacon-drifter', name: 'Old Lantern-Drifter', kind: 'kelp_automaton', act: 3, hp: 15200, scale: 0.76, trait: 'ember_ringed', quip: 'Still polishing every sea-glass pebble on the shore' },
 ];
 
 /** Who turns up in a surprise event, by act. */
@@ -128,6 +136,19 @@ export const EVENT_FOES: Record<ActId, { robbers: ReadonlyArray<[MobKind, string
       ['lantern_leech', 'Silt Leech'],
       ['moss_golem', 'Buried Golem'],
       ['lantern_leech', 'Silt Leech'],
+    ],
+  },
+  3: {
+    robbers: [
+      ['coral_hermit_crab', 'Cargo Pinch-Crab'],
+      ['saltglass_gull', 'Snack-Thief Gull'],
+      ['coral_hermit_crab', 'Cargo Pinch-Crab'],
+      ['tidepool_jelly', 'Glow-Jelly'],
+    ],
+    burrowers: [
+      ['coral_hermit_crab', 'Sand-Buried Crab'],
+      ['driftwood_shade', 'Wreck Shade'],
+      ['tidepool_jelly', 'Tidepool Jelly'],
     ],
   },
 };

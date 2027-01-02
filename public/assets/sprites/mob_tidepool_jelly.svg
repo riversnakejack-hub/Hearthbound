@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Floating coastal sea-glass bubbles -->
+    <circle cx="38" cy="68" r="5" fill="#A7ECE0" fill-opacity="0.85" stroke-width="2"/>
+    <circle cx="36.5" cy="66.5" r="1.6" fill="#FFFFFF" stroke="none"/>
+    <circle cx="164" cy="56" r="6" fill="#FFE29C" fill-opacity="0.85" stroke-width="2"/>
+    <circle cx="162.2" cy="54.2" r="2" fill="#FFFFFF" stroke="none"/>
+    <circle cx="158" cy="116" r="4" fill="#A7ECE0" fill-opacity="0.8" stroke-width="1.8"/>
+
+    <!-- Back translucent curled ribbons trailing down to y=178-180 -->
+    <path d="M74,104 C62,126 78,144 64,166 C60,172 64,178 70,175 C78,170 74,154 84,136 C90,124 88,112 84,104 Z" fill="#348C82" fill-opacity="0.88" stroke-width="2.5"/>
+    <path d="M124,104 C136,126 122,146 136,166 C140,173 136,179 130,176 C122,171 124,154 114,136 C108,124 112,112 116,104 Z" fill="#348C82" fill-opacity="0.88" stroke-width="2.5"/>
+
+    <!-- Outer slender curling sea-glass tendrils -->
+    <path d="M58,98 C44,116 56,134 44,152 C38,160 44,168 50,164" fill="none" stroke="#2A1A10" stroke-width="6.2"/>
+    <path d="M58,98 C44,116 56,134 44,152 C38,160 44,168 50,164" fill="none" stroke="#5EC8B8" stroke-width="2.6"/>
+
+    <path d="M142,98 C156,116 144,136 156,154 C162,162 156,170 148,166" fill="none" stroke="#2A1A10" stroke-width="6.2"/>
+    <path d="M142,98 C156,116 144,136 156,154 C162,162 156,170 148,166" fill="none" stroke="#F2B857" stroke-width="2.6"/>
+
+    <!-- Center glowing amber curled ribbons reaching baseline y=180 -->
+    <path d="M88,104 C82,126 98,144 88,168 C85,176 92,181 98,176 C106,168 98,146 106,126 C110,116 106,106 102,102 Z" fill="#F2B857" fill-opacity="0.92" stroke-width="2.6"/>
+    <path d="M92,118 C89,134 96,150 92,168" fill="none" stroke="#FFE29C" stroke-width="2.2"/>
+
+    <path d="M108,104 C118,124 102,146 114,168 C118,176 112,180 106,175 C98,168 106,148 98,128 C94,118 98,108 102,104 Z" fill="#E06D53" fill-opacity="0.88" stroke-width="2.5"/>
+    <path d="M107,120 C110,136 104,152 110,168" fill="none" stroke="#F59D86" stroke-width="2"/>
+
+    <!-- Frilled sea-glass underside collar beneath the bell -->
+    <path d="M46,96 C56,110 70,110 78,100 C86,112 100,114 108,102 C116,114 130,112 138,100 C146,110 156,108 154,96 C132,104 68,104 46,96 Z" fill="#A7ECE0" fill-opacity="0.9" stroke-width="2.6"/>
+
+    <!-- Main translucent sea-glass dome bell (outer seafoam teal shell) -->
+    <path d="M40,94 C38,48 66,24 100,24 C134,24 162,48 160,94 C146,106 124,104 100,104 C76,104 54,106 40,94 Z" fill="#5EC8B8" fill-opacity="0.88" stroke-width="3.2"/>
+
+    <!-- Warm golden lantern-glow inner bell core (layered gouache radiance, no filters!) -->
+    <path d="M56,90 C56,56 76,36 100,36 C124,36 144,56 144,90 C130,98 70,98 56,90 Z" fill="#F2B857" fill-opacity="0.85" stroke="none"/>
+    <ellipse cx="100" cy="68" rx="30" ry="24" fill="#FFE29C" fill-opacity="0.9" stroke="none"/>
+    <ellipse cx="100" cy="66" rx="16" ry="13" fill="#FFFDF7" fill-opacity="0.78" stroke="none"/>
+
+    <!-- Painterly sea-glass shading along lower-right rim & bright crescent sheen on upper-left -->
+    <path d="M124,34 C146,44 157,66 156,92 C146,99 136,101 126,101 C142,88 146,60 124,34 Z" fill="#244B5C" fill-opacity="0.28" stroke="none"/>
+    <path d="M52,70 C54,48 70,34 90,31 C76,39 66,52 62,72 Z" fill="#FFFDF7" fill-opacity="0.72" stroke="none"/>
+    <ellipse cx="69" cy="46" rx="7" ry="4" transform="rotate(-30 69 46)" fill="#FFFFFF" stroke="none"/>
+
+    <!-- Delicate stained-glass ribs curving down the dome -->
+    <path d="M100,26 C80,44 72,70 72,102 M100,26 C120,44 128,70 128,102" fill="none" stroke="#244B5C" stroke-opacity="0.45" stroke-width="2"/>
+    <!-- Decorative coral-amber sea-glass spots along crown -->
+    <circle cx="76" cy="52" r="4.5" fill="#FFE29C" stroke="#2A1A10" stroke-width="1.8"/>
+    <circle cx="124" cy="50" r="5" fill="#E06D53" stroke="#2A1A10" stroke-width="1.8"/>
+    <circle cx="136" cy="68" r="3.5" fill="#FFE29C" stroke="#2A1A10" stroke-width="1.6"/>
+
+    <!-- Scalloped lower bell lip outline -->
+    <path d="M40,94 C54,104 72,100 84,96 C94,104 106,104 116,96 C128,100 146,104 160,94" fill="none" stroke="#2A1A10" stroke-width="3"/>
+
+    <!-- Sweet glowing storybook face inside the lantern bell -->
+    <ellipse cx="86" cy="78" rx="5.5" ry="6.2" fill="#2A1A10" stroke="none"/>
+    <circle cx="88" cy="76" r="2" fill="#FFFFFF" stroke="none"/>
+    <ellipse cx="114" cy="78" rx="5.5" ry="6.2" fill="#2A1A10" stroke="none"/>
+    <circle cx="116" cy="76" r="2" fill="#FFFFFF" stroke="none"/>
+    <ellipse cx="75" cy="84" rx="5" ry="2.8" fill="#E06D53" fill-opacity="0.65" stroke="none"/>
+    <ellipse cx="125" cy="84" rx="5" ry="2.8" fill="#E06D53" fill-opacity="0.65" stroke="none"/>
+    <path d="M95,84 Q100,89 105,84" fill="none" stroke="#2A1A10" stroke-width="2.5"/>
+  </g>
+</svg>

@@ -36,6 +36,12 @@ export const EPIC_LOOKS: Record<ChasePassiveId, EpicLook> = {
   crumb_crown: { slot: 'helm', name: "Crumb's Baker Crown", color: 0xf7efe0, accent: 0xf2c252, text: 'A proud gilded baker’s crown perches atop your head.', unlockHint: "Find Crumb's Baker Crown (Baron von Crumb)", tag: 'Boss Epic' },
   marrowby_roots: { slot: 'boots', name: "Marrowby's Vine-Stalker Greaves", color: 0x4ca84a, accent: 0xffa64a, text: 'Sprouting pumpkin-vine footprints trail behind your steps.', unlockHint: "Find Marrowby's Vine-Stalker Greaves (Lord Marrowby)", tag: 'Boss Epic', footprint: 'lily' },
   admiral_tricorne: { slot: 'helm', name: "Billowbeak's Brass Tricorne", color: 0x22384a, accent: 0xf2c252, text: 'A brass-trimmed admiral’s tricorne with a gull feather.', unlockHint: "Find Billowbeak's Brass Tricorne (Admiral Billowbeak)", tag: 'Boss Epic' },
+  tideglass_surge: { slot: 'trinket', name: 'Tideglass Charm', color: 0x5ae6cc, accent: 0xffe49e, text: 'Polished shards of amber and sea-glass orbit beside your shoulder.', unlockHint: 'Find Tideglass Charm (Act 3)', tag: 'Act 3 Epic' },
+  harborlight_glide: { slot: 'boots', name: 'Harborlight Boots', color: 0xf4a836, accent: 0x7ef5e3, text: 'Sunlit seafoam star-sparkles shimmer beneath every footstep.', unlockHint: 'Find Harborlight Boots (Act 3)', tag: 'Act 3 Epic', footprint: 'star' },
+  clackclaw_snare: { slot: 'weapon', name: "Clackclaw's Reefbreaker", color: 0xe86b42, accent: 0x7ef5e3, text: 'Coral-plated edge trailing bright seafoam sparks.', unlockHint: "Find Clackclaw's Reefbreaker (Captain Clackclaw)", tag: 'Act 3 Boss' },
+  lighthouse_prism: { slot: 'chest', name: "Beacon-Keeper's Prism Mantle", color: 0x28566b, accent: 0xffe27a, text: 'Golden-hour lighthouse mantle with brass prism pauldrons.', unlockHint: "Find Beacon-Keeper's Prism Mantle (Lighthouse Wisp)", tag: 'Act 3 Boss' },
+  kraken_undertow: { slot: 'boots', name: 'Kraken-Ink Greaves', color: 0x2f3b5c, accent: 0x5ae6cc, text: 'Bioluminescent teal ripples bloom under your stride.', unlockHint: 'Find Kraken-Ink Greaves (Tide-Glass Kraken)', tag: 'Act 3 Boss', footprint: 'lily' },
+  barnacle_king_crown: { slot: 'helm', name: "Barnacle King's Lighthouse Crown", color: 0xf2b857, accent: 0x7ef5e3, text: 'A sea-carved golden crown topped with a spinning miniature beacon.', unlockHint: "Find Barnacle King's Lighthouse Crown (Old Barnacle King)", tag: 'Act 3 Trophy' },
 };
 
 /** Class-themed Robes, Heavy Armor, Crowns, Weapons & Trails unlocked via milestones & feats! */

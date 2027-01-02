@@ -2,14 +2,14 @@ import { COTTAGE_EXIT_POS, COTTAGE_WORKBENCH_POS, FURNITURE_MAP, GARDEN_PLOT_SPO
 import { JOKE_EXIT_POS, STRANGE_PORTAL_CAMP_POS } from '../data/jokeLevel';
 import { SNAIL_CAMP_POS, SNAIL_DUST_TREAT_COST, SNAIL_FEEDINGS_REQUIRED, SNAIL_NAME } from '../data/mount';
 import { VISITOR_MAP, VISITOR_POS } from '../data/visitors';
-import { ACT2_FLOODGATES, ACT2_ROWAN_POS, ACT2_SKIFF_POS, ACT2_STASH_POS, ORIN_NPC_POS } from '../sim/act2World';
+import { ACT2_FLOODGATES } from '../sim/act2World';
+import { ACT_HOMES } from '../sim/actHomes';
 import { distance } from '../sim/combat';
 import { getNearestDoor } from '../sim/cottageRoom';
-import { KETTLE_DESCEND_POS, KETTLE_EXIT_POS, KETTLE_HATCH_ACT1_POS, KETTLE_HATCH_ACT2_POS } from '../sim/deepKettle';
+import { KETTLE_DESCEND_POS, KETTLE_EXIT_POS, KETTLE_HATCH_ACT1_POS } from '../sim/deepKettle';
 import { describeUse, getUsable } from '../sim/furnitureUse';
 import {
   COTTAGE_GATE_ACT1_POS,
-  COTTAGE_GATE_ACT2_POS,
   countReadyGardenPlots,
   getPlotProgress,
   getRoomLock,
@@ -64,6 +64,8 @@ export interface InteractFindContext {
   describeGateNeeds: (quest: Act1QuestState, act: ActId) => string;
   getPortalKeeper: (portal: PortalDef) => MobEntity | null | undefined;
   getWildPrompt: () => InteractPrompt;
+  getCoastPrompt: () => InteractPrompt;
+  /** Doors to places that are not finished yet. */
   getQuestPrompt: () => InteractPrompt;
   getTreasurePrompt: () => InteractPrompt;
   getCampLifePrompt: () => InteractPrompt;
@@ -77,7 +79,8 @@ export interface InteractExecuteContext {
   onDigTreasure: () => void;
   onFish: () => void;
   onToggleDrawer: (drawer: 'character' | 'talents' | 'acts' | 'camp' | 'rowan' | 'stash' | 'orin' | 'travel' | 'quests' | 'housing' | ResidentId | null) => void;
-  onTravelToAct1: () => void;
+  onTravelToAct: (act: ActId) => void;
+  onReadBottle: (id: string) => void;
   onEnterCottage: () => void;
   onExitCottage: () => void;
   onPetAtHome: (id: HomeCompanionId) => void;
@@ -178,7 +181,7 @@ export function findNearestInteractablePrompt(ctx: InteractFindContext): Interac
       return {
         keyLabel: 'E',
         title: 'Step Back Outside to Camp',
-        subtitle: `Return to ${cottageReturnAct === 2 ? 'The Dry Pier' : 'Campfire Sanctuary'}`,
+        subtitle: `Return to ${ACT_HOMES[cottageReturnAct].name}`,
         kind: 'cottage_exit',
       };
     }
@@ -346,9 +349,14 @@ export function findNearestInteractablePrompt(ctx: InteractFindContext): Interac
     }
   }
 
-  if (currentArea === 'act2_overworld') {
+  const bottle = ctx.getCoastPrompt();
+  if (bottle) return bottle;
+
+  if (currentArea === 'act2_overworld' || currentArea === 'act3_overworld') {
+    const home = ACT_HOMES[activeAct];
+    const sailsTo = activeAct === 3 ? ACT_HOMES[2] : ACT_HOMES[1];
     const candidates: Array<{ dist: number; prompt: NonNullable<InteractPrompt> }> = [];
-    const dOrin = distance(heroPos, ORIN_NPC_POS);
+    const dOrin = distance(heroPos, home.orin!);
     if (dOrin < 120) {
       candidates.push({
         dist: dOrin,
@@ -360,7 +368,7 @@ export function findNearestInteractablePrompt(ctx: InteractFindContext): Interac
         },
       });
     }
-    const dRowan = distance(heroPos, ACT2_ROWAN_POS);
+    const dRowan = distance(heroPos, home.rowan);
     if (dRowan < 120) {
       candidates.push({
         dist: dRowan,
@@ -372,7 +380,7 @@ export function findNearestInteractablePrompt(ctx: InteractFindContext): Interac
         },
       });
     }
-    const dStash = distance(heroPos, ACT2_STASH_POS);
+    const dStash = distance(heroPos, home.stash);
     if (dStash < 120) {
       candidates.push({
         dist: dStash,
@@ -384,19 +392,20 @@ export function findNearestInteractablePrompt(ctx: InteractFindContext): Interac
         },
       });
     }
-    const dSkiff = distance(heroPos, ACT2_SKIFF_POS);
+    const dSkiff = distance(heroPos, home.skiff!);
     if (dSkiff < 125) {
       candidates.push({
         dist: dSkiff,
         prompt: {
           keyLabel: 'E',
-          title: 'Lantern Skiff → Act 1',
-          subtitle: 'Sail back to Misty Pinewood',
+          title: `Lantern Skiff → Act ${sailsTo.act}`,
+          subtitle: `Sail back to ${sailsTo.actName}`,
           kind: 'skiff',
+          targetId: String(sailsTo.act),
         },
       });
     }
-    const dCottage2 = distance(heroPos, COTTAGE_GATE_ACT2_POS);
+    const dCottage2 = distance(heroPos, home.cottageGate);
     if (dCottage2 < 115) {
       const ready = countReadyGardenPlots(getHousing());
       candidates.push({
@@ -409,7 +418,7 @@ export function findNearestInteractablePrompt(ctx: InteractFindContext): Interac
         },
       });
     }
-    const dKettle2 = distance(heroPos, KETTLE_HATCH_ACT2_POS);
+    const dKettle2 = distance(heroPos, home.kettleHatch);
     if (dKettle2 < 115) {
       const best = rpg.deepKettle?.bestFloor ?? 0;
       candidates.push({
@@ -423,7 +432,7 @@ export function findNearestInteractablePrompt(ctx: InteractFindContext): Interac
       });
     }
     if (getSnailMount().unlocked && !getSnailMount().mounted) {
-      const dSnail2 = distance(heroPos, SNAIL_CAMP_POS[2]);
+      const dSnail2 = distance(heroPos, SNAIL_CAMP_POS[activeAct]);
       if (dSnail2 < 110) {
         candidates.push({
           dist: dSnail2,
@@ -436,7 +445,7 @@ export function findNearestInteractablePrompt(ctx: InteractFindContext): Interac
         });
       }
     }
-    for (const fg of ACT2_FLOODGATES) {
+    for (const fg of activeAct === 2 ? ACT2_FLOODGATES : []) {
       if (openedFloodgates.has(fg.id)) continue;
       const dFg = distance(heroPos, fg);
       if (dFg < 125) {
@@ -541,7 +550,10 @@ export function executeInteraction(prompt: InteractPrompt, ctx: InteractExecuteC
       ctx.onToggleDrawer('stash');
       return;
     case 'skiff':
-      ctx.onTravelToAct1();
+      ctx.onTravelToAct(Number(prompt.targetId) as ActId);
+      return;
+    case 'drift_bottle':
+      if (prompt.targetId) ctx.onReadBottle(prompt.targetId);
       return;
     case 'cottage_gate':
       ctx.onEnterCottage();

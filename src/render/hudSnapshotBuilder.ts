@@ -1,8 +1,10 @@
 import { CLASSES } from '../data/classes';
 import { FURNITURE_MAP } from '../data/housing';
-import { ACT1_CHASE_EPICS, ACT2_CHASE_EPICS } from '../data/items';
+import { ACT1_CHASE_EPICS, ACT2_CHASE_EPICS, ACT3_CHASE_EPICS } from '../data/items';
 import { getSpellsForClass } from '../data/spells';
 import { ACT2_FLOODGATES, ACT2_WAYSTONE_POS, BELL_SHRINE_POS, DRY_PIER_POS, getAct2SubZoneName } from '../sim/act2World';
+import { ACT3_DRIFT_BOTTLES, FOGHORN_SHRINE_POS, ACT3_WAYSTONE_POS, getAct3SubZoneName, type TideState } from '../sim/act3World';
+import { ACT_HOMES } from '../sim/actHomes';
 import { BOSS_RUSH_ROSTER, type BossRushMode } from '../sim/bossRush';
 import { countClaimableBounties } from '../sim/bounties';
 import { getResidents } from '../sim/campLife';
@@ -24,6 +26,7 @@ import type { SpellReach } from '../sim/twists';
 import { LASTING_WAYSTONES } from '../sim/waystones';
 import { hasLivingHelpers } from '../sim/wilds';
 import { BRAZIER_SHRINE_POS, CAMPFIRE_POS, getSubZoneName, WAYSTONE_POS } from '../sim/world';
+import { ACT_IDS } from '../sim/types';
 import type {
   Act1QuestState,
   ActId,
@@ -55,7 +58,10 @@ import { getReadSec } from './labelSpots';
 const ACT_EPIC_NAMES: Record<ActId, ReadonlySet<string>> = {
   1: new Set(ACT1_CHASE_EPICS.map((e) => e.name)),
   2: new Set(ACT2_CHASE_EPICS.map((e) => e.name)),
+  3: new Set(ACT3_CHASE_EPICS.map((e) => e.name)),
 };
+
+const ACT_BOSS: Record<ActId, MobEntity['kind']> = { 1: 'marcus_rattlesnake', 2: 'bellkeeper_sentinel', 3: 'old_barnacle_king' };
 
 export interface HudBuilderHeroState {
   x: number;
@@ -131,6 +137,9 @@ export interface HudSnapshotContext {
   cottageRoom: HomeRoomId;
   shrineState: 'idle' | 'wave1' | 'wave2' | 'done';
   act2ShrineState: 'idle' | 'wave1' | 'wave2' | 'done';
+  act3ShrineState: 'idle' | 'wave1' | 'wave2' | 'done';
+  tide: TideState;
+  openLetter: HeroHudSnapshot['openLetter'];
   offBalanceHits: number;
   offBalanceTimer: number;
   ultimateState: HeroHudSnapshot['activeUltimate'];
@@ -164,7 +173,7 @@ export function buildHudSnapshot(ctx: HudSnapshotContext): HeroHudSnapshot {
   const allRunMobs = getActRunMobs(areas, activeAct).filter(ctx.countsForRun);
   const areaActiveMobs = activeArea.mobs.filter(ctx.isMobActiveForTea);
   const slain = allRunMobs.filter((m) => !m.alive).length;
-  const actBoss = allRunMobs.find((m) => m.kind === (activeAct === 2 ? 'bellkeeper_sentinel' : 'marcus_rattlesnake'));
+  const actBoss = allRunMobs.find((m) => m.kind === ACT_BOSS[activeAct]);
   const targetMob = areaActiveMobs.find((m) => m.id === heroState.selectedMobId && m.alive) ?? null;
   const dpsMeter = computeDpsMeterSnapshot(ctx.damageLog, now, 6000);
   const bannerActive =
@@ -212,12 +221,16 @@ export function buildHudSnapshot(ctx: HudSnapshotContext): HeroHudSnapshot {
               : bossCandidate.traits?.includes('warded') && hasLivingHelpers(bossCandidate, areaActiveMobs)
                 ? '🛡️ WARDED: beat its friends first!'
                 : (bossCandidate.shellTimer ?? 0) > 0
-                  ? '🛡️ JEWELED SHELL: -65% damage taken!'
+                  ? bossCandidate.kind === 'captain_clackclaw'
+                    ? '🛡️ SEA-GLASS SHELL (-65% dmg): crash him into a crystal!'
+                    : '🛡️ JEWELED SHELL: -65% damage taken!'
                   : bossCandidate.kind === 'clockwork_mosskeeper' && bossCandidate.plated !== false
                     ? '⚙️ PLATED (-40% dmg): lure onto a Steam Valve!'
                     : bossCandidate.kind === 'bellkeeper_sentinel' &&
                         areaActiveMobs.some((m) => m.kind === 'chime_pylon' && m.alive)
                       ? '🔔 PYLON SHIELD (-50% dmg): shatter the Chime Pylons!'
+                      : bossCandidate.kind === 'old_barnacle_king' && areaActiveMobs.some((m) => m.kind === 'harbor_buoy' && m.alive)
+                        ? '🛟 REEF SHIELD (-50% dmg): break the buoys!'
                       : bossCandidate.dazed
                         ? '💫 DAZED: takes 50% more damage!'
                         : bossCandidate.affix ?? `Lv ${bossCandidate.level} Boss`,
@@ -264,7 +277,14 @@ export function buildHudSnapshot(ctx: HudSnapshotContext): HeroHudSnapshot {
               kind: 'shrine' as const,
             })),
           ]
-        : []),
+        : currentArea === 'act3_overworld'
+          ? [
+              { ...ACT_HOMES[3].pos, kind: 'campfire' as const },
+              { ...ACT3_WAYSTONE_POS, kind: 'waystone' as const },
+              ...(ctx.act3ShrineState !== 'done' ? [{ ...FOGHORN_SHRINE_POS, kind: 'shrine' as const }] : []),
+              ...ACT3_DRIFT_BOTTLES.filter((b) => ctx.tide?.isLowTide && !rpg.driftBottlesOpened?.includes(b.id)).map(({ x, y }) => ({ x, y, kind: 'event' as const })),
+            ]
+          : []),
     ...activeArea.portals.filter((p) => !ctx.getPortalKeeper(p)).map((p) => ({ x: p.x, y: p.y, kind: 'portal' as const })),
     ...ctx.getShutDoors().map((d) => ({ ...d, kind: 'door' as const })),
     ...activeArea.herbs.filter((h) => h.available).map((h) => ({ x: h.x, y: h.y, kind: 'herb' as const })),
@@ -300,12 +320,11 @@ export function buildHudSnapshot(ctx: HudSnapshotContext): HeroHudSnapshot {
   ];
 
   const areaName =
-    currentArea === 'overworld'
-      ? 'Misty Pinewood'
-      : currentArea === 'act2_overworld'
-        ? 'Sunken Lantern Ruins'
+    isOverworldArea(currentArea)
+      ? ACT_HOMES[activeAct].actName
         : ALL_INTERIOR_SPECS[currentArea].name;
 
+  const shrineNow = { 1: ctx.shrineState, 2: ctx.act2ShrineState, 3: ctx.act3ShrineState }[activeAct];
   const sm = ctx.getSnailMount();
   const snailSpd = getSnailSpeedBonus(sm, activeAct, heroState);
   const jl = ctx.getJokeLevel();
@@ -321,12 +340,14 @@ export function buildHudSnapshot(ctx: HudSnapshotContext): HeroHudSnapshot {
     areaWidth: dims.width,
     areaHeight: dims.height,
     actNumber: activeAct,
-    actName: activeAct === 2 ? 'Sunken Lantern Ruins' : 'Misty Pinewood',
+    actName: ACT_HOMES[activeAct].actName,
     subZoneName:
       currentArea === 'overworld'
         ? getSubZoneName(heroState)
         : currentArea === 'act2_overworld'
           ? getAct2SubZoneName(heroState)
+          : currentArea === 'act3_overworld'
+          ? getAct3SubZoneName(heroState)
           : ALL_INTERIOR_SPECS[currentArea].name,
     activeTea: rpg.activeTea,
     level: rpg.level,
@@ -339,6 +360,8 @@ export function buildHudSnapshot(ctx: HudSnapshotContext): HeroHudSnapshot {
     flaskKillsTowardNext: heroState.flaskKillsTowardNext,
     hearthDust: rpg.hearthDust,
     sunkenBrass: rpg.sunkenBrass,
+    driftBottlesOpened: [...(rpg.driftBottlesOpened ?? [])],
+    openLetter: ctx.openLetter,
     runesOwned: { ...rpg.runesOwned },
     floodgatesOpened: ctx.openedFloodgates.size,
     lanternGlowStacks: heroState.lanternGlowStacks,
@@ -376,7 +399,7 @@ export function buildHudSnapshot(ctx: HudSnapshotContext): HeroHudSnapshot {
     stall: ctx.getStall(),
     hintsSeen: rpg.hints.seen.length,
     chestKeys: { ...rpg.chestKeys },
-    treasureHints: ([1, 2] as const).flatMap((act) => {
+    treasureHints: ACT_IDS.flatMap((act) => {
       const spot = getTreasureSpot(act, rpg.treasureMaps);
       return spot ? [{ act, hint: spot.hint }] : [];
     }),
@@ -394,20 +417,13 @@ export function buildHudSnapshot(ctx: HudSnapshotContext): HeroHudSnapshot {
     },
     quest,
     shrineActive:
-      activeAct === 2
-        ? ctx.act2ShrineState === 'wave1'
-          ? { wave: 1, totalWaves: 2 }
-          : ctx.act2ShrineState === 'wave2'
-            ? { wave: 2, totalWaves: 2 }
-            : null
-        : ctx.shrineState === 'wave1'
-          ? { wave: 1, totalWaves: 2 }
-          : ctx.shrineState === 'wave2'
-            ? { wave: 2, totalWaves: 2 }
-            : null,
+      shrineNow === 'wave1' ? { wave: 1, totalWaves: 2 } : shrineNow === 'wave2' ? { wave: 2, totalWaves: 2 } : null,
     act1Completed: rpg.act1Completed,
     act2Completed: rpg.act2Completed,
     act2FinaleSeen: rpg.act2FinaleSeen,
+    act3Completed: rpg.act3Completed ?? false,
+    act3FinaleSeen: rpg.act3FinaleSeen ?? false,
+    tideState: currentArea === 'act3_overworld' ? ctx.tide : null,
     travelStops: ctx.getStops(),
     interactPrompt: ctx.findNearestInteractable(),
     areaBanner,

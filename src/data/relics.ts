@@ -51,6 +51,24 @@ export const GEAR_SETS: readonly GearSetDef[] = [
     twoStats: { critChance: 0.05, power: 10 },
     fourText: 'Every sixth critical hit, the choir sings: it strikes everything near you and heals you a little.',
   },
+  {
+    id: 'harbor_watch',
+    act: 3,
+    name: 'Harbor Watch',
+    icon: '⚓',
+    pieces: { weapon: 'Lanternkeep Belaying Pin', helm: 'Harbor Watch Sou’wester', chest: 'Salt-Weathered Oilskin', boots: 'Deck-Grip Sea Boots' },
+    twoStats: { vitality: 22, power: 16 },
+    fourText: 'Hopping raises a Sea-Glass Ward that cuts the next hit in half and splashes salt-foam back.',
+  },
+  {
+    id: 'amber_tidecaller',
+    act: 3,
+    name: 'Amber Tidecaller',
+    icon: '🌅',
+    pieces: { weapon: 'Sun-Amber Prism Rod', helm: 'Tidecaller’s Lens Circlet', chest: 'Golden-Hour Mantle', trinket: 'Low-Tide Conch' },
+    twoStats: { critChance: 0.07, haste: 0.08 },
+    fourText: 'Every fifth spell calls a Sunlit Tide-Beam that scorches nearby foes and restores 6% health.',
+  },
 ];
 
 export interface NamedRareDef {
@@ -96,4 +114,6 @@ export const RUNE_PAIRS: readonly RunePairDef[] = [
   { id: 'kindling', runes: ['cinderheart', 'amberfang'], name: 'Kindling', icon: '🔥🟠', text: 'Your Cinderheart ember ring burns twice as long.' },
   { id: 'hunters_eye', runes: ['amberfang', 'lantern_eye'], name: 'Hunter’s Eye', icon: '🟠🏮', text: 'You deal 8% more damage to elites and bosses.' },
   { id: 'lucky_chime', runes: ['lantern_eye', 'bellstrike'], name: 'Lucky Chime', icon: '🏮🔔', text: '+4% Crit and +10% Magic Find.', stats: { critChance: 0.04, magicFind: 0.1 } },
+  { id: 'solar_prism', runes: ['sun_amber', 'saltglass'], name: 'Solar Prism', icon: '☀️💎', text: '+14 Power and +6% Crit Chance.', stats: { power: 14, critChance: 0.06 } },
+  { id: 'trade_winds', runes: ['harbor_wind', 'tideglass'], name: 'Trade Winds', icon: '🌬️🌊', text: '+8% Move Speed and +8% Haste.', stats: { moveSpeed: 0.08, haste: 0.08 } },
 ];

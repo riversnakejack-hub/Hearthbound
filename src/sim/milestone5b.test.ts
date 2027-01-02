@@ -18,7 +18,7 @@ describe('Milestone 5B + Focused Act 1 Expansion', () => {
       expect(CLASSES[id].playable).toBe(true);
       expect(getSpellsForClass(id)).toHaveLength(6);
       expect(getTalentsForClass(id)).toHaveLength(20);
-      expect(SPELL_MORPHS_BY_CLASS[id]).toHaveLength(3);
+      expect(SPELL_MORPHS_BY_CLASS[id]).toHaveLength(4);
     }
   });
 

@@ -38,7 +38,13 @@ export type ChasePassiveId =
   | 'tideglass_haste'
   | 'crumb_crown'
   | 'marrowby_roots'
-  | 'admiral_tricorne';
+  | 'admiral_tricorne'
+  | 'tideglass_surge'
+  | 'harborlight_glide'
+  | 'clackclaw_snare'
+  | 'lighthouse_prism'
+  | 'kraken_undertow'
+  | 'barnacle_king_crown';
 
 export type ExtraTransmogId =
   | 'tmog_solaris_blade'
@@ -76,7 +82,10 @@ export type DyeId =
   | 'frost_silver'
   | 'obsidian_soot'
   | 'starlight_gold'
-  | 'abyssal_amethyst';
+  | 'abyssal_amethyst'
+  | 'amber_sunburst'
+  | 'seafoam_glass'
+  | 'deep_kelp';
 
 export type DyeChannel = 'cloak' | 'weapon' | 'helm';
 
@@ -101,6 +110,9 @@ export type FurnitureId =
   | 'marcus_trophy'
   | 'bellkeeper_chime'
   | 'sovereign_kettle_trophy'
+  | 'barnacle_king_trophy'
+  | 'lighthouse_lantern'
+  | 'coral_armchair'
   | 'bear_rocker'
   | 'bottled_slimeling'
   | 'bristle_rug'
@@ -149,7 +161,7 @@ export type FurnitureId =
 export type HolidayId = 'christmas' | 'easter' | 'halloween';
 
 /** Rooms that have to be built first. The main room is always there. */
-export type BuiltRoomId = 'loft' | 'sunroom' | 'cellar' | 'hall';
+export type BuiltRoomId = 'loft' | 'sunroom' | 'cellar' | 'hall' | 'balcony';
 export type HomeRoomId = 'main' | BuiltRoomId;
 
 export type VisitorId = 'hattie' | 'barnaby' | 'pemberton' | 'rowan' | 'orin' | 'wren';
@@ -163,7 +175,10 @@ export type SeedId =
   | 'moon_mint'
   | 'iron_root'
   | 'star_berry'
-  | 'golden_truffle';
+  | 'golden_truffle'
+  | 'sea_kelp'
+  | 'sun_fig'
+  | 'amber_lotus';
 
 export type GardenBuffId =
   | 'sunpetal_broth'
@@ -171,7 +186,10 @@ export type GardenBuffId =
   | 'moon_tart'
   | 'iron_pie'
   | 'starberry_glaze'
-  | 'hearth_feast';
+  | 'hearth_feast'
+  | 'tidecoast_chowder'
+  | 'amber_fig_tart'
+  | 'lighthouse_elixir';
 
 export interface PlacedFurniture {
   uid: string;
@@ -250,7 +268,8 @@ export type TeaId = 'pine_classic' | 'misty_mint' | 'spiced_cider' | 'starlight_
 
 export type WorldTier = 'cozy' | 'adventurer' | 'heroic';
 
-export type ActId = 1 | 2;
+export type ActId = 1 | 2 | 3;
+export const ACT_IDS: readonly ActId[] = [1, 2, 3];
 
 export type RuneId =
   | 'bellstrike'
@@ -258,10 +277,13 @@ export type RuneId =
   | 'mossguard'
   | 'amberfang'
   | 'lantern_eye'
-  | 'cinderheart';
+  | 'cinderheart'
+  | 'sun_amber'
+  | 'saltglass'
+  | 'harbor_wind';
 
 /** Four pieces each. Two worn give stats, four give a power. */
-export type SetId = 'night_watch' | 'honey_thief' | 'sunday_best' | 'drowned_choir';
+export type SetId = 'night_watch' | 'honey_thief' | 'sunday_best' | 'drowned_choir' | 'harbor_watch' | 'amber_tidecaller';
 
 /** The twelve named rares, each changing one spell of one class. */
 export type SpellPowerId =
@@ -278,7 +300,15 @@ export type SpellPowerId =
   | 'knight_welcome_mat'
   | 'knight_breadbasket';
 
-export type RunePairId = 'tidal_chime' | 'still_water' | 'hot_stones' | 'kindling' | 'hunters_eye' | 'lucky_chime';
+export type RunePairId =
+  | 'tidal_chime'
+  | 'still_water'
+  | 'hot_stones'
+  | 'kindling'
+  | 'hunters_eye'
+  | 'lucky_chime'
+  | 'solar_prism'
+  | 'trade_winds';
 
 /** Chests that need a key, and the keys that open them. */
 export type ChestKey = 'brass' | 'royal';
@@ -304,7 +334,12 @@ export type AreaId =
   | 'deep_kettle'
   | 'boss_rush'
   | 'player_cottage'
-  | 'steeped_pasture';
+  | 'steeped_pasture'
+  | 'act3_overworld'
+  | 'seaglass_grotto'
+  | 'signal_tower'
+  | 'barnacle_drydock'
+  | 'great_lighthouse';
 
 export interface PortalDef {
   id: string;
@@ -374,11 +409,11 @@ export type SpellId =
   | 'supernova_cataclysm'
   | 'worldtree_titan';
 
-export type SpellMorphSlot = 'slot2' | 'slot3' | 'slot5';
+export type SpellMorphSlot = 'slot2' | 'slot3' | 'slot5' | 'slot6';
 export type SpellMorphChoice = 'a' | 'b' | 'c';
 export type SpellMorphSelections = Partial<Record<SpellMorphSlot, SpellMorphChoice>>;
 
-export type SpellRank = 1 | 2 | 3 | 4;
+export type SpellRank = 1 | 2 | 3 | 4 | 5;
 export type SpellTargetMode = 'enemy' | 'aoe_self' | 'aoe_target' | 'line_pierce' | 'self';
 
 export interface SpellRankSpec {
@@ -622,7 +657,18 @@ export type MobKind =
   | 'marching_teapot'
   | 'turnip_knight'
   | 'bouncing_cheese'
-  | 'sovereign_kettle';
+  | 'sovereign_kettle'
+  | 'coral_hermit_crab'
+  | 'tidepool_jelly'
+  | 'driftwood_shade'
+  | 'saltglass_gull'
+  | 'kelp_automaton'
+  | 'captain_clackclaw'
+  | 'lighthouse_wisp'
+  | 'tideglass_kraken'
+  | 'old_barnacle_king'
+  | 'harbor_buoy'
+  | 'kraken_tentacle';
 
 export type MobTier = 'normal' | 'miniboss' | 'actboss';
 
@@ -904,7 +950,9 @@ export interface RunSnapshot {
   groundLoot: Array<{ areaId: AreaId; item: GearItem; x: number; y: number }>;
   /** Missing on runs saved before Act 2 progress was stored. */
   act2?: Act2RunProgress;
-  /** Surprises already played out, in either act. */
+  /** Missing on runs saved before Act 3 could be visited. */
+  act3?: Act3RunProgress;
+  /** Surprises already played out, in any act. */
   doneEventIds?: string[];
   /** Doors opened on the second floors. */
   openedDoorIds?: string[];
@@ -912,6 +960,14 @@ export interface RunSnapshot {
   lanternGlow?: number;
   /** Where the hero was, so coming back resumes at that dungeon's entrance. */
   areaId?: AreaId;
+}
+
+export interface Act3RunProgress {
+  seed: number;
+  heroLevel: number;
+  waystoneLit: boolean;
+  shrineCleared: boolean;
+  clearRewarded: boolean;
 }
 
 export interface Act2RunProgress {
@@ -936,7 +992,13 @@ export type StoryQuestId =
   | 'a2_pages'
   | 'a2_toll'
   | 'a2_wren'
-  | 'a2_watch';
+  | 'a2_watch'
+  | 'a3_buns'
+  | 'a3_log'
+  | 'a3_hat'
+  | 'a3_bells'
+  | 'a3_maren'
+  | 'a3_lamp';
 
 export interface ActiveStoryQuest {
   id: StoryQuestId;
@@ -996,6 +1058,10 @@ export interface PersistentRpgState {
   xp: number;
   hearthDust: number;
   sunkenBrass: number;
+  /** Act 3 coastal crafting shards dropped in Amber Tidecoast. */
+  sunAmber?: number;
+  /** Low-tide Message-in-a-Bottle IDs discovered in Act 3. */
+  driftBottlesOpened?: string[];
   /** Left behind by mini-bosses and act bosses. Pays for camp upgrades and nothing else. */
   keepsakes: number;
   runesOwned: Partial<Record<RuneId, number>>;
@@ -1057,11 +1123,13 @@ export interface PersistentRpgState {
   act1Completed: boolean;
   act1FinaleSeen: boolean;
   act2Completed: boolean;
-  /** Act 1 and 2 waystones that stay lit across runs. */
+  /** Act 1, 2 and 3 waystones that stay lit across runs. */
   foundWaystones: string[];
   storyQuests: StoryQuestState;
   classQuests?: ClassQuestState;
   act2FinaleSeen: boolean;
+  act3Completed?: boolean;
+  act3FinaleSeen?: boolean;
   /** Set on load when an old talent tree was handed back; the game tells the player once and clears it. */
   talentsRefunded?: boolean;
   /** Expedition in progress; absent on older saves. */
@@ -1144,6 +1212,10 @@ export interface HeroHudSnapshot {
   flaskKillsTowardNext: number;
   hearthDust: number;
   sunkenBrass: number;
+  /** Letters read from drift bottles in Act 3. */
+  driftBottlesOpened: string[];
+  /** The letter being read right now. */
+  openLetter: { title: string; text: string; read: number; total: number } | null;
   runesOwned: Partial<Record<RuneId, number>>;
   floodgatesOpened: number;
   lanternGlowStacks: number;
@@ -1192,11 +1264,21 @@ export interface HeroHudSnapshot {
   /** Standing close enough to this act's quest giver to take or hand in a quest. */
   atQuestGiver: boolean;
   act2FinaleSeen: boolean;
+  act3Completed: boolean;
+  act3FinaleSeen: boolean;
+  tideState: {
+    phase: 'low' | 'rising' | 'high' | 'falling';
+    level: number;
+    isLowTide: boolean;
+    isHighTide: boolean;
+    label: string;
+    secondsToChange: number;
+  } | null;
   interactPrompt: {
     keyLabel: string;
     title: string;
     subtitle: string;
-    kind: 'rowan' | 'portal' | 'stash' | 'gate' | 'orin' | 'floodgate' | 'skiff' | 'bell_shrine' | 'merchant' | 'waystone' | 'hatch' | 'dig' | 'fish' | 'resident' | 'kettle_hatch' | 'kettle_descend' | 'kettle_exit' | 'cottage_gate' | 'cottage_exit' | 'cottage_workbench' | 'garden_plot' | 'home_companion' | 'cottage_door' | 'visitor' | 'furniture' | 'snail_npc' | 'strange_portal' | 'joke_exit';
+    kind: 'rowan' | 'portal' | 'stash' | 'gate' | 'orin' | 'floodgate' | 'skiff' | 'bell_shrine' | 'merchant' | 'waystone' | 'hatch' | 'dig' | 'fish' | 'resident' | 'kettle_hatch' | 'kettle_descend' | 'kettle_exit' | 'cottage_gate' | 'cottage_exit' | 'cottage_workbench' | 'garden_plot' | 'home_companion' | 'cottage_door' | 'visitor' | 'furniture' | 'snail_npc' | 'strange_portal' | 'joke_exit' | 'drift_bottle' | 'harbor_skiff' | 'foghorn_shrine';
     portalId?: string;
     targetId?: string;
   } | null;
@@ -1321,7 +1403,7 @@ export interface HeroHudSnapshot {
   };
   bossRush: {
     active: boolean;
-    mode: 'act1' | 'grand' | null;
+    mode: 'act1' | 'grand' | 'coast' | null;
     stageIndex: number;
     totalStages: number;
     bossName: string;

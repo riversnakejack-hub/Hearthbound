@@ -8,7 +8,7 @@ export interface SpellMorphOption {
 
 export interface SpellMorphGroup {
   slot: SpellMorphSlot;
-  hotkey: '2' | '3' | '5';
+  hotkey: '2' | '3' | '5' | '6';
   spellLabel: string;
   unlockLevel: number;
   options: readonly SpellMorphOption[];
@@ -47,6 +47,16 @@ export const SPELL_MORPHS_BY_CLASS: Record<ClassId, readonly SpellMorphGroup[]> 
         { choice: 'c', name: 'Scattered Stars', description: 'Splits into a fan of three beams. Each foe takes 85% damage, but far fewer get away.' },
       ],
     },
+    {
+      slot: 'slot6',
+      hotkey: '6',
+      spellLabel: 'Astral Hearthstorm Form',
+      unlockLevel: 25,
+      options: [
+        { choice: 'a', name: 'Tidecoast Cometfall', description: 'Stars fall half again as often, and each leaves a patch of embers where it lands.' },
+        { choice: 'b', name: 'Harborlight Aegis', description: 'Lasts 3 seconds longer, and mends a quarter of your health as it begins.' },
+      ],
+    },
   ],
   ember_pyromancer: [
     {
@@ -80,6 +90,16 @@ export const SPELL_MORPHS_BY_CLASS: Record<ClassId, readonly SpellMorphGroup[]> 
         { choice: 'b', name: 'Supernova Patch', description: '+30% impact damage & larger Burning Hearth Patch.' },
       ],
     },
+    {
+      slot: 'slot6',
+      hotkey: '6',
+      spellLabel: 'Supernova Cataclysm Form',
+      unlockLevel: 25,
+      options: [
+        { choice: 'a', name: 'Amber Sunflare', description: 'Five meteors come down instead of three, spread wider.' },
+        { choice: 'b', name: 'Lighthouse Beacon', description: 'Lasts 3 seconds longer and comes back 20 seconds sooner.' },
+      ],
+    },
   ],
   ironbark_knight: [
     {
@@ -111,6 +131,16 @@ export const SPELL_MORPHS_BY_CLASS: Record<ClassId, readonly SpellMorphGroup[]> 
         { choice: 'a', name: 'Relentless Slam', description: '-22% Bastion Slam cooldown.' },
         { choice: 'b', name: 'Seismic Finale', description: '+30% Bastion Slam damage, and the shockwave goes 5 paces further.' },
         { choice: 'c', name: 'The Long Crack', description: 'The ground splits in a straight line 39 paces toward your target for +35% damage, but not behind you.' },
+      ],
+    },
+    {
+      slot: 'slot6',
+      hotkey: '6',
+      spellLabel: 'Titan of the Worldtree Form',
+      unlockLevel: 25,
+      options: [
+        { choice: 'a', name: 'Tidebreaker Colossus', description: 'The thorns around you hit 30% harder and reach 5 paces further.' },
+        { choice: 'b', name: 'Anchor of the Grove', description: 'Lasts 4 seconds longer, and mends three quarters of your health instead of half.' },
       ],
     },
   ],

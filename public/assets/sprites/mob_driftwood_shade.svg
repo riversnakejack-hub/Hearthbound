@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Spectral wispy teal vapor hem curling at baseline y=178-180 -->
+    <path d="M62,150 C54,166 64,178 76,174 C82,182 96,182 102,174 C112,182 126,178 128,168 C138,172 146,162 138,148 Z" fill="#5EC8B8" fill-opacity="0.88" stroke-width="2.6"/>
+    <path d="M72,156 C78,166 90,170 100,164 C110,170 120,166 126,156 C118,160 82,160 72,156 Z" fill="#A7ECE0" stroke="none"/>
+    <path d="M66,150 C70,162 76,166 84,164 M112,152 C116,164 122,166 128,160" fill="none" stroke="#244B5C" stroke-width="2"/>
+
+    <!-- Back driftwood cloak inner lining -->
+    <path d="M62,102 L48,156 C76,164 122,164 142,154 L132,100 Z" fill="#244B5C" stroke-width="2.8"/>
+
+    <!-- Weathered driftwood sailor cloak draped in sweeping storybook folds -->
+    <path d="M68,86 C52,96 42,126 42,154 C54,162 66,158 74,152 C84,164 102,166 112,154 C122,162 136,158 144,148 C142,124 134,98 118,86 Z" fill="#7A5438" stroke-width="3"/>
+    <!-- Warm gouache cloak highlights & deep fold shadows -->
+    <path d="M66,94 C54,106 48,128 48,150 C54,142 58,124 68,104 Z" fill="#A37855" stroke="none"/>
+    <path d="M116,94 C128,108 136,128 138,148 C130,152 122,154 116,152 C122,136 122,112 116,94 Z" fill="#563823" stroke="none"/>
+    <!-- Woodgrain & stitched nautical patch details on cloak -->
+    <path d="M74,104 Q70,128 74,150 M108,104 Q112,128 110,152" fill="none" stroke="#563823" stroke-width="2.4"/>
+    <path d="M55,134 L69,132 L68,145 L54,146 Z" fill="#A37855" stroke-width="2"/>
+    <path d="M58,132 L58,136 M65,132 L65,136 M68,138 L71,138" fill="none" stroke="#2A1A10" stroke-width="1.6"/>
+    <!-- Brass cloak clasp & scarf collar -->
+    <path d="M66,88 C80,96 108,96 122,88 L118,98 C104,105 82,105 70,98 Z" fill="#348C82" stroke-width="2.4"/>
+    <circle cx="94" cy="96" r="5" fill="#D9A24A" stroke-width="2"/>
+    <circle cx="92.8" cy="94.8" r="1.6" fill="#FFE29C" stroke="none"/>
+
+    <!-- Shadowy deep-ocean hood face with bright glowing spectral eyes -->
+    <path d="M68,68 C68,52 80,46 95,46 C110,46 122,54 122,70 C122,86 110,94 95,94 C78,94 68,84 68,68 Z" fill="#16303D" stroke-width="2.8"/>
+    <!-- Subtle glowing teal beard wisps -->
+    <path d="M80,86 C86,96 102,96 110,86 C104,90 88,90 80,86 Z" fill="#5EC8B8" fill-opacity="0.7" stroke="none"/>
+    <!-- Glowing amber-teal spectral eyes -->
+    <ellipse cx="86" cy="72" rx="6.5" ry="7.5" fill="#FFE29C" stroke-width="2"/>
+    <circle cx="87.5" cy="72" r="2.8" fill="#FFFFFF" stroke="none"/>
+    <ellipse cx="107" cy="72" rx="6.5" ry="7.5" fill="#FFE29C" stroke-width="2"/>
+    <circle cx="108.5" cy="72" r="2.8" fill="#FFFFFF" stroke="none"/>
+    <!-- Whimsical curved brow shadows -->
+    <path d="M78,63 Q86,60 93,65 M100,65 Q107,60 115,63" fill="none" stroke="#5EC8B8" stroke-width="2"/>
+
+    <!-- Iconic yellow sunlit-amber sou'wester harbor rain hat -->
+    <!-- Wide sloping back-neck brim -->
+    <path d="M40,68 C36,54 58,42 94,42 C126,42 142,50 140,60 C124,54 102,52 74,56 C56,60 46,66 40,68 Z" fill="#C68B2E" stroke-width="2.8"/>
+    <!-- Rounded sou'wester crown -->
+    <path d="M56,56 C56,30 74,20 96,22 C116,24 128,36 128,54 C110,48 76,48 56,56 Z" fill="#F2B857" stroke-width="3"/>
+    <!-- Hat painterly highlight & rain-slick sheen -->
+    <path d="M64,46 C68,32 82,25 98,26 C88,31 78,38 72,48 Z" fill="#FFE29C" stroke="none"/>
+    <!-- Front curved yellow sou'wester brim -->
+    <path d="M44,64 C66,46 116,44 142,56 C134,64 114,58 92,58 C72,58 54,66 44,64 Z" fill="#F2B857" stroke-width="2.8"/>
+    <path d="M62,55 C84,48 110,48 130,54" fill="none" stroke="#FFE29C" stroke-width="2.4"/>
+    <!-- Dark stitched oilskin seam on hat crown -->
+    <path d="M94,22 Q92,36 92,48" fill="none" stroke="#C68B2E" stroke-width="2.2"/>
+
+    <!-- Extended gnarled driftwood arm holding the swinging teal storm lantern -->
+    <path d="M124,102 Q142,96 154,90" fill="none" stroke="#2A1A10" stroke-width="12"/>
+    <path d="M124,102 Q142,96 154,90" fill="none" stroke="#7A5438" stroke-width="6.5"/>
+    <!-- Spectral teal hand gripping lantern ring -->
+    <circle cx="156" cy="88" r="6" fill="#5EC8B8" stroke-width="2.4"/>
+
+    <!-- Swinging brass-framed teal storm lantern -->
+    <line x1="158" y1="93" x2="160" y2="105" stroke="#2A1A10" stroke-width="3"/>
+    <circle cx="160" cy="106" r="4" fill="none" stroke="#D9A24A" stroke-width="2.4"/>
+    <!-- Soft outer teal lantern halo (flat painterly translucent ring, no filters) -->
+    <circle cx="162" cy="126" r="24" fill="#A7ECE0" fill-opacity="0.32" stroke="none"/>
+    <!-- Lantern brass cap -->
+    <path d="M148,116 L160,106 L174,116 Z" fill="#D9A24A" stroke-width="2.4"/>
+    <!-- Glowing teal glass chamber -->
+    <path d="M150,116 L172,116 L169,138 L153,138 Z" fill="#5EC8B8" stroke-width="2.4"/>
+    <path d="M154,118 L168,118 L166,136 L156,136 Z" fill="#A7ECE0" stroke="none"/>
+    <!-- Bright inner storm-flame core -->
+    <path d="M161,120 C165,125 166,131 161,134 C156,131 157,125 161,120 Z" fill="#FFFDF7" stroke="none"/>
+    <!-- Lantern brass ribs & base -->
+    <line x1="161" y1="116" x2="161" y2="138" stroke="#2A1A10" stroke-width="2"/>
+    <path d="M149,138 L173,138 L170,145 L152,145 Z" fill="#D9A24A" stroke-width="2.4"/>
+    <path d="M153,141 L169,141" fill="none" stroke="#FFE29C" stroke-width="1.8"/>
+  </g>
+</svg>

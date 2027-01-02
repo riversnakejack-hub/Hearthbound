@@ -51,7 +51,7 @@ describe('Hearth-Forging (+0->+5), Masterwork Crits & Hearth Runes', () => {
   });
 
   it('sockets Hearth Runes into weapon/chest/trinket and adds their stats', () => {
-    expect(HEARTH_RUNES).toHaveLength(6);
+    expect(HEARTH_RUNES).toHaveLength(9);
     const weapon = createStarterWeapon();
     const runed = socketRuneOnItem(weapon, 'bellstrike');
     expect(runed.runeId).toBe('bellstrike');

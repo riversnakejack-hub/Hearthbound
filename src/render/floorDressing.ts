@@ -185,6 +185,25 @@ const chain: Draw = (g, { x, y }, s) => {
   for (let i = 0; i < 6; i++) g.ellipse(x + (i - 2.5) * 15 * s, y + Math.sin(i * 1.3) * 7 * s, (i % 2 === 0 ? 10 : 6) * s, (i % 2 === 0 ? 5.5 : 4) * s).stroke({ color: INK, width: 6 * s }).ellipse(x + (i - 2.5) * 15 * s, y + Math.sin(i * 1.3) * 7 * s, (i % 2 === 0 ? 10 : 6) * s, (i % 2 === 0 ? 5.5 : 4) * s).stroke({ color: 0x87826f, width: 3 * s });
 };
 
+/** Sea-glass growing out of the floor. */
+const seaGlass = (colors: readonly number[]): Draw => (g, { x, y }, s, rng) => {
+  g.ellipse(x, y + 6 * s, 40 * s, 15 * s).fill({ color: colors[0], alpha: 0.1 });
+  for (const [dx, h, lean] of [[-18, 24, -7], [14, 30, 8], [0, 42, 2], [26, 15, 6]]) {
+    const color = colors[Math.floor(rng() * colors.length)];
+    const bx = x + dx * s;
+    g.poly([bx - 7 * s, y + 6 * s, bx + (lean - 5) * s, y - h * s * 0.7, bx + lean * s, y - h * s, bx + (lean + 6) * s, y - h * s * 0.62, bx + 8 * s, y + 6 * s]).fill({ color, alpha: 0.82 }).stroke({ color: INK, width: 2.2, join: 'round' });
+    g.poly([bx - 3 * s, y + 2 * s, bx + (lean - 3) * s, y - h * s * 0.66, bx + lean * s, y - h * s * 0.8, bx, y + 2 * s]).fill({ color: 0xffffff, alpha: 0.35 });
+  }
+};
+
+/** Crates and coils left behind by shipwrights. */
+const cargo: Draw = (g, { x, y }, s) => {
+  g.ellipse(x, y + 16 * s, 42 * s, 12 * s).fill({ color: 0x000000, alpha: 0.3 });
+  g.roundRect(x - 34 * s, y - 20 * s, 40 * s, 35 * s, 3).fill({ color: 0x8a6239 }).stroke({ color: INK, width: 2.6 });
+  g.moveTo(x - 32 * s, y - 17 * s).lineTo(x + 4 * s, y + 13 * s).moveTo(x - 34 * s, y - 4 * s).lineTo(x + 6 * s, y - 4 * s).stroke({ color: 0x5c3f25, width: 3 * s });
+  for (const r of [19, 13, 7]) g.ellipse(x + 24 * s, y + 8 * s, r * s, r * 0.5 * s).fill({ color: 0xc9a266 }).stroke({ color: INK, width: 2 });
+};
+
 /** Broken paving, half sunk. */
 const slabs: Draw = (g, { x, y }, s, rng) => {
   for (const [dx, dy, w, h] of [[-24, -6, 30, 17], [10, -11, 27, 15], [-10, 13, 34, 15], [27, 9, 21, 14]]) {
@@ -283,6 +302,10 @@ const ARENAS: Partial<Record<AreaId, Vec2 & { radius: number }>> = {
   sunken_belfry: { x: 1020, y: 520, radius: 280 },
   clockwork_cistern: { x: 1420, y: 560, radius: 190 },
   barnacle_vault: { x: 1140, y: 510, radius: 220 },
+  seaglass_grotto: { x: 1400, y: 560, radius: 220 },
+  signal_tower: { x: 1420, y: 560, radius: 240 },
+  barnacle_drydock: { x: 1430, y: 560, radius: 230 },
+  great_lighthouse: { x: 1050, y: 560, radius: 330 },
 };
 
 const DRESSINGS: Partial<Record<AreaId, Dressing>> = {
@@ -301,6 +324,10 @@ const DRESSINGS: Partial<Record<AreaId, Dressing>> = {
   sunken_stacks: { surface: 'flagstone' },
   deep_kettle: { surface: 'flagstone', wall: 0x2e2420, hang: chain, clutter: [grate, gear, candles, urn] },
   boss_rush: { surface: 'flagstone', wall: 0x41352b, hang: banner(0x6e2b2a, 0xe0ad4b), clutter: [candles, urn, pebbles(0x66634f), candles] },
+  seaglass_grotto: { surface: 'earth', wall: 0x2b5a5c, hang: moss, clutter: [seaGlass([0x5ce6d0, 0x8fd8ff, 0xffc98a]), shells, puddle(0x3fb0a8), pebbles(0x5d7f80), seaGlass([0x7ef5e3, 0xb6f0c8])] },
+  signal_tower: { surface: 'flagstone', wall: 0x6a5a3e, hang: archWindow, clutter: [candles, seaGlass([0xffd166, 0xffe9a8, 0xffb347]), chain, pebbles(0x857757), gear] },
+  barnacle_drydock: { surface: 'planks', wall: 0x3c4c5e, hang: porthole, clutter: [cargo, chain, puddle(0x4f8fc0), shells, cargo] },
+  great_lighthouse: { surface: 'flagstone', wall: 0x6b5c42, hang: banner(0x2f6f86, 0xffc46a), clutter: [candles, shells, chain, pebbles(0x857757), urn] },
   steeped_pasture: { surface: 'earth', wall: 0x3b5936, hang: banner(0xc04a45, 0xf7d26b), clutter: [leaves([0x7ac762, 0xf2c94c, 0x5ea84f]), toadstools, candles, pebbles(0x7c8f6e)] },
 };
 
@@ -351,6 +378,31 @@ export function createPillar(spec: InteriorAreaSpec, r: number): Graphics {
     g.ellipse(0, top, wide * 0.5, r * 0.15).fill({ color: 0x3c4a4c }).stroke({ color: INK, width: 3 });
     g.circle(0, top + r * 0.78, r * 0.19).fill({ color: 0xe9dcc0 }).stroke({ color: INK, width: 3 });
     g.moveTo(0, top + r * 0.78).lineTo(r * 0.1, top + r * 0.68).stroke({ color: 0xb5452f, width: 3, cap: 'round' });
+    return g;
+  }
+  if (spec.id === 'seaglass_grotto' || spec.id === 'signal_tower' || spec.id === 'great_lighthouse') {
+    // A cluster of sea-glass, or a cut prism on a stone foot. Both stop whatever runs or shines at them
+    const isCut = spec.id !== 'seaglass_grotto';
+    const glass = isCut ? 0xffd98a : 0x6fe3d6;
+    g.circle(0, -r * 0.5, r * 1.25).fill({ color: glass, alpha: 0.1 });
+    g.ellipse(0, foot + r * 0.05, wide * 1.2, r * 0.44).fill({ color: isCut ? 0x8d7d5c : 0x3a5f60 }).stroke({ color: INK, width: 4 });
+    const shard = (x: number, w: number, h: number, lean: number, color: number) => {
+      g.poly([x - w, foot, x - w * 0.9 + lean * 0.7, -h * 0.72, x + lean, -h, x + w * 0.9 + lean * 0.7, -h * 0.66, x + w, foot]).fill({ color, alpha: 0.94 }).stroke({ color: INK, width: 4, join: 'round' });
+      g.poly([x - w * 0.55, foot - 4, x - w * 0.5 + lean * 0.7, -h * 0.7, x + lean, -h * 0.9, x - w * 0.02 + lean * 0.4, foot - 4]).fill({ color: 0xffffff, alpha: 0.34 });
+    };
+    if (isCut) shard(0, wide * 0.72, r * 1.75, 0, glass);
+    else {
+      shard(-wide * 0.55, wide * 0.38, r * 1.05, -wide * 0.3, shade(glass, 0.78));
+      shard(wide * 0.52, wide * 0.4, r * 1.2, wide * 0.3, 0x8fc8ff);
+      shard(0, wide * 0.52, r * 1.72, wide * 0.06, glass);
+    }
+    return g;
+  }
+  if (spec.id === 'barnacle_drydock') {
+    body(0x4a5560);
+    for (const dy of [0.45, 0.95]) g.moveTo(-wide, top + r * dy).quadraticCurveTo(0, top + r * (dy + 0.44), wide, top + r * dy).stroke({ color: INK, width: 12 }).moveTo(-wide, top + r * dy).quadraticCurveTo(0, top + r * (dy + 0.44), wide, top + r * dy).stroke({ color: 0xc9a266, width: 8 });
+    lid(0x6d7a87);
+    for (const [dx, dy, k] of [[-0.62, 0.06, 0.13], [-0.4, 0.2, 0.1], [0.5, 0.1, 0.14], [0.3, 0.24, 0.09]]) g.circle(dx * wide, foot + dy * r, k * r).fill({ color: 0xe3dcc6 }).stroke({ color: INK, width: 2 });
     return g;
   }
   // A column that broke off long ago

@@ -1,5 +1,5 @@
 import type { Rng } from './rng';
-import type { GearItem, GearSlot, RuneId, StatBlock, StatKey } from './types';
+import type { ActId, GearItem, GearSlot, RuneId, StatBlock, StatKey } from './types';
 
 export const MAX_FORGE_RANK = 5;
 export const FORGE_STAT_MULT_PER_RANK = 0.08;
@@ -62,6 +62,30 @@ export const HEARTH_RUNES: readonly HearthRuneDefinition[] = [
     color: '#ff7847',
     summary: '+8 Power · Casting your Slot 5 ultimate ignites a 3s ember ring beneath your hero.',
     stats: { power: 8 },
+  },
+  {
+    id: 'sun_amber',
+    name: 'Sun-Amber Rune',
+    icon: '☀️',
+    color: '#f4b542',
+    summary: '+10 Power & +4% Crit · Spells bathed in golden-hour light scorch harder.',
+    stats: { power: 10, critChance: 0.04 },
+  },
+  {
+    id: 'saltglass',
+    name: 'Saltglass Rune',
+    icon: '💎',
+    color: '#6bf0dd',
+    summary: '+6% Haste & +12 Vitality · Sea-glass wards refract glancing blows.',
+    stats: { haste: 0.06, vitality: 12 },
+  },
+  {
+    id: 'harbor_wind',
+    name: 'Harbor Wind Rune',
+    icon: '🌬️',
+    color: '#a3e8ff',
+    summary: '+8% Move Speed & +18% Magic Find · Catch the coastal trade-winds.',
+    stats: { moveSpeed: 0.08, magicFind: 0.18 },
   },
 ];
 
@@ -179,6 +203,10 @@ export function getEffectiveItemStats(item: GearItem): StatBlock {
   return out;
 }
 
-export function rollRandomRune(rng: Rng): RuneId {
-  return HEARTH_RUNES[Math.floor(rng() * HEARTH_RUNES.length) % HEARTH_RUNES.length].id;
+/** Runes the sea washes up. Only Act 3 has them, so the odds in the older acts stay as they were. */
+const COAST_RUNES: readonly RuneId[] = ['sun_amber', 'saltglass', 'harbor_wind'];
+
+export function rollRandomRune(rng: Rng, act: ActId = 1): RuneId {
+  const pool = act === 3 ? HEARTH_RUNES : HEARTH_RUNES.filter((r) => !COAST_RUNES.includes(r.id));
+  return pool[Math.floor(rng() * pool.length) % pool.length].id;
 }

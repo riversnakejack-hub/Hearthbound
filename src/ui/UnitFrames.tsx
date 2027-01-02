@@ -546,7 +546,8 @@ export function UnitFrames({
             onTeleportWaystone={onTeleportWaystone}
             // Home is always lit, so a second lit stone means there is somewhere to go
             canTravel={hud.travelStops.filter((s) => s.lit).length > 1}
-            onNewRun={onNewRun}
+            tide={hud.tideState}
+        onNewRun={onNewRun}
           />
         </div>
       </header>

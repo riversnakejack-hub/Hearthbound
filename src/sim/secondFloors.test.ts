@@ -121,7 +121,7 @@ describe.each(FLOORS)('$name', (floor) => {
 
 describe('second floors in a run', () => {
   const build = (act: 1 | 2, seed: number) => createActRun(act, 9, 'adventurer', seed).areas as AreasMap;
-  const whole = (seed: number): AreasMap => ({ ...build(1, seed), ...build(2, seed) });
+  const whole = (seed: number): AreasMap => ({ ...build(1, seed), ...build(2, seed), ...createActRun(3, 21, 'cozy', seed).areas });
 
   it('add one boss each with fresh traits, count toward the act, and leave older foes alone', () => {
     const areas = whole(11);

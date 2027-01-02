@@ -64,6 +64,24 @@ export const ACT2_STAR_SPOTS: readonly Vec2[] = [
   { x: 2800, y: 3100 }, // The Glass Gardens North
 ];
 
+/** Open-ground Act 3 landing spots, west of the Lighthouse Gate and on the near side of the sea. */
+export const ACT3_STAR_SPOTS: readonly Vec2[] = [
+  { x: 1180, y: 1010 }, // Driftwood Piers West
+  { x: 1640, y: 960 },  // Driftwood Piers East
+  { x: 2270, y: 950 }, // Tidepools North
+  { x: 2640, y: 1260 }, // Tidepools East
+  { x: 1500, y: 1720 }, // The Dunes
+  { x: 2250, y: 1950 }, // The Dunes East
+  { x: 1400, y: 2480 }, // Reef Road
+  { x: 2480, y: 2420 }, // Shipwreck Reef
+  { x: 3000, y: 2480 }, // South Dunes
+  { x: 3300, y: 1260 }, // Causeway North
+  { x: 3540, y: 1860 }, // Causeway South
+  { x: 820, y: 2420 },  // Kelp Beach
+];
+
+const STAR_SPOTS: Record<ActId, readonly Vec2[]> = { 1: ACT1_STAR_SPOTS, 2: ACT2_STAR_SPOTS, 3: ACT3_STAR_SPOTS };
+
 export type FallingStarOutcome = 'active' | 'hero_won' | 'elite_won' | 'expired';
 
 export interface FallingStarEvent {
@@ -102,7 +120,7 @@ function isEliteOrChampion(mob: MobEntity): boolean {
  * so the race is an exciting, reachable sprint.
  */
 export function pickFallingStarSpot(act: ActId, heroPos: Vec2, rng: Rng): Vec2 {
-  const spots = act === 2 ? ACT2_STAR_SPOTS : ACT1_STAR_SPOTS;
+  const spots = STAR_SPOTS[act];
   const { preferredMinDist, preferredMaxDist } = FALLING_STAR_CONFIG;
 
   const preferred = spots.filter((s) => {

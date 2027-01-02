@@ -15,7 +15,7 @@ interface ActionBarProps {
   onInteract: () => void;
 }
 
-const ROMAN = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' } as const;
+const ROMAN = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V' } as const;
 
 function formatCooldown(sec: number): string {
   if (sec >= 60) {
@@ -109,7 +109,7 @@ export function ActionBar({ hud, onCast, onTabTarget, onUseFlask, onInteract }: 
         {spells.map((spell) => {
           const spec = getSpellRankSpec(spell, rank);
           const morphSlot: SpellMorphSlot | null =
-            spell.hotkey === '2' ? 'slot2' : spell.hotkey === '3' ? 'slot3' : spell.hotkey === '5' ? 'slot5' : null;
+            spell.hotkey === '2' ? 'slot2' : spell.hotkey === '3' ? 'slot3' : spell.hotkey === '5' ? 'slot5' : spell.hotkey === '6' ? 'slot6' : null;
           const activeChoice = morphSlot ? getActiveMorph(hud.classId, morphSlot, hud.level, hud.spellMorphs) : undefined;
           const morphGroup = morphSlot
             ? SPELL_MORPHS_BY_CLASS[hud.classId].find((g) => g.slot === morphSlot)
@@ -176,9 +176,9 @@ export function ActionBar({ hud, onCast, onTabTarget, onUseFlask, onInteract }: 
                     ✦ Morph: {activeMorph.name} — {activeMorph.description}
                   </p>
                 )}
-                {rank < 4 && (
+                {rank < 5 && (
                   <p className="hb-tip-next">
-                    Next Rank unlocks at Level {rank === 1 ? 3 : rank === 2 ? 6 : 12}.
+                    Next Rank unlocks at Level {rank === 1 ? 3 : rank === 2 ? 6 : rank === 3 ? 12 : 24}.
                   </p>
                 )}
               </div>

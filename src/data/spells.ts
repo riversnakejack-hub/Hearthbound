@@ -18,6 +18,7 @@ export const WARDEN_SPELLS: readonly SpellDefinition[] = [
       2: { rank: 2, unlockLevel: 3, minValue: 26, maxValue: 35, cooldownSec: 0.95, bonusText: 'Stronger ember sear.' },
       3: { rank: 3, unlockLevel: 6, minValue: 40, maxValue: 53, cooldownSec: 0.9, bonusText: 'Blazing hearth cleave.' },
       4: { rank: 4, unlockLevel: 12, minValue: 62, maxValue: 80, cooldownSec: 0.85, bonusText: 'Masterwork Act 2 hearthblade.' },
+      5: { rank: 5, unlockLevel: 24, minValue: 92, maxValue: 118, cooldownSec: 0.8, bonusText: 'Sun-amber Tidecoast cleave.' },
     },
   },
   {
@@ -36,6 +37,7 @@ export const WARDEN_SPELLS: readonly SpellDefinition[] = [
       2: { rank: 2, unlockLevel: 3, minValue: 32, maxValue: 44, cooldownSec: 1.95, bonusText: 'Faster ember burst.' },
       3: { rank: 3, unlockLevel: 6, minValue: 49, maxValue: 65, cooldownSec: 1.8, bonusText: 'Radiant campfire comet.' },
       4: { rank: 4, unlockLevel: 12, minValue: 74, maxValue: 96, cooldownSec: 1.7, bonusText: 'Bell-forged sunfire comet.' },
+      5: { rank: 5, unlockLevel: 24, minValue: 108, maxValue: 140, cooldownSec: 1.6, bonusText: 'Lighthouse flare comet.' },
     },
   },
   {
@@ -54,6 +56,7 @@ export const WARDEN_SPELLS: readonly SpellDefinition[] = [
       2: { rank: 2, unlockLevel: 3, minValue: 29, maxValue: 40, cooldownSec: 4.4, bonusText: 'Wider emerald pulse.' },
       3: { rank: 3, unlockLevel: 6, minValue: 46, maxValue: 60, cooldownSec: 4.0, bonusText: 'Overgrown ancient nova.' },
       4: { rank: 4, unlockLevel: 12, minValue: 70, maxValue: 92, cooldownSec: 3.8, bonusText: 'Sunken-root tidal nova.' },
+      5: { rank: 5, unlockLevel: 24, minValue: 104, maxValue: 136, cooldownSec: 3.6, bonusText: 'Golden reefbriar burst.' },
     },
   },
   {
@@ -72,6 +75,7 @@ export const WARDEN_SPELLS: readonly SpellDefinition[] = [
       2: { rank: 2, unlockLevel: 3, minValue: 46, maxValue: 60, cooldownSec: 8.5, bonusText: 'Deeper hearth renewal.' },
       3: { rank: 3, unlockLevel: 6, minValue: 72, maxValue: 92, cooldownSec: 8.0, bonusText: 'Golden lantern renewal.' },
       4: { rank: 4, unlockLevel: 12, minValue: 112, maxValue: 142, cooldownSec: 7.5, bonusText: 'Radiant hearth restoration.' },
+      5: { rank: 5, unlockLevel: 24, minValue: 168, maxValue: 212, cooldownSec: 7.0, bonusText: 'Amber lighthouse renewal.' },
     },
   },
   {
@@ -90,6 +94,7 @@ export const WARDEN_SPELLS: readonly SpellDefinition[] = [
       2: { rank: 2, unlockLevel: 3, minValue: 42, maxValue: 56, cooldownSec: 6.6, bonusText: 'Brighter piercing lance.' },
       3: { rank: 3, unlockLevel: 6, minValue: 64, maxValue: 82, cooldownSec: 6.0, bonusText: 'Radiant starlight beam.' },
       4: { rank: 4, unlockLevel: 12, minValue: 96, maxValue: 124, cooldownSec: 5.6, bonusText: 'Sovereign lantern beam.' },
+      5: { rank: 5, unlockLevel: 24, minValue: 142, maxValue: 184, cooldownSec: 5.2, bonusText: 'Great Lighthouse prism lance.' },
     },
   },
   {
@@ -112,6 +117,7 @@ export const WARDEN_SPELLS: readonly SpellDefinition[] = [
       2: { rank: 2, unlockLevel: 5, minValue: 68, maxValue: 88, cooldownSec: 120, bonusText: '10s Astral Ascension + Starfall.' },
       3: { rank: 3, unlockLevel: 6, minValue: 98, maxValue: 128, cooldownSec: 120, bonusText: 'Celestial Starlight Tempest.' },
       4: { rank: 4, unlockLevel: 12, minValue: 145, maxValue: 190, cooldownSec: 120, bonusText: 'Sovereign Astral Cataclysm.' },
+      5: { rank: 5, unlockLevel: 24, minValue: 215, maxValue: 280, cooldownSec: 120, bonusText: 'Amber Tidecoast Starfall.' },
     },
   },
 ];
@@ -133,6 +139,7 @@ export const PYROMANCER_SPELLS: readonly SpellDefinition[] = [
       2: { rank: 2, unlockLevel: 3, minValue: 23, maxValue: 31, cooldownSec: 0.85, bonusText: 'Crisper ember bolt.' },
       3: { rank: 3, unlockLevel: 6, minValue: 35, maxValue: 47, cooldownSec: 0.8, bonusText: 'Blazing spark flurry.' },
       4: { rank: 4, unlockLevel: 12, minValue: 54, maxValue: 70, cooldownSec: 0.75, bonusText: 'Solar ember needle.' },
+      5: { rank: 5, unlockLevel: 24, minValue: 82, maxValue: 106, cooldownSec: 0.72, bonusText: 'Sun-glass spark lance.' },
     },
   },
   {
@@ -151,6 +158,7 @@ export const PYROMANCER_SPELLS: readonly SpellDefinition[] = [
       2: { rank: 2, unlockLevel: 3, minValue: 36, maxValue: 49, cooldownSec: 1.95, bonusText: 'Hotter campfire burst.' },
       3: { rank: 3, unlockLevel: 6, minValue: 54, maxValue: 72, cooldownSec: 1.8, bonusText: 'Solar hearth comet.' },
       4: { rank: 4, unlockLevel: 12, minValue: 82, maxValue: 108, cooldownSec: 1.7, bonusText: 'Incandescent bellfire orb.' },
+      5: { rank: 5, unlockLevel: 24, minValue: 122, maxValue: 158, cooldownSec: 1.6, bonusText: 'Beacon-forged solar orb.' },
     },
   },
   {
@@ -169,6 +177,7 @@ export const PYROMANCER_SPELLS: readonly SpellDefinition[] = [
       2: { rank: 2, unlockLevel: 3, minValue: 34, maxValue: 45, cooldownSec: 4.5, bonusText: 'Wider cinder detonation.' },
       3: { rank: 3, unlockLevel: 6, minValue: 50, maxValue: 66, cooldownSec: 4.0, bonusText: 'Wildfire ring burst.' },
       4: { rank: 4, unlockLevel: 12, minValue: 76, maxValue: 98, cooldownSec: 3.8, bonusText: 'Cataclysmic hearth ring.' },
+      5: { rank: 5, unlockLevel: 24, minValue: 114, maxValue: 146, cooldownSec: 3.6, bonusText: 'Tidecoast sunfire ring.' },
     },
   },
   {
@@ -187,6 +196,7 @@ export const PYROMANCER_SPELLS: readonly SpellDefinition[] = [
       2: { rank: 2, unlockLevel: 3, minValue: 44, maxValue: 58, cooldownSec: 8.5, bonusText: 'Warm ember restoration.' },
       3: { rank: 3, unlockLevel: 6, minValue: 68, maxValue: 88, cooldownSec: 8.0, bonusText: 'Radiant phoenix mend.' },
       4: { rank: 4, unlockLevel: 12, minValue: 106, maxValue: 136, cooldownSec: 7.5, bonusText: 'Immortal ember grace.' },
+      5: { rank: 5, unlockLevel: 24, minValue: 160, maxValue: 204, cooldownSec: 7.0, bonusText: 'Golden harbor mend.' },
     },
   },
   {
@@ -205,6 +215,7 @@ export const PYROMANCER_SPELLS: readonly SpellDefinition[] = [
       2: { rank: 2, unlockLevel: 3, minValue: 45, maxValue: 60, cooldownSec: 7.5, bonusText: 'Hotter meteor & patch.' },
       3: { rank: 3, unlockLevel: 6, minValue: 68, maxValue: 88, cooldownSec: 6.8, bonusText: 'Grand Phoenix Barrage.' },
       4: { rank: 4, unlockLevel: 12, minValue: 104, maxValue: 134, cooldownSec: 6.4, bonusText: 'Sunfall Hearth Meteor.' },
+      5: { rank: 5, unlockLevel: 24, minValue: 154, maxValue: 198, cooldownSec: 6.0, bonusText: 'Amber Lighthouse Meteor.' },
     },
   },
   {
@@ -227,6 +238,7 @@ export const PYROMANCER_SPELLS: readonly SpellDefinition[] = [
       2: { rank: 2, unlockLevel: 5, minValue: 74, maxValue: 98, cooldownSec: 120, bonusText: '3 Meteors + 10s 100% Crit.' },
       3: { rank: 3, unlockLevel: 6, minValue: 108, maxValue: 142, cooldownSec: 120, bonusText: 'Blazing Solar Overcharge.' },
       4: { rank: 4, unlockLevel: 12, minValue: 160, maxValue: 210, cooldownSec: 120, bonusText: 'Bell-Forged Starfire Barrage.' },
+      5: { rank: 5, unlockLevel: 24, minValue: 235, maxValue: 305, cooldownSec: 120, bonusText: 'Great Lighthouse Sunflare.' },
     },
   },
 ];
@@ -248,6 +260,7 @@ export const KNIGHT_SPELLS: readonly SpellDefinition[] = [
       2: { rank: 2, unlockLevel: 3, minValue: 28, maxValue: 38, cooldownSec: 0.9, bonusText: 'Crushing oak strike.' },
       3: { rank: 3, unlockLevel: 6, minValue: 44, maxValue: 58, cooldownSec: 0.85, bonusText: 'Titan timber cleave.' },
       4: { rank: 4, unlockLevel: 12, minValue: 68, maxValue: 88, cooldownSec: 0.8, bonusText: 'Ancient ironbark sunder.' },
+      5: { rank: 5, unlockLevel: 24, minValue: 102, maxValue: 130, cooldownSec: 0.76, bonusText: 'Reefbreaker timber cleave.' },
     },
   },
   {
@@ -266,6 +279,7 @@ export const KNIGHT_SPELLS: readonly SpellDefinition[] = [
       2: { rank: 2, unlockLevel: 3, minValue: 34, maxValue: 46, cooldownSec: 3.1, bonusText: 'Heavier shield stagger.' },
       3: { rank: 3, unlockLevel: 6, minValue: 52, maxValue: 68, cooldownSec: 2.8, bonusText: 'Resounding bastion bash.' },
       4: { rank: 4, unlockLevel: 12, minValue: 78, maxValue: 102, cooldownSec: 2.6, bonusText: 'Bell-breaker shield slam.' },
+      5: { rank: 5, unlockLevel: 24, minValue: 116, maxValue: 150, cooldownSec: 2.4, bonusText: 'Tidebreaker bulwark bash.' },
     },
   },
   {
@@ -284,6 +298,7 @@ export const KNIGHT_SPELLS: readonly SpellDefinition[] = [
       2: { rank: 2, unlockLevel: 3, minValue: 31, maxValue: 43, cooldownSec: 3.9, bonusText: 'Fiercer briar spin.' },
       3: { rank: 3, unlockLevel: 6, minValue: 48, maxValue: 64, cooldownSec: 3.6, bonusText: 'Ironbark tempest.' },
       4: { rank: 4, unlockLevel: 12, minValue: 74, maxValue: 96, cooldownSec: 3.4, bonusText: 'Maelstrom briar cyclone.' },
+      5: { rank: 5, unlockLevel: 24, minValue: 110, maxValue: 142, cooldownSec: 3.2, bonusText: 'Sea-gale thorn tempest.' },
     },
   },
   {
@@ -302,6 +317,7 @@ export const KNIGHT_SPELLS: readonly SpellDefinition[] = [
       2: { rank: 2, unlockLevel: 3, minValue: 44, maxValue: 58, cooldownSec: 8.6, bonusText: 'Stronger rally & ward.' },
       3: { rank: 3, unlockLevel: 6, minValue: 68, maxValue: 88, cooldownSec: 8.0, bonusText: 'Unbreakable hearth rally.' },
       4: { rank: 4, unlockLevel: 12, minValue: 108, maxValue: 138, cooldownSec: 7.5, bonusText: 'Sovereign vanguard rally.' },
+      5: { rank: 5, unlockLevel: 24, minValue: 162, maxValue: 206, cooldownSec: 7.0, bonusText: 'Harbor bastion rally.' },
     },
   },
   {
@@ -320,6 +336,7 @@ export const KNIGHT_SPELLS: readonly SpellDefinition[] = [
       2: { rank: 2, unlockLevel: 3, minValue: 48, maxValue: 64, cooldownSec: 6.8, bonusText: 'Seismic oak shockwave.' },
       3: { rank: 3, unlockLevel: 6, minValue: 72, maxValue: 94, cooldownSec: 6.2, bonusText: 'Sovereign earthshatter.' },
       4: { rank: 4, unlockLevel: 12, minValue: 110, maxValue: 142, cooldownSec: 5.8, bonusText: 'Cathedral bell-shatter slam.' },
+      5: { rank: 5, unlockLevel: 24, minValue: 164, maxValue: 210, cooldownSec: 5.4, bonusText: 'Amber seawall earthshatter.' },
     },
   },
   {
@@ -342,6 +359,7 @@ export const KNIGHT_SPELLS: readonly SpellDefinition[] = [
       2: { rank: 2, unlockLevel: 5, minValue: 56, maxValue: 76, cooldownSec: 120, bonusText: '12s Giant Avatar + Tempest.' },
       3: { rank: 3, unlockLevel: 6, minValue: 84, maxValue: 110, cooldownSec: 120, bonusText: 'Ancient Ironbark Colossus.' },
       4: { rank: 4, unlockLevel: 12, minValue: 126, maxValue: 164, cooldownSec: 120, bonusText: 'Unbreakable Worldtree Titan.' },
+      5: { rank: 5, unlockLevel: 24, minValue: 188, maxValue: 244, cooldownSec: 120, bonusText: 'Colossus of the Amber Coast.' },
     },
   },
 ];

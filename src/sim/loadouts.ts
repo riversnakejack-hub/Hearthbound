@@ -78,7 +78,7 @@ export function sanitizeBuildLoadouts(raw: unknown): BuildLoadout[] {
     }
     const spellMorphs: Partial<Record<SpellMorphSlot, SpellMorphChoice>> = {};
     if (rec.spellMorphs && typeof rec.spellMorphs === 'object') {
-      for (const s of ['slot2', 'slot3', 'slot5'] as const) {
+      for (const s of ['slot2', 'slot3', 'slot5', 'slot6'] as const) {
         const mv = (rec.spellMorphs as Record<string, unknown>)[s];
         if (mv === 'a' || mv === 'b' || mv === 'c') spellMorphs[s] = mv;
       }

@@ -309,7 +309,7 @@ describe('runs saved before the south existed', () => {
   });
 
   it('can save and resume inside the cellar', () => {
-    const build = () => ({ ...createActRun(1, 6, 'cozy', 5).areas, ...createActRun(2, 14, 'cozy', 6).areas }) as AreasMap;
+    const build = () => ({ ...createActRun(1, 6, 'cozy', 5).areas, ...createActRun(2, 14, 'cozy', 6).areas, ...createActRun(3, 21, 'cozy', 7).areas }) as AreasMap;
     const areas = build();
     areas.mill_cellar.mobs.find((m) => m.id === BARON_ID)!.alive = false;
     areas.mill_cellar.chests[0].opened = true;

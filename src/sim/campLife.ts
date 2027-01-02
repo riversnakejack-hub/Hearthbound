@@ -3,6 +3,7 @@ import { NAMED_ELITES } from '../data/wilds';
 import { generateSmartLootItem } from './loot';
 import { createRng, type Rng } from './rng';
 import { describeTraits } from './wilds';
+import { ACT_IDS } from './types';
 import type { ActId, CampState, ClassId, CodexState, EliteTrait, FishId, GearItem, HeroComputedStats, MealId, MobEntity, ResidentId } from './types';
 
 // ===== Who lives here =====
@@ -35,7 +36,7 @@ export function sanitizeCamp(raw: unknown): CampState {
   }
   if (Array.isArray(camp.met)) clean.met = camp.met.filter((id): id is ResidentId => typeof id === 'string' && id in RESIDENT_MAP);
   if (typeof camp.meal === 'string' && camp.meal in MEAL_MAP) clean.meal = camp.meal as MealId;
-  for (const act of [1, 2] as const) {
+  for (const act of ACT_IDS) {
     const hunt = record(record(camp.hunts)[act]);
     if (typeof hunt.mobId === 'string') clean.hunts[act] = { mobId: hunt.mobId, done: hunt.done === true };
   }

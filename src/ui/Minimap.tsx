@@ -1,9 +1,12 @@
 import { ACT2_CLEARINGS, ACT2_HEIGHT, ACT2_WATER_POOLS, ACT2_WIDTH, BELFRY_GATE_X, BELFRY_GATE_Y } from '../sim/act2World';
+import { getEastShore, getNorthShore, getSouthShore, getWestShore, GULL_ROCK, isSandbarDry, SANDBAR } from '../sim/act3Shore';
+import { ACT3_CLEARINGS, ACT3_HEIGHT, ACT3_TIDE_POOLS, ACT3_WIDTH, LIGHTHOUSE_GATE_X, LIGHTHOUSE_GATE_Y } from '../sim/act3World';
+import { ACT_HOMES } from '../sim/actHomes';
 import { GARDEN_PLOT_SPOTS, HOME_ROOMS } from '../data/housing';
 import { VISITOR_POS } from '../data/visitors';
 import { getPlotProgress } from '../sim/housing';
 import { ACT1_BRIDGES, ACT1_CLEARINGS, CREEK_CENTER_X, SERPENT_GATE_X, SERPENT_GATE_Y, WORLD_HEIGHT, WORLD_WIDTH } from '../sim/world';
-import type { ActId, Act1QuestState, AreaId, HomeRoomId, HousingState, MinimapBlip } from '../sim/types';
+import type { ActId, Act1QuestState, AreaId, HeroHudSnapshot, HomeRoomId, HousingState, MinimapBlip } from '../sim/types';
 import { isSecondFloor, SECOND_FLOORS } from '../sim/secondFloors';
 import type { QuestTrack } from './storyQuestTrack';
 
@@ -27,12 +30,26 @@ interface MinimapProps {
   /** Some waystone besides the hub is lit. */
   canTravel: boolean;
   onNewRun: () => void;
+  tide: HeroHudSnapshot['tideState'];
 }
 
 const MAP_W = 204;
 const DEFAULT_MAP_H = 132;
 const ACT1_MAP_H = Math.round((MAP_W * WORLD_HEIGHT) / WORLD_WIDTH);
 const ACT2_MAP_H = Math.round((MAP_W * ACT2_HEIGHT) / ACT2_WIDTH);
+
+const ACT3_MAP_H = Math.round((MAP_W * ACT3_HEIGHT) / ACT3_WIDTH);
+const COAST_SCALE = MAP_W / ACT3_WIDTH;
+/** The coastline, in map pixels. */
+const COASTLINE = (() => {
+  const pts: string[] = [];
+  const add = (x: number, y: number) => pts.push(`${(x * COAST_SCALE).toFixed(1)},${(y * COAST_SCALE).toFixed(1)}`);
+  for (let x = 110; x <= 4560; x += 90) add(x, getNorthShore(x));
+  for (let y = 440; y <= 3450; y += 120) add(getEastShore(y), y);
+  for (let x = 4560; x >= 110; x -= 90) add(x, getSouthShore(x));
+  for (let y = 3450; y >= 440; y -= 120) add(getWestShore(y), y);
+  return pts.join(' ');
+})();
 
 const BLIP_STYLE: Record<MinimapBlip['kind'], { fill: string; r: number }> = {
   campfire: { fill: '#ffad42', r: 4.2 },
@@ -75,12 +92,14 @@ export function Minimap({
   onTeleportWaystone,
   canTravel,
   onNewRun,
+  tide,
 }: MinimapProps) {
   const isAct1Overworld = currentArea === 'overworld';
   const isAct2Overworld = currentArea === 'act2_overworld';
-  const MAP_H = isAct1Overworld ? ACT1_MAP_H : isAct2Overworld ? ACT2_MAP_H : DEFAULT_MAP_H;
-  const mapW = isAct1Overworld ? WORLD_WIDTH : isAct2Overworld ? ACT2_WIDTH : areaWidth;
-  const mapH = isAct1Overworld ? WORLD_HEIGHT : isAct2Overworld ? ACT2_HEIGHT : areaHeight;
+  const isCoast = currentArea === 'act3_overworld';
+  const MAP_H = isCoast ? ACT3_MAP_H : isAct1Overworld ? ACT1_MAP_H : isAct2Overworld ? ACT2_MAP_H : DEFAULT_MAP_H;
+  const mapW = isCoast ? ACT3_WIDTH : isAct1Overworld ? WORLD_WIDTH : isAct2Overworld ? ACT2_WIDTH : areaWidth;
+  const mapH = isCoast ? ACT3_HEIGHT : isAct1Overworld ? WORLD_HEIGHT : isAct2Overworld ? ACT2_HEIGHT : areaHeight;
   const creekX = (CREEK_CENTER_X / WORLD_WIDTH) * MAP_W;
   const gateX = (SERPENT_GATE_X / WORLD_WIDTH) * MAP_W;
   const gateY = (SERPENT_GATE_Y / WORLD_HEIGHT) * MAP_H;
@@ -116,7 +135,7 @@ export function Minimap({
               type="button"
               className="hb-hearth-btn"
               onClick={onHearthstone}
-              title={actNumber === 2 ? 'Hearthstone back to The Dry Pier (H)' : 'Hearthstone back to Campfire Sanctuary (H)'}
+              title={`Hearthstone back to ${ACT_HOMES[actNumber].name} (H)`}
             >
               🔥 <kbd>H</kbd>
             </button>
@@ -124,8 +143,40 @@ export function Minimap({
         </div>
 
         <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} className="hb-minimap-svg">
-          <rect x="0" y="0" width={MAP_W} height={MAP_H} rx="6" fill={isAct1Overworld ? '#121d18' : isAct2Overworld ? '#0f2026' : '#181513'} />
-          {isAct1Overworld ? (
+          <rect x="0" y="0" width={MAP_W} height={MAP_H} rx="6" fill={isCoast ? '#1e5c66' : isAct1Overworld ? '#121d18' : isAct2Overworld ? '#0f2026' : '#181513'} />
+          {isCoast ? (
+            <>
+              <ellipse cx={GULL_ROCK.x * COAST_SCALE} cy={GULL_ROCK.y * COAST_SCALE} rx={GULL_ROCK.rx * COAST_SCALE} ry={GULL_ROCK.ry * COAST_SCALE} fill="#8a6b42" />
+              <line
+                x1={SANDBAR.from.x * COAST_SCALE}
+                y1={SANDBAR.from.y * COAST_SCALE}
+                x2={SANDBAR.to.x * COAST_SCALE}
+                y2={SANDBAR.to.y * COAST_SCALE}
+                stroke="#d8b274"
+                strokeWidth="4"
+                strokeLinecap="round"
+                opacity={tide && isSandbarDry(tide.level) ? 1 : 0.2}
+              />
+              <polygon points={COASTLINE} fill="#7a5e3a" stroke="#caa465" strokeWidth="1" strokeLinejoin="round" />
+              {ACT3_CLEARINGS.map((z) => (
+                <circle key={z.id} cx={z.x * COAST_SCALE} cy={z.y * COAST_SCALE} r={z.radius * COAST_SCALE} fill="#957446" opacity="0.85" />
+              ))}
+              {ACT3_TIDE_POOLS.map((p) => (
+                <ellipse key={p.id} cx={p.x * COAST_SCALE} cy={p.y * COAST_SCALE} rx={p.rx * COAST_SCALE} ry={p.ry * COAST_SCALE} fill={tide?.isLowTide ? '#a98a5c' : '#3a979b'} opacity="0.9" />
+              ))}
+              {!quest.gateUnsealed && (
+                <line
+                  x1={LIGHTHOUSE_GATE_X * COAST_SCALE}
+                  y1={LIGHTHOUSE_GATE_Y * COAST_SCALE - 14}
+                  x2={LIGHTHOUSE_GATE_X * COAST_SCALE}
+                  y2={LIGHTHOUSE_GATE_Y * COAST_SCALE + 14}
+                  stroke="#ffc46a"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+              )}
+            </>
+          ) : isAct1Overworld ? (
             <>
               {ACT1_CLEARINGS.map((z) => (
                 <circle
@@ -384,6 +435,16 @@ export function Minimap({
           })}
         </svg>
 
+        {tide && (
+          <div className="hb-tide" role="img" aria-label={`${tide.label}, ${Math.ceil(tide.secondsToChange)} seconds`}>
+            <span>{tide.phase === 'low' ? '🐚 Low tide' : tide.phase === 'high' ? '🌊 High tide' : tide.phase === 'rising' ? '↑ Tide coming in' : '↓ Tide going out'}</span>
+            <span className="hb-tide-bar" aria-hidden="true">
+              <i style={{ width: `${Math.round(tide.level * 100)}%` }} />
+            </span>
+            <span>{Math.ceil(tide.secondsToChange)}s</span>
+          </div>
+        )}
+
         <div className="hb-minimap-runbar">
           <span className={runProgress.cleared ? 'is-cleared' : ''}>
             {runProgress.cleared ? `★ Act ${actNumber} Cleared!` : `Act ${actNumber}: ${runProgress.slain} / ${runProgress.total}`}
@@ -392,7 +453,7 @@ export function Minimap({
             type="button"
             className={`hb-hearth-btn ${runProgress.cleared ? 'hb-claim-btn' : ''}`}
             onClick={onNewRun}
-            title={`Start a fresh Act ${actNumber} Expedition (restores its overworld & dungeons; the other act keeps its progress)`}
+            title={`Start a fresh Act ${actNumber} Expedition (restores its overworld & dungeons; the other acts keep their progress)`}
           >
             ↻ New Run
           </button>

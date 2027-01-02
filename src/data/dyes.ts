@@ -141,6 +141,36 @@ export const DYES: readonly DyeDef[] = [
     source: 'royal',
     sourceHint: 'Rare drop from Brass, Treasure & Royal Chests',
   },
+  {
+    id: 'amber_sunburst',
+    name: 'Amber Sunburst',
+    color: 0xf4a836,
+    accent: 0xffe49e,
+    cssHex: '#f4a836',
+    accentCss: '#ffe49e',
+    source: 'chest',
+    sourceHint: 'Found along Amber Tidecoast & Driftwood Bottles',
+  },
+  {
+    id: 'seafoam_glass',
+    name: 'Seafoam Glass',
+    color: 0x5ae6cc,
+    accent: 0xd4fff7,
+    cssHex: '#5ae6cc',
+    accentCss: '#d4fff7',
+    source: 'brass',
+    sourceHint: 'Found in Amber Tidecoast Brass & Royal Chests',
+  },
+  {
+    id: 'deep_kelp',
+    name: 'Deep Kelp',
+    color: 0x267a63,
+    accent: 0x7fd9b8,
+    cssHex: '#267a63',
+    accentCss: '#7fd9b8',
+    source: 'royal',
+    sourceHint: 'Rare drop along Amber Tidecoast & Lighthouse Vaults',
+  },
 ];
 
 export const DYE_MAP = Object.fromEntries(DYES.map((d) => [d.id, d])) as Record<DyeId, DyeDef>;

@@ -49,13 +49,8 @@ export interface KettleInteriorControls {
   descendLabel: Text;
 }
 
-/** Places the Exit-to-Camp stairs (west) and glowing Descend-to-Next-Floor archway (east) inside The Deep Kettle. */
-export function buildKettleStairs(
-  entityLayer: Container,
-  floor: number,
-  onExit: () => void,
-  onDescend: () => void,
-): KettleInteriorControls {
+/** The stairs up, on the west side. The Boss Rush arena has them too. */
+export function buildExitStairs(entityLayer: Container, onExit: () => void): void {
   const exitC = new Container();
   exitC.x = KETTLE_EXIT_POS.x;
   exitC.y = KETTLE_EXIT_POS.y;
@@ -83,7 +78,16 @@ export function buildKettleStairs(
   exLbl.y = -26;
   exitC.addChild(exG, exLbl);
   entityLayer.addChild(exitC);
+}
 
+/** The stairs up, and the glowing way down to the next floor on the east side of The Deep Kettle. */
+export function buildKettleStairs(
+  entityLayer: Container,
+  floor: number,
+  onExit: () => void,
+  onDescend: () => void,
+): KettleInteriorControls {
+  buildExitStairs(entityLayer, onExit);
   const descC = new Container();
   descC.x = KETTLE_DESCEND_POS.x;
   descC.y = KETTLE_DESCEND_POS.y;

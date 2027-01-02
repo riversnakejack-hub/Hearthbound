@@ -1,5 +1,6 @@
 import { ACT2_WAYSTONE_POS, DRY_PIER_POS } from './act2World';
 import { FRONTIER_WAYSTONES } from './act2Frontier';
+import { ACT3_WAYSTONE_POS, HARBOR_POS } from './act3World';
 import type { ActId, TravelStop, Vec2 } from './types';
 import { CAMPFIRE_POS, WAYSTONE_POS } from './world';
 
@@ -26,6 +27,8 @@ export const WAYSTONES: readonly WaystoneDef[] = [
   { id: 'dry_pier', act: 2, name: 'The Dry Pier', levelLabel: 'Safe Hub', pos: DRY_PIER_POS, home: true },
   { id: 'causeway', act: 2, name: 'Drowned Causeway', levelLabel: 'Lv 11–13', pos: ACT2_WAYSTONE_POS, quest: true },
   ...FRONTIER_WAYSTONES,
+  { id: 'lanternkeep_harbor', act: 3, name: 'Lanternkeep Harbor', levelLabel: 'Safe Hub', pos: HARBOR_POS, home: true },
+  { id: 'driftwood_piers', act: 3, name: 'Driftwood Piers', levelLabel: 'Lv 21–24', pos: ACT3_WAYSTONE_POS, quest: true },
 ];
 
 /** Waystones that stay lit across runs. */

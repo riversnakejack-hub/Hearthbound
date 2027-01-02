@@ -1,4 +1,5 @@
 import { DRY_PIER_POS } from './act2World';
+import { HARBOR_POS } from './act3World';
 import type { ActId, AreaId, FinaleBeatId, RoadLantern, Vec2 } from './types';
 import { CAMPFIRE_POS } from './world';
 
@@ -32,6 +33,9 @@ export const ACT2_FINALE_BEATS: readonly FinaleBeat[] = [
   { id: 'card', durationSec: null },
 ];
 
+/** Act 3 ending: the crown comes off, the harbor lights up, and the great lens turns again. */
+export const ACT3_FINALE_BEATS: readonly FinaleBeat[] = ACT2_FINALE_BEATS;
+
 interface ActFinale {
   beats: readonly FinaleBeat[];
   /** The road the camera follows while the lanterns wake, ending at camp. */
@@ -50,6 +54,10 @@ const FINALES: Record<ActId, ActFinale> = {
       DRY_PIER_POS,
     ],
   },
+  3: {
+    beats: ACT3_FINALE_BEATS,
+    road: [{ x: 4060, y: 1650 }, { x: 3420, y: 1650 }, { x: 2360, y: 1280 }, { x: 1450, y: 960 }, HARBOR_POS],
+  },
 };
 
 export const BELL_TOLL_TIMES: readonly number[] = [0.3, 1.8, 3.3];
@@ -67,7 +75,7 @@ export interface FinaleState {
 }
 
 /** Where each act really ends. The same bosses fight in the Boss Rush too, where the next one is already waiting. */
-const FINALE_AREAS: Record<ActId, AreaId> = { 1: 'marcus_sanctum', 2: 'sunken_belfry' };
+const FINALE_AREAS: Record<ActId, AreaId> = { 1: 'marcus_sanctum', 2: 'sunken_belfry', 3: 'great_lighthouse' };
 
 export const isActEndedHere = (act: ActId, area: AreaId): boolean => FINALE_AREAS[act] === area;
 

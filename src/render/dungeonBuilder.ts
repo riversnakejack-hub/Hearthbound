@@ -1,6 +1,7 @@
 import { Container, Graphics, Text, TextStyle } from 'pixi.js';
 import { createPlanter, drawConservatoryDecor } from './act2FrontierBuilder';
 import { createBrazier, createPillar, dressRoom } from './floorDressing';
+import { ACT3_INTERIOR_SPECS } from '../sim/act3Dungeons';
 import type { InteriorAreaSpec } from '../sim/dungeons';
 import { createRng } from '../sim/rng';
 import type { AreaId, BossSeal, PortalDef } from '../sim/types';
@@ -130,12 +131,14 @@ function createSealBarrier(spec: InteriorAreaSpec, seal: BossSeal): { container:
   const bottom = spec.height - 74;
   const roots = new Graphics();
   const isCellar = isCellarArea(spec.id);
+  // Kelp instead of roots
+  const isCoast = spec.id in ACT3_INTERIOR_SPECS;
   if (isCellar) drawSackWall(roots, top, bottom);
   else for (const [phase, width, color] of [
     [0, 20, 0x211a14],
     [Math.PI, 20, 0x211a14],
-    [0, 13, 0x5a4330],
-    [Math.PI, 13, 0x4a3a2c],
+    [0, 13, isCoast ? 0x3f7a58 : 0x5a4330],
+    [Math.PI, 13, isCoast ? 0x2f6350 : 0x4a3a2c],
   ]) {
     roots.moveTo(Math.sin(phase) * 15, top);
     for (let y = top; y <= bottom; y += 12) roots.lineTo(Math.sin(y * 0.03 + phase) * 15, y);
@@ -144,7 +147,7 @@ function createSealBarrier(spec: InteriorAreaSpec, seal: BossSeal): { container:
   for (let y = top + 24; y < bottom && !isCellar; y += 46) {
     const side = Math.round(y / 46) % 2 === 0 ? 1 : -1;
     const x = Math.sin(y * 0.03) * 15;
-    roots.poly([x, y - 7, x + side * 24, y - 3, x, y + 7]).fill({ color: 0x6d523a }).stroke({ color: 0x211a14, width: 2 });
+    roots.poly([x, y - 7, x + side * 24, y - 3, x, y + 7]).fill({ color: isCoast ? 0x6fae62 : 0x6d523a }).stroke({ color: 0x211a14, width: 2 });
   }
 
   const midY = spec.height * 0.5;

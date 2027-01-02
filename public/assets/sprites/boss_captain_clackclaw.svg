@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Miniature wooden ship stern serving as Captain Clackclaw's mighty shell! -->
+    <!-- Little stern mast & fluttering coral captain's pennant -->
+    <line x1="88" y1="24" x2="96" y2="66" stroke="#2A1A10" stroke-width="6"/>
+    <line x1="88" y1="24" x2="96" y2="66" stroke="#7A5438" stroke-width="2.8"/>
+    <path d="M89,26 C72,22 54,28 40,22 C46,30 46,36 42,42 C58,44 74,38 91,42 Z" fill="#E06D53" stroke-width="2.6"/>
+    <path d="M54,30 C64,30 74,28 84,31" fill="none" stroke="#F59D86" stroke-width="2"/>
+    <circle cx="88" cy="23" r="4" fill="#D9A24A" stroke-width="2"/>
+
+    <!-- Carved wooden stern gallery railing posts -->
+    <path d="M68,68 L74,54 L148,54 L154,68 Z" fill="#563823" stroke-width="2.8"/>
+    <path d="M72,54 L72,68 M92,54 L92,68 M112,54 L112,68 M132,54 L132,68 M148,54 L148,68" fill="none" stroke="#D9A24A" stroke-width="3.2"/>
+    <path d="M64,54 L156,54 L154,61 L66,61 Z" fill="#A37855" stroke-width="2.6"/>
+    <!-- Stern ship lantern mounted on upper-left rail -->
+    <rect x="52" y="42" width="12" height="16" rx="2" fill="#F2B857" stroke-width="2.4"/>
+    <rect x="55" y="45" width="6" height="10" fill="#FFE29C" stroke="none"/>
+    <path d="M50,42 L58,34 L66,42 Z" fill="#D9A24A" stroke-width="2.2"/>
+
+    <!-- Main weathered wooden galleon stern hull -->
+    <path d="M58,66 L162,66 C174,104 176,144 162,174 C136,184 86,184 58,174 C44,144 46,104 58,66 Z" fill="#7A5438" stroke-width="3.4"/>
+    <!-- Warm gouache wood highlight on left planks & deep right hull shading -->
+    <path d="M60,72 L86,72 C80,106 80,142 88,174 L60,170 C50,142 52,104 60,72 Z" fill="#A37855" stroke="none"/>
+    <path d="M140,72 L160,72 C170,104 172,140 158,172 L134,176 C146,144 146,106 140,72 Z" fill="#563823" stroke="none"/>
+    <!-- Horizontal plank seams & brass corner strakes -->
+    <path d="M54,94 L166,94 M52,122 L168,122 M54,148 L166,148" fill="none" stroke="#563823" stroke-width="2.4"/>
+    <path d="M54,74 L166,74 L168,84 L52,84 Z" fill="#D9A24A" stroke-width="2.4"/>
+    <path d="M58,78 L162,78" fill="none" stroke="#F7D27B" stroke-width="2.2"/>
+    <!-- Three glowing golden brass-rimmed stern portholes -->
+    <circle cx="80" cy="108" r="11" fill="#D9A24A" stroke-width="2.4"/>
+    <circle cx="80" cy="108" r="7" fill="#F2B857" stroke-width="1.8"/>
+    <circle cx="78" cy="106" r="3" fill="#FFFDF7" stroke="none"/>
+
+    <circle cx="110" cy="106" r="12" fill="#D9A24A" stroke-width="2.4"/>
+    <circle cx="110" cy="106" r="7.8" fill="#F2B857" stroke-width="1.8"/>
+    <circle cx="108" cy="104" r="3.4" fill="#FFFDF7" stroke="none"/>
+
+    <circle cx="140" cy="108" r="11" fill="#D9A24A" stroke-width="2.4"/>
+    <circle cx="140" cy="108" r="7" fill="#F2B857" stroke-width="1.8"/>
+    <circle cx="138" cy="106" r="3" fill="#FFFDF7" stroke="none"/>
+
+    <!-- Coastal sea-kelp & barnacles clinging to the wooden stern hull -->
+    <path d="M54,126 C46,136 44,152 52,162 C58,154 58,138 60,128 Z" fill="#3D8C66" stroke-width="2.2"/>
+    <path d="M158,128 L163,121 L169,122 L170,130 Z" fill="#F6EAD4" stroke-width="2"/>
+    <!-- Dark lower stern arch opening where Captain Clackclaw emerges -->
+    <path d="M68,180 C68,144 88,130 116,130 C144,130 162,146 160,180 C146,192 84,192 68,180 Z" fill="#2A1A10" stroke-width="2.8"/>
+
+    <!-- Four thick armored coral crab legs planted solidly at baseline y=216-218 -->
+    <!-- Far-left leg -->
+    <path d="M78,184 L50,196 L38,216 L50,218 L64,203 L86,194 Z" fill="#B04834" stroke-width="2.8"/>
+    <!-- Front-left leg -->
+    <path d="M90,190 L70,204 L62,218 L75,218 L85,208 L102,198 Z" fill="#E06D53" stroke-width="3"/>
+    <!-- Far-right leg -->
+    <path d="M150,184 L176,196 L186,216 L174,218 L162,203 L142,194 Z" fill="#B04834" stroke-width="2.8"/>
+    <!-- Front-right leg -->
+    <path d="M138,190 L156,204 L162,218 L150,218 L140,208 L126,198 Z" fill="#E06D53" stroke-width="3"/>
+
+    <!-- Captain Clackclaw's burly rosy-coral body peeking forward -->
+    <path d="M72,174 C70,144 90,128 118,128 C146,128 164,146 162,174 C160,194 142,204 116,204 C90,204 74,194 72,174 Z" fill="#E06D53" stroke-width="3.2"/>
+    <path d="M80,152 C88,138 106,132 126,135 C110,139 96,148 88,162 Z" fill="#F59D86" stroke="none"/>
+    <path d="M78,184 C92,198 116,202 140,196 C150,192 156,184 160,174 C146,188 126,194 104,192 C92,190 84,188 78,184 Z" fill="#B04834" stroke="none"/>
+    <!-- Nautical brass-buttoned captain's waistcoat front on belly -->
+    <path d="M94,174 L140,174 L136,198 C124,202 110,202 98,198 Z" fill="#244B5C" stroke-width="2.6"/>
+    <line x1="117" y1="174" x2="117" y2="200" stroke="#D9A24A" stroke-width="2.4"/>
+    <circle cx="107" cy="184" r="2.6" fill="#F7D27B" stroke="none"/>
+    <circle cx="127" cy="184" r="2.6" fill="#F7D27B" stroke="none"/>
+    <circle cx="108" cy="193" r="2.6" fill="#F7D27B" stroke="none"/>
+    <circle cx="126" cy="193" r="2.6" fill="#F7D27B" stroke="none"/>
+
+    <!-- Right-side hefty brass-cuffed snapping claw raised in salute/challenge -->
+    <path d="M158,170 Q176,166 186,154" fill="none" stroke="#2A1A10" stroke-width="14"/>
+    <path d="M158,170 Q176,166 186,154" fill="none" stroke="#E06D53" stroke-width="7.5"/>
+    <path d="M174,158 L184,146 L194,154 L184,166 Z" fill="#D9A24A" stroke-width="2.5"/>
+    <path d="M184,148 C194,124 220,122 222,142 C224,156 212,164 198,162 L208,150 L196,150 C196,142 204,138 210,140 C208,132 196,134 188,146 Z" fill="#E06D53" stroke-width="3"/>
+    <path d="M192,138 C200,131 208,131 215,136" fill="none" stroke="#F59D86" stroke-width="2.6"/>
+
+    <!-- Left-side GIANT IRON ANCHOR-CLAW! -->
+    <path d="M76,170 Q54,170 44,156" fill="none" stroke="#2A1A10" stroke-width="16"/>
+    <path d="M76,170 Q54,170 44,156" fill="none" stroke="#E06D53" stroke-width="9"/>
+    <!-- Brass wrist shackle cuff -->
+    <path d="M40,158 L54,146 L64,156 L50,168 Z" fill="#D9A24A" stroke-width="2.8"/>
+    <!-- Giant iron anchor shank, mooring ring, cross-stock & twin barbed anchor-claw flukes -->
+    <!-- Mooring ring at top of anchor -->
+    <circle cx="44" cy="96" r="10" fill="none" stroke="#2A1A10" stroke-width="6.5"/>
+    <circle cx="44" cy="96" r="10" fill="none" stroke="#D9A24A" stroke-width="3.2"/>
+    <!-- Anchor wooden-and-iron cross-stock -->
+    <path d="M22,110 L68,118 L66,128 L20,120 Z" fill="#7A5438" stroke-width="2.8"/>
+    <rect x="20" y="110" width="8" height="10" fill="#D9A24A" stroke-width="2"/>
+    <rect x="60" y="117" width="8" height="10" fill="#D9A24A" stroke-width="2"/>
+    <!-- Massive forged iron anchor shank -->
+    <path d="M38,106 L50,108 L46,176 L34,174 Z" fill="#244B5C" stroke-width="3"/>
+    <line x1="41" y1="112" x2="38" y2="168" stroke="#5EC8B8" stroke-opacity="0.55" stroke-width="2.6"/>
+    <!-- Twin giant sweeping iron anchor-claw flukes (ready to smash!) -->
+    <path d="M12,158 L24,146 L26,162 C28,174 34,180 42,180 C50,180 58,174 62,162 L66,148 L76,162 L66,174 C60,188 50,196 38,196 C26,196 16,186 14,172 Z" fill="#244B5C" stroke-width="3.2"/>
+    <path d="M20,174 C26,186 34,191 44,190 C36,187 28,182 24,172 Z" fill="#3B7085" stroke="none"/>
+    <!-- Coral claw-knuckle gripping the anchor shank -->
+    <path d="M36,142 C48,136 58,144 56,158 C52,164 40,164 34,156 Z" fill="#E06D53" stroke-width="2.8"/>
+
+    <!-- Captain Clackclaw's fierce storybook face, eyepatch & frothy mustache -->
+    <!-- Eyepatch strap -->
+    <path d="M84,136 L146,152" fill="none" stroke="#2A1A10" stroke-width="4.5"/>
+    <!-- Left eye with black-ocean captain's eyepatch -->
+    <circle cx="102" cy="144" r="10.5" fill="#16303D" stroke-width="2.8"/>
+    <path d="M97,140 L107,148 M107,140 L97,148" fill="none" stroke="#D9A24A" stroke-width="2"/>
+    <!-- Right gleaming determined eye -->
+    <circle cx="136" cy="144" r="10.5" fill="#FFFDF7" stroke-width="2.8"/>
+    <circle cx="138" cy="144.5" r="5" fill="#2A1A10" stroke="none"/>
+    <circle cx="139.8" cy="142.5" r="2" fill="#FFFFFF" stroke="none"/>
+    <!-- Fierce angled eyebrows -->
+    <path d="M88,131 L114,138" fill="none" stroke="#2A1A10" stroke-width="4.6"/>
+    <path d="M150,131 L124,138" fill="none" stroke="#2A1A10" stroke-width="4.6"/>
+    <!-- Magnificent curly seafoam-white captain's mustache -->
+    <path d="M119,161 C111,155 96,155 88,164 C81,161 76,169 84,175 C92,180 104,175 119,170 C134,175 146,180 154,175 C162,169 157,161 150,164 C142,155 127,155 119,161 Z" fill="#FFFDF7" stroke-width="2.6"/>
+    <path d="M92,172 C104,174 112,170 119,167 C126,170 134,174 146,172" fill="none" stroke="#DEC8A4" stroke-width="2.4"/>
+
+    <!-- Grand brass-trimmed captain's tricorn hat perched boldly on his brow! -->
+    <path d="M76,128 C78,104 98,94 120,94 C142,94 160,104 162,128 Z" fill="#244B5C" stroke-width="3"/>
+    <!-- Sweeping turned-up tricorn brims -->
+    <path d="M62,120 C76,104 98,112 120,100 C142,112 164,104 178,120 C168,136 144,138 120,134 C96,138 72,136 62,120 Z" fill="#16303D" stroke-width="3.2"/>
+    <!-- Gleaming golden brass hat trim -->
+    <path d="M65,120 C78,107 98,114 120,103 C142,114 162,107 175,120" fill="none" stroke="#D9A24A" stroke-width="4.2"/>
+    <path d="M68,121 C80,109 98,115 120,105 C142,115 160,109 172,121" fill="none" stroke="#F7D27B" stroke-width="1.8"/>
+    <!-- Golden brass anchor badge pinned to tricorn center -->
+    <circle cx="120" cy="118" r="7.5" fill="#D9A24A" stroke-width="2.2"/>
+    <path d="M120,113 L120,123 M116,116 L124,116 M115,120 Q120,124 125,120" fill="none" stroke="#2A1A10" stroke-width="1.8"/>
+  </g>
+</svg>

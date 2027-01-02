@@ -96,20 +96,66 @@ export const FINALE_SCRIPTS: Record<ActId, FinaleScript> = {
     card: {
       crest: 'Act 2 Complete',
       title: 'The sunken bell rests silent',
-      nextLabel: 'Still being built',
+      nextLabel: 'The coast beacon calls',
       nextTitle: 'Act 3: Amber Tidecoast',
       choices: [
+        { id: 'travel', label: 'Sail to Act 3' },
         { id: 'farm', label: 'Keep farming Act 2' },
-        { id: 'travel', label: 'Sail back to Act 1' },
         { id: 'stay', label: 'Stay at the pier' },
       ],
-      hint: 'Farming starts a fresh run with new foes and loot. Staying keeps this run as it is, with whatever you left unfinished.',
+      notReady: {
+        level: 20,
+        hint: 'Foes along Amber Tidecoast start at level 21. Another run or two of Act 2 makes for smooth sailing.',
+      },
+      hint: 'Farming starts a fresh run with new foes and loot. You can sail between all three acts anytime from Acts (M).',
       again: {
         crest: 'The Bellkeeper winds down again',
         title: 'The belfry falls silent',
         choices: [
+          { id: 'travel', label: 'Sail to Act 3' },
           { id: 'farm', label: 'Start a fresh run' },
-          { id: 'travel', label: 'Sail back to Act 1' },
+          { id: 'stay', label: 'Stay here' },
+        ],
+        hint: 'Loot on the ground comes with you if you leave. Staying keeps this run as it is.',
+      },
+    },
+  },
+  3: {
+    lines: {
+      orin_quiet: {
+        speaker: 'orin',
+        text: '“Look up there—steady gold all the way past the breakwater! Not a single flicker out of place. My old crew would weep to see that lens turning again.”',
+      },
+      rowan_clock: {
+        speaker: 'rowan',
+        text: '“Three roads lit, from misty pinewood to sunken bell to golden sea. Not a bad week’s work, traveler. Kettle’s fresh and the tide is kind.”',
+      },
+      orin_light: {
+        speaker: 'orin',
+        text: '“Old Barnacle King finally gave up the crown—and look, the harbor ships are answering our beam. Wherever the sea carries us next, we’ve got a proper beacon home.”',
+      },
+    },
+    captions: {
+      lanterns: 'Harbor lanterns kindle along the sea-wall, reflecting gold across the tide.',
+      lighthouse: 'The Great Amber Lighthouse sweeps a warm, unbroken beam across the bay.',
+    },
+    card: {
+      crest: 'Act 3 Complete',
+      title: 'The Great Amber Lighthouse shines again',
+      nextLabel: 'All Three Acts Complete',
+      nextTitle: 'Endgame · Deep Kettle, Boss Rush & Coastal Hunts',
+      choices: [
+        { id: 'farm', label: 'Keep farming Act 3' },
+        { id: 'travel', label: 'Return to Act 1 Camp' },
+        { id: 'stay', label: 'Stay at Lanternkeep Harbor' },
+      ],
+      hint: 'Unlocked Coastal Sun-Balcony & Barnacle King’s Lighthouse Crown trophy! Sail to any act anytime via Acts (M).',
+      again: {
+        crest: 'The Old Barnacle King bows again',
+        title: 'The lighthouse beam holds steady',
+        choices: [
+          { id: 'farm', label: 'Start a fresh run' },
+          { id: 'travel', label: 'Return to Act 1 Camp' },
           { id: 'stay', label: 'Stay here' },
         ],
         hint: 'Loot on the ground comes with you if you leave. Staying keeps this run as it is.',

@@ -75,6 +75,7 @@ const SIDE_FEET = { x: 100, y: 180, floor: 16 };
 const SIDE_GLOW: Partial<Record<FurnitureId, { y: number; r: number; color: number }>> = {
   bellkeeper_chime: { y: -28, r: 48, color: 0x6ff5dd },
   floating_lectern: { y: -52, r: 42, color: 0x8fd6ff },
+  barnacle_king_trophy: { y: -44, r: 52, color: 0xf4b542 },
 };
 
 function drawSide(id: FurnitureId, { g, layer, main, light, dark }: Brush): Animate | void {
@@ -953,6 +954,61 @@ const ART: Record<FurnitureId, { color: number; draw: Draw }> = {
         const p = (t * 0.7) % 1;
         steam.circle(Math.sin(t * 3) * 2.5, -p * 16, 3.2 * (1 - p * 0.4)).fill({ color: 0xffffff, alpha: (1 - p) * 0.7 });
       };
+    },
+  },
+  barnacle_king_trophy: {
+    color: 0x3b8a85,
+    draw: ({ g, layer, main, light, dark }) => {
+      shadow(g, 36, 13);
+      glow(g, 0, -44, 52, 0xf4b542);
+      // Driftwood plinth + dyeable cloth runner
+      g.roundRect(-30, -4, 60, 18, 4).fill(OAK_DARK).stroke(OUTLINE);
+      g.roundRect(-24, -14, 48, 12, 3).fill(OAK).stroke(OUTLINE);
+      g.poly([-14, -14, 14, -14, 18, 13, 0, 18, -18, 13]).fill(main).stroke(THIN);
+      g.moveTo(-10, -10).lineTo(-12, 9).stroke({ color: light, width: 2 });
+      g.roundRect(-10, 0, 20, 6, 2).fill(dark).stroke(THIN);
+      // Golden barnacle crown with amber beacon gem
+      g.poly([-22, -14, -24, -36, -11, -26, 0, -46, 11, -26, 24, -36, 22, -14]).fill(GOLD).stroke(OUTLINE);
+      g.circle(-16, -24, 4.5).fill(0x5ae6cc).stroke(THIN);
+      g.circle(16, -24, 4.5).fill(0x5ae6cc).stroke(THIN);
+      const beam = layer(0, -44);
+      beam.circle(0, 0, 6.5).fill(0xfff4c2).stroke(OUTLINE);
+      return (t) => {
+        beam.scale.set(1 + Math.sin(t * 3.2) * 0.14);
+      };
+    },
+  },
+  lighthouse_lantern: {
+    color: 0xf4b542,
+    draw: ({ g, layer, main, light, dark, lit }) => {
+      shadow(g, 24, 11);
+      g.ellipse(0, 8, 18, 7).fill(OAK_DARK).stroke(OUTLINE);
+      g.poly([-12, 6, -8, -32, 8, -32, 12, 6]).fill(CREAM).stroke(OUTLINE);
+      g.rect(-9.5, -18, 19, 7).fill(0xc9503f).stroke(THIN);
+      const halo = layer(0, -48);
+      if (lit) glow(halo, 0, 0, 64, main);
+      const top = layer();
+      top.roundRect(-13, -58, 26, 26, 4).fill(main).stroke(OUTLINE);
+      top.rect(-6, -54, 12, 18).fill(mixColor(light, 0xffffff, 0.55));
+      top.poly([-16, -58, 0, -72, 16, -58]).fill(dark).stroke(OUTLINE);
+      top.circle(0, -74, 3.2).fill(GOLD).stroke(THIN);
+      return (t) => {
+        halo.scale.set(1 + Math.sin(t * 2.5) * 0.06);
+      };
+    },
+  },
+  coral_armchair: {
+    color: 0xe86b56,
+    draw: ({ g, main, light, dark }) => {
+      shadow(g, 44, 16);
+      for (const x of [-30, 22]) g.roundRect(x, 8, 8, 10, 2).fill(0xc2a888).stroke(THIN);
+      // Scalloped coral backrest
+      g.circle(-20, -40, 18).fill(dark).stroke(OUTLINE);
+      g.circle(20, -40, 18).fill(dark).stroke(OUTLINE);
+      g.circle(0, -48, 22).fill(dark).stroke(OUTLINE);
+      g.roundRect(-28, -46, 56, 46, 16).fill(main);
+      g.roundRect(-28, -16, 56, 24, 9).fill(light).stroke(OUTLINE);
+      for (const x of [-42, 26]) g.roundRect(x, -26, 16, 38, 8).fill(0xd4be9c).stroke(OUTLINE);
     },
   },
 };

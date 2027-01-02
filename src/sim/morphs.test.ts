@@ -7,13 +7,13 @@ const CLASSES: readonly ClassId[] = ['hearth_warden', 'ember_pyromancer', 'ironb
 
 describe('spell versions', () => {
   it('open one at a time, at the same levels for every class', () => {
-    for (const c of CLASSES) expect(SPELL_MORPHS_BY_CLASS[c].map((g) => g.unlockLevel)).toEqual([3, 5, 8]);
+    for (const c of CLASSES) expect(SPELL_MORPHS_BY_CLASS[c].map((g) => g.unlockLevel)).toEqual([3, 5, 8, 25]);
   });
 
   it('announces each one exactly once on the way up', () => {
     for (const c of CLASSES) {
-      const heard = Array.from({ length: 19 }, (_, i) => getNewMorphs(c, i + 1, i + 2)).flat();
-      expect(heard.map((g) => g.slot)).toEqual(['slot2', 'slot3', 'slot5']);
+      const heard = Array.from({ length: 29 }, (_, i) => getNewMorphs(c, i + 1, i + 2)).flat();
+      expect(heard.map((g) => g.slot)).toEqual(['slot2', 'slot3', 'slot5', 'slot6']);
       expect(getNewMorphs(c, 2, 8)).toHaveLength(3);
     }
   });

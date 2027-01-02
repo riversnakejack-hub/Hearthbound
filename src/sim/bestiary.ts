@@ -9,6 +9,8 @@ const SAME_PAGE: Partial<Record<MobKind, MobKind>> = {
   veyra_illusion: 'archivist_veyra',
   chime_pylon: 'bellkeeper_sentinel',
   chime_wisp: 'bellkeeper_sentinel',
+  harbor_buoy: 'old_barnacle_king',
+  kraken_tentacle: 'tideglass_kraken',
 };
 
 const PAGE_BY_KIND = new Map(FOE_PAGES.map((page) => [page.kind, page]));

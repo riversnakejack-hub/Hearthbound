@@ -2,8 +2,8 @@ import type { ActId, ChestNode, MobEntity, Vec2, WorldTier } from './types';
 import { createCompanyFoe, getFoeHpAtLevel } from './wilds';
 
 /** Long enough to leap a few times: a scare, not a boss. Heroes outgrow Act 1's foes faster, so its chests are sturdier. */
-const MIMIC_HP: Record<ActId, number> = { 1: 4.5, 2: 2.8 };
-const MIMIC_NAMES: Record<ActId, string> = { 1: 'Peckish Chest', 2: 'Ravenous Sea Chest' };
+const MIMIC_HP: Record<ActId, number> = { 1: 4.5, 2: 2.8, 3: 2.8 };
+const MIMIC_NAMES: Record<ActId, string> = { 1: 'Peckish Chest', 2: 'Ravenous Sea Chest', 3: 'Hungry Strongbox' };
 
 export const getMimicId = (chestId: string) => `mimic-${chestId}`;
 

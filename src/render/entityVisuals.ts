@@ -1,3 +1,4 @@
+import { createHarborBuoyGraphic, createKrakenArmGraphic } from './act3Pieces';
 import { Container, Graphics, Sprite, Text, TextStyle, Texture } from 'pixi.js';
 import { getItemLook } from '../sim/relics';
 import { ELITE_TRAITS } from '../data/wilds';
@@ -42,6 +43,16 @@ export interface SpriteTextures {
   turnipKnightTex?: Texture | null;
   bouncingCheeseTex?: Texture | null;
   sovereignKettleTex?: Texture | null;
+  // Act 3
+  coralCrabTex: Texture | null;
+  tideJellyTex: Texture | null;
+  driftShadeTex: Texture | null;
+  saltGullTex: Texture | null;
+  kelpAutomatonTex: Texture | null;
+  clackclawTex: Texture | null;
+  lighthouseWispTex: Texture | null;
+  krakenTex: Texture | null;
+  barnacleKingTex: Texture | null;
 }
 
 export interface MobVisualEntry {
@@ -130,7 +141,27 @@ export function resolveMobTexture(mob: MobEntity, textures: SpriteTextures): Tex
     case 'bellkeeper_sentinel':
       return textures.bellkeeperTex ?? textures.clockworkMosskeeperTex ?? textures.marcusTex;
     case 'chime_pylon':
+    case 'harbor_buoy':
+    case 'kraken_tentacle':
       return null;
+    case 'coral_hermit_crab':
+      return textures.coralCrabTex ?? textures.boarTex;
+    case 'tidepool_jelly':
+      return textures.tideJellyTex ?? textures.slimeTex;
+    case 'driftwood_shade':
+      return textures.driftShadeTex ?? textures.wispTex;
+    case 'saltglass_gull':
+      return textures.saltGullTex ?? textures.gullTex;
+    case 'kelp_automaton':
+      return textures.kelpAutomatonTex ?? textures.boarTex;
+    case 'captain_clackclaw':
+      return textures.clackclawTex ?? textures.boarTex;
+    case 'lighthouse_wisp':
+      return textures.lighthouseWispTex ?? textures.wispTex;
+    case 'tideglass_kraken':
+      return textures.krakenTex ?? textures.slimeTex;
+    case 'old_barnacle_king':
+      return textures.barnacleKingTex ?? textures.boarTex;
     case 'lantern_thief':
       return textures.lanternThiefTex ?? textures.badgerKitTex;
     case 'spore_puffcap':
@@ -209,6 +240,10 @@ export function createMobVisualEntry(
     sprite = createTargetDummyGraphic();
   } else if (mob.kind === 'chime_pylon') {
     sprite = createChimePylonGraphic();
+  } else if (mob.kind === 'harbor_buoy') {
+    sprite = createHarborBuoyGraphic();
+  } else if (mob.kind === 'kraken_tentacle') {
+    sprite = createKrakenArmGraphic();
   } else {
     sprite = tex
       ? new Sprite(tex)

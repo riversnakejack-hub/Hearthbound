@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Rear Tentacles 1 & 2 curling high behind the barrel -->
+    <!-- Tentacle 1 (Upper-Left) -->
+    <path d="M84,132 C54,126 30,104 34,76 C36,62 50,58 58,68 C62,74 56,82 50,78 C46,88 54,104 82,114 Z" fill="#348C82" stroke-width="3"/>
+    <circle cx="44" cy="96" r="3.4" fill="#F2B857" stroke-width="1.6"/>
+    <circle cx="52" cy="108" r="3.6" fill="#F2B857" stroke-width="1.6"/>
+    <circle cx="64" cy="116" r="3.8" fill="#F2B857" stroke-width="1.6"/>
+
+    <!-- Tentacle 2 (Upper-Right) -->
+    <path d="M156,132 C186,126 210,104 206,76 C204,62 190,58 182,68 C178,74 184,82 190,78 C194,88 186,104 158,114 Z" fill="#348C82" stroke-width="3"/>
+    <circle cx="196" cy="96" r="3.4" fill="#F2B857" stroke-width="1.6"/>
+    <circle cx="188" cy="108" r="3.6" fill="#F2B857" stroke-width="1.6"/>
+    <circle cx="176" cy="116" r="3.8" fill="#F2B857" stroke-width="1.6"/>
+
+    <!-- Cracked Wooden Sea-Glass Shipping Barrel grounded at baseline y=218 -->
+    <!-- Barrel dark interior mouth -->
+    <ellipse cx="120" cy="134" rx="56" ry="14" fill="#2A1A10" stroke-width="2.8"/>
+    <!-- Main weathered wooden barrel staves -->
+    <path d="M64,134 C56,160 58,192 68,214 C96,222 144,222 172,214 C182,192 184,160 176,134 C148,144 92,144 64,134 Z" fill="#7A5438" stroke-width="3.4"/>
+    <!-- Warm gouache wood lighting on barrel -->
+    <path d="M68,140 C62,164 64,190 72,212 L94,216 C86,192 86,164 90,142 Z" fill="#A37855" stroke="none"/>
+    <path d="M150,142 C156,164 156,190 148,216 L170,212 C178,190 180,164 174,140 Z" fill="#563823" stroke="none"/>
+    <!-- Vertical wooden stave lines -->
+    <path d="M84,140 C80,166 80,192 86,216 M106,143 C104,168 104,194 106,218 M134,143 C136,168 136,194 134,218 M156,140 C160,166 160,192 154,216" fill="none" stroke="#563823" stroke-width="2.2"/>
+    <!-- Dramatic jagged barrel crack with glowing amber & teal sea-glass shards peeking out! -->
+    <path d="M104,146 L114,164 L106,178 L122,192 L130,174 L124,158 L134,144 Z" fill="#16303D" stroke-width="2.4"/>
+    <polygon points="108,154 118,150 124,164 114,168" fill="#5EC8B8" stroke-width="1.8"/>
+    <polygon points="114,168 126,166 128,178 116,182" fill="#F2B857" stroke-width="1.8"/>
+    <polygon points="112,174 118,172 122,184 116,186" fill="#A7ECE0" stroke="none"/>
+    <!-- Heavy riveted wrought-iron & brass barrel hoops -->
+    <path d="M61,154 C92,164 148,164 179,154 L180,164 C148,174 92,174 60,164 Z" fill="#244B5C" stroke-width="2.6"/>
+    <path d="M63,194 C94,204 146,204 177,194 L175,204 C146,214 94,214 65,204 Z" fill="#244B5C" stroke-width="2.6"/>
+    <!-- Brass rivets on hoops -->
+    <circle cx="76" cy="161" r="2.6" fill="#D9A24A" stroke="none"/>
+    <circle cx="120" cy="167" r="2.6" fill="#D9A24A" stroke="none"/>
+    <circle cx="164" cy="161" r="2.6" fill="#D9A24A" stroke="none"/>
+    <circle cx="78" cy="201" r="2.6" fill="#D9A24A" stroke="none"/>
+    <circle cx="120" cy="207" r="2.6" fill="#D9A24A" stroke="none"/>
+    <circle cx="162" cy="201" r="2.6" fill="#D9A24A" stroke="none"/>
+
+    <!-- Mischievous Amber-and-Teal Kraken Mantle & Head rising from the barrel -->
+    <path d="M74,136 C68,108 66,74 82,48 C96,26 144,26 158,48 C174,74 172,108 166,136 C144,146 96,146 74,136 Z" fill="#5EC8B8" stroke-width="3.4"/>
+    <!-- Layered sunlit-amber tide-crest & warm painterly head highlights -->
+    <path d="M84,54 C96,36 120,32 140,40 C124,42 104,50 92,70 C86,66 84,60 84,54 Z" fill="#A7ECE0" stroke="none"/>
+    <path d="M142,42 C160,56 168,84 166,128 C154,136 144,140 136,140 C150,118 156,74 142,42 Z" fill="#348C82" stroke="none"/>
+    <!-- Glowing sunlit-amber bioluminescent spots on kraken dome -->
+    <ellipse cx="94" cy="56" rx="9" ry="6" transform="rotate(-24 94 56)" fill="#F2B857" stroke-width="2"/>
+    <ellipse cx="146" cy="58" rx="8" ry="5.5" transform="rotate(24 146 58)" fill="#F2B857" stroke-width="2"/>
+    <circle cx="120" cy="44" r="6.5" fill="#FFE29C" stroke-width="2"/>
+    <circle cx="80" cy="80" r="4.5" fill="#F2B857" stroke-width="1.8"/>
+    <circle cx="160" cy="80" r="4.5" fill="#F2B857" stroke-width="1.8"/>
+    <!-- Jaunty coral side mantle fins -->
+    <path d="M74,70 C54,58 50,76 68,88 Z" fill="#E06D53" stroke-width="2.6"/>
+    <path d="M166,70 C186,58 190,76 172,88 Z" fill="#E06D53" stroke-width="2.6"/>
+
+    <!-- Mid & Front Curling Suction-Cup Tentacles (Tentacles 3, 4, 5, 6 = 6 total!) -->
+    <!-- Tentacle 3 (Mid-Left curling outward over barrel lip) -->
+    <path d="M84,134 C54,134 24,148 22,172 C20,188 38,194 48,184 C54,178 48,168 42,172 C38,162 56,150 86,150 Z" fill="#5EC8B8" stroke-width="3"/>
+    <circle cx="38" cy="178" r="3.4" fill="#FFE29C" stroke-width="1.6"/>
+    <circle cx="48" cy="160" r="4" fill="#F2B857" stroke-width="1.8"/>
+    <circle cx="64" cy="152" r="4.2" fill="#F2B857" stroke-width="1.8"/>
+
+    <!-- Tentacle 4 (Mid-Right curling outward over barrel lip) -->
+    <path d="M156,134 C186,134 216,148 218,172 C220,188 202,194 192,184 C186,178 192,168 198,172 C202,162 184,150 154,150 Z" fill="#5EC8B8" stroke-width="3"/>
+    <circle cx="202" cy="178" r="3.4" fill="#FFE29C" stroke-width="1.6"/>
+    <circle cx="192" cy="160" r="4" fill="#F2B857" stroke-width="1.8"/>
+    <circle cx="176" cy="152" r="4.2" fill="#F2B857" stroke-width="1.8"/>
+
+    <!-- Tentacle 5 (Front-Left looping down to barrel foot at y=218) -->
+    <path d="M98,138 C76,152 60,182 44,204 C36,214 48,224 62,216 C76,208 82,180 106,154 Z" fill="#F2B857" stroke-width="3"/>
+    <path d="M96,144 C78,158 64,184 50,204" fill="none" stroke="#FFE29C" stroke-width="2.6"/>
+    <circle cx="54" cy="212" r="3.8" fill="#A7ECE0" stroke-width="1.8"/>
+    <circle cx="68" cy="196" r="4.2" fill="#A7ECE0" stroke-width="1.8"/>
+    <circle cx="80" cy="178" r="4.4" fill="#A7ECE0" stroke-width="1.8"/>
+
+    <!-- Tentacle 6 (Front-Right looping down to barrel foot at y=218) -->
+    <path d="M142,138 C164,152 180,182 196,204 C204,214 192,224 178,216 C164,208 158,180 134,154 Z" fill="#F2B857" stroke-width="3"/>
+    <path d="M144,144 C162,158 176,184 190,204" fill="none" stroke="#FFE29C" stroke-width="2.6"/>
+    <circle cx="186" cy="212" r="3.8" fill="#A7ECE0" stroke-width="1.8"/>
+    <circle cx="172" cy="196" r="4.2" fill="#A7ECE0" stroke-width="1.8"/>
+    <circle cx="160" cy="178" r="4.4" fill="#A7ECE0" stroke-width="1.8"/>
+
+    <!-- Mischievous Kraken Face with Tiny Brass Spyglass Monocle! -->
+    <!-- Left expressive eye -->
+    <ellipse cx="100" cy="96" rx="11" ry="12" fill="#FFFDF7" stroke-width="2.8"/>
+    <circle cx="103" cy="96.5" r="5.2" fill="#2A1A10" stroke="none"/>
+    <circle cx="105" cy="94" r="2.2" fill="#FFFFFF" stroke="none"/>
+    <path d="M86,80 Q100,74 112,84" fill="none" stroke="#2A1A10" stroke-width="4.2"/>
+
+    <!-- Right eye wearing tiny telescoped brass spyglass monocle & gold chain -->
+    <path d="M154,104 Q166,120 158,136" fill="none" stroke="#2A1A10" stroke-width="3.6"/>
+    <path d="M154,104 Q166,120 158,136" fill="none" stroke="#D9A24A" stroke-width="1.8"/>
+    <!-- Brass spyglass monocle barrel & gleaming lens -->
+    <circle cx="140" cy="96" r="16" fill="#9E6E24" stroke-width="2.8"/>
+    <circle cx="142" cy="96" r="14.5" fill="#D9A24A" stroke-width="2.6"/>
+    <circle cx="142" cy="96" r="10.2" fill="#FFE29C" stroke-width="2"/>
+    <circle cx="144" cy="96.5" r="4.8" fill="#2A1A10" stroke="none"/>
+    <circle cx="146" cy="94" r="2" fill="#FFFFFF" stroke="none"/>
+    <path d="M135,90 Q140,86 146,89" fill="none" stroke="#FFFFFF" stroke-width="2.4"/>
+    <!-- Raised mischievous brow over spyglass -->
+    <path d="M126,78 Q140,70 154,78" fill="none" stroke="#2A1A10" stroke-width="4.2"/>
+
+    <!-- Cheeky lopsided kraken grin & rosy cheeks -->
+    <ellipse cx="86" cy="112" rx="6" ry="3.4" fill="#E06D53" fill-opacity="0.7" stroke="none"/>
+    <ellipse cx="154" cy="112" rx="6" ry="3.4" fill="#E06D53" fill-opacity="0.7" stroke="none"/>
+    <path d="M104,114 C114,124 130,122 140,111 C136,124 126,129 116,127 C108,125 104,120 104,114 Z" fill="#7A2D28" stroke-width="2.6"/>
+    <path d="M109,117 Q122,122 135,115" fill="none" stroke="#FFFDF7" stroke-width="2.6"/>
+  </g>
+</svg>

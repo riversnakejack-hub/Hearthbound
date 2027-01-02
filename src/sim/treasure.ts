@@ -1,6 +1,6 @@
 import { TREASURE_SPOTS, type TreasureSpot } from '../data/treasure';
 import type { Rng } from './rng';
-import type { ActId, MobEntity, Vec2, WorldTier } from './types';
+import { ACT_IDS, type ActId, type MobEntity, type Vec2, type WorldTier } from './types';
 import { createCompanyFoe, getFoeHpAtLevel, getGroundAt } from './wilds';
 
 /** How close the hero must be to start digging. */
@@ -26,13 +26,14 @@ export function sanitizeTreasureMaps(raw: unknown): Partial<Record<ActId, string
   if (typeof raw !== 'object' || raw === null) return {};
   const maps = raw as Record<string, unknown>;
   const out: Partial<Record<ActId, string>> = {};
-  for (const act of [1, 2] as const) if (TREASURE_SPOTS[act].some((s) => s.id === maps[act])) out[act] = maps[act] as string;
+  for (const act of ACT_IDS) if (TREASURE_SPOTS[act].some((s) => s.id === maps[act])) out[act] = maps[act] as string;
   return out;
 }
 
 const RIVALS = {
   1: { kind: 'mill_mouse', name: 'Mouse with a Spade' },
   2: { kind: 'ruin_sprite', name: 'Sprite with a Spade' },
+  3: { kind: 'saltglass_gull', name: 'Gull with a Spade' },
 } as const;
 
 /** Two rivals who followed the smell of fresh digging. Part of a surprise, so they never count toward the run. */

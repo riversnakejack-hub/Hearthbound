@@ -21,7 +21,7 @@ export type StoryQuestStatus = 'locked' | 'offered' | 'active' | 'ready' | 'done
 
 /** A hero may take on a quest from this many levels below it. */
 const EARLY_LEVELS = 2;
-const ACTS: readonly ActId[] = [1, 2];
+const ACTS: readonly ActId[] = [1, 2, 3];
 
 export function createStoryQuestState(): StoryQuestState {
   return { active: {}, done: [], gifts: {} };
@@ -58,6 +58,7 @@ export function acceptQuest(state: StoryQuestState, act: ActId, heroLevel: numbe
 
 /** How many things a step asks for: posts to light, pages to find. */
 export function getStepGoal(step: QuestStep): number {
+  // A race is run in one go, so nothing of it is kept
   return step.kind === 'light' || step.kind === 'recover' || step.kind === 'search' ? step.spots.length : 1;
 }
 
@@ -146,7 +147,7 @@ export function sanitizeStoryQuests(raw: unknown): StoryQuestState {
 
 // ===== Rewards =====
 
-const LAST_ITEM_LEVEL: Record<ActId, number> = { 1: 8, 2: 20 };
+const LAST_ITEM_LEVEL: Record<ActId, number> = { 1: 8, 2: 20, 3: 30 };
 /** Of the XP that the quest's own level asks for. */
 const XP_SHARE = 0.1;
 
@@ -196,9 +197,12 @@ export interface GiftPerks {
   moveSpeed: number;
   bossBrass: number;
   chestRunes: boolean;
+  flaskMult: number;
+  magicFind: number;
+  takenMult: number;
 }
 
-/** What the two lanterns given away do for the hero. */
+/** What the lanterns given away do for the hero. */
 export function getGiftPerks({ gifts }: Pick<StoryQuestState, 'gifts'>): GiftPerks {
   return {
     xpMult: gifts.a1_last === 'rowan' ? 1.03 : 1,
@@ -207,6 +211,9 @@ export function getGiftPerks({ gifts }: Pick<StoryQuestState, 'gifts'>): GiftPer
     moveSpeed: gifts.a2_watch === 'road' ? 0.05 : 0,
     bossBrass: gifts.a2_watch === 'orin' ? 3 : 0,
     chestRunes: gifts.a2_watch === 'wren',
+    flaskMult: gifts.a3_lamp === 'maren' ? 1.15 : 1,
+    magicFind: gifts.a3_lamp === 'boats' ? 0.08 : 0,
+    takenMult: gifts.a3_lamp === 'king' ? 0.97 : 1,
   };
 }
 
@@ -218,8 +225,8 @@ export const isQuestFoe = (mob: Pick<MobEntity, 'eventId'>) => mob.eventId?.star
 export const isSnuffer = (mob: Pick<MobEntity, 'name'>) => mob.name === 'Snuffer';
 
 /** They come in waves, so each is lighter than the foes that live there. Act 2 foes are sturdy to begin with. */
-const COMPANY_HP: Record<ActId, number> = { 1: 0.85, 2: 0.55 };
-const HUNTED_HP: Record<ActId, number> = { 1: 7, 2: 11 };
+const COMPANY_HP: Record<ActId, number> = { 1: 0.85, 2: 0.55, 3: 0.55 };
+const HUNTED_HP: Record<ActId, number> = { 1: 7, 2: 11, 3: 11 };
 
 export function createQuestFoes(
   quest: StoryQuest,

@@ -15,6 +15,7 @@ export interface BossRushModalProps {
   worldTier: WorldTier;
   act1Completed: boolean;
   act2Completed: boolean;
+  act3Completed: boolean;
   bests: BossRushBests;
   onStartMode: (mode: BossRushMode) => void;
   onClose: () => void;
@@ -37,6 +38,7 @@ export function BossRushModal({
   worldTier,
   act1Completed,
   act2Completed,
+  act3Completed,
   bests,
   onStartMode,
   onClose,
@@ -64,6 +66,16 @@ export function BossRushModal({
       lockHint: 'Defeat Bellkeeper Sentinel in Act 2 to unlock',
       buttonLabel: 'Start Grand Gauntlet',
       roster: BOSS_RUSH_ROSTER.grand,
+    },
+    {
+      mode: 'coast',
+      icon: '🗼',
+      title: 'Tidecoast Gauntlet',
+      subtitle: '4 Bosses · Grotto to Great Lighthouse',
+      unlocked: act3Completed,
+      lockHint: 'Defeat Old Barnacle King in Act 3 to unlock',
+      buttonLabel: 'Start Tidecoast Gauntlet',
+      roster: BOSS_RUSH_ROSTER.coast,
     },
   ];
 

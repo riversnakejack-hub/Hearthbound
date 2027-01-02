@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ACT1_CHASE_EPICS, ACT2_CHASE_EPICS } from '../data/items';
+import { ACT1_CHASE_EPICS, ACT2_CHASE_EPICS, ACT3_CHASE_EPICS } from '../data/items';
 import { CLASSES } from '../data/classes';
 import { RESIDENTS } from '../data/camp';
 import { GEAR_SETS, NAMED_RARES } from '../data/relics';
@@ -203,7 +203,7 @@ export function CampfireHubPanel({
 
       {tab === 'codex' && (
         <div className="hb-hub-list">
-          {[ACT1_CHASE_EPICS, ACT2_CHASE_EPICS].map((epics, i) => (
+          {[ACT1_CHASE_EPICS, ACT2_CHASE_EPICS, ACT3_CHASE_EPICS.filter((e) => !e.soon)].filter((epics) => epics.length > 0).map((epics, i) => (
             <div key={i} className="hb-codex-section">
               <h3>Act {i + 1} Chase Epics (+5% Permanent MF Each)</h3>
               <div className="hb-epic-shelf">

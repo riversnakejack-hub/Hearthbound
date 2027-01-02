@@ -17,7 +17,7 @@ import type {
 import { WAYSTONE_POS } from './world';
 
 export interface InteriorAreaSpec {
-  id: Exclude<AreaId, 'overworld' | 'act2_overworld'>;
+  id: Exclude<AreaId, 'overworld' | 'act2_overworld' | 'act3_overworld'>;
   name: string;
   subtitle: string;
   width: number;

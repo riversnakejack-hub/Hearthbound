@@ -279,6 +279,12 @@ const CHASE_PASSIVE_DPS_BONUS: Record<ChasePassiveId, number> = {
   crumb_crown: 7.5,
   marrowby_roots: 8.0,
   admiral_tricorne: 8.5,
+  tideglass_surge: 11,
+  harborlight_glide: 9.5,
+  clackclaw_snare: 11.5,
+  lighthouse_prism: 9,
+  kraken_undertow: 10.5,
+  barnacle_king_crown: 15,
 };
 
 export function computeItemDpsScore(item: GearItem, classId: ClassId): number {

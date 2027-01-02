@@ -1,4 +1,5 @@
 import { SLOT_ICONS, SLOT_LABELS } from '../data/items';
+import { QUEST_GIVERS } from '../data/storyQuests';
 import { GAMBLE_SLOT_COSTS, WORLD_TIERS } from '../sim/difficulty';
 import type { GearSlot, HeroHudSnapshot, WorldTier } from '../sim/types';
 import { HelpTip } from './HelpTip';
@@ -45,8 +46,18 @@ function getRuinsLine(quest: Quest): string {
   }
 }
 
+function getCoastLine(quest: Quest): string {
+  if (quest.step === 1)
+    return '“Smell that? Salt, sun, and not a bell for miles. Light the waystone out on the Driftwood Piers, northeast of here. And mind the tide, traveler: it comes in every minute, whether you’re finished or not.”';
+  if (quest.step === 2)
+    return `“Somebody pulled the lighthouse’s three lenses and hid them: one in the Sea-Glass Grotto, one up the old Signal Tower, one in the Barnacle Drydock. You have ${quest.miniBossesSlain} of ${quest.miniBossesRequired}. And it’s ${quest.gateKills} of ${quest.gateKillsRequired} foes before anyone dares open that gate.”`;
+  if (quest.step === 3)
+    return '“The gate’s open. They call him the Old Barnacle King. Break his buoys first, stand in the green when the floor turns blue, and don’t look straight into the lamp.”';
+  return '“Look at it turn. I’d forgotten what that looked like. …Sit down a minute, traveler. Nothing’s on fire.”';
+}
+
 export function RowanDialog({ hud, onClose, onGambleSlot, onSetWorldTier, ...questActions }: RowanDialogProps) {
-  const loreLine = hud.actNumber === 2 ? getRuinsLine(hud.quest) : getPinewoodLine(hud.quest);
+  const loreLine = hud.actNumber === 3 ? getCoastLine(hud.quest) : hud.actNumber === 2 ? getRuinsLine(hud.quest) : getPinewoodLine(hud.quest);
 
   return (
     <aside className="hb-drawer hb-drawer-right hb-rowan-drawer" aria-label="Kettle-Keeper Rowan">
@@ -64,7 +75,7 @@ export function RowanDialog({ hud, onClose, onGambleSlot, onSetWorldTier, ...que
 
       <blockquote className="hb-rowan-quote">{loreLine}</blockquote>
 
-      {hud.actNumber === 1 && <StoryQuestCard hud={hud} {...questActions} />}
+      {QUEST_GIVERS[hud.actNumber].id === 'rowan' && <StoryQuestCard hud={hud} {...questActions} />}
 
       <section className="hb-rowan-section">
         <h3>World Tier (Starts a Fresh Expedition)</h3>

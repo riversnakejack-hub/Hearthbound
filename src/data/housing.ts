@@ -24,7 +24,7 @@ export interface FurnitureDef {
   category: 'cozy' | 'craft' | 'trophy' | 'found' | 'holiday' | 'gift';
   dustCost: number;
   /** Optional milestone requirement; free once unlocked. */
-  unlockAct?: 1 | 2;
+  unlockAct?: 1 | 2 | 3;
   description: string;
   /** Visual footprint radius for clamping inside the cottage floor. */
   radius: number;
@@ -86,6 +86,50 @@ export const FURNITURE_CATALOG: readonly FurnitureDef[] = [
   { id: 'weapon_rack', name: 'Expedition Weapon Rack', icon: '⚔️', category: 'craft', dustCost: 55, description: 'Displays spare blades, staves, and bucklers.', radius: 34, side: 24 },
   { id: 'marcus_trophy', name: 'Marcus’s Rattle Display', icon: '🐍', category: 'trophy', dustCost: 0, unlockAct: 1, description: 'Trophy unlocked by silencing Marcus De Rattlesnake.', radius: 32 },
   { id: 'bellkeeper_chime', name: 'Sunken Chime Bell', icon: '🔔', category: 'trophy', dustCost: 0, unlockAct: 2, description: 'Trophy unlocked by silencing the Bellkeeper Sentinel.', radius: 32, side: 26 },
+  {
+    id: 'barnacle_king_trophy',
+    name: 'Barnacle King’s Lighthouse Crown',
+    icon: '🐚',
+    category: 'trophy',
+    dustCost: 0,
+    unlockAct: 3,
+    description: 'Trophy unlocked by defeating the Old Barnacle King atop the Great Amber Lighthouse.',
+    radius: 34,
+    side: 30,
+    dyePart: 'plinth cloth',
+    use: {
+      kind: 'shake',
+      lines: [
+        'A warm tidecoast breeze hums through the barnacle flutes.',
+        'The miniature amber lens spins once and casts golden speckles across the wall.',
+        'You hear distant gulls applauding your footwork.',
+      ],
+    },
+  },
+  {
+    id: 'lighthouse_lantern',
+    name: 'Amber Lighthouse Lantern',
+    icon: '🗼',
+    category: 'cozy',
+    dustCost: 55,
+    description: 'Brass sea-glass pedestal lamp that casts golden-hour light across the room.',
+    radius: 26,
+    dyePart: 'brass shade',
+    rest: { owl: { lift: 64, love: 4 } },
+    use: { kind: 'lamp', y: 48, reach: 220 },
+  },
+  {
+    id: 'coral_armchair',
+    name: 'Tidecoast Coral Armchair',
+    icon: '🪸',
+    category: 'cozy',
+    dustCost: 65,
+    description: 'Sun-bleached driftwood chair draped in plush coastal velvet.',
+    radius: 32,
+    dyePart: 'cushions',
+    rest: { pip: { lift: 12, love: 5 } },
+    use: { kind: 'sit', lift: 9, line: 'Warm as sun-baked sand at golden hour.' },
+  },
   {
     id: 'sovereign_kettle_trophy',
     name: 'Sovereign’s Tea-Cosy Trophy',
@@ -239,6 +283,42 @@ export const GARDEN_SEEDS: readonly SeedDef[] = [
     accent: 0xfff4cc,
     hint: 'Rare delicacy · Used for Grand Hearthbound Feast',
   },
+  {
+    id: 'sea_kelp',
+    name: 'Sea-Kelp Fronds',
+    cropName: 'Sea-Kelp',
+    icon: '🌊',
+    dustCost: 12,
+    growSec: 70,
+    yieldCount: 2,
+    color: 0x2fa887,
+    accent: 0x8ef5d2,
+    hint: 'Coastal · Used for Tidecoast Chowder (+15% Max HP & +12% Move Speed)',
+  },
+  {
+    id: 'sun_fig',
+    name: 'Sun-Fig Cuttings',
+    cropName: 'Sun-Fig',
+    icon: '🥭',
+    dustCost: 15,
+    growSec: 85,
+    yieldCount: 2,
+    color: 0xf29f3d,
+    accent: 0xffe29a,
+    hint: 'Golden-hour fruit · Used for Amber Fig Tart (+15% Power & +8% Crit)',
+  },
+  {
+    id: 'amber_lotus',
+    name: 'Amber Lotus Bulbs',
+    cropName: 'Amber Lotus',
+    icon: '🪷',
+    dustCost: 22,
+    growSec: 110,
+    yieldCount: 1,
+    color: 0xf4c44e,
+    accent: 0xfff6c7,
+    hint: 'Act 3 rare bloom · Used for Lighthouse Elixir (+25% XP, +14% Haste & +35% MF)',
+  },
 ];
 
 export const SEED_MAP = Object.fromEntries(GARDEN_SEEDS.map((s) => [s.id, s])) as Record<SeedId, SeedDef>;
@@ -298,6 +378,33 @@ export const GARDEN_RECIPES: readonly GardenRecipeDef[] = [
     recipe: { golden_truffle: 1, sunpetal: 1, ember_pepper: 1 },
     line: 'The pride of the cottage garden. Worth every muddy boot.',
   },
+  {
+    id: 'tidecoast_chowder',
+    name: 'Tidecoast Kelp Chowder',
+    icon: '🥣',
+    durationSec: 960,
+    effectText: '+15% Max HP, -10% Dmg Taken & +12% Speed (16m)',
+    recipe: { sea_kelp: 2 },
+    line: 'Warm sea-breeze in a bowl—sailors swear by it.',
+  },
+  {
+    id: 'amber_fig_tart',
+    name: 'Amber Sun-Fig Tart',
+    icon: '🧁',
+    durationSec: 960,
+    effectText: '+15% Power & +8% Crit Chance (16m)',
+    recipe: { sun_fig: 2 },
+    line: 'Caramelized in golden-hour warmth until the crust sings.',
+  },
+  {
+    id: 'lighthouse_elixir',
+    name: 'Lighthouse Prism Elixir',
+    icon: '🧪',
+    durationSec: 1200,
+    effectText: '+25% XP, +12% Power, +14% Haste & +35% MF (20m)',
+    recipe: { amber_lotus: 1, sea_kelp: 1, sun_fig: 1 },
+    line: 'Glows like the Great Amber Lighthouse at dusk.',
+  },
 ];
 
 export const GARDEN_RECIPE_MAP = Object.fromEntries(GARDEN_RECIPES.map((r) => [r.id, r])) as Record<GardenBuffId, GardenRecipeDef>;
@@ -327,6 +434,7 @@ export const HOME_ROOMS: Record<HomeRoomId, RoomBounds> = {
   sunroom: { xMin: 240, xMax: 1000, yMin: 220, yMax: 620, wall: { xMin: 244, xMax: 888, yMin: 84, yMax: 214 } },
   cellar: { xMin: 320, xMax: 940, yMin: 220, yMax: 580, wall: { xMin: 324, xMax: 828, yMin: 84, yMax: 214 } },
   hall: { xMin: 200, xMax: 1440, yMin: 220, yMax: 720, wall: { xMin: 204, xMax: 1328, yMin: 84, yMax: 214 } },
+  balcony: { xMin: 220, xMax: 1240, yMin: 220, yMax: 650, wall: { xMin: 224, xMax: 1128, yMin: 84, yMax: 214 } },
 };
 
 /** The way out to the garden, in the right-hand wall. */
@@ -354,6 +462,7 @@ export const ROOM_CATALOG: readonly RoomDef[] = [
   { id: 'sunroom', name: 'Sunroom', icon: '🌤️', cost: 160, act: 1, blurb: 'Warm tiles and tall windows', door: { x: 340, y: 690 }, returnAt: { x: 340, y: 640 }, exit: { x: 946, y: 262 }, enterAt: { x: 872, y: 308 } },
   { id: 'cellar', name: 'Root Cellar', icon: '🛢️', cost: 200, act: 1, blurb: 'Cool stone, lantern light and a smell of apples', door: { x: 900, y: 690 }, returnAt: { x: 900, y: 640 }, exit: { x: 886, y: 262 }, enterAt: { x: 812, y: 308 } },
   { id: 'hall', name: 'Great Hall', icon: '🏰', cost: 400, act: 2, blurb: 'The biggest room there is, with a wall fit for every trophy', door: { x: 620, y: 690 }, returnAt: { x: 620, y: 640 }, exit: { x: 1386, y: 262 }, enterAt: { x: 1312, y: 308 } },
+  { id: 'balcony', name: 'Coastal Sun-Balcony', icon: '🌅', cost: 500, act: 3, blurb: 'A golden-hour deck that looks out over the Amber Tidecoast', door: { x: 1040, y: 562 }, returnAt: { x: 966, y: 562 }, exit: { x: 1186, y: 262 }, enterAt: { x: 1112, y: 308 } },
 ];
 
 export const ROOM_MAP = Object.fromEntries(ROOM_CATALOG.map((r) => [r.id, r])) as Record<BuiltRoomId, RoomDef>;

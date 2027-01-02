@@ -1,3 +1,4 @@
+import { ACT3_BOSS_DAMAGE, getAct3BossMelee } from './act3Bosses';
 import type { Shockwave } from './bear';
 import { MARROWBY_DAMAGE } from './marrowby';
 import type { MobEntity, MobKind, SporeTrap, Vec2, WorldTier } from './types';
@@ -25,7 +26,9 @@ const DEFAULT_BOSS_MELEE = 30;
 export function getBossMelee(kind: MobKind): number {
   return kind in ACT2_BOSS_DAMAGE
     ? ACT2_BOSS_DAMAGE[kind as keyof typeof ACT2_BOSS_DAMAGE].melee
-    : DEFAULT_BOSS_MELEE;
+    : kind in ACT3_BOSS_DAMAGE
+      ? getAct3BossMelee(kind)
+      : DEFAULT_BOSS_MELEE;
 }
 
 // ===== Clockwork Mosskeeper (Steam-Valve Overheat Boss) =====

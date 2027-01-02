@@ -48,13 +48,15 @@ const GearItemSchema = z
 const RawSaveSchema = z
   .object({
     version: z.literal(2),
-    activeAct: z.union([z.literal(1), z.literal(2)]).optional(),
+    activeAct: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
     classId: z.string().optional(),
     worldTier: z.string().optional(),
     level: z.unknown().optional(),
     xp: z.unknown().optional(),
     hearthDust: z.unknown().optional(),
     sunkenBrass: z.unknown().optional(),
+    sunAmber: z.unknown().optional(),
+    driftBottlesOpened: z.unknown().optional(),
     runesOwned: z.record(z.string(), z.number().finite()).optional(),
     activeTea: z.string().optional(),
     equipped: z.record(z.string(), z.unknown()),
@@ -104,6 +106,8 @@ const RawSaveSchema = z
     act1FinaleSeen: z.unknown().optional(),
     act2Completed: z.unknown().optional(),
     act2FinaleSeen: z.unknown().optional(),
+    act3Completed: z.unknown().optional(),
+    act3FinaleSeen: z.unknown().optional(),
     foundWaystones: z.unknown().optional(),
     storyQuests: z.unknown().optional(),
     classQuests: z.unknown().optional(),
@@ -154,7 +158,7 @@ export function parseRpgSaveWithZod(rawJson: unknown, defaults: PersistentRpgSta
   const worldTier: WorldTier =
     parsed.worldTier === 'adventurer' || parsed.worldTier === 'heroic' ? parsed.worldTier : 'cozy';
 
-  const activeAct: ActId = parsed.activeAct === 2 ? 2 : 1;
+  const activeAct: ActId = parsed.activeAct === 3 ? 3 : parsed.activeAct === 2 ? 2 : 1;
 
   const migratedByClass: Record<ClassId, TalentAllocations> = {
     hearth_warden: parsed.talentsByClass?.hearth_warden ?? parsed.talents ?? {},
@@ -163,7 +167,12 @@ export function parseRpgSaveWithZod(rawJson: unknown, defaults: PersistentRpgSta
   };
 
   const level = cleanNonNegInt(parsed.level, defaults.level, 1);
-  const progress = { level, act1Completed: Boolean(parsed.act1Completed), act2Completed: Boolean(parsed.act2Completed) };
+  const progress = {
+    level,
+    act1Completed: Boolean(parsed.act1Completed),
+    act2Completed: Boolean(parsed.act2Completed),
+    act3Completed: Boolean(parsed.act3Completed),
+  };
   let talentsRefunded = false;
   for (const cls of Object.keys(migratedByClass) as ClassId[]) {
     const kept = refundTalentsIfOutdated(progress, migratedByClass[cls]);
@@ -202,6 +211,8 @@ export function parseRpgSaveWithZod(rawJson: unknown, defaults: PersistentRpgSta
     xp: Math.min(cleanNonNegInt(parsed.xp, defaults.xp, 0), xpForLevel(level) - 1),
     hearthDust: cleanNonNegInt(parsed.hearthDust, defaults.hearthDust, 0),
     sunkenBrass: cleanNonNegInt(parsed.sunkenBrass, defaults.sunkenBrass, 0),
+    sunAmber: cleanNonNegInt(parsed.sunAmber, defaults.sunAmber ?? 0, 0),
+    driftBottlesOpened: cleanStrings(parsed.driftBottlesOpened),
     keepsakes:
       parsed.keepsakes === undefined
         ? getWelcomeKeepsakes(cleanNonNegInt(parsed.bossKills, 0, 0))
@@ -254,6 +265,8 @@ export function parseRpgSaveWithZod(rawJson: unknown, defaults: PersistentRpgSta
     act1FinaleSeen: Boolean(parsed.act1FinaleSeen),
     act2Completed: progress.act2Completed,
     act2FinaleSeen: Boolean(parsed.act2FinaleSeen),
+    act3Completed: progress.act3Completed,
+    act3FinaleSeen: Boolean(parsed.act3FinaleSeen),
     foundWaystones: sanitizeWaystones(parsed.foundWaystones),
     storyQuests,
     classQuests: sanitizeClassQuests(parsed.classQuests),

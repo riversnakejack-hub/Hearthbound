@@ -29,13 +29,13 @@ import {
   MOSSKEEPER_PLATED_MULT,
   VEYRA_ILLUSION_DAZE_SEC,
 } from '../sim/act2Bosses';
+import { applyBarnacleKingHit } from '../sim/act3Bosses';
+import { isAct3Boss, isAct3Helper, isAct3Piece } from '../sim/act3Moves';
 import { BELFRY_REQUIRED_KILLS, computeAct2QuestState } from '../sim/act2Quest';
 import {
   ACT2_FLOODGATES,
   ACT2_CLEARINGS,
   ACT2_HEIGHT,
-  ACT2_ROWAN_POS,
-  ACT2_STASH_POS,
   ACT2_TIDAL_LANES,
   ACT2_WATER_POOLS,
   ACT2_OBSTACLES,
@@ -48,9 +48,24 @@ import {
   DRY_PIER_POS,
   getAct2SubZoneName,
   isInShallowWater,
-  ORIN_NPC_POS,
   resolveAct2WorldPosition,
 } from '../sim/act2World';
+import { computeAct3QuestState } from '../sim/act3Quest';
+import { isOnMainland } from '../sim/act3Shore';
+import {
+  ACT3_OBSTACLES,
+  ACT3_WAYSTONE_POS,
+  FOGHORN_SHRINE_POS,
+  getAct3SubZoneName,
+  getSecToLowTide,
+  HARBOR_POS,
+  LIGHTHOUSE_GATE_X,
+  LIGHTHOUSE_GATE_Y,
+  resolveAct3WorldPosition,
+} from '../sim/act3World';
+import { ACT_HOMES } from '../sim/actHomes';
+import { makeEverydayGear } from '../sim/testGear';
+import { ACT_IDS } from '../sim/types';
 import {
   applyHearthForge,
   canForgeItem,
@@ -265,7 +280,7 @@ import { STORY_QUEST_MAP, STORY_QUESTS } from '../data/storyQuests';
 import { SPELL_MORPHS_BY_CLASS } from '../data/morphs';
 import { canPickMorph, getActiveMorph, getNewMorphs, getWaitingMorphs } from '../sim/morphs';
 import { acceptQuest, completeQuest, createQuestRewards, getCurrentQuest, getGiftPerks, getQuestXp } from '../sim/storyQuests';
-import { getSolarNovaDamage, getStarfallDamage, getTitanPulseDamage, getUltimateDamageMult } from '../sim/ultimates';
+import { getSolarNovaDamage, getStarfallDamage, getTitanPulseDamage, getUltimateDamageMult, getUltimateForm, type UltimateForm, type UltimateId } from '../sim/ultimates';
 import {
   canFireQueuedSpell,
   exportSaveBackupJson,
@@ -292,8 +307,6 @@ import {
   buySoil,
   clearAllPlacedFurniture,
   cookGardenRecipe,
-  COTTAGE_GATE_ACT1_POS,
-  COTTAGE_GATE_ACT2_POS,
   countReadyGardenPlots,
   createDefaultHousingState,
   deleteFurniture,
@@ -377,13 +390,11 @@ import {
   createCursedChestAmbushMobs,
   createShrineWaveMobs,
   CREEK_CENTER_X,
-  ELDER_NPC_POS,
   ACT1_CLEARINGS,
   ACT1_OBSTACLES,
   getSubZoneName,
   SERPENT_GATE_X,
   SERPENT_GATE_Y,
-  STASH_POS,
   WAYSTONE_POS,
   WORLD_HEIGHT,
 } from '../sim/world';
@@ -394,11 +405,14 @@ import {
   getAllRunMobs,
   getAreaBannerInfo,
   getAreaDimensions,
-  isAct2Area,
+  getActOfArea,
   isOverworldArea,
   type AreaRuntimeState,
   type AreasMap,
 } from './areaRuntime';
+import { CoastFights } from './coastFights';
+import { CoastRuntime } from './coastRuntime';
+import { FightMeter } from './fightMeter';
 import { getFrogFlop, PAGE_SPEED, planPages, planScuttle, type GroundSpot } from '../sim/act2Moves';
 import { buildAct2World, type Act2WorldVisuals } from './act2WorldBuilder';
 import { buildInteriorArea, type InteriorVisuals } from './dungeonBuilder';
@@ -407,6 +421,7 @@ import { createSouthlandLanterns } from '../sim/southlands';
 import { HEDGEHOG_CURLED_TAKEN_MULT, isCurled } from '../sim/southFoes';
 import { getTravelStops, LASTING_WAYSTONES, lightWaystone, WAYSTONES } from '../sim/waystones';
 import { drawRushLane, drawShockwave } from './bearHazards';
+import { Act3Fights } from './act3Fights';
 import { AdmiralFight } from './admiralFight';
 import { DeepFloors } from './deepFloors';
 import { FrontierFights } from './frontierFights';
@@ -480,6 +495,7 @@ import {
 } from '../sim/fallingStars';
 import {
   BOSS_RUSH_ROSTER,
+  BOSS_RUSH_PRIZE,
   BOSS_RUSH_SPEC,
   BOSS_RUSH_START_FLASK_CHARGES,
   buildBossRushMob,
@@ -489,7 +505,7 @@ import {
   type BossRushMode,
 } from '../sim/bossRush';
 import { buildAct1World, type WorldDynamicVisuals } from './worldBuilder';
-import { buildKettleStairs, type KettleInteriorControls } from './kettleVisuals';
+import { buildExitStairs, buildKettleStairs, type KettleInteriorControls } from './kettleVisuals';
 import {
   SNAIL_CAMP_POS,
   SNAIL_FEEDINGS_REQUIRED,
@@ -616,6 +632,7 @@ export interface GameBridge {
   cookGardenBuff: (buffId: GardenBuffId) => void;
   restartHints: () => void;
   dismissHint: () => void;
+  closeLetter: () => void;
   continueFinale: () => void;
   skipFinale: () => void;
   chooseEnding: (next: ActEnding) => void;
@@ -645,6 +662,7 @@ const FLASK_KILLS_PER_CHARGE = 3;
 const FINALE_SEATS: Record<ActId, Vec2> = {
   1: { x: CAMPFIRE_POS.x + 62, y: CAMPFIRE_POS.y + 26 },
   2: { x: DRY_PIER_POS.x + 64, y: DRY_PIER_POS.y + 24 },
+  3: { x: HARBOR_POS.x + 64, y: HARBOR_POS.y + 24 },
 };
 
 /** Every other sprite is drawn looking right, or straight ahead. */
@@ -841,6 +859,15 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         turnipKnightTex,
         bouncingCheeseTex,
         sovereignKettleTex,
+        coralCrabTex,
+        tideJellyTex,
+        driftShadeTex,
+        saltGullTex,
+        kelpAutomatonTex,
+        clackclawTex,
+        lighthouseWispTex,
+        krakenTex,
+        barnacleKingTex,
       ] = await Promise.all([
         loadSafe(ART_MANIFEST.sprites.heroWardenBody),
         loadSafe(ART_MANIFEST.sprites.heroWardenSword),
@@ -897,6 +924,15 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         loadSafe(ART_MANIFEST.sprites.mobTurnipKnight),
         loadSafe(ART_MANIFEST.sprites.mobBouncingCheese),
         loadSafe(ART_MANIFEST.sprites.bossSovereignKettle),
+        loadSafe(ART_MANIFEST.sprites.mobCoralHermitCrab),
+        loadSafe(ART_MANIFEST.sprites.mobTidepoolJelly),
+        loadSafe(ART_MANIFEST.sprites.mobDriftwoodShade),
+        loadSafe(ART_MANIFEST.sprites.mobSaltglassGull),
+        loadSafe(ART_MANIFEST.sprites.mobKelpAutomaton),
+        loadSafe(ART_MANIFEST.sprites.bossCaptainClackclaw),
+        loadSafe(ART_MANIFEST.sprites.bossLighthouseWisp),
+        loadSafe(ART_MANIFEST.sprites.bossTideglassKraken),
+        loadSafe(ART_MANIFEST.sprites.bossOldBarnacleKing),
       ]);
 
       if (cancelled) return;
@@ -950,23 +986,60 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         savedRun?.act2?.seed !== undefined && savedRun.act2.heroLevel !== undefined
           ? { seed: savedRun.act2.seed, heroLevel: savedRun.act2.heroLevel }
           : savedAct1;
-      const actRuns = { 1: savedAct1 ?? startRun(), 2: savedAct2 ?? startRun() };
+      const actRuns = {
+        1: savedAct1 ?? startRun(),
+        2: savedAct2 ?? startRun(),
+        3: savedRun?.act3 ? { seed: savedRun.act3.seed, heroLevel: savedRun.act3.heroLevel } : startRun(),
+      };
       const buildActRun = (act: ActId) => createActRun(act, actRuns[act].heroLevel, rpg.worldTier, actRuns[act].seed);
-      const builtActs = { 1: buildActRun(1), 2: buildActRun(2) };
-      const areas = { ...builtActs[1].areas, ...builtActs[2].areas } as AreasMap;
-      const wildEvents = { 1: builtActs[1].events, 2: builtActs[2].events };
-      for (const event of [...wildEvents[1], ...wildEvents[2]]) {
+      const builtActs = { 1: buildActRun(1), 2: buildActRun(2), 3: buildActRun(3) };
+      const areas = { ...builtActs[1].areas, ...builtActs[2].areas, ...builtActs[3].areas } as AreasMap;
+      const wildEvents = { 1: builtActs[1].events, 2: builtActs[2].events, 3: builtActs[3].events };
+      for (const event of ACT_IDS.flatMap((act) => wildEvents[act])) {
         if (savedRun?.doneEventIds?.includes(event.id)) event.stage = 'done';
       }
-      if (savedRun) applyRunSnapshot(areas, [...roadLanterns, ...act2RoadLanterns], savedRun);
-      else rpg.camp = startCampRun(rpg.camp, [1, 2]);
-      const getOutdoors = (act: ActId) => areas[act === 2 ? 'act2_overworld' : 'overworld'];
-      for (const act of [1, 2] as const) {
+      const coast = new CoastRuntime(
+        {
+          getHero: () => heroState,
+          getRpg: () => rpg,
+          getMobs: () => activeArea.mobs,
+          addWaveMob: (raw) => addSceneMob(scaleMobForWorldTier(raw, rpg.level, rpg.worldTier, rng)),
+          dropShrineLoot: (at, i) =>
+            spawnGroundLoot(
+              rollGear({
+                itemLevel: Math.max(ACT_HOMES[3].gearFrom.cursed, rpg.level + 1),
+                classId: rpg.classId,
+                tier: 'miniboss',
+                actNumber: 3,
+                magicFind: getStats().magicFind,
+                epicChanceMult: getTierCfg().epicChanceMult,
+                rng,
+                idSeed: `foghorn-${Date.now()}-${lootSeq++}`,
+                sourceLabel: '📯 Foghorn Shrine · Act 3',
+              }),
+              at.x - 34 + i * 68,
+              at.y + 48,
+            ),
+          grantXp,
+          grantRune: grantRandomRune,
+          greetZone: (zones) => greetZone(zones),
+          ring: spawnRing,
+          text: spawnFloatingText,
+          status: setStatus,
+          save: () => persist(),
+        },
+        savedRun?.act3,
+      );
+      const allLanterns = [...roadLanterns, ...act2RoadLanterns, ...coast.lanterns];
+      if (savedRun) applyRunSnapshot(areas, allLanterns, savedRun);
+      else rpg.camp = startCampRun(rpg.camp, ACT_IDS);
+      const getOutdoors = (act: ActId) => areas[ACT_HOMES[act].area];
+      for (const act of ACT_IDS) {
         const hunt = rpg.camp.hunts[act];
         if (hunt && !hunt.done) markWanted(getOutdoors(act).mobs, hunt.mobId);
       }
       let activeAct: ActId = rpg.activeAct ?? 1;
-      let currentArea: AreaId = activeAct === 2 ? 'act2_overworld' : 'overworld';
+      let currentArea: AreaId = ACT_HOMES[activeAct].area;
       let activeArea: AreaRuntimeState = areas[currentArea];
       let worldVisuals: WorldDynamicVisuals | null = null;
       let act2WorldVisuals: Act2WorldVisuals | null = null;
@@ -979,7 +1052,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
       let act2WaystoneLit = rpg.act2Completed || (savedRun?.act2?.waystoneLit ?? false);
       let gateUnsealNotified = false;
       let act2GateUnsealNotified = false;
-      const gateReadyNotified: Record<ActId, boolean> = { 1: false, 2: false };
+      let act3GateUnsealNotified = false;
+      const gateReadyNotified: Record<ActId, boolean> = { 1: false, 2: false, 3: false };
       let snoreTimer = 0;
       let gateBlockToastCd = 0;
       let shrineState: 'idle' | 'wave1' | 'wave2' | 'done' = savedRun?.shrineCleared ? 'done' : 'idle';
@@ -995,6 +1069,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
       let perfectHopCd = 0;
       const combatJuice = new CombatJuiceLayer();
       let pendingReforge: HeroHudSnapshot['pendingReforge'] = null;
+      const fightMeter = new FightMeter();
       let fallingStar: FallingStarEvent | null = null;
       let fallingStarCooldown = 90;
       let starlightBuffSec = 0;
@@ -1094,7 +1169,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
       let queuedSpell: QueuedSpell | null = null;
       let hitStopSec = 0;
       let ultimateState: {
-        spellId: 'astral_hearthstorm' | 'supernova_cataclysm' | 'worldtree_titan';
+        spellId: UltimateId;
+        form: UltimateForm;
         name: string;
         remainingSec: number;
         totalSec: number;
@@ -1150,6 +1226,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         statusMessage:
           (rpg.talentsRefunded
             ? 'Talents have changed, so your points were handed back. Press N to spend them again!'
+            : activeAct === 3
+            ? 'Light the Driftwood Piers waystone to the northeast · Watch the tide: it turns every minute!'
             : activeAct === 2
             ? 'Forge with Orin (O) · Claim 3 Bell Seals to open The Sunken Belfry · Q Hearth Flask!'
             : 'Talk to Rowan (R/E) for World Tiers & Mystery Relics · Delve into 3 Act 1 Dungeons · Q Hearth Flask!') as
@@ -1184,6 +1262,11 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           for (const w of LASTING_WAYSTONES) {
             if (w.act === 2 && rpg.foundWaystones.includes(w.id)) out.push({ x: w.pos.x, y: w.pos.y, radius: 155 });
           }
+        } else if (currentArea === 'act3_overworld') {
+          const { pos, kettleHatch } = ACT_HOMES[3];
+          out.push({ ...pos, radius: 350 }, { ...kettleHatch, radius: 115 });
+          if (coast.waystoneLit) out.push({ ...ACT3_WAYSTONE_POS, radius: 155 });
+          for (const lan of coast.lanterns) if (lan.lit) out.push({ x: lan.x, y: lan.y, radius: NIGHTFALL_MODIFIERS.lanternLightRadius });
         }
         return out;
       };
@@ -1212,7 +1295,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           getHousing().activeBuff,
         );
         let haste = base.haste;
-        let magicFind = base.magicFind;
+        let magicFind = base.magicFind + getGiftPerks(rpg.storyQuests).magicFind;
         if (currentArea === 'deep_kettle' && kettleFloor > 0) {
           const kScale = getKettleFloorScaling(kettleFloor);
           haste = Math.min(0.65, haste + kettleMutator.bonusHaste);
@@ -1253,7 +1336,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
       let lastHurtAt = -1;
       const captureStateSnapshot = () => {
         noteDeeds();
-        rpg.run = captureRunSnapshot(areas, [...roadLanterns, ...act2RoadLanterns], {
+        rpg.run = captureRunSnapshot(areas, allLanterns, {
           ...actRuns[1],
           areaId: currentArea,
           worldTier: rpg.worldTier,
@@ -1261,13 +1344,19 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           waystoneLit,
           shrineCleared: shrineState === 'done',
           clearRewarded: runClearRewarded,
-          doneEventIds: [...wildEvents[1], ...wildEvents[2]].filter((e) => e.stage === 'done').map((e) => e.id),
+          doneEventIds: ACT_IDS.flatMap((act) => wildEvents[act]).filter((e) => e.stage === 'done').map((e) => e.id),
           act2: {
             ...actRuns[2],
             waystoneLit: act2WaystoneLit,
             shrineCleared: act2ShrineState === 'done',
             clearRewarded: act2RunClearRewarded,
             openedFloodgateIds: [...openedFloodgates],
+          },
+          act3: {
+            ...actRuns[3],
+            waystoneLit: coast.waystoneLit,
+            shrineCleared: coast.shrine === 'done',
+            clearRewarded: coast.clearRewarded,
           },
         });
       };
@@ -1350,6 +1439,15 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         turnipKnightTex,
         bouncingCheeseTex,
         sovereignKettleTex,
+        coralCrabTex,
+        tideJellyTex,
+        driftShadeTex,
+        saltGullTex,
+        kelpAutomatonTex,
+        clackclawTex,
+        lighthouseWispTex,
+        krakenTex,
+        barnacleKingTex,
       };
       const vfx = new VfxManager(vfxLayer, shadowLayer, rng);
       const devTuning: DevTuningState = { damageMult: 1, speedMult: 1, godMode: false };
@@ -1375,8 +1473,17 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           act2AlreadyCompleted: rpg.act2Completed,
           floodgatesOpened: openedFloodgates.size,
         });
+      const getAct3QuestState = () =>
+        computeAct3QuestState({
+          waystoneLit: coast.waystoneLit,
+          mobs: getActRunMobs(areas, 3),
+          act3AlreadyCompleted: rpg.act3Completed ?? false,
+          bottlesOpened: rpg.driftBottlesOpened?.length ?? 0,
+        });
       const getQuestState = () =>
-        activeAct === 2
+        activeAct === 3
+          ? getAct3QuestState()
+          : activeAct === 2
           ? getAct2QuestState()
           : computeAct1QuestState({
               waystoneLit,
@@ -1396,6 +1503,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
       // Already open when the run was saved, so the reward is not paid again
       act2GateUnsealNotified = getAct2QuestState().gateUnsealed;
       gateReadyNotified[2] = getAct2QuestState().gateReady;
+      act3GateUnsealNotified = getAct3QuestState().gateUnsealed;
 
       function setStatus(msg: string) {
         heroState.statusMessage = msg;
@@ -1460,7 +1568,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
       }
 
       function takeRandomRune(): RuneId {
-        const runeId = rollRandomRune(rng);
+        const runeId = rollRandomRune(rng, activeAct);
         rpg.runesOwned = { ...rpg.runesOwned, [runeId]: (rpg.runesOwned[runeId] ?? 0) + 1 };
         return runeId;
       }
@@ -1531,10 +1639,18 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           pushHud();
           return;
         }
+        if (targetAct === 3 && !rpg.act2Completed) {
+          setStatus('🔒 Silence the Bellkeeper in Act 2 to sail to the Amber Tidecoast!');
+          pushHud();
+          return;
+        }
         activeAct = targetAct;
         rpg.activeAct = targetAct;
         persist();
-        if (targetAct === 2) {
+        if (targetAct === 3) {
+          enterArea('act3_overworld', HARBOR_POS.x + 84, HARBOR_POS.y + 18);
+          setStatus('⛵ Sailed to Act 3: Amber Tidecoast! The harbor and the beaches are open. The dungeons come later.');
+        } else if (targetAct === 2) {
           enterArea('act2_overworld', DRY_PIER_POS.x + 84, DRY_PIER_POS.y + 18);
           setStatus('⛵ Sailed to Act 2: Sunken Lantern Ruins! Visit Tinker-Smith Orin (O) on The Dry Pier.');
         } else {
@@ -1558,6 +1674,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         puddles = [];
         southFights.clear();
         frontierFights.clear();
+        coastFights.clear();
+        act3Fights.clear();
         admiralFight.clear();
         deepFloors.clear();
         bossMusicTimer = 0;
@@ -1609,13 +1727,12 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
                 ? cottageReturnAct
                 : targetArea === 'steeped_pasture'
                   ? 1
-                  : isAct2Area(targetArea)
-                    ? 2
-                    : 1;
+                  : getActOfArea(targetArea);
         rpg.activeAct = activeAct;
         activeArea = areas[targetArea];
         worldVisuals = null;
         act2WorldVisuals = null;
+        coast.leave();
         interiorVisuals = null;
         kettleControls = null;
         housingScene = null;
@@ -1697,6 +1814,24 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             entityLayer.addChild(campSnailProp.container);
           }
           weather.container.visible = true;
+        } else if (targetArea === 'act3_overworld') {
+          coast.build(groundLayer, entityLayer, elderTex, orinTex, {
+            onClickRowan: () => toggleDrawerRef.current('rowan'),
+            onClickOrin: () => toggleDrawerRef.current('orin'),
+            onClickStash: () => toggleDrawerRef.current('stash'),
+            onClickSkiff: () => travelToAct(2),
+            onClickPortal: (portal) => tryUsePortal(portal),
+            onClickGate: touchGate,
+            onClickKettle: enterDeepKettle,
+            onClickCottage: enterCottage,
+            kettleBestFloor: rpg.deepKettle?.bestFloor ?? 0,
+            gardenReadyCount: countReadyGardenPlots(getHousing()),
+          });
+          if (getSnailMount().unlocked) {
+            campSnailProp = createCampSnailProp(SNAIL_CAMP_POS[3], snailBodyTex, snailShellTex, getSnailMount(), getDyes(), () => interactCampSnail());
+            entityLayer.addChild(campSnailProp.container);
+          }
+          weather.container.visible = true;
         } else if (targetArea === 'player_cottage') {
           housingScene = new HousingSceneController(groundLayer, entityLayer, {
             onExit: exitCottage,
@@ -1751,22 +1886,13 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           } else if (targetArea === 'steeped_pasture') {
             jokeExitRing = buildJokeLevelProps(groundLayer, entityLayer, exitJokeLevel).exitRing;
           } else if (targetArea === 'boss_rush') {
-            buildKettleStairs(
-              entityLayer,
-              1,
-              () => {
-                const backAct = bossRushState?.returnAct ?? activeAct;
-                bossRushState = null;
-                const target: AreaId = backAct === 2 ? 'act2_overworld' : 'overworld';
-                const campPos = backAct === 2 ? DRY_PIER_POS : CAMPFIRE_POS;
-                enterArea(target, campPos.x + 84, campPos.y + 18);
-                setStatus('🏆 Left the Boss Rush arena.');
-              },
-              () => {
-                setStatus('☠ Defeat the current boss to summon the next challenger!');
-                pushHud();
-              },
-            );
+            buildExitStairs(entityLayer, () => {
+              const backAct = bossRushState?.returnAct ?? activeAct;
+              bossRushState = null;
+              const { area, pos } = ACT_HOMES[backAct];
+              enterArea(area, pos.x + 84, pos.y + 18);
+              setStatus('🏆 Left the Boss Rush arena.');
+            });
           }
           weather.container.visible = false;
         }
@@ -2048,10 +2174,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
 
       function exitCottage() {
         stopPlacing();
-        const target: AreaId = cottageReturnAct === 2 ? 'act2_overworld' : 'overworld';
-        const gatePos = cottageReturnAct === 2 ? COTTAGE_GATE_ACT2_POS : COTTAGE_GATE_ACT1_POS;
-        enterArea(target, gatePos.x + 56, gatePos.y + 16);
-        setStatus(`🌲 Returned to ${cottageReturnAct === 2 ? 'The Dry Pier' : 'Campfire Sanctuary'}.`);
+        const { area, cottageGate, name } = ACT_HOMES[cottageReturnAct];
+        enterArea(area, cottageGate.x + 56, cottageGate.y + 16);
+        setStatus(`🌲 Returned to ${name}.`);
       }
 
       function handleGardenPlotInteract(plotIndex: number) {
@@ -2119,9 +2244,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
       }
 
       function exitDeepKettle() {
-        const target: AreaId = kettleReturnAct === 2 ? 'act2_overworld' : 'overworld';
-        const campPos = kettleReturnAct === 2 ? DRY_PIER_POS : CAMPFIRE_POS;
-        enterArea(target, campPos.x - 70, campPos.y + 72);
+        const { area, pos } = ACT_HOMES[kettleReturnAct];
+        enterArea(area, pos.x - 70, pos.y + 72);
         setStatus(`🪜 Climbed out of The Deep Kettle (Best Floor: F${rpg.deepKettle?.bestFloor ?? 0}).`);
       }
 
@@ -2166,14 +2290,14 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         areas.boss_rush.groundLootEntities = [];
         enterArea('boss_rush', BOSS_RUSH_SPEC.spawnPos.x, BOSS_RUSH_SPEC.spawnPos.y, { silent: true });
         spawnBossRushStage(0);
-        setStatus(`🏆 ${mode === 'grand' ? 'Grand' : 'Act 1'} Boss Rush started! ${roster.length} bosses · 1 Hearth Flask (+1 every 3 kills)!`);
+        setStatus(`🏆 ${BOSS_RUSH_PRIZE[mode].name} Boss Rush started! ${roster.length} bosses · 1 Hearth Flask (+1 every 3 kills)!`);
         pushHud();
       }
 
       function triggerFallingStarNow(manual = false) {
         if (!isOverworldArea(currentArea)) {
           if (manual) {
-            setStatus('🌠 Falling Stars only land outdoors in Act 1 or Act 2!');
+            setStatus('🌠 Falling Stars only land outdoors!');
             pushHud();
           }
           return;
@@ -2425,8 +2549,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           !opts?.bypassWard && ultimateState?.spellId === 'worldtree_titan' ? 0.4 : 1.0;
         const nightMult = !opts?.isPoison ? getNightfallMobDamageMult(isNightfallHere()) : 1.0;
         const mercy = getNewHeroMercy(rpg.level, rpg.worldTier);
-        const amount = Math.max(2, Math.round(rawAmount * boarMult * classMit * rallyMult * titanMult * nightMult * mercy));
+        const amount = Math.max(2, Math.round(rawAmount * boarMult * classMit * rallyMult * titanMult * nightMult * mercy * getGiftPerks(rpg.storyQuests).takenMult * (opts?.isPoison ? 1 : gearPowers.takeWardedHit())));
         heroState.hp = Math.max(0, heroState.hp - amount);
+        fightMeter.hurt(amount);
         heroState.hurtFlash = 0.2;
         if (!opts?.isPoison) {
           const knockRes = dismountSnailOnHit(getSnailMount());
@@ -2488,8 +2613,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             m.aggroTimer = 0;
             m.rattlingTimer = 0;
           }
-          const homeArea: AreaId = activeAct === 2 ? 'act2_overworld' : 'overworld';
-          const homePos = activeAct === 2 ? DRY_PIER_POS : CAMPFIRE_POS;
+          const { area: homeArea, pos: homePos, name: homeName } = ACT_HOMES[activeAct];
           if (currentArea !== homeArea) {
             enterArea(homeArea, homePos.x + 80, homePos.y + 18, { silent: true });
           } else {
@@ -2503,6 +2627,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             puddles = [];
             southFights.clear();
             frontierFights.clear();
+            coastFights.clear();
+        act3Fights.clear();
             admiralFight.clear();
             restoreBosses(activeArea);
             quests.restart();
@@ -2514,17 +2640,34 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             title: `${sourceName} got the better of you`,
             subtitle: lesson?.page
               ? `Nothing lost. Lesson learned: ${lesson.page.tip}`
-              : `Safe and warm at ${activeAct === 2 ? 'The Dry Pier' : 'the Campfire'} · Nothing lost, and slain foes stay down`,
+              : `Safe and warm at ${activeAct === 1 ? 'the Campfire' : homeName} · Nothing lost, and slain foes stay down`,
             timestamp: gameMs(),
             slam: true,
           };
           setStatus(
-            activeAct === 2
-              ? `Warmed back at The Dry Pier after ${sourceName} — Flask refilled & slain foes stay dead!`
+            activeAct !== 1
+              ? `Warmed back at ${homeName} after ${sourceName} — Flask refilled & slain foes stay dead!`
               : `Warmed back at the Campfire after ${sourceName} — Flask refilled & slain foes stay dead!`,
           );
         }
         pushHud();
+      }
+
+      /** The flask fills at once, health a little every second. */
+      function restByTheFire(dt: number) {
+        if (heroState.flaskCharges < FLASK_MAX_CHARGES) {
+          heroState.flaskCharges = FLASK_MAX_CHARGES;
+          heroState.flaskKillsTowardNext = 0;
+          spawnFloatingText(heroState.x, heroState.y - 106, '🧪 Flask Refilled (3/3)', '#7ef5e3', false);
+        }
+        const { maxHp } = getStats();
+        if (heroState.hp >= maxHp) return;
+        heroState.campfireHealAccum += dt;
+        if (heroState.campfireHealAccum < 1) return;
+        heroState.campfireHealAccum = 0;
+        const heal = Math.max(8, Math.round(maxHp * 0.08));
+        heroState.hp = Math.min(maxHp, heroState.hp + heal);
+        spawnFloatingText(heroState.x, heroState.y - 84, `+${heal}`, '#ffe082', false);
       }
 
       function hitByGroundAttack(amount: number, sourceName: string, source?: MobEntity) {
@@ -2548,7 +2691,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
       let lastLightCooldown = 0;
       let plainHitPause = 0;
       const getWildEvents = () =>
-        currentArea === 'overworld' ? wildEvents[1] : currentArea === 'act2_overworld' ? wildEvents[2] : [];
+        isOverworldArea(currentArea) ? wildEvents[activeAct] : [];
       /** Foes that come and go with a scene: a surprise or a quest. */
       function addSceneMob(mob: MobEntity) {
         activeArea.mobs.push(mob);
@@ -2652,6 +2795,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         hero: heroState,
         entityLayer,
         companionTex: { pip: pipTex, wren: wrenTex },
+        getSecToLowTide: () => {
+          const tide = coast.getTide();
+          return tide.isLowTide ? 0 : getSecToLowTide(tide);
+        },
         getAct: () => activeAct,
         getAreaId: () => currentArea,
         getMobs: () => activeArea.mobs,
@@ -2671,23 +2818,25 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         status: setStatus,
         persist,
       });
+      /** Where foes may run in the current area. */
+      const getFightRoom = () => {
+        const room = getAreaDimensions(currentArea);
+        const inside = isOverworldArea(currentArea) ? null : ALL_INTERIOR_SPECS[currentArea as keyof typeof ALL_INTERIOR_SPECS];
+        return {
+          bounds: {
+            minX: 100,
+            maxX: (getClosedSeal()?.x ?? room.width - 40) - 60,
+            minY: 110,
+            maxY: room.height - 90,
+          },
+          rocks: inside ? inside.obstacles : currentArea === 'overworld' ? ACT1_OBSTACLES : currentArea === 'act3_overworld' ? ACT3_OBSTACLES : ACT2_OBSTACLES,
+        };
+      };
       const southFights = new SouthFights({
         hero: heroState,
         rng,
         getTier: () => rpg.worldTier,
-        getRoom: () => {
-          const room = getAreaDimensions(currentArea);
-          const inside = isOverworldArea(currentArea) ? null : ALL_INTERIOR_SPECS[currentArea as keyof typeof ALL_INTERIOR_SPECS];
-          return {
-            bounds: {
-              minX: 100,
-              maxX: (getClosedSeal()?.x ?? room.width - 40) - 60,
-              minY: 110,
-              maxY: room.height - 90,
-            },
-            rocks: inside ? inside.obstacles : currentArea === 'overworld' ? ACT1_OBSTACLES : ACT2_OBSTACLES,
-          };
-        },
+        getRoom: getFightRoom,
         warnGround: (mob, at, radius, duration, damage, label, color, slowSec) =>
           spawnBossTelegraph({ mob, x: at.x, y: at.y, radius, duration, damage, label, color, slowSec }),
         strikeGround,
@@ -2793,6 +2942,108 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           else cozyAudio.playSquelch(0.5);
         },
       });
+      const coastFights = new CoastFights({
+        hero: heroState,
+        getTier: () => rpg.worldTier,
+        getRoom: getFightRoom,
+        isLand: (at) => currentArea !== 'act3_overworld' || isOnMainland(at),
+        warnGround: (mob, at, radius, duration, damage, label, color, slowSec) =>
+          spawnBossTelegraph({ mob, x: at.x, y: at.y, radius, duration, damage, label, color, slowSec }),
+        text: (x, y, text, color, big) => spawnFloatingText(x, y, text, color, big ?? false),
+        dust: spawnDustPuff,
+        throwBolt: (mob, angle, speed, damage, lifeSec) => {
+          const shard = new Graphics();
+          shard.poly([-13, 0, 0, -5, 12, 0, 0, 5]).fill({ color: 0xbff5ea, alpha: 0.95 }).stroke({ color: 0x2a4a48, width: 2 });
+          shard.rotation = angle;
+          shard.position.set(mob.x, mob.y - 42);
+          vfxLayer.addChild(shard);
+          projectiles.push({
+            graphic: shard,
+            x: mob.x,
+            y: mob.y - 42,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            lifeSec,
+            targetHero: true,
+            speed,
+            amount: damage,
+            isCrit: false,
+            shooter: mob,
+            sourceName: mob.name,
+          });
+        },
+        sound: (name) => {
+          if (name === 'warn') cozyAudio.playTelegraphWarn();
+          else if (name === 'snap') cozyAudio.playMimicSnap();
+          else if (name === 'brine') cozyAudio.playSquelch(1.25);
+          else if (name === 'clang') cozyAudio.playAnchorClang();
+          else cozyAudio.playGlassTinkle();
+        },
+      });
+      const act3Fights = new Act3Fights({
+        hero: heroState,
+        rng,
+        getTier: () => rpg.worldTier,
+        getRoom: getFightRoom,
+        getMobs: () => activeArea.mobs,
+        warnGround: (mob, at, radius, duration, damage, label, color, slowSec) =>
+          spawnBossTelegraph({ mob, x: at.x, y: at.y, radius, duration, damage, label, color, slowSec }),
+        hitHero: hitByGroundAttack,
+        pushWaves: (waves) => shockwaves.push(...waves),
+        throwBolt: (mob, angle, speed, damage, lifeSec) => {
+          const spark = new Graphics();
+          spark.circle(0, 0, 13).fill({ color: 0xffd166, alpha: 0.3 });
+          spark.circle(0, 0, 8).fill({ color: 0xfff3c4 }).stroke({ color: 0xb5722a, width: 2.5 });
+          spark.position.set(mob.x, mob.y - 42);
+          vfxLayer.addChild(spark);
+          projectiles.push({
+            graphic: spark,
+            x: mob.x,
+            y: mob.y - 42,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            lifeSec,
+            targetHero: true,
+            speed,
+            amount: damage,
+            isCrit: false,
+            shooter: mob,
+            sourceName: mob.name,
+          });
+        },
+        nudgeHero: (by) => {
+          const at = resolveMobPosition({ x: heroState.x + by.x, y: heroState.y + by.y }, heroState);
+          heroState.x = at.x;
+          heroState.y = at.y;
+        },
+        addFoe: (base) => {
+          const foe = scaleMobForWorldTier(base, rpg.level, rpg.worldTier, rng);
+          activeArea.mobs.push(foe);
+          attachMobVisual(foe);
+          spawnRing(foe.x, foe.y, 60, 0x7ef5e3, 0.4);
+          return foe;
+        },
+        settle: resolveMobPosition,
+        cancelMoves: removeTelegraphsFrom,
+        dodged: () => gearPowers.onDodged(),
+        ring: spawnRing,
+        text: (x, y, text, color, big) => spawnFloatingText(x, y, text, color, big ?? false),
+        dust: spawnDustPuff,
+        status: setStatus,
+        sound: (name) => {
+          if (name === 'warn') cozyAudio.playTelegraphWarn();
+          else if (name === 'bubble') cozyAudio.playSquelch(1.5);
+          else if (name === 'clang') cozyAudio.playAnchorClang();
+          else if (name === 'snap') cozyAudio.playMimicSnap();
+          else if (name === 'light') cozyAudio.playFoghorn();
+          else if (name === 'flash') cozyAudio.playChoir();
+          else if (name === 'glass') cozyAudio.playGlassTinkle();
+          else if (name === 'ink') cozyAudio.playSquelch(0.55);
+          else if (name === 'wave') cozyAudio.playWaterPlop();
+          else if (name === 'bell') cozyAudio.playDistantBell();
+          else cozyAudio.playHarborHorn();
+        },
+      });
       const mimicFight = new MimicFight({
         hero: heroState,
         getTier: () => rpg.worldTier,
@@ -2866,6 +3117,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         layer: interactLayer,
         getAct: () => activeAct,
         getChests: () => activeArea.chests,
+        isSunk: (chest) => currentArea === 'act3_overworld' && coast.isSunk(chest.id),
         getMobs: () => activeArea.mobs,
         getRun: () => actRuns[activeAct],
         getScaling,
@@ -2904,7 +3156,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         hasRuneGift: () => getGiftPerks(rpg.storyQuests).chestRunes,
         makeItem: (tier, chest) =>
           rollGear({
-            itemLevel: Math.max(activeAct === 2 ? 12 : 2, rpg.level + 1),
+            itemLevel: Math.max(ACT_HOMES[activeAct].gearFrom.chest, rpg.level + 1),
             classId: rpg.classId,
             tier,
             actNumber: activeAct,
@@ -2919,7 +3171,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           const { epicChanceMult } = getTierCfg();
           const epicOdds = Math.min(0.45, (0.16 + magicFind * 0.12) * epicChanceMult);
           return rollGear({
-            itemLevel: Math.max(activeAct === 2 ? 14 : 5, rpg.level + 1),
+            itemLevel: Math.max(ACT_HOMES[activeAct].gearFrom.cursed, rpg.level + 1),
             classId: rpg.classId,
             tier: 'miniboss',
             actNumber: activeAct,
@@ -2927,7 +3179,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             rng,
             idSeed: `cursed-${Date.now()}-${lootSeq++}`,
             forcedRarity: rng() < epicOdds ? 'epic' : 'rare',
-            sourceLabel: activeAct === 2 ? '☠ Sunken Cursed Vault' : '☠ Cursed Chest Vault',
+            sourceLabel: activeAct === 3 ? '☠ Smuggler’s Cursed Chest' : activeAct === 2 ? '☠ Sunken Cursed Vault' : '☠ Cursed Chest Vault',
           });
         },
         springAmbush: (chest) => {
@@ -3019,7 +3271,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           name: m.name,
           level: m.level,
           tricks: m.affix ?? '',
-          where: activeAct === 2 ? getAct2SubZoneName({ x: m.homeX, y: m.homeY }) : getSubZoneName({ x: m.homeX, y: m.homeY }),
+          where: (activeAct === 3 ? getAct3SubZoneName : activeAct === 2 ? getAct2SubZoneName : getSubZoneName)({ x: m.homeX, y: m.homeY }),
         });
         const taken = rpg.camp.hunts[activeAct];
         const mobs = getOutdoors(activeAct).mobs;
@@ -3042,8 +3294,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         sound: () => cozyAudio.playHint(),
         getSpots: () => {
           const act2 = activeAct === 2;
-          const home = act2 ? ACT2_ROWAN_POS : ELDER_NPC_POS;
-          const brazierIdle = act2 ? act2ShrineState === 'idle' : shrineState === 'idle';
+          const home = ACT_HOMES[activeAct];
+          const brazierIdle = { 1: shrineState, 2: act2ShrineState, 3: coast.shrine }[activeAct] === 'idle';
           const spot = getTreasureSpot(activeAct, rpg.treasureMaps);
           const outdoors = isOverworldArea(currentArea);
           return collectHintSpots({
@@ -3053,15 +3305,15 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
               ? []
               : [
                   ...campLife.getPeople(),
-                  { id: 'rowan', ...home },
-                  { id: 'vault', ...(act2 ? ACT2_STASH_POS : STASH_POS) },
-                  ...(act2 ? [{ id: 'orin' as const, ...ORIN_NPC_POS }] : []),
-                  ...(!act2 || getSnailMount().unlocked ? [{ id: 'snail_mount' as const, ...SNAIL_CAMP_POS[activeAct] }] : []),
-                  ...(!act2 ? [{ id: 'strange_portal' as const, ...STRANGE_PORTAL_CAMP_POS }] : []),
+                  { id: 'rowan', ...home.rowan },
+                  { id: 'vault', ...home.stash },
+                  ...(home.orin ? [{ id: 'orin' as const, ...home.orin }] : []),
+                  ...(activeAct === 1 || getSnailMount().unlocked ? [{ id: 'snail_mount' as const, ...SNAIL_CAMP_POS[activeAct] }] : []),
+                  ...(activeAct === 1 ? [{ id: 'strange_portal' as const, ...STRANGE_PORTAL_CAMP_POS }] : []),
                 ],
-            lanterns: act2 ? act2RoadLanterns : roadLanterns,
+            lanterns: getActLanterns(activeAct),
             darkStones: getStops().filter((s) => !s.lit).map((s) => WAYSTONES.find((w) => w.id === s.id)!.pos),
-            brazier: brazierIdle ? (act2 ? BELL_SHRINE_POS : BRAZIER_SHRINE_POS) : null,
+            brazier: brazierIdle ? { 1: BRAZIER_SHRINE_POS, 2: BELL_SHRINE_POS, 3: FOGHORN_SHRINE_POS }[activeAct] : null,
             gate: getQuestState().gateUnsealed ? null : getGate(),
             floodgates: act2 ? ACT2_FLOODGATES.filter((f) => !openedFloodgates.has(f.id)) : [],
             treasure: spot ? [spot] : [],
@@ -3089,7 +3341,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             morphWaiting: getWaitingMorphs(rpg.classId, rpg.level, rpg.spellMorphs).length > 0,
             bountyDone: countClaimableBounties(rpg.bounties) > 0,
             blessed: heroState.blessing !== null,
-            wading: currentArea === 'act2_overworld' && isInShallowWater(heroState, openedFloodgates),
+            wading: (currentArea === 'act2_overworld' && isInShallowWater(heroState, openedFloodgates)) || (currentArea === 'act3_overworld' && coast.isWading(heroState)),
             mimicAwake: activeArea.mobs.some((m) => m.alive && m.kind === 'chest_mimic'),
             inMarkedGround: telegraphs.some((t) => t.data.elapsed >= (t.data.appearsAtSec ?? 0) && distance(heroState, t.data) < t.data.radius + 20),
             cleared: runMobs.filter((m) => !m.alive).length / Math.max(1, runMobs.length),
@@ -3103,7 +3355,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         const zone = zones.find((z) => distance(heroState, z) < z.radius - 30);
         if (!zone || greetedZones.has(zone.id)) return;
         greetedZones.add(zone.id);
-        if (zone.id === 'campfire_hub' || zone.id === 'dry_pier' || isAdmiralOnDeck()) return;
+        if (zone.id === 'campfire_hub' || zone.id === 'dry_pier' || zone.id === 'lanternkeep_harbor' || isAdmiralOnDeck()) return;
         heroState.areaBanner = { title: zone.name, subtitle: zone.levelLabel, timestamp: gameMs() };
       }
       /** Lights the waystones that stay lit for good as the hero walks up to them. */
@@ -3148,6 +3400,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
       function resolveMobPosition(desired: Vec2, previous: Vec2): Vec2 {
         if (currentArea === 'overworld') return resolveWorldPosition(desired, previous, true);
         if (currentArea === 'act2_overworld') return resolveAct2WorldPosition(desired, previous, true);
+        if (currentArea === 'act3_overworld') return resolveAct3WorldPosition(desired, previous, true);
         return resolveInteriorPosition(desired, ALL_INTERIOR_SPECS[currentArea], getClosedSeal()?.x, deepFloors.walls);
       }
 
@@ -3156,6 +3409,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         southFights.removeFrom(mobId);
         frontierFights.removeFrom(mobId);
         admiralFight.removeFrom(mobId);
+        act3Fights.removeFrom(mobId);
         for (let i = telegraphs.length - 1; i >= 0; i--) {
           if (telegraphs[i].data.sourceMobId !== mobId) continue;
           telegraphs[i].graphic.destroy();
@@ -3173,7 +3427,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           m.kind === 'slimeling' ||
           m.kind === 'veyra_illusion' ||
           m.kind === 'chime_pylon' ||
-          m.kind === 'chime_wisp';
+          m.kind === 'chime_wisp' ||
+          isAct3Helper(m);
         for (const m of area.mobs.filter(isBossHelper)) {
           const vis = mobVisuals.get(m.id);
           mobVisuals.delete(m.id);
@@ -3393,7 +3648,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
 
       /** A charging boss met a pillar: it loses the rest of its charges and sees stars. */
       function dazeFromCrash(bear: MobEntity) {
-        const isCrab = bear.kind === 'gilded_dredge_crab';
+        const isCrab = bear.kind === 'gilded_dredge_crab' || bear.kind === 'captain_clackclaw';
         bear.dazed = true;
         bear.chainedCharges = 0;
         // Flat on his back, the shell covers nothing
@@ -3406,7 +3661,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         cozyAudio.playRattleSlamImpact();
         setStatus(
           isCrab
-            ? '💫 The Dredge-Crab is stuck on his back! Get him while his belly shows!'
+            ? `💫 ${bear.name.replace('★ ', '')} is stuck on his back! Get him while his belly shows!`
             : '💫 He hit the pillar! Get him while he is seeing stars!',
         );
       }
@@ -3519,6 +3774,34 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
       }
 
       function checkRunClear() {
+        if (activeAct === 3) {
+          const coastMobs = getActRunMobs(areas, 3).filter(countsForRun);
+          if (coast.clearRewarded || coastMobs.length === 0 || coastMobs.some((m) => m.alive)) return;
+          coast.clearRewarded = true;
+          rpg.runsCleared += 1;
+          rpg.hearthDust += 60;
+          rpg.sunkenBrass += 20;
+          grantRandomRune('Act 3 Clear Rune');
+          rpg.bounties = advanceBounties(rpg.bounties, 'clear_run', 1);
+          cozyAudio.playLevelUp();
+          spawnRing(heroState.x, heroState.y - 20, 175, 0xffc46a, 0.78);
+          spawnFloatingText(heroState.x, heroState.y - 135, '★ THE COAST IS CLEAR! +60 Dust · +20 Brass', '#ffe27a', true);
+          const bonusItem = rollGear({
+            itemLevel: Math.max(ACT_HOMES[3].gearFrom.clear, rpg.level + 1),
+            classId: rpg.classId,
+            tier: 'actboss',
+            actNumber: 3,
+            magicFind: getStats().magicFind,
+            epicChanceMult: getTierCfg().epicChanceMult,
+            rng,
+            idSeed: `clear-a3-${Date.now()}-${lootSeq++}`,
+            sourceLabel: 'Act 3 Clear Bounty',
+          });
+          spawnGroundLoot(bonusItem, heroState.x + 28, heroState.y);
+          setStatus('★ Every foe on the open coast is beaten! Click ↻ New Run anytime for fresh foes!');
+          persist();
+          return;
+        }
         if (activeAct === 2) {
           if (act2RunClearRewarded) return;
           const allAct2 = getActRunMobs(areas, 2).filter(countsForRun);
@@ -3597,7 +3880,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
 
       /** Each act's gate, and who sleeps on it. */
       const getGate = () =>
-        activeAct === 2
+        activeAct === 3
+          ? { name: 'Lighthouse Gate', x: LIGHTHOUSE_GATE_X, y: LIGHTHOUSE_GATE_Y, color: 0xffc46a, keeperId: '', keeper: '' }
+          : activeAct === 2
           ? { name: 'Belfry Gate', x: BELFRY_GATE_X, y: BELFRY_GATE_Y, color: 0x6ff5dd, keeperId: ADMIRAL_ID, keeper: 'Admiral Billowbeak' }
           : { name: 'Serpent Gate', x: SERPENT_GATE_X, y: SERPENT_GATE_Y, color: 0xff7847, keeperId: HONEY_BADGER_ID, keeper: 'the Honey Badger' };
 
@@ -3695,6 +3980,32 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         if (!finale && isActEndedHere(1, currentArea)) finale = startFinale(1, rpg.act1FinaleSeen);
       }
 
+      function onBarnacleKingBeaten() {
+        bossJustFell = true;
+        heroState.areaBanner = {
+          title: 'The Old Barnacle King lets go of the lamp',
+          subtitle: 'It turns on its own now, slow and steady',
+          timestamp: gameMs(),
+        };
+        if (!finale && isActEndedHere(3, currentArea)) finale = startFinale(3, rpg.act3FinaleSeen);
+      }
+
+      /** Whoever a coast boss called up leaves with it. */
+      function dismissAct3Helpers() {
+        act3Fights.clear();
+        scatterFoes('coral_hermit_crab', true);
+        for (const piece of activeArea.mobs.filter((m) => isAct3Piece(m.kind))) {
+          piece.alive = false;
+          removeTelegraphsFrom(piece.id);
+          spawnRing(piece.x, piece.y - 20, 70, 0x9cf7d2, 0.4);
+          const vis = mobVisuals.get(piece.id);
+          mobVisuals.delete(piece.id);
+          vis?.container.destroy({ children: true });
+          vis?.shadow.destroy();
+        }
+        activeArea.mobs = activeArea.mobs.filter((m) => !isAct3Piece(m.kind));
+      }
+
       function onBellkeeperSilenced() {
         bossJustFell = true;
         heroState.areaBanner = {
@@ -3707,9 +4018,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
 
       /** Brings the hero and any unclaimed boss loot home for the fireside half of the ending. */
       function settleAtCampForFinale(act: ActId) {
-        const camp = act === 2 ? DRY_PIER_POS : CAMPFIRE_POS;
-        const home = act === 2 ? areas.act2_overworld : areas.overworld;
-        const spoils = (act === 2 ? areas.sunken_belfry : areas.marcus_sanctum).groundLootEntities.splice(0);
+        const camp = ACT_HOMES[act].pos;
+        const home = getOutdoors(act);
+        const spoils = { 1: areas.marcus_sanctum, 2: areas.sunken_belfry, 3: areas.great_lighthouse }[act].groundLootEntities.splice(0);
         spoils.forEach((loot, i) => {
           loot.x = camp.x - 130 + (i % 3) * 180;
           loot.y = camp.y + 115 + Math.floor(i / 3) * 44;
@@ -3729,7 +4040,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         persist();
       }
 
-      const getActLanterns = (act: ActId) => (act === 2 ? act2RoadLanterns : roadLanterns);
+      const getActLanterns = (act: ActId) => ({ 1: roadLanterns, 2: act2RoadLanterns, 3: coast.lanterns })[act];
 
       function onFinaleBeat(act: ActId, beat: FinaleBeatId, atCamp: boolean) {
         if (beat === 'fade' || finale?.again) {
@@ -3742,7 +4053,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         if (!atCamp && beat !== 'fade') settleAtCampForFinale(act);
         if (beat === 'rowan_thanks' || beat === 'orin_quiet') cozyAudio.playTeaBrew();
         if (beat === 'card') {
-          if (act === 2) rpg.act2FinaleSeen = true;
+          if (act === 3) rpg.act3FinaleSeen = true;
+          else if (act === 2) rpg.act2FinaleSeen = true;
           else rpg.act1FinaleSeen = true;
           cozyAudio.playLevelUp();
           persist();
@@ -3771,7 +4083,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         }
         // Either way this run is left behind, so the boss's spoils come along instead of staying on the ground
         for (const loot of [...groundLoots]) pickupGroundLoot(loot.entity.id);
-        if (next === 'travel') travelToAct(act === 1 ? 2 : 1);
+        if (next === 'travel') travelToAct(act === 1 ? 2 : act === 2 ? 3 : 1);
+        else if (act === 3) resetRun('🌊 A fresh run along the Amber Tidecoast. The tide took everything back.');
         else if (act === 2) resetRun('🔔 A fresh run through the Sunken Lantern Ruins. Someone has wound the clock again.');
         else resetRun('🌲 A fresh run through Misty Pinewood. Marcus is back, and he remembers you.');
       }
@@ -3965,6 +4278,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
               (isCurled(mob) ? HEDGEHOG_CURLED_TAKEN_MULT : 1) *
               frontierFights.getTakenMult(mob) *
               admiralFight.getTakenMult(mob) *
+              act3Fights.getTakenMult(mob) *
               gearPowers.getDamageMult(mob) *
               devTuning.damageMult,
           ),
@@ -4022,6 +4336,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         let slimeBursts = false;
         let veyraSplitsNow = false;
         let bellEnteredPhase: 2 | 3 | null = null;
+        let kingEnteredPhase: 2 | 3 | null = null;
         if (mob.kind === 'marcus_rattlesnake') {
           const before = mob.bossPhase ?? 1;
           const hit = applyMarcusHit(mob.hp, mob.maxHp, before, amount);
@@ -4045,6 +4360,11 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           mob.hp = hit.hp;
           mob.bossPhase = hit.nextPhase;
           bellEnteredPhase = hit.enteredPhase;
+        } else if (mob.kind === 'old_barnacle_king') {
+          const hit = applyBarnacleKingHit(mob.hp, mob.maxHp, mob.hp, amount);
+          mob.hp = hit.hp;
+          mob.bossPhase = hit.phase;
+          kingEnteredPhase = hit.enteredPhase;
         } else {
           mob.hp = Math.max(0, mob.hp - amount);
         }
@@ -4054,6 +4374,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           southFights.onHit(mob);
           frontierFights.onHit(mob, amount);
           admiralFight.onHit(mob);
+          act3Fights.onHit(mob);
+          if (kingEnteredPhase) act3Fights.onKingPhase(mob, kingEnteredPhase);
         }
 
         // Pack-Link Aggro: alerting a mob pulls nearby packmates!
@@ -4123,7 +4445,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
               }
             }
           }
-          if (isCrit) gearPowers.onCrit();
+          if (isCrit) gearPowers.onCrit(mob, amount);
           if (spellId) {
             const pRes = advanceClassProc(classProc, { kind: 'spell_hit', spellId, isCrit });
             classProc = pRes.next;
@@ -4158,7 +4480,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         if (!mob.alive) return;
 
         // Pieces of a boss, not foes of their own: no XP, loot or kill credit
-        if (mob.kind === 'slimeling' || mob.kind === 'veyra_illusion' || mob.kind === 'chime_pylon' || mob.kind === 'chime_wisp') {
+        if (mob.kind === 'slimeling' || mob.kind === 'veyra_illusion' || mob.kind === 'chime_pylon' || mob.kind === 'chime_wisp' || isAct3Piece(mob.kind)) {
           if (mob.hp > 0) return;
           spawnRing(mob.x, mob.y - 10, mob.kind === 'chime_pylon' ? 75 : 44, mob.kind === 'veyra_illusion' ? 0xc97dff : 0x9cf7d2, 0.34);
           if (mob.kind === 'slimeling') {
@@ -4173,6 +4495,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           vis?.container.destroy({ children: true });
           vis?.shadow.destroy();
           activeArea.mobs = activeArea.mobs.filter((m) => m !== mob);
+          if (isAct3Piece(mob.kind)) {
+            removeTelegraphsFrom(mob.id);
+            act3Fights.onPieceBroken(mob);
+          }
           if (mob.kind === 'chime_pylon') {
             const left = activeArea.mobs.filter((m) => m.kind === 'chime_pylon' && m.alive).length;
             setStatus(
@@ -4213,11 +4539,14 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           southFights.onDefeated(mob);
           frontierFights.onDefeated(mob);
           admiralFight.onDefeated(mob);
+          if (isAct3Boss(mob.kind)) dismissAct3Helpers();
+          coast.onDefeated(mob);
+          fightMeter.beat(mob.name);
 
           const seal = getSeal();
           if (seal && (mob.tier === 'normal' || mob.id === seal.guardianId) && getSealProgress(seal, activeArea.mobs).open) {
             if (interiorVisuals?.seal?.container.visible) {
-              const areaSpec = ALL_INTERIOR_SPECS[currentArea as Exclude<AreaId, 'overworld' | 'act2_overworld'>];
+              const areaSpec = ALL_INTERIOR_SPECS[currentArea as keyof typeof ALL_INTERIOR_SPECS];
               spawnRing(seal.x, areaSpec.height * 0.5, 150, 0xffd56b, 0.7);
               cozyAudio.playGateUnseal();
               setStatus(`🔓 The ${seal.label} withers. The way to the dungeon boss is open!`);
@@ -4235,8 +4564,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           }
 
           // Act 2 Sunken Brass & Rune drops!
-          const inAct2 = isAct2Area(currentArea);
-          if (inAct2) {
+          const dropAct = getActOfArea(currentArea);
+          if (dropAct >= 2) {
             const giftBrass = mob.tier === 'normal' ? 0 : getGiftPerks(rpg.storyQuests).bossBrass;
             const brassGain = (mob.tier === 'actboss' ? 25 : mob.tier === 'miniboss' ? 5 : 1) + giftBrass;
             rpg.sunkenBrass += brassGain;
@@ -4336,6 +4665,16 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             const actSave = autosaveActCompletion(rpg, 2);
             const saveNote = actSave.saved ? ` · 💾 Autosaved "${actSave.milestoneName}"` : '';
             setStatus(`🔔 Victory! Bellkeeper Sentinel silenced — Act 2: Sunken Lantern Ruins Complete!${pointNote}${saveNote}`);
+          } else if (mob.kind === 'old_barnacle_king') {
+            const pointNote = rpg.act3Completed ? '' : ' +1 Talent Point (press N)';
+            rpg.act3Completed = true;
+            rpg.hearthDust += 150;
+            cozyAudio.playFoghorn();
+            onBarnacleKingBeaten();
+            captureStateSnapshot();
+            const actSave = autosaveActCompletion(rpg, 3);
+            const saveNote = actSave.saved ? ` · 💾 Autosaved "${actSave.milestoneName}"` : '';
+            setStatus(`🗼 Victory! The Great Lighthouse is yours again — Act 3: Amber Tidecoast Complete!${pointNote}${saveNote}`);
           } else if (mob.kind === 'sovereign_kettle') {
             const elapsedSec = Math.max(1, elapsed - jokeStartElapsed);
             const clearRes = recordJokeLevelClear(getJokeLevel(), elapsedSec);
@@ -4382,7 +4721,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
               spawnFloatingText(heroState.x, heroState.y - 115, '🔓 Serpent Gate Unsealed! +25 Dust', '#ffe27a', true);
               setStatus('🔓 The Serpent Gate opens, and the cubs scurry home! Marcus’s Sunken Sanctum awaits in the east of Misty Pinewood.');
             }
-          } else if (postQuest.gateUnsealed && !act2GateUnsealNotified) {
+          } else if (activeAct === 2 && postQuest.gateUnsealed && !act2GateUnsealNotified) {
             act2GateUnsealNotified = true;
             rpg.hearthDust += 35;
             rpg.sunkenBrass += 8;
@@ -4390,6 +4729,14 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             spawnRing(heroState.x, heroState.y, 160, 0x6ff5dd, 0.75);
             spawnFloatingText(heroState.x, heroState.y - 115, '🔔 Belfry Gate Unsealed! +35 Dust · +8 Brass', '#6ff5dd', true);
             setStatus('🔔 The Admiral abandons ship, and the Belfry Gate swings open behind him!');
+          } else if (activeAct === 3 && postQuest.gateUnsealed && !act3GateUnsealNotified) {
+            act3GateUnsealNotified = true;
+            rpg.hearthDust += 45;
+            rpg.sunkenBrass += 10;
+            cozyAudio.playFoghorn();
+            spawnRing(heroState.x, heroState.y, 170, 0xffc46a, 0.75);
+            spawnFloatingText(heroState.x, heroState.y - 115, '🗼 Lighthouse Gate Open! +45 Dust · +10 Brass', '#ffd98a', true);
+            setStatus('🗼 Three lenses, and a quiet road. Out in the east, the Lighthouse Gate grinds open!');
           }
 
           // Advance 3-Bell Resonance Shrine in Act 2 Overworld
@@ -4521,7 +4868,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
                 // Only an act boss's first drop rolls at act boss odds
                 tier: d === 0 ? mob.tier : 'miniboss',
                 bossKind: mob.kind,
-                actNumber: inAct2 ? 2 : 1,
+                actNumber: dropAct,
                 magicFind: stats.magicFind,
                 epicChanceMult: tierCfg.epicChanceMult * (isNightfallHere() ? NIGHTFALL_MODIFIERS.epicChanceMult : 1),
                 pityBonus: mob.isElite && d === 0 ? getBossPityBonus(rpg.bossEpicPity ?? 0) : 0,
@@ -4531,10 +4878,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
                   currentArea === 'deep_kettle'
                     ? `🪜 Deep Kettle F${kettleFloor} · ${mob.name}`
                     : mob.tier === 'actboss'
-                      ? `☠ ${mob.name} (Act ${inAct2 ? 2 : 1} Boss)`
+                      ? `☠ ${mob.name} (Act ${dropAct} Boss)`
                       : mob.isElite
-                        ? `★ ${mob.name} (Act ${inAct2 ? 2 : 1} Mini-Boss)`
-                        : `${mob.name} · Act ${inAct2 ? 2 : 1}`,
+                        ? `★ ${mob.name} (Act ${dropAct} Mini-Boss)`
+                        : `${mob.name} · Act ${dropAct}`,
               });
               if (dropped.rarity === 'epic') bossDroppedEpic = true;
               spawnGroundLoot(dropped, mob.x, mob.y);
@@ -4567,16 +4914,15 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
                   bossRushState.elapsedSec,
                 );
                 rpg.bossRushBests = rec.next;
-                const dustWin = bossRushState.mode === 'grand' ? 95 : 45;
-                const brassWin = bossRushState.mode === 'grand' ? 20 : 8;
+                const { dust: dustWin, brass: brassWin, itemLevel, act: prizeAct } = BOSS_RUSH_PRIZE[bossRushState.mode];
                 rpg.hearthDust += dustWin;
                 rpg.sunkenBrass += brassWin;
                 rpg.keepsakes += 1;
                 const rewardItem = rollGear({
-                  itemLevel: Math.max(rpg.level, bossRushState.mode === 'grand' ? 18 : 9),
+                  itemLevel: Math.max(rpg.level, itemLevel),
                   classId: rpg.classId,
                   tier: 'actboss',
-                  actNumber: bossRushState.mode === 'grand' ? 2 : 1,
+                  actNumber: prizeAct,
                   magicFind: stats.magicFind + 0.35,
                   epicChanceMult: tierCfg.epicChanceMult * 1.5,
                   rng,
@@ -4672,7 +5018,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         }
 
         heroState.flaskCharges -= 1;
-        const heal = Math.max(18, Math.round(stats.maxHp * 0.35 * gearPowers.getFlaskMult() * getMealFlaskMult(rpg.camp.meal) * (1 + (rpg.campUpgrades.flask_rack ?? 0) * 0.08)));
+        const heal = Math.max(18, Math.round(stats.maxHp * 0.35 * getGiftPerks(rpg.storyQuests).flaskMult * gearPowers.getFlaskMult() * getMealFlaskMult(rpg.camp.meal) * (1 + (rpg.campUpgrades.flask_rack ?? 0) * 0.08)));
         gearPowers.onFlask();
         heroState.hp = Math.min(stats.maxHp, heroState.hp + heal);
         if (stats.runes.has('mossguard')) {
@@ -4721,6 +5067,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           describeGateNeeds,
           getPortalKeeper,
           getWildPrompt: () => wilds.getPrompt(),
+          getCoastPrompt: () => coast.getPrompt(),
           getQuestPrompt: () => quests.getPrompt(),
           getTreasurePrompt: () => treasureHunt.getPrompt(),
           getCampLifePrompt: () => campLife.getPrompt(),
@@ -4740,7 +5087,11 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           onDigTreasure: () => treasureHunt.dig(),
           onFish: () => campLife.fish(),
           onToggleDrawer: (d) => toggleDrawerRef.current(d),
-          onTravelToAct1: () => travelToAct(1),
+          onTravelToAct: travelToAct,
+          onReadBottle: (id) => {
+            coast.readBottle(id);
+            pushHud();
+          },
           onEnterCottage: enterCottage,
           onExitCottage: exitCottage,
           onPetAtHome: petAtHome,
@@ -4880,12 +5231,19 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           triggerBellkeeperShockwave(heroState.x, heroState.y);
           cozyAudio.playSpell(spellId, true);
 
+          const form = getUltimateForm(spellId as UltimateId, getActiveMorph(rpg.classId, 'slot6', rpg.level, rpg.spellMorphs));
+          heroState.cooldowns[spellId] = effectiveCd - form.cooldownCutSec;
+          const ultHeal = Math.round(stats.maxHp * form.healPct);
+          heroState.hp = Math.min(stats.maxHp, heroState.hp + ultHeal);
+          gearPowers.onCast(spell, report);
+
           if (spellId === 'astral_hearthstorm') {
             ultimateState = {
+              form,
               spellId,
               name: spell.name,
-              remainingSec: spell.durationSec ?? 10,
-              totalSec: spell.durationSec ?? 10,
+              remainingSec: (spell.durationSec ?? 10) + form.extraSec,
+              totalSec: (spell.durationSec ?? 10) + form.extraSec,
               pulseAccum: 0.25,
               color: '#6ff5dd',
             };
@@ -4902,10 +5260,11 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             setStatus('✦ ASTRAL HEARTHSTORM! 10s of Starfall Meteors, +35% Haste & +25% Crit!');
           } else if (spellId === 'supernova_cataclysm') {
             ultimateState = {
+              form,
               spellId,
               name: spell.name,
-              remainingSec: spell.durationSec ?? 10,
-              totalSec: spell.durationSec ?? 10,
+              remainingSec: (spell.durationSec ?? 10) + form.extraSec,
+              totalSec: (spell.durationSec ?? 10) + form.extraSec,
               pulseAccum: 0,
               color: '#ff9642',
             };
@@ -4915,7 +5274,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
               { x: 0, y: 0, dur: 0.36 },
               { x: -85, y: -45, dur: 0.54 },
               { x: 85, y: 45, dur: 0.72 },
-            ];
+              { x: 130, y: -75, dur: 0.88 },
+              { x: -130, y: 75, dur: 1.04 },
+            ].slice(0, form.meteors);
             for (const off of offsets) {
               const roll = rollSpellEffect(spell, rank, stats.power, rng, 1.0, 1 + stats.emberBonusPct);
               const meteor = new Graphics();
@@ -4941,22 +5302,21 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             setStatus('🔥 SUPERNOVA CATACLYSM! 3-Meteor Barrage + 10s of 100% Crit & +40% Haste!');
           } else if (spellId === 'worldtree_titan') {
             ultimateState = {
+              form,
               spellId,
               name: spell.name,
-              remainingSec: spell.durationSec ?? 12,
-              totalSec: spell.durationSec ?? 12,
+              remainingSec: (spell.durationSec ?? 12) + form.extraSec,
+              totalSec: (spell.durationSec ?? 12) + form.extraSec,
               pulseAccum: 0.1,
               color: '#85f2a6',
             };
-            const heal = Math.round(stats.maxHp * 0.5);
-            heroState.hp = Math.min(stats.maxHp, heroState.hp + heal);
             heroState.poisonDebuff = null;
             heroState.slowTimer = 0;
             frogPullTimer = 0;
             spawnRing(heroState.x, heroState.y - 18, 240, 0x85f2a6, 0.65);
             spawnRing(heroState.x, heroState.y - 18, 175, 0xffe27a, 0.52);
             spawnFloatingText(heroState.x, heroState.y - 138, '🛡️ TITAN OF THE WORLDTREE!!', '#9cf7a8', true);
-            spawnFloatingText(heroState.x, heroState.y - 98, `+${heal} HP · UNSTOPPABLE`, '#ffe27a', true);
+            spawnFloatingText(heroState.x, heroState.y - 98, `+${ultHeal} HP · UNSTOPPABLE`, '#ffe27a', true);
             setStatus('🛡️ TITAN OF THE WORLDTREE! 12s Giant Avatar: -60% dmg, +45% Power & Briar Tempest!');
           }
           pushHud();
@@ -5396,8 +5756,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           m.rattlingTimer = 0;
           m.charge = undefined;
         }
-        const homeArea: AreaId = activeAct === 2 ? 'act2_overworld' : 'overworld';
-        const homePos = activeAct === 2 ? DRY_PIER_POS : CAMPFIRE_POS;
+        const { area: homeArea, pos: homePos, name: homeName } = ACT_HOMES[activeAct];
         if (currentArea !== homeArea) {
           enterArea(homeArea, homePos.x + 84, homePos.y + 18, { silent: true });
         } else {
@@ -5408,21 +5767,17 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         }
         spawnRing(heroState.x, heroState.y - 18, 95, 0xffe082, 0.55);
         cozyAudio.playHearthstone();
-        setStatus(
-          activeAct === 2
-            ? 'Returned to The Dry Pier · Hearth Flask refilled (3/3).'
-            : 'Returned to Campfire Sanctuary · Hearth Flask refilled (3/3).',
-        );
+        setStatus(`Returned to ${homeName} · Hearth Flask refilled (3/3).`);
         pushHud();
       }
 
-      const getStops = () => getTravelStops(activeAct, activeAct === 2 ? act2WaystoneLit : waystoneLit, rpg.foundWaystones);
+      const getStops = () => getTravelStops(activeAct, { 1: waystoneLit, 2: act2WaystoneLit, 3: coast.waystoneLit }[activeAct], rpg.foundWaystones);
 
       function teleportWaystone(stopId: string) {
         const stop = WAYSTONES.find((w) => w.id === stopId && w.act === activeAct);
         if (!stop || !getStops().some((s) => s.id === stopId && s.lit)) return;
         cozyAudio.stopMarcusRattle();
-        const overworldArea: AreaId = activeAct === 2 ? 'act2_overworld' : 'overworld';
+        const overworldArea = ACT_HOMES[activeAct].area;
         const wsPos = stop.pos;
         if (currentArea !== overworldArea) {
           enterArea(overworldArea, wsPos.x, wsPos.y + 52, { silent: true });
@@ -5438,7 +5793,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         pushHud();
       }
 
-      /** Starts the given acts over. The other act keeps everything done in it. */
+      /** Starts the given acts over. The other acts keep everything done in them. */
       function resetRun(reason?: string, acts: readonly ActId[] = [activeAct]) {
         cozyAudio.stopMarcusRattle();
         if (acts.includes(1)) {
@@ -5457,6 +5812,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           act2GateUnsealNotified = false;
           gateReadyNotified[2] = false;
           for (const lan of act2RoadLanterns) lan.lit = lan.id === 'a2-lan-1';
+        }
+        if (acts.includes(3)) {
+          coast.reset();
+          act3GateUnsealNotified = false;
         }
         finale = null;
         bossJustFell = false;
@@ -5479,8 +5838,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         heroState.cooldowns.supernova_cataclysm = 0;
         heroState.cooldowns.worldtree_titan = 0;
 
-        const homeArea: AreaId = activeAct === 2 ? 'act2_overworld' : 'overworld';
-        const homePos = activeAct === 2 ? DRY_PIER_POS : CAMPFIRE_POS;
+        const { area: homeArea, pos: homePos } = ACT_HOMES[activeAct];
         enterArea(homeArea, homePos.x + 88, homePos.y + 18, { silent: true });
         heroState.areaBanner = {
           title: `Act ${activeAct} · ${WORLD_TIERS[rpg.worldTier].badge} Expedition`,
@@ -5491,7 +5849,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         cozyAudio.playHearthstone();
         setStatus(
           reason ??
-            `Fresh ${WORLD_TIERS[rpg.worldTier].label} Act ${activeAct} Expedition started! Act ${activeAct === 1 ? 2 : 1} is just as you left it.`,
+            `Fresh ${WORLD_TIERS[rpg.worldTier].label} Act ${activeAct} Expedition started! The other acts are just as you left them.`,
         );
         persist();
         pushHud();
@@ -5500,7 +5858,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
       function setWorldTier(tier: WorldTier) {
         if (rpg.worldTier === tier) return;
         rpg.worldTier = tier;
-        resetRun(`Switched to ${WORLD_TIERS[tier].badge} World Tier! Foes in both acts rescaled.`, [1, 2]);
+        resetRun(`Switched to ${WORLD_TIERS[tier].badge} World Tier! Foes in every act rescaled.`, ACT_IDS);
       }
 
       function gambleSlot(slot: GearSlot) {
@@ -6044,6 +6402,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           persist();
           pushHud();
         },
+        closeLetter: () => {
+          coast.closeLetter();
+          pushHud();
+        },
         dismissHint: () => {
           hints.dismiss();
           pushHud();
@@ -6376,10 +6738,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         triggerFallingStar: () => triggerFallingStarNow(true),
         openBossRush: () => openBossRushModalRef.current?.(),
         lightAllLanterns: () => {
-          const list = activeAct === 2 ? act2RoadLanterns : roadLanterns;
-          for (const lan of list) lan.lit = true;
+          for (const lan of getActLanterns(activeAct)) lan.lit = true;
           if (activeAct === 1) waystoneLit = true;
-          else act2WaystoneLit = true;
+          else if (activeAct === 2) act2WaystoneLit = true;
+          else coast.waystoneLit = true;
           for (const w of LASTING_WAYSTONES) {
             if (w.act === activeAct && !rpg.foundWaystones.includes(w.id)) rpg.foundWaystones.push(w.id);
           }
@@ -6409,6 +6771,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         teleportArea: (area) => {
           if (area === 'overworld') enterArea('overworld', CAMPFIRE_POS.x + 88, CAMPFIRE_POS.y + 18);
           else if (area === 'act2_overworld') enterArea('act2_overworld', DRY_PIER_POS.x + 88, DRY_PIER_POS.y + 18);
+          else if (area === 'act3_overworld') enterArea('act3_overworld', HARBOR_POS.x + 88, HARBOR_POS.y + 18);
           else if (area === 'deep_kettle') enterDeepKettle();
           else if (area === 'deep_kettle_boss') {
             kettleReturnAct = activeAct;
@@ -6418,12 +6781,39 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             rpg.jokeLevel = unlockStrangePortal(getJokeLevel());
             enterJokeLevel();
           } else if (area in ALL_INTERIOR_SPECS) {
-            const spec = ALL_INTERIOR_SPECS[area as Exclude<AreaId, 'overworld' | 'act2_overworld'>];
+            const spec = ALL_INTERIOR_SPECS[area as keyof typeof ALL_INTERIOR_SPECS];
             enterArea(spec.id, spec.spawnPos.x, spec.spawnPos.y);
           }
         },
         resetDps: () => {
           damageLog = [];
+          pushHud();
+        },
+        fightMeter,
+        setTide: (high) => {
+          coast.setTide(high);
+          setStatus(high ? '🛠️ Dev: 🌊 High tide' : '🛠️ Dev: 🐚 Low tide');
+          pushHud();
+        },
+        setLevel: (level) => {
+          if (rpg.level < level) grantXp(xpForLevel(level - 1) - rpg.xp);
+          heroState.hp = getStats().maxHp;
+          persist();
+          pushHud();
+        },
+        wearEverydayGear: () => {
+          const worn = Object.values(rpg.equipped).filter((it): it is GearItem => it !== null && !it.id.startsWith('everyday-'));
+          if (rpg.bag.length + worn.length > BAG_MAX) {
+            setStatus(`🛠️ Dev: make room for ${worn.length} pieces in your backpack first.`);
+            pushHud();
+            return;
+          }
+          // What was worn goes to the backpack, so trying this costs nothing
+          rpg.bag = [...rpg.bag, ...worn];
+          rpg.equipped = makeEverydayGear(rpg.classId, rpg.level, activeAct);
+          heroState.hp = getStats().maxHp;
+          setStatus(`🛠️ Dev: wearing ordinary Lv ${rpg.level} rares. Your own gear is in the backpack.`);
+          persist();
           pushHud();
         },
       });
@@ -6470,6 +6860,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             classProc = pRes.next;
             if (pRes.justIgnited) cozyAudio.playProcIgnite();
             spawnFloatingText(heroState.x, heroState.y - 122, '⚡ PERFECT HOP!', '#ffe48a', true);
+            gearPowers.onDodged();
           }
         }
         gearPowers.onHop();
@@ -6650,6 +7041,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             cottageRoom,
             shrineState,
             act2ShrineState,
+            act3ShrineState: coast.shrine,
+            tide: coast.getTide(),
+            openLetter: coast.getLetter(),
             offBalanceHits,
             offBalanceTimer,
             ultimateState,
@@ -6676,11 +7070,12 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
 
       // Mount initial Overworld scene (respecting saved activeAct; never cold-resume empty Kettle / Boss Rush)
       const resumeArea = savedRun?.areaId;
-      if (resumeArea && resumeArea !== 'deep_kettle' && resumeArea !== 'boss_rush' && resumeArea !== 'player_cottage' && resumeArea !== 'steeped_pasture' && !isOverworldArea(resumeArea) && isAct2Area(resumeArea) === (activeAct === 2)) {
+      if (resumeArea && resumeArea !== 'deep_kettle' && resumeArea !== 'boss_rush' && resumeArea !== 'player_cottage' && resumeArea !== 'steeped_pasture' && !isOverworldArea(resumeArea) && getActOfArea(resumeArea) === activeAct) {
         const spec = ALL_INTERIOR_SPECS[resumeArea as keyof typeof ALL_INTERIOR_SPECS];
         enterArea(resumeArea, spec.spawnPos.x, spec.spawnPos.y, { silent: true });
-      } else if (activeAct === 2) {
-        enterArea('act2_overworld', DRY_PIER_POS.x + 88, DRY_PIER_POS.y + 18, { silent: true });
+      } else if (activeAct !== 1) {
+        const { area, pos } = ACT_HOMES[activeAct];
+        enterArea(area, pos.x + 88, pos.y + 18, { silent: true });
       } else {
         enterArea('overworld', heroState.x, heroState.y, { silent: true });
       }
@@ -6703,6 +7098,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           setMoveTargetFromScreen(rPos.x, rPos.y);
         }
         elapsed += dt;
+        coast.tick(elapsed);
         updateFinale(dt);
         const stats = getStats();
         const tierCfg = getTierCfg();
@@ -6953,27 +7349,19 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
 
           // Dry Pier rest healing & Flask refill
           const distPier = distance(heroState, DRY_PIER_POS);
-          if (distPier < 140) {
-            if (heroState.flaskCharges < FLASK_MAX_CHARGES) {
-              heroState.flaskCharges = FLASK_MAX_CHARGES;
-              heroState.flaskKillsTowardNext = 0;
-              spawnFloatingText(heroState.x, heroState.y - 106, '🧪 Flask Refilled (3/3)', '#7ef5e3', false);
-            }
-            if (heroState.hp < stats.maxHp) {
-              heroState.campfireHealAccum += dt;
-              if (heroState.campfireHealAccum >= 1.0) {
-                heroState.campfireHealAccum = 0;
-                const heal = Math.max(8, Math.round(stats.maxHp * 0.08));
-                heroState.hp = Math.min(stats.maxHp, heroState.hp + heal);
-                spawnFloatingText(heroState.x, heroState.y - 84, `+${heal}`, '#ffe082', false);
-              }
-            }
-          } else {
+          if (distPier < 140) restByTheFire(dt);
+          else {
             heroState.campfireHealAccum = 0;
           }
 
           // Keep ambient water shimmer within Act 2 world bounds
           if (ACT2_HEIGHT > 0) cozyAudio.updateAmbient(distPier, rpg.activeTea, false);
+        } else if (currentArea === 'act3_overworld') {
+          coast.step(elapsed, flicker, liveQuest.gateUnsealed, (i) => activeArea.portals[i].requiresGateUnsealed === true && !liveQuest.gateUnsealed);
+          const distHarbor = distance(heroState, HARBOR_POS);
+          if (distHarbor < 140) restByTheFire(dt);
+          else heroState.campfireHealAccum = 0;
+          cozyAudio.updateAmbient(distHarbor, rpg.activeTea, false);
         } else if (interiorVisuals) {
           deepFloors.step(dt);
           activeArea.portals.forEach((p, i) => {
@@ -7086,8 +7474,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         );
         // Holds on a moment, so a boss losing sight of the hero does not cut his own music
         bossMusicTimer = facingBoss ? 2.5 : Math.max(0, bossMusicTimer - dt);
+        fightMeter.step(dt, isHunted(), stats.maxHp);
         cozyAudio.updateMusic({
-          distToCampfire: distance(heroState, activeAct === 2 ? DRY_PIER_POS : CAMPFIRE_POS),
+          distToCampfire: distance(heroState, ACT_HOMES[activeAct].pos),
           inDungeon: !isOverworldArea(currentArea),
           inJokeLevel: currentArea === 'steeped_pasture',
           bossFight: bossMusicTimer > 0,
@@ -7148,10 +7537,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             if (res.outcome === 'hero_won') {
               rpg.starsCaught = (rpg.starsCaught ?? 0) + 1;
               rpg.hearthDust += 18;
-              if (activeAct === 2) rpg.sunkenBrass += 4;
+              if (activeAct >= 2) rpg.sunkenBrass += 4;
               starlightBuffSec = FALLING_STAR_CONFIG.starlightBuffSec;
               const starLoot = rollGear({
-                itemLevel: Math.max(rpg.level, activeAct === 2 ? 13 : 4),
+                itemLevel: Math.max(rpg.level, ACT_HOMES[activeAct].gearFrom.star),
                 classId: rpg.classId,
                 tier: 'miniboss',
                 actNumber: activeAct,
@@ -7198,7 +7587,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             const rank = getUnlockedSpellRank(rpg.level);
             const activeMobsNow = activeArea.mobs.filter(isTargetable);
             if (ultimateState.spellId === 'astral_hearthstorm') {
-              ultimateState.pulseAccum = 0.8;
+              ultimateState.pulseAccum = ultimateState.form.starSec;
               const candidates = activeMobsNow.filter((m) => m.alive && !m.isDummy && distance(heroState, m) <= 440);
               const fallback = activeMobsNow.find((m) => m.alive && distance(heroState, m) <= 440);
               const chosen = candidates.length > 0 ? candidates[Math.floor(rng() * candidates.length)] : fallback;
@@ -7220,15 +7609,16 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
                   amount: dmg,
                   isCrit: rng() < Math.min(0.95, stats.critChance + 0.25),
                   spellId: 'astral_hearthstorm',
-                  leavesNoPatch: true,
+                  leavesNoPatch: !ultimateState.form.starsLeaveEmbers,
                 });
               }
             } else if (ultimateState.spellId === 'worldtree_titan') {
               ultimateState.pulseAccum = 0.7;
-              spawnRing(heroState.x, heroState.y - 16, 230, 0x85f2a6, 0.36);
-              const pulseDmg = getTitanPulseDamage(stats.power, rank);
+              const { thornRadius, thornMult } = ultimateState.form;
+              spawnRing(heroState.x, heroState.y - 16, thornRadius, 0x85f2a6, 0.36);
+              const pulseDmg = Math.round(getTitanPulseDamage(stats.power, rank) * thornMult);
               for (const mob of activeMobsNow) {
-                if (mob.alive && distance(heroState, mob) <= 230) {
+                if (mob.alive && distance(heroState, mob) <= thornRadius) {
                   applyDamageToMob(mob, pulseDmg, rng() < stats.critChance, 'worldtree_titan', true);
                   if (mob.alive && !mob.isElite) {
                     mob.staggerTimer = Math.max(mob.staggerTimer ?? 0, 0.55);
@@ -7338,19 +7728,20 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         rpg.snailMount = tickSnailMount(getSnailMount(), dt);
         const snailSpeed = getSnailSpeedBonus(getSnailMount(), activeAct, heroState);
         const speedMult =
-          (1 + stats.moveSpeedBonus + snailSpeed.bonus + getGiftPerks(rpg.storyQuests).moveSpeed + spellTwists.getMoveSpeed()) *
+          (1 + stats.moveSpeedBonus + snailSpeed.bonus + getGiftPerks(rpg.storyQuests).moveSpeed + spellTwists.getMoveSpeed() + gearPowers.getMoveSpeed()) *
           devTuning.speedMult *
           (overdriveTimer > 0 ? 1.15 : 1) *
           (crumbBuffTimer > 0 ? 1.18 : 1) *
           (momentum.activeSec > 0 ? 1 + MOMENTUM_SPEED_BONUS : 1) *
           (ultimateState?.spellId === 'astral_hearthstorm' ? 1.2 : 1);
-        heroState.slowTimer = Math.max(0, heroState.slowTimer - dt);
+        heroState.slowTimer = gearPowers.isSureFooted ? 0 : Math.max(0, heroState.slowTimer - dt);
         const wadingWater =
-          currentArea === 'act2_overworld' &&
+          (currentArea === 'act2_overworld' || currentArea === 'act3_overworld') &&
           heroState.hopTimer <= 0 &&
           !stats.runes.has('tideglass') &&
           !stats.passives.has('mirehopper_leap') &&
-          isInShallowWater(heroState, openedFloodgates);
+          !gearPowers.isSureFooted &&
+          (currentArea === 'act3_overworld' ? coast.isWading(heroState) : isInShallowWater(heroState, openedFloodgates));
         const slowMult = (heroState.slowTimer > 0 ? HERO_SLOW_MULT : 1) * (wadingWater ? 0.68 : 1);
         const baseSpeed = (heroState.hopTimer > 0 ? 355 : 225) * speedMult * slowMult;
         let moving = false;
@@ -7410,6 +7801,22 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             gateBlockToastCd = 2.4;
             touchGate();
           }
+        } else if (currentArea === 'act3_overworld') {
+          const dry = coast.isSandbarDry();
+          const wasOnBar = !dry && coast.isOnBar({ x: prevX, y: prevY });
+          const resolved = resolveAct3WorldPosition({ x: nextX, y: nextY }, { x: prevX, y: prevY }, liveQuest.gateUnsealed, dry);
+          heroState.x = resolved.x;
+          heroState.y = resolved.y;
+          if (wasOnBar) {
+            heroState.moveTarget = null;
+            moveMarker.visible = false;
+            coast.washAshore(heroState);
+          }
+          gateBlockToastCd = Math.max(0, gateBlockToastCd - dt);
+          if (resolved.blockedByGate && gateBlockToastCd <= 0) {
+            gateBlockToastCd = 2.4;
+            touchGate();
+          }
         } else {
           const closedSeal = getClosedSeal();
           const inside = resolveInteriorPosition({ x: nextX, y: nextY }, ALL_INTERIOR_SPECS[currentArea], closedSeal?.x, deepFloors.walls);
@@ -7457,7 +7864,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           }
         }
 
-        chests.step(dt, !isSceneLocked());
+        // Nobody trips over a cursed chest in the middle of a boss fight
+        const isBossAwake = activeArea.mobs.some((m) => m.alive && m.tier !== 'normal' && m.aggroTimer > 0 && !m.dormant);
+        chests.step(dt, !isSceneLocked() && !isBossAwake);
         treasureHunt.step(dt);
         if (!onTitleRef.current && !isSceneLocked()) campLife.step(dt);
         if (!onTitleRef.current && !isSceneLocked()) {
@@ -7866,16 +8275,20 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             drawShockwave(bossHazards, step.wave);
           }
           if (step.touchesHero) {
-            if (heroState.hopTimer > 0.05) spawnFloatingText(heroState.x, heroState.y - 96, 'Hopped it!', '#85f2a6', false);
-            else hitByGroundAttack(pending.damage, pending.label);
+            if (heroState.hopTimer > 0.05) {
+              spawnFloatingText(heroState.x, heroState.y - 96, 'Hopped it!', '#85f2a6', false);
+              gearPowers.onDodged();
+            } else hitByGroundAttack(pending.damage, pending.label);
           }
         }
 
         southFights.stepWheels(dt, bossHazards);
         frontierFights.stepHazards(activeArea.mobs, dt, bossHazards);
+        coastFights.step(dt);
         gearPowers.step(dt, bossHazards);
         spellTwists.step(dt, bossHazards);
         admiralFight.step(dt, bossHazards);
+        act3Fights.step(dt, bossHazards);
 
         // Update Mobs (Proximity Pack Aggro + World Tier Scaling + Heroic Affixes!)
         let selectedMob: MobEntity | null = null;
@@ -7885,7 +8298,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             ? distance(heroState, CAMPFIRE_POS) > SANCTUARY_RADIUS
             : currentArea === 'act2_overworld'
               ? distance(heroState, DRY_PIER_POS) > 290
-              : true;
+              : currentArea === 'act3_overworld'
+                ? distance(heroState, HARBOR_POS) > ACT_HOMES[3].safeRadius
+                : true;
         const closedSealBossId = getClosedSeal()?.bossId;
 
         for (const mob of activeArea.mobs) {
@@ -7983,7 +8398,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           const pastLeash = givesUpChase(mob, distFromHome, distToHero, !isOverworldArea(currentArea));
           const atSanctuary =
             (currentArea === 'overworld' && distance(mob, CAMPFIRE_POS) < SANCTUARY_RADIUS) ||
-            (currentArea === 'act2_overworld' && distance(mob, DRY_PIER_POS) < 280);
+            (currentArea === 'act2_overworld' && distance(mob, DRY_PIER_POS) < 280) ||
+            (currentArea === 'act3_overworld' && distance(mob, HARBOR_POS) < ACT_HOMES[3].safeRadius - 10);
           if (sealed || ((pastLeash || atSanctuary) && !mob.charge)) {
             mob.aggroTimer = 0;
             mob.rattlingTimer = 0;
@@ -8059,8 +8475,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             }
             if (step.done) {
               frontierFights.onChargeDone(mob);
+              coastFights.onChargeDone(mob, step.charge);
               mimicFight.onChargeDone(mob);
               admiralFight.onChargeDone(mob);
+              act3Fights.onChargeDone(mob, step.charge);
               const spec = mob.charge ? undefined : getMobCharge(mob);
               if (spec && (mob.chainedCharges ?? 0) > 0) {
                 mob.chainedCharges = (mob.chainedCharges ?? 0) - 1;
@@ -8221,8 +8639,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
                   sourceName: mob.name,
                 });
               }
-            } else if (mob.kind === 'chime_pylon') {
-              // Stationary resonance crystal: shields Bellkeeper until shattered
+            } else if (mob.kind === 'chime_pylon' || isAct3Piece(mob.kind)) {
+              // Stands still: a shield to break, or an arm with moves of its own
             } else if (mob.kind === 'lantern_wisp' && mob.attackCooldown <= 0 && distToHero < 290) {
               mob.attackCooldown = 2.5;
               const orb = new Graphics();
@@ -8252,7 +8670,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
                 poisonHero(mob.name);
                 cozyAudio.playPoisonHiss();
               }
-            } else if (distToHero <= 78 && mob.attackCooldown <= 0) {
+            } else if (distToHero <= (isAct3Boss(mob.kind) && mob.kind !== 'lighthouse_wisp' ? movement.standoff + 12 : 78) && mob.attackCooldown <= 0) {
               mob.attackCooldown = mob.isElite ? 2.1 : mob.kind === 'honey_badger_kit' || mob.kind === 'mill_mouse' || mob.kind === 'deck_gull' ? 1.3 : 1.9;
               damageHero(
                 mob.isElite && !mob.wildRank
@@ -8302,7 +8720,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
               stepExternalSpecials: (m, d, stepDt) =>
                 southFights.stepSpecial(m, d, stepDt) ||
                 frontierFights.stepSpecial(m, d, stepDt) ||
+                coastFights.stepSpecial(m, d, stepDt) ||
                 admiralFight.stepSpecial(m, d, stepDt) ||
+                act3Fights.stepSpecial(m, d, stepDt) ||
                 mimicFight.stepSpecial(m, d, stepDt),
             });
           } else if (mob.asleep) {
@@ -8330,9 +8750,11 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           const floatOffset =
             mob.kind === 'lantern_wisp' || mob.kind === 'hollow_stalker'
               ? Math.sin(elapsed * 3.8 + mob.wanderPhase) * 8
+              : mob.kind === 'tidepool_jelly' || mob.kind === 'driftwood_shade'
+                ? 10 + Math.sin(elapsed * 2.6 + mob.wanderPhase) * 6
               : mob.kind === 'mirror_moth'
                 ? 26 + Math.sin(elapsed * 5.2 + mob.wanderPhase) * 8
-              : mob.kind === 'dusk_owl'
+              : mob.kind === 'dusk_owl' || mob.kind === 'saltglass_gull'
                 // Dips low for the swoop
                 ? mob.charge && mob.charge.elapsedSec > mob.charge.windupSec
                   ? 4
@@ -8404,7 +8826,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
               vis.sprite.scale.x *= swell;
               vis.sprite.scale.y *= swell;
             }
-            if (mob.kind === 'gilded_dredge_crab') {
+            if (mob.kind === 'gilded_dredge_crab' || mob.kind === 'captain_clackclaw') {
               // Flat on his back after meeting a pillar, legs in the air
               const flipped = mob.dazed === true;
               if (flipped) vis.sprite.scale.y *= -1;
