@@ -1,11 +1,11 @@
 import { Container, Graphics, Text, TextStyle } from 'pixi.js';
 import { JOKE_EXIT_POS, JOKE_HEIGHT, JOKE_WIDTH } from '../data/jokeLevel';
-import { STEEPED_PASTURE_SPEC } from '../sim/jokeLevel';
+import { getJokeLevelMedal, STEEPED_PASTURE_SPEC } from '../sim/jokeLevel';
 import type { Vec2 } from '../sim/types';
 
 export interface StrangePortalProp {
   container: Container;
-  sync: (unlocked: boolean, canUnlock: boolean, t: number) => void;
+  sync: (unlocked: boolean, canUnlock: boolean, t: number, bestClearSec?: number | null) => void;
 }
 
 /** Suspicious Kettle Stone -> swirling Strange Portal at Campfire Sanctuary. */
@@ -49,7 +49,7 @@ export function createStrangePortalProp(
 
   container.addChild(ring, base, cup, label);
 
-  const sync = (isUnlocked: boolean, readyToUnlock: boolean, t: number) => {
+  const sync = (isUnlocked: boolean, readyToUnlock: boolean, t: number, bestClearSec: number | null = null) => {
     ring.clear();
     cup.clear();
     if (isUnlocked) {
@@ -65,7 +65,10 @@ export function createStrangePortalProp(
         const cy = -14 + Math.sin(a) * 16;
         cup.roundRect(cx - 5, cy - 4, 10, 8, 3).fill({ color: 0xf6e9cf }).stroke({ color: 0x22150e, width: 1.5 });
       }
-      label.text = '🌀 The Strange Portal [E] · Steeped Pasture';
+      const medal = getJokeLevelMedal(bestClearSec);
+      label.text = medal
+        ? `🌀 Strange Portal [E] · ${medal.icon} ${Math.round(bestClearSec!)}s`
+        : '🌀 The Strange Portal [E] · Steeped Pasture';
       label.style.fill = '#ffe285';
     } else {
       if (readyToUnlock) {

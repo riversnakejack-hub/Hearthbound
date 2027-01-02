@@ -1,6 +1,9 @@
 import { ACT2_CLEARINGS, ACT2_HEIGHT, ACT2_WATER_POOLS, ACT2_WIDTH, BELFRY_GATE_X, BELFRY_GATE_Y } from '../sim/act2World';
+import { GARDEN_PLOT_SPOTS, HOME_ROOMS } from '../data/housing';
+import { VISITOR_POS } from '../data/visitors';
+import { getPlotProgress } from '../sim/housing';
 import { ACT1_BRIDGES, ACT1_CLEARINGS, CREEK_CENTER_X, SERPENT_GATE_X, SERPENT_GATE_Y, WORLD_HEIGHT, WORLD_WIDTH } from '../sim/world';
-import type { ActId, Act1QuestState, AreaId, MinimapBlip } from '../sim/types';
+import type { ActId, Act1QuestState, AreaId, HomeRoomId, HousingState, MinimapBlip } from '../sim/types';
 import { isSecondFloor, SECOND_FLOORS } from '../sim/secondFloors';
 import type { QuestTrack } from './storyQuestTrack';
 
@@ -11,6 +14,8 @@ interface MinimapProps {
   areaHeight: number;
   subZoneName: string;
   blips: readonly MinimapBlip[];
+  cottageRoom?: HomeRoomId;
+  housing?: HousingState;
   runProgress: { slain: number; total: number; marcusAlive: boolean; cleared: boolean };
   quest: Act1QuestState;
   storyQuest: QuestTrack;
@@ -59,6 +64,8 @@ export function Minimap({
   areaHeight,
   subZoneName,
   blips,
+  cottageRoom = 'main',
+  housing,
   runProgress,
   quest,
   storyQuest,
@@ -193,6 +200,63 @@ export function Minimap({
                 />
               )}
             </>
+          ) : currentArea === 'player_cottage' ? (
+            <>
+              {/* Live Cottage Floorplan: active room, garden courtyard, beds & visitor */}
+              {(() => {
+                const rm = HOME_ROOMS[cottageRoom];
+                const rx = (rm.xMin / mapW) * MAP_W;
+                const ry = (rm.yMin / mapH) * MAP_H;
+                const rw = ((rm.xMax - rm.xMin) / mapW) * MAP_W;
+                const rh = ((rm.yMax - rm.yMin) / mapH) * MAP_H;
+                return (
+                  <g>
+                    <rect x={rx} y={ry} width={rw} height={rh} rx="4" fill="#3a2a1e" stroke="#d9a84e" strokeWidth="1.4" />
+                    <line x1={rx} y1={ry} x2={rx + rw} y2={ry} stroke="#7d593c" strokeWidth="2.5" />
+                    {cottageRoom === 'main' && (
+                      <>
+                        <rect
+                          x={(1105 / mapW) * MAP_W}
+                          y={(165 / mapH) * MAP_H}
+                          width={(360 / mapW) * MAP_W}
+                          height={(505 / mapH) * MAP_H}
+                          rx="4"
+                          fill="#25442b"
+                          stroke="#8f6b47"
+                          strokeWidth="1.2"
+                        />
+                        {GARDEN_PLOT_SPOTS.map((spot) => {
+                          const plot = housing?.plots[spot.index];
+                          const ready = Boolean(plot?.seedId && getPlotProgress(plot).ready);
+                          const growing = Boolean(plot?.seedId && !ready);
+                          return (
+                            <circle
+                              key={`plot-${spot.index}`}
+                              cx={(spot.x / mapW) * MAP_W}
+                              cy={(spot.y / mapH) * MAP_H}
+                              r={ready ? 3.5 : 2.5}
+                              fill={ready ? '#8df5a6' : growing ? '#d9b55c' : '#5e4633'}
+                              stroke="#17100c"
+                              strokeWidth="0.8"
+                            />
+                          );
+                        })}
+                        {housing?.visitor && (
+                          <circle
+                            cx={(VISITOR_POS.x / mapW) * MAP_W}
+                            cy={(VISITOR_POS.y / mapH) * MAP_H}
+                            r="3.8"
+                            fill="#ffe27a"
+                            stroke="#17100c"
+                            strokeWidth="1"
+                          />
+                        )}
+                      </>
+                    )}
+                  </g>
+                );
+              })()}
+            </>
           ) : (
             <rect
               x="10"
@@ -239,7 +303,64 @@ export function Minimap({
                   strokeWidth="1.4"
                   strokeDasharray="3 2"
                 />
-              ) : (
+              ) : currentArea === 'player_cottage' ? (
+            <>
+              {/* Live Cottage Floorplan: active room, garden courtyard, beds & visitor */}
+              {(() => {
+                const rm = HOME_ROOMS[cottageRoom];
+                const rx = (rm.xMin / mapW) * MAP_W;
+                const ry = (rm.yMin / mapH) * MAP_H;
+                const rw = ((rm.xMax - rm.xMin) / mapW) * MAP_W;
+                const rh = ((rm.yMax - rm.yMin) / mapH) * MAP_H;
+                return (
+                  <g>
+                    <rect x={rx} y={ry} width={rw} height={rh} rx="4" fill="#3a2a1e" stroke="#d9a84e" strokeWidth="1.4" />
+                    <line x1={rx} y1={ry} x2={rx + rw} y2={ry} stroke="#7d593c" strokeWidth="2.5" />
+                    {cottageRoom === 'main' && (
+                      <>
+                        <rect
+                          x={(1105 / mapW) * MAP_W}
+                          y={(165 / mapH) * MAP_H}
+                          width={(360 / mapW) * MAP_W}
+                          height={(505 / mapH) * MAP_H}
+                          rx="4"
+                          fill="#25442b"
+                          stroke="#8f6b47"
+                          strokeWidth="1.2"
+                        />
+                        {GARDEN_PLOT_SPOTS.map((spot) => {
+                          const plot = housing?.plots[spot.index];
+                          const ready = Boolean(plot?.seedId && getPlotProgress(plot).ready);
+                          const growing = Boolean(plot?.seedId && !ready);
+                          return (
+                            <circle
+                              key={`plot-${spot.index}`}
+                              cx={(spot.x / mapW) * MAP_W}
+                              cy={(spot.y / mapH) * MAP_H}
+                              r={ready ? 3.5 : 2.5}
+                              fill={ready ? '#8df5a6' : growing ? '#d9b55c' : '#5e4633'}
+                              stroke="#17100c"
+                              strokeWidth="0.8"
+                            />
+                          );
+                        })}
+                        {housing?.visitor && (
+                          <circle
+                            cx={(VISITOR_POS.x / mapW) * MAP_W}
+                            cy={(VISITOR_POS.y / mapH) * MAP_H}
+                            r="3.8"
+                            fill="#ffe27a"
+                            stroke="#17100c"
+                            strokeWidth="1"
+                          />
+                        )}
+                      </>
+                    )}
+                  </g>
+                );
+              })()}
+            </>
+          ) : (
                 <path
                   key={`quest-${i}`}
                   d={`M${x} ${y - st.r} L${x + st.r} ${y} L${x} ${y + st.r} L${x - st.r} ${y} Z`}

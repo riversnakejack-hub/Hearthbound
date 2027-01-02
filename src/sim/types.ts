@@ -1,8 +1,9 @@
 import type { DeedId } from '../data/deeds';
 import type { TwistId } from '../data/twists';
 import type { JokeLevelState } from './jokeLevel';
+import type { BuildLoadout, LootFilterMode } from './loadouts';
 import type { SnailMountState } from './mount';
-export type { JokeLevelState, SnailMountState };
+export type { BuildLoadout, JokeLevelState, LootFilterMode, SnailMountState };
 export interface Vec2 {
   x: number;
   y: number;
@@ -1019,6 +1020,10 @@ export interface PersistentRpgState {
   snailMount?: SnailMountState;
   /** Roadmap Item M: The Steeped Pasture secret joke level unlock & clear stats. */
   jokeLevel?: JokeLevelState;
+  /** Cozy Loot Filter: auto-salvage non-upgrade Common/Uncommon drops on pickup. */
+  lootFilter?: LootFilterMode;
+  /** Up to 3 saved build presets per class (Gear + Talents + Morphs + Transmog). */
+  loadouts?: BuildLoadout[];
   /** Endless Deep Kettle progression (best floor reached & total floors cleared). */
   deepKettle?: {
     bestFloor: number;
@@ -1347,6 +1352,9 @@ export interface HeroHudSnapshot {
     foesLeft: number;
     elapsedSec: number;
   };
+  lootFilter: LootFilterMode;
+  loadouts: BuildLoadout[];
+  combatWarning: string | null;
   statusMessage: string | null;
 }
 

@@ -13,6 +13,7 @@ import {
   buildJokeLevelEncounter,
   canUnlockStrangePortal,
   createDefaultJokeLevelState,
+  getJokeLevelMedal,
   planJokeBossMove,
   recordJokeLevelClear,
   sanitizeJokeLevelState,
@@ -205,6 +206,12 @@ describe('The Steeped Pasture (Roadmap M — Hidden Joke Level)', () => {
     expect(r3.isFirstClear).toBe(false);
     expect(r3.isNewBest).toBe(true);
     expect(r3.state).toEqual({ portalUnlocked: true, clears: 3, bestClearSec: 54.0 });
+
+    // Speed-clear Teacup Medals
+    expect(getJokeLevelMedal(null)).toBeNull();
+    expect(getJokeLevelMedal(42)?.id).toBe('gold');
+    expect(getJokeLevelMedal(60)?.id).toBe('silver');
+    expect(getJokeLevelMedal(95)?.id).toBe('bronze');
   });
 
   it('sanitizes legacy or corrupted joke level state safely', () => {

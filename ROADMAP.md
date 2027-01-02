@@ -130,5 +130,32 @@ More ideas, to take in this order once everything above is done ("anything else 
 - [x] **M. A hidden joke level** (done 2027-01-02) — **The Steeped Pasture** (`src/data/jokeLevel.ts`, `src/sim/jokeLevel.ts`, `src/render/jokeLevelBuilder.ts`), unlocked at the **Suspicious Kettle Stone → The Strange Portal** in southern Campfire Sanctuary (Act 1 clear or Lv 7 + 25 Dust, or free with Act 1 clear + tea/cheese cottage decor). Whimsical picnic-blanket arena with giant teacup pillars, custom `'joke'` music & teapot whistle SFX, 9 comedic foes (Marching Teapot, Sir Turnip-at-Arms, Bouncing Wheel of Cheddar), and **The Sovereign of Steeped Tea** (3 dodgeable telegraphed moves). Unlocks **Sovereign’s Tea-Cosy Trophy** (Cottage trophy with front & side views + shake), **Royal Tea-Cosy Crown** (Wardrobe helm), 4 Bestiary pages, and the `Guest of Honor` deed.
 - [x] **N. Player Housing & Garden.** (done 2027-01-01) Walkable `Hearthside Cottage & Garden` (`src/data/housing.ts`, `src/sim/housing.ts`, `src/render/housingRenderer.ts`, `src/ui/HousingPanel.tsx`) accessible from Act 1 Campfire Sanctuary, Act 2 The Dry Pier, or `🏡 Home`. Includes 14 cozy & boss-trophy furniture pieces with click-anywhere placement, 6 garden beds with 6 crops grown via real time, watering, and wild kills (-8s/kill), plus 6 temporary 15–20m combat & XP buff dishes cookable at both the cottage hearth and Hattie Crumb’s kitchen (`ResidentPanel.tsx`). Extended the same day with 14 rare boss-dropped pieces, furniture dyes, redrawn furniture, and Pip and the Lantern Owl living in the cottage (`cottageLife.ts`, `furnitureArt.ts`, `homeCompanions.ts`). Then again with a bigger room, walls, a loft, holiday gifts, comfort, sets, visitors, golden and giant crops and packed suppers. Since then also a Sunroom, a Root Cellar and a Great Hall to buy one at a time (`ROOM_CATALOG`, `cottageRooms.ts`). The mouse wheel turns furniture: rugs and wall pieces by 30°, and 15 standing pieces to show their side. Chairs and the bed can be sat in, lamps put out and lit, presents and the snow globe shaken.
 
-## 5. Later
-- [ ] Act 3: Amber Tidecoast, once Acts 1 and 2 feel right.
+## 5. Next Roadmap (`v1.1` → `v2.1` — Approved 2027-01-02)
+
+### Phase 1 — `v1.1` Polish, QoL & Endgame Flow *(Acts 1 & 2 Tightening)*
+- [x] **1A. Two-Channel Toasts & Smart Combat Readability:** (done 2027-01-02)
+  - Separated important **Milestone/Reward/Unlock Toasts** (`statusMessage`) from fleeting **Combat Warnings** (`combatWarning` in `ActionBar.tsx`) so spell alerts never overwrite boss victories, deeds, or unlocks.
+  - **Smart `Tab` Targeting:** `selectNextTabTarget` skips `Campfire Training Dummy` whenever any real hostile mob is within target range.
+  - **Clustered Nameplate Declutter:** vertical HP/name bar de-stacking pass (`stackAbove`) over visible mobs in dense packs.
+- [x] **1B. Cottage & Small-Screen UX Polish:** (done 2027-01-02)
+  - Live **Cottage Minimap floorplan** (`Minimap.tsx`) showing the active room, garden courtyard, 6 garden bed dots (green when ready), and active visitor.
+  - Auto-closes the `Home` drawer on `Step Back Outside to Camp`, lifted `Decorate & Cook [E]` cleanly above the fireplace flame (`y: -24`), and nudged right drawers (`top: 102px` under `<= 1560px`) clear of the 2-row top nav bar.
+- [x] **1C. Cozy Loot Filter & Saved Build Loadouts:** (done 2027-01-02)
+  - Pure headless **Auto-Salvage Loot Filter** (`src/sim/loadouts.ts`: `off` | `common` | `uncommon`) in Bag actions (auto-dusts non-upgrade, non-collectible, non-epic drops when slot is filled).
+  - **3 Saved Build Loadouts** per class (`CharacterPanel.tsx` → `⚡ Loadouts`): save & 1-click swap Gear (Equipped/Bag), Talents, Spell Morphs, and Wardrobe Transmog.
+- [ ] **1D. Steeped Pasture Speed Medals & 2nd-Floor Balance Verification:**
+  - [x] Bronze / Silver / Gold **Teacup Speed-Clear Medals** (`getJokeLevelMedal`) on the Strange Portal & Steeped Pasture HUD.
+  - [ ] Verify all 3 classes across 2nd-floor dungeons (`Rootway Below`, `Engine Deeps`, `Sunken Stacks`) on Adventurer & Heroic.
+
+### Phase 2 — Pre-Act 3 Architecture Refactor *(Zero Behavior Change)*
+- [ ] Extract cohesive controllers out of `src/render/HearthboundCanvas.tsx` (`bossAiController.ts`, `interactController.ts`, `heroInputController.ts`, `hudSnapshotBuilder.ts`) to cut canvas file size roughly in half before Act 3, verified by full Vitest + Playwright gates.
+
+### Phase 3 — `v2.0` Act 3: Amber Tidecoast *(Lv 21–30 Expansion)*
+- [ ] Sun-drenched coastal cliffs, tidal coves, shipwreck reefs, and **Lanternkeep Harbor** hub.
+- [ ] **Coastal Mechanics:** Rising/falling Tides (timed shortcuts & sunken treasure coves), Coastal Gust Lanes (*Tide-Shell Saddle* boost for Mossback), and Act 3 Sun-Amber Runes & rune pairs.
+- [ ] **Content & Progression:** 3 Coastal Zones + 3 Dungeons + 1 Second-Floor Lighthouse Vault, 6 Act 3 Story Quests, Bestiary chapter, Gate Ambush, **Act 3 Final Boss** atop the Great Amber Lighthouse (+ original coastal & boss music scores + ending scene).
+- [ ] **Lv 21–30 Progression & Cozy Tie-Ins:** Spell Rank V (Lv 24), **Ultimate Morphs** (Lv 25 — 2 choices per class Ultimate), 8 Act 3 Chase Epics + 2 Coastal Gear Sets, 3 coastal garden seeds (*Sea-Kelp*, *Sun-Fig*, *Amber Lotus*) + 3 buff dishes, Coastal Sun-Balcony cottage room, and Lighthouse Trophies.
+
+### Phase 4 — `v2.1` Forever Endgame & Release Prep
+- [ ] **Deep Kettle Mythic Keystones** (F15–F30 scaling + cosmetic lantern auras & titles) & **Grand 3-Act Boss Rush**.
+- [ ] **Controller / Gamepad Support** (`Gamepad API` + live button glyphs) and optional desktop packaging prep.

@@ -3,6 +3,7 @@ import { DEED_MAP } from '../sim/deeds';
 import { toPaces } from '../sim/twists';
 import { MEAL_MAP } from '../data/camp';
 import { GARDEN_RECIPE_MAP } from '../data/housing';
+import { getJokeLevelMedal } from '../sim/jokeLevel';
 import { BLESSINGS } from '../data/wilds';
 import { WORLD_TIERS } from '../sim/difficulty';
 import { CAMPFIRE_TEAS } from '../sim/world';
@@ -329,23 +330,26 @@ export function UnitFrames({
             </div>
           )}
 
-          {hud.jokeLevel.active && (
-            <div className={`hb-frame hb-kettle-hud hb-joke-hud ${hud.jokeLevel.foesLeft === 0 ? 'is-clear' : ''}`} role="status">
-              <div className="hb-kettle-hud-top">
-                <strong>🫖 The Steeped Pasture</strong>
-                <span className="hb-kettle-mutator">
-                  {hud.jokeLevel.foesLeft === 0 ? '✨ Tea Party Crashed!' : `${hud.jokeLevel.foesLeft} foes left`}
-                </span>
+          {hud.jokeLevel.active && (() => {
+            const medal = getJokeLevelMedal(hud.jokeLevel.bestClearSec);
+            return (
+              <div className={`hb-frame hb-kettle-hud hb-joke-hud ${hud.jokeLevel.foesLeft === 0 ? 'is-clear' : ''}`} role="status">
+                <div className="hb-kettle-hud-top">
+                  <strong>🫖 The Steeped Pasture</strong>
+                  <span className="hb-kettle-mutator">
+                    {hud.jokeLevel.foesLeft === 0 ? '✨ Tea Party Crashed!' : `${hud.jokeLevel.foesLeft} foes left`}
+                  </span>
+                </div>
+                <div className="hb-kettle-hud-sub">
+                  <span>
+                    {hud.jokeLevel.foesLeft === 0
+                      ? '👑 The Sovereign is steeped! Take the western portal back to camp.'
+                      : `Defeat The Sovereign · Clears: ${hud.jokeLevel.clears}${medal ? ` · ${medal.icon} ${Math.round(hud.jokeLevel.bestClearSec!)}s` : ''}`}
+                  </span>
+                </div>
               </div>
-              <div className="hb-kettle-hud-sub">
-                <span>
-                  {hud.jokeLevel.foesLeft === 0
-                    ? '👑 The Sovereign is steeped! Take the western portal back to camp.'
-                    : 'Defeat The Sovereign of Steeped Tea · Clears: ' + hud.jokeLevel.clears}
-                </span>
-              </div>
-            </div>
-          )}
+            );
+          })()}
 
           {hud.poisonDebuff && (
             <div className="hb-debuff-pill" role="alert">
@@ -531,6 +535,8 @@ export function UnitFrames({
             areaHeight={hud.areaHeight}
             subZoneName={hud.subZoneName}
             blips={hud.minimapBlips}
+            cottageRoom={hud.cottageRoom}
+            housing={hud.housing}
             runProgress={hud.runProgress}
             quest={hud.quest}
             storyQuest={getQuestTrack(hud)}

@@ -91,6 +91,7 @@ export function ActionBar({ hud, onCast, onTabTarget, onUseFlask, onInteract }: 
       )}
 
       {hud.statusMessage && <div className="hb-status-toast">{hud.statusMessage}</div>}
+      {hud.combatWarning && <div className="hb-combat-warning" role="status">{hud.combatWarning}</div>}
 
       <div className="hb-action-bar" role="toolbar" aria-label="6-Spell Action Bar">
         <button

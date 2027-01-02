@@ -20,6 +20,22 @@ export interface JokeLevelState {
   bestClearSec: number | null;
 }
 
+export type JokeMedalId = 'bronze' | 'silver' | 'gold';
+
+export interface JokeMedalInfo {
+  id: JokeMedalId;
+  icon: string;
+  label: string;
+}
+
+/** Speed-clear Teacup Medals for The Steeped Pasture (Gold ≤ 45s, Silver ≤ 75s, Bronze any clear). */
+export function getJokeLevelMedal(bestClearSec: number | null): JokeMedalInfo | null {
+  if (bestClearSec === null || !Number.isFinite(bestClearSec) || bestClearSec <= 0) return null;
+  if (bestClearSec <= 45) return { id: 'gold', icon: '🥇', label: 'Gold Teacup' };
+  if (bestClearSec <= 75) return { id: 'silver', icon: '🥈', label: 'Silver Teacup' };
+  return { id: 'bronze', icon: '🥉', label: 'Bronze Teacup' };
+}
+
 export type SteepedPastureSpec = Omit<InteriorAreaSpec, 'id'> & { id: 'steeped_pasture' };
 
 export const STEEPED_PASTURE_SPEC: SteepedPastureSpec = {

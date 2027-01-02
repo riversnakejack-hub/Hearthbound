@@ -22,6 +22,7 @@ import type {
   HeroHudSnapshot,
   HomeRoomId,
   LookId,
+  LootFilterMode,
   MealId,
   RuneId,
   SeedId,
@@ -259,6 +260,9 @@ const INITIAL_HUD: HeroHudSnapshot = {
     foesLeft: 0,
     elapsedSec: 0,
   },
+  lootFilter: 'off',
+  loadouts: [],
+  combatWarning: null,
   pendingReforge: null,
   finale: null,
   statusMessage: 'Loading Act 1: Misty Pinewood...',
@@ -357,7 +361,14 @@ export function App() {
   const handleApplyDye = useCallback((channel: DyeChannel, dyeId: DyeId | null) => bridgeRef.current?.applyDye(channel, dyeId), []);
   const handleApplyDyeAll = useCallback((dyeId: DyeId | null) => bridgeRef.current?.applyDyeAll(dyeId), []);
   const handleEnterCottage = useCallback(() => bridgeRef.current?.enterCottage(), []);
-  const handleExitCottage = useCallback(() => bridgeRef.current?.exitCottage(), []);
+  const handleExitCottage = useCallback(() => {
+    bridgeRef.current?.exitCottage();
+    setDrawer(null);
+  }, []);
+  const handleSetLootFilter = useCallback((mode: LootFilterMode) => bridgeRef.current?.setLootFilter(mode), []);
+  const handleSaveLoadout = useCallback((slotIndex: number, name: string) => bridgeRef.current?.saveLoadout(slotIndex, name), []);
+  const handleApplyLoadout = useCallback((loadoutId: string) => bridgeRef.current?.applyLoadout(loadoutId), []);
+  const handleDeleteLoadout = useCallback((loadoutId: string) => bridgeRef.current?.deleteLoadout(loadoutId), []);
   const handleBuyFurniture = useCallback((id: FurnitureId) => bridgeRef.current?.buyFurniture(id), []);
   const handleSelectPlaceFurniture = useCallback((id: FurnitureId | null) => bridgeRef.current?.setPlacingFurniture(id), []);
   const handlePlaceAtHero = useCallback((id: FurnitureId) => bridgeRef.current?.placeFurnitureAtHero(id), []);
@@ -581,6 +592,10 @@ export function App() {
                 onSetLooks={handleSetLooks}
                 onSetTransmog={handleSetTransmog}
                 onClearTransmog={handleClearTransmog}
+                onSetLootFilter={handleSetLootFilter}
+                onSaveLoadout={handleSaveLoadout}
+                onApplyLoadout={handleApplyLoadout}
+                onDeleteLoadout={handleDeleteLoadout}
                 onOpenStash={() => setDrawer('stash')}
                 onEnchantSlot={handleEnchant}
               />

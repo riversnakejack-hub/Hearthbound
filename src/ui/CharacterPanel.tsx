@@ -4,7 +4,8 @@ import { SLOT_ICONS, SLOT_LABELS } from '../data/items';
 import { ENCHANT_DUST_COST, getSalvageDustValue } from '../sim/loot';
 import { evaluateItemUpgrade } from '../sim/stats';
 import { getItemLook, getLookClass, getRunePairs, getSetProgress, isCollectible } from '../sim/relics';
-import type { GearItem, GearSlot, HeroHudSnapshot, LookId } from '../sim/types';
+import { MAX_BUILD_LOADOUTS } from '../sim/loadouts';
+import type { GearItem, GearSlot, HeroHudSnapshot, LookId, LootFilterMode } from '../sim/types';
 import { HelpTip } from './HelpTip';
 import { InspectorFlyout } from './InspectorFlyout';
 import { ItemTooltip } from './ItemTooltip';
@@ -22,6 +23,10 @@ interface CharacterPanelProps {
   onSetLooks: (on: boolean) => void;
   onSetTransmog: (slot: GearSlot, lookId: LookId | 'none' | null) => void;
   onClearTransmog: () => void;
+  onSetLootFilter: (mode: LootFilterMode) => void;
+  onSaveLoadout: (slotIndex: number, name: string) => void;
+  onApplyLoadout: (loadoutId: string) => void;
+  onDeleteLoadout: (loadoutId: string) => void;
 }
 
 interface HoveredItemState {
@@ -45,8 +50,13 @@ export function CharacterPanel({
   onSetLooks,
   onSetTransmog,
   onClearTransmog,
+  onSetLootFilter,
+  onSaveLoadout,
+  onApplyLoadout,
+  onDeleteLoadout,
 }: CharacterPanelProps) {
-  const [tab, setTab] = useState<'gear' | 'wardrobe'>('gear');
+  const [tab, setTab] = useState<'gear' | 'wardrobe' | 'loadouts'>('gear');
+  const [loadoutName, setLoadoutName] = useState('');
   const [wardrobeSlot, setWardrobeSlot] = useState<GearSlot>('chest');
   const [hovered, setHovered] = useState<HoveredItemState | null>(null);
   const drawerRef = useRef<HTMLElement | null>(null);
@@ -99,7 +109,7 @@ export function CharacterPanel({
           </button>
         </div>
 
-        <div className="hb-tab-strip hb-tab-two" role="tablist">
+        <div className="hb-tab-strip" role="tablist">
           <button
             type="button"
             role="tab"
@@ -121,10 +131,93 @@ export function CharacterPanel({
           >
             ✨ Wardrobe ({hud.unlockedTransmogs.length}/{ALL_LOOK_IDS.length})
           </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'loadouts'}
+            className={`hb-tab-btn ${tab === 'loadouts' ? 'is-active' : ''}`}
+            onClick={() => {
+              setTab('loadouts');
+              setHovered(null);
+            }}
+          >
+            ⚡ Loadouts
+          </button>
         </div>
 
         <div className="hb-drawer-scroll">
-          {tab === 'wardrobe' ? (
+          {tab === 'loadouts' ? (
+            <section className="hb-loadouts-pane" aria-label="Saved Build Loadouts">
+              <p className="hb-camp-note">
+                Save up to {MAX_BUILD_LOADOUTS} builds for <strong>{hud.name}</strong> (Gear from Equipped/Bag, Talents, Spell Morphs &amp; Wardrobe).
+              </p>
+              <div className="hb-loadout-input-row">
+                <input
+                  type="text"
+                  className="hb-name-input"
+                  value={loadoutName}
+                  maxLength={26}
+                  placeholder="Optional preset name (e.g. Boss Spec)"
+                  aria-label="Build Loadout Name"
+                  onChange={(e) => setLoadoutName(e.target.value)}
+                />
+              </div>
+              <div className="hb-loadouts-list">
+                {Array.from({ length: MAX_BUILD_LOADOUTS }, (_, idx) => {
+                  const presetId = `${hud.classId}-preset-${idx + 1}`;
+                  const existing = hud.loadouts.find((l) => l.id === presetId);
+                  const talentPts = existing
+                    ? Object.values(existing.talents).reduce((sum, n) => sum + (n ?? 0), 0)
+                    : 0;
+                  const gearCount = existing ? Object.keys(existing.equippedIds).length : 0;
+                  return (
+                    <div key={presetId} className={`hb-loadout-card ${existing ? 'is-filled' : ''}`}>
+                      <div className="hb-loadout-meta">
+                        <strong>{existing ? `⚡ ${existing.name}` : `Slot ${idx + 1} · Empty`}</strong>
+                        <span>
+                          {existing
+                            ? `${gearCount} gear · ${talentPts} talent pts · ${Object.keys(existing.spellMorphs).length} morphs`
+                            : 'Click Save Current to store your active gear, talents & morphs'}
+                        </span>
+                      </div>
+                      <div className="hb-loadout-btns">
+                        <button
+                          type="button"
+                          className="hb-mini-btn"
+                          onClick={() => {
+                            onSaveLoadout(idx, loadoutName.trim() || existing?.name || `Preset ${idx + 1}`);
+                            setLoadoutName('');
+                          }}
+                        >
+                          {existing ? 'Overwrite' : 'Save Current'}
+                        </button>
+                        {existing && (
+                          <>
+                            <button
+                              type="button"
+                              className="hb-mini-btn hb-claim-btn"
+                              onClick={() => onApplyLoadout(existing.id)}
+                            >
+                              Equip
+                            </button>
+                            <button
+                              type="button"
+                              className="hb-mini-btn"
+                              onClick={() => onDeleteLoadout(existing.id)}
+                              title="Delete preset"
+                              aria-label={`Delete ${existing.name}`}
+                            >
+                              🗑
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          ) : tab === 'wardrobe' ? (
             <section className="hb-wardrobe" aria-label="Cosmetic Wardrobe Transmogs">
               <div className="hb-wardrobe-top">
                 <label className="hb-wardrobe-toggle">
@@ -350,6 +443,18 @@ export function CharacterPanel({
               >
                 Salvage ↓ {downgradeCount > 0 ? `(${downgradeCount})` : ''}
               </button>
+              <label className="hb-filter-select" title="Automatically salvage non-upgrade lower-rarity drops into Hearth Dust on pickup (never dusts upgrades, empty-slot items, sets, named rares, or epics)">
+                <span>Auto-Dust:</span>
+                <select
+                  aria-label="Cozy Loot Filter"
+                  value={hud.lootFilter}
+                  onChange={(e) => onSetLootFilter(e.target.value as LootFilterMode)}
+                >
+                  <option value="off">Off</option>
+                  <option value="common">Common</option>
+                  <option value="uncommon">≤ Uncommon</option>
+                </select>
+              </label>
             </div>
 
             {hud.bag.length === 0 ? (

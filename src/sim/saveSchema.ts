@@ -5,6 +5,7 @@ import { sanitizeCamp } from './campLife';
 import { sanitizeHints } from './hints';
 import { sanitizeHousingState } from './housing';
 import { sanitizeJokeLevelState } from './jokeLevel';
+import { sanitizeBuildLoadouts, sanitizeLootFilterMode } from './loadouts';
 import { sanitizeSnailMountState } from './mount';
 import { z } from 'zod';
 import { getWelcomeKeys, sanitizeKeys } from './chests';
@@ -219,6 +220,8 @@ export function parseRpgSaveWithZod(rawJson: unknown, defaults: PersistentRpgSta
     housing: sanitizeHousingState(parsed.housing, progress),
     snailMount: sanitizeSnailMountState(parsed.snailMount),
     jokeLevel: sanitizeJokeLevelState(parsed.jokeLevel),
+    lootFilter: sanitizeLootFilterMode((parsed as Record<string, unknown>).lootFilter),
+    loadouts: sanitizeBuildLoadouts((parsed as Record<string, unknown>).loadouts),
     deepKettle: sanitizeDeepKettle(parsed.deepKettle),
     bossEpicPity: cleanNonNegInt(parsed.bossEpicPity, 0, 0),
     nightfallMode: parsed.nightfallMode === true,

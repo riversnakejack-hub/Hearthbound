@@ -369,6 +369,7 @@ import type {
   HeroComputedStats,
   HeroHudSnapshot,
   LookId,
+  LootFilterMode,
   MealId,
   MinimapBlip,
   MobEntity,
@@ -461,7 +462,7 @@ import {
 } from './entityVisuals';
 import { OffscreenCuller } from './offscreen';
 import { VfxManager } from './vfxManager';
-import { findFreeRow, getReadSec, guessLabelWidth } from './labelSpots';
+import { findFreeRow, getReadSec, guessLabelWidth, stackAbove, type LabelBox } from './labelSpots';
 import { CozyWeatherOverlay } from './weather';
 import { NightfallOverlay } from './nightfallOverlay';
 import {
@@ -543,6 +544,12 @@ import {
 } from '../sim/jokeLevel';
 import { createCampSnailProp, SnailMountVisual, type CampSnailProp } from './snailMount';
 import { buildJokeLevelProps, createStrangePortalProp, type StrangePortalProp } from './jokeLevelBuilder';
+import {
+  applyBuildLoadout,
+  deleteBuildLoadout,
+  saveBuildLoadout,
+  shouldAutoSalvageDrop,
+} from '../sim/loadouts';
 
 export interface GameBridge {
   castSpell: (spellId: SpellId) => void;
@@ -598,6 +605,10 @@ export interface GameBridge {
   setEpicLooks: (on: boolean) => void;
   setTransmog: (slot: GearSlot, lookId: LookId | 'none' | null) => void;
   clearAllTransmog: () => void;
+  setLootFilter: (mode: LootFilterMode) => void;
+  saveLoadout: (slotIndex: number, name: string) => void;
+  applyLoadout: (loadoutId: string) => void;
+  deleteLoadout: (loadoutId: string) => void;
   applyDye: (channel: DyeChannel, dyeId: DyeId | null) => void;
   applyDyeAll: (dyeId: DyeId | null) => void;
   enterCottage: () => void;
@@ -1170,6 +1181,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             | string
             | null,
         statusTimer: rpg.talentsRefunded ? 12 : 6,
+        combatWarning: null as string | null,
+        combatWarningTimer: 0,
       };
 
       const camera = { x: heroState.x, y: heroState.y };
@@ -1412,6 +1425,11 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
       function setStatus(msg: string) {
         heroState.statusMessage = msg;
         heroState.statusTimer = getReadSec(msg, 2.6, 7);
+      }
+
+      function setCombatWarning(msg: string) {
+        heroState.combatWarning = msg;
+        heroState.combatWarningTimer = 1.8;
       }
 
       function spawnFloatingText(x: number, y: number, textValue: string, color: string, isCrit: boolean) {
@@ -2365,6 +2383,16 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           const set = item.setId ? SET_MAP[item.setId] : undefined;
           relicNote = set ? ` ${set.icon} Part of a set: ${set.name}.` : ' ✦ It changes one of your spells.';
           if (found.isNew) showBanner(set ? `${set.icon} ${item.name}` : `✦ ${item.name}`, set ? `A piece of ${set.name}` : 'A named rare. Press C to read what it does');
+        }
+
+        if (shouldAutoSalvageDrop(item, rpg.lootFilter ?? 'off', rpg.equipped, rpg.classId)) {
+          const dust = getSalvageDustValue(item);
+          rpg.hearthDust += dust;
+          cozyAudio.playLootPickup();
+          spawnFloatingText(x, y - 24, `+${dust} ✨ (Auto-Dust)`, '#ffd98a', false);
+          persist();
+          pushHud();
+          return;
         }
 
         if (!rpg.equipped[item.slot]) {
@@ -5245,7 +5273,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             queuedSpell = queueSpellInput(spellId);
             return;
           }
-          setStatus(`${spell.name} is recharging...`);
+          setCombatWarning(`${spell.name} is recharging...`);
           pushHud();
           return;
         }
@@ -5409,7 +5437,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         if (spell.targetMode === 'enemy') {
           const targetMob = resolveTargetMob();
           if (!targetMob) {
-            setStatus('No living target in range. Press Tab or explore a dungeon portal.');
+            setCombatWarning('No living target in range. Press Tab or explore a dungeon portal.');
             pushHud();
             return;
           }
@@ -5502,7 +5530,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         } else if (spell.targetMode === 'line_pierce') {
           const targetMob = resolveTargetMob();
           if (!targetMob) {
-            setStatus('Select a target for Starlight Lance.');
+            setCombatWarning('Select a target for Starlight Lance.');
             pushHud();
             return;
           }
@@ -5563,7 +5591,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           const isMoat = spellId === 'kindle_ring' && m3 === 'c';
           const targetMob = isMoat ? { id: null, x: heroState.x, y: heroState.y } : resolveTargetMob();
           if (!targetMob) {
-            setStatus(`Select a target for ${spell.name}.`);
+            setCombatWarning(`Select a target for ${spell.name}.`);
             pushHud();
             return;
           }
@@ -5815,7 +5843,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         const nextId = selectNextTabTarget(heroState, activeArea.mobs.filter(isTargetable), heroState.selectedMobId);
         heroState.selectedMobId = nextId;
         if (nextId) cozyAudio.playTargetSelect();
-        else setStatus('No living enemies nearby — check Minimap or enter a Dungeon Portal!');
+        else setCombatWarning('No living enemies nearby — check Minimap or enter a Dungeon Portal!');
         pushHud();
       }
 
@@ -6407,6 +6435,62 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         clearAllTransmog: () => {
           rpg.transmog = {};
           cozyAudio.playTargetSelect();
+          persist();
+          pushHud();
+        },
+        setLootFilter: (mode) => {
+          rpg.lootFilter = mode;
+          setStatus(
+            mode === 'off'
+              ? '🎒 Cozy Loot Filter: Off (all drops go to backpack).'
+              : `✨ Cozy Loot Filter: Auto-dust non-upgrade ${mode === 'common' ? 'Common' : 'Common & Uncommon'} drops.`,
+          );
+          persist();
+          pushHud();
+        },
+        saveLoadout: (slotIndex, name) => {
+          const res = saveBuildLoadout(rpg.loadouts ?? [], slotIndex, name, {
+            classId: rpg.classId,
+            equipped: rpg.equipped,
+            talents: rpg.talents,
+            spellMorphs: rpg.spellMorphs,
+            transmog: rpg.transmog ?? {},
+          });
+          rpg.loadouts = res.loadouts;
+          cozyAudio.playChestOpen();
+          setStatus(`⚡ Saved build loadout “${res.saved.name}”!`);
+          persist();
+          pushHud();
+        },
+        applyLoadout: (loadoutId) => {
+          const found = (rpg.loadouts ?? []).find((l) => l.id === loadoutId);
+          if (!found) return;
+          const res = applyBuildLoadout(found, {
+            classId: rpg.classId,
+            equipped: rpg.equipped,
+            bag: rpg.bag,
+            talents: rpg.talents,
+            spellMorphs: rpg.spellMorphs,
+            transmog: rpg.transmog ?? {},
+          });
+          if (res.ok) {
+            rpg.equipped = res.equipped;
+            rpg.bag = res.bag;
+            rpg.talents = res.talents;
+            rpg.talentsByClass = { ...(rpg.talentsByClass ?? {}), [rpg.classId]: { ...res.talents } };
+            rpg.spellMorphs = res.spellMorphs;
+            rpg.transmog = res.transmog;
+            heroState.hp = Math.min(getStats().maxHp, heroState.hp);
+            cozyAudio.playLevelUp();
+            spawnRing(heroState.x, heroState.y - 16, 86, 0xffe484, 0.45);
+            persist();
+          }
+          setStatus(res.message);
+          pushHud();
+        },
+        deleteLoadout: (loadoutId) => {
+          rpg.loadouts = deleteBuildLoadout(rpg.loadouts ?? [], loadoutId);
+          setStatus('🗑 Deleted saved build loadout.');
           persist();
           pushHud();
         },
@@ -7525,6 +7609,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
                 epicsTotal: ACT_EPIC_NAMES[finale.act].size,
               }
             : null,
+          lootFilter: rpg.lootFilter ?? 'off',
+          loadouts: rpg.loadouts ?? [],
+          combatWarning: heroState.combatWarning,
           statusMessage: heroState.statusMessage,
         });
       }
@@ -8147,6 +8234,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             }
           }
         }
+        if (heroState.combatWarningTimer > 0) {
+          heroState.combatWarningTimer -= dt;
+          if (heroState.combatWarningTimer <= 0) heroState.combatWarning = null;
+        }
         if (heroState.statusTimer > 0) {
           heroState.statusTimer -= dt;
           if (heroState.statusTimer <= 0) heroState.statusMessage = null;
@@ -8457,7 +8548,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
             rpg.hearthDust,
             jl,
           ).ok;
-          strangePortalProp.sync(jl.portalUnlocked, pReady, elapsed);
+          strangePortalProp.sync(jl.portalUnlocked, pReady, elapsed, jl.bestClearSec);
         }
         if (jokeExitRing) {
           jokeExitRing.scale.set(1 + Math.sin(elapsed * 4) * 0.08);
@@ -9576,6 +9667,23 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           if (vis.hpBarFill.scale.x !== pct) vis.hpBarFill.scale.x = pct;
 
           if (mob.id === heroState.selectedMobId) selectedMob = mob;
+        }
+
+        // Vertically declutter overlapping enemy nameplates & HP bars in dense packs
+        const placedMobLabels: LabelBox[] = [];
+        for (const mob of activeArea.mobs) {
+          if (!mob.alive || mob.dormant || mob.scattered || isBurrowed(mob)) continue;
+          const vis = mobVisuals.get(mob.id);
+          if (!vis || !vis.container.visible) continue;
+          const baseLabelY = mob.kind === 'grumble_bear' && mob.asleep ? -96 : vis.barY - 4;
+          const baseWorldY = vis.container.y + baseLabelY;
+          const width = Math.max(vis.barW, guessLabelWidth(vis.label.text, 11)) + 8;
+          const stackedWorldY = stackAbove({ x: vis.container.x, y: baseWorldY, width }, placedMobLabels, 20, 4);
+          const lift = stackedWorldY - baseWorldY;
+          vis.label.y = baseLabelY + lift;
+          vis.hpBarBg.y = lift;
+          vis.hpBarFill.y = lift;
+          placedMobLabels.push({ x: vis.container.x, y: stackedWorldY, width });
         }
 
         // Target ground ring

@@ -238,7 +238,7 @@ export class HousingSceneController {
     const shelf = new Graphics();
     shelf.roundRect(-72, -2, 144, 13, 4).fill({ color: 0x8f5b34 }).stroke({ color: 0xffd56b, width: 2.2 });
     shelf.circle(-20, -9, 6).fill({ color: 0x42d9c8 }).stroke({ color: INK, width: 1.6 }).circle(2, -9, 6).fill({ color: 0xff9a3d }).stroke({ color: INK, width: 1.6 });
-    wb.addChild(shelf, makeLabel('🪑 Decorate & Cook [E]', 0, 28));
+    wb.addChild(shelf, makeLabel('🪑 Decorate & Cook [E]', 0, -24));
     this.entityLayer.addChild(wb);
 
     const exit = new Container();

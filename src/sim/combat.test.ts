@@ -61,6 +61,17 @@ describe('Hearthbound combat sim', () => {
     expect(third).toBe('near');
   });
 
+  it('skips the Campfire Training Dummy whenever a real hostile mob is within range', () => {
+    const caster = { x: 0, y: 0 };
+    const dummy: MobEntity = { ...makeMob('dummy', 50, 0, true), isDummy: true };
+    const hostile = makeMob('slime-1', 260, 0, true);
+
+    expect(selectNextTabTarget(caster, [dummy, hostile], null)).toBe('slime-1');
+    expect(selectNextTabTarget(caster, [dummy, hostile], 'slime-1')).toBe('slime-1');
+    // Still targets the dummy when practicing alone at camp
+    expect(selectNextTabTarget(caster, [dummy], null)).toBe('dummy');
+  });
+
   it('enforces enemy spell ranges while allowing self/AoE spells anywhere', () => {
     expect(isWithinSpellRange({ x: 0, y: 0 }, { x: 100, y: 0 }, SPELL_MAP.ember_strike)).toBe(true);
     expect(isWithinSpellRange({ x: 0, y: 0 }, { x: 200, y: 0 }, SPELL_MAP.ember_strike)).toBe(false);

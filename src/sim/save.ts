@@ -75,6 +75,8 @@ export function createDefaultSaveState(): PersistentRpgState {
     foundWaystones: [],
     storyQuests: createStoryQuestState(),
     classQuests: createClassQuestState(),
+    lootFilter: 'off',
+    loadouts: [],
   };
 }
 

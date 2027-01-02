@@ -308,9 +308,9 @@ test('Orin Dye Vat (K) and Hearthside Cottage & Garden (N) work end-to-end with 
   await expect(housingDrawer.getByText(/Beat Marcus in Act 1 first/i)).toHaveCount(3);
   await expect(housingDrawer.getByText(/Beat the Bellkeeper Sentinel in Act 2 first/i)).toBeVisible();
 
-  // Step back outside to camp cleanly
+  // Step back outside to camp cleanly (auto-closes the Home drawer so camp isn't covered)
   await housingDrawer.getByRole('button', { name: /Step Back Outside to Camp/i }).click();
-  await expect(housingDrawer.getByRole('button', { name: /Visit Your Cottage Interior/i })).toBeVisible();
+  await expect(housingDrawer).toBeHidden();
 
   expect(errors).toEqual([]);
 });
@@ -402,6 +402,20 @@ test('Mossback Snail Mount (J) and Steeped Pasture Secret Level (M) work end-to-
   await charDrawer.getByRole('tab', { name: /^Helm$/i }).click();
   await charDrawer.getByRole('button', { name: /Royal Tea-Cosy Crown/i }).click();
   await expect(charDrawer.getByRole('button', { name: /✦ Royal Tea-Cosy Crown/i })).toBeVisible();
+  await page.keyboard.press('c');
+
+  // Verify Cozy Loot Filter & Build Loadouts in Character Panel (C)
+  await openFirstDrawer(page, 'c', charDrawer);
+  await charDrawer.getByRole('tab', { name: /Gear & Bag/i }).click();
+  const lootFilterSelect = charDrawer.getByLabel(/Cozy Loot Filter/i);
+  await lootFilterSelect.selectOption('uncommon');
+  await expect(lootFilterSelect).toHaveValue('uncommon');
+
+  await charDrawer.getByRole('tab', { name: /Loadouts/i }).click();
+  await charDrawer.getByLabel(/Build Loadout Name/i).fill('Boss Spec');
+  await charDrawer.getByRole('button', { name: /Save Current/i }).first().click();
+  await expect(charDrawer.getByText(/⚡ Boss Spec/i)).toBeVisible();
+  await charDrawer.getByRole('button', { name: /^Equip$/i }).first().click();
   await page.keyboard.press('c');
 
   // Verify Sovereign's Tea-Cosy Trophy is owned & placeable in Hearthside Cottage

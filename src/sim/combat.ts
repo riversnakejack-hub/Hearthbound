@@ -74,12 +74,14 @@ export function selectNextTabTarget(
   currentTargetId: string | null,
   maxRange: number = TAB_TARGET_MAX_RANGE,
 ): string | null {
-  const candidates = mobs
-    .filter((m) => m.alive && distance(caster, m) <= maxRange)
-    .sort((a, b) => {
-      const diff = distance(caster, a) - distance(caster, b);
-      return Math.abs(diff) > 0.001 ? diff : a.id.localeCompare(b.id);
-    });
+  const inRange = mobs.filter((m) => m.alive && distance(caster, m) <= maxRange);
+  const realHostiles = inRange.filter((m) => !m.isDummy);
+  // Skip the Campfire Training Dummy whenever any real hostile mob is within range
+  const pool = realHostiles.length > 0 ? realHostiles : inRange;
+  const candidates = pool.sort((a, b) => {
+    const diff = distance(caster, a) - distance(caster, b);
+    return Math.abs(diff) > 0.001 ? diff : a.id.localeCompare(b.id);
+  });
 
   if (candidates.length === 0) return null;
   if (!currentTargetId) return candidates[0].id;
