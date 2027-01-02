@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Curved fishing line & gleaming teal spoon lure dangling on right -->
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M158,36 C174,56 172,82 158,100 C148,112 146,122 148,130" fill="none" stroke="#DCEFF5" stroke-width="3.5"/>
+    <path d="M158,36 C174,56 172,82 158,100 C148,112 146,122 148,130" fill="none" stroke="#2A1A10" stroke-width="2"/>
+
+    <!-- Treble hook below teal lure -->
+    <path d="M148,162 L148,172 C148,178 139,178 139,171 M148,172 C148,178 157,178 157,171" fill="none" stroke="#2A1A10" stroke-width="5.5"/>
+    <path d="M148,162 L148,172 C148,178 139,178 139,171 M148,172 C148,178 157,178 157,171" fill="none" stroke="#D2E4F0" stroke-width="2.5"/>
+
+    <!-- Gleaming teal-and-brass adventurer lure -->
+    <circle cx="148" cy="131" r="3.5" fill="#E5B035" stroke-width="2.5"/>
+    <path d="M148,134 C159,138 161,156 148,164 C135,156 137,138 148,134 Z" fill="#2E9E9E" stroke-width="3.5"/>
+    <!-- Bright teal highlight & brass stripe -->
+    <path d="M146,138 C141,143 141,152 145,159 C148,154 148,144 146,138 Z" fill="#82EFE8" stroke="none"/>
+    <circle cx="148" cy="145" r="3.5" fill="#FFD85E" stroke="#2A1A10" stroke-width="2"/>
+    <path d="M148,134 C159,138 161,156 148,164 C135,156 137,138 148,134 Z" fill="none" stroke-width="3.5"/>
+    <!-- Gleam star beside lure -->
+    <path d="M167,138 L169,143 L174,145 L169,147 L167,152 L165,147 L160,145 L165,143 Z" fill="#FFF9D6" stroke="none"/>
+  </g>
+
+  <!-- Diagonal sturdy mahogany-and-polished-brass adventurer fishing rod -->
+  <g transform="rotate(-45 96 102)" stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Polished brass line guides -->
+    <circle cx="104" cy="109" r="4.5" fill="none" stroke="#E5B035" stroke-width="3.2"/>
+    <circle cx="144" cy="108" r="4" fill="none" stroke="#E5B035" stroke-width="3"/>
+    <circle cx="185" cy="106" r="4" fill="none" stroke="#E5B035" stroke-width="3"/>
+
+    <!-- Geared polished-brass fishing reel mounted below handle -->
+    <rect x="48" y="108" width="12" height="14" rx="2" fill="#B88323" stroke-width="3.2"/>
+    <!-- Outer gear notches -->
+    <circle cx="54" cy="132" r="18" fill="#C9922A" stroke-width="4"/>
+    <circle cx="54" cy="132" r="14" fill="#F2C138" stroke-width="3"/>
+    <!-- Top-left brass sheen on reel drum -->
+    <path d="M44,124 C47,120 53,119 59,120 C51,123 47,128 45,134 C43,131 43,127 44,124 Z" fill="#FFF2A6" stroke="none"/>
+    <!-- Wound dark-teal line spool inside reel -->
+    <circle cx="54" cy="132" r="8" fill="#3B828A" stroke="#2A1A10" stroke-width="2.5"/>
+    <!-- Brass crank arm & mahogany knob -->
+    <line x1="54" y1="132" x2="72" y2="144" stroke="#2A1A10" stroke-width="6.5"/>
+    <line x1="54" y1="132" x2="72" y2="144" stroke="#F2C138" stroke-width="3"/>
+    <circle cx="54" cy="132" r="4" fill="#FFF2A6" stroke="#2A1A10" stroke-width="2.4"/>
+    <circle cx="73" cy="145" r="5" fill="#7D3729" stroke="#2A1A10" stroke-width="3"/>
+
+    <!-- Tapered mahogany rod shaft -->
+    <path d="M46,94 L186,98 C189,98 189,105 186,105 L46,110 Z" fill="#7D3729" stroke-width="4"/>
+    <path d="M50,97 L184,100" fill="none" stroke="#B55845" stroke-width="3.5"/>
+    <path d="M50,106 L184,104" fill="none" stroke="#4F2016" stroke-width="3"/>
+    <path d="M46,94 L186,98 C189,98 189,105 186,105 L46,110 Z" fill="none" stroke-width="4"/>
+
+    <!-- Polished brass ferrule joints -->
+    <rect x="88" y="93" width="12" height="16" rx="2.5" fill="#E5B035" stroke-width="3.2"/>
+    <line x1="91" y1="96" x2="97" y2="96" stroke="#FFF2A6" stroke-width="2.5"/>
+    <rect x="132" y="95" width="10" height="13" rx="2" fill="#E5B035" stroke-width="3"/>
+    <line x1="134" y1="97" x2="139" y2="97" stroke="#FFF2A6" stroke-width="2.2"/>
+    <rect x="168" y="96" width="8" height="11" rx="2" fill="#E5B035" stroke-width="2.8"/>
+
+    <!-- Mahogany contoured grip & brass butt cap -->
+    <rect x="6" y="91" width="46" height="22" rx="8" fill="#692D22" stroke-width="4"/>
+    <rect x="12" y="94" width="34" height="6" rx="3" fill="#9E4A39" stroke="none"/>
+    <!-- Decorative brass grip rings -->
+    <rect x="44" y="91" width="13" height="22" rx="3" fill="#E5B035" stroke-width="3.5"/>
+    <line x1="47" y1="95" x2="54" y2="95" stroke="#FFF2A6" stroke-width="2.5"/>
+    <rect x="2" y="92" width="12" height="20" rx="5" fill="#E5B035" stroke-width="3.5"/>
+    <line x1="5" y1="96" x2="10" y2="96" stroke="#FFF2A6" stroke-width="2.5"/>
+  </g>
+</svg>

@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { SPELL_MORPHS_BY_CLASS } from '../data/morphs';
-import { canPickMorph, getActiveMorph, getNewMorphs, getWaitingMorphs } from './morphs';
+import { canPickMorph, getActiveMorph, getLeechPerFoe, getNewMorphs, getWaitingMorphs } from './morphs';
 import type { ClassId } from './types';
 
 const CLASSES: readonly ClassId[] = ['hearth_warden', 'ember_pyromancer', 'ironbark_knight'];
 
 describe('spell versions', () => {
+  it('mend as much at level 30 as at level 5, seen as a share of the hero', () => {
+    expect([300, 1000, 2000].map(getLeechPerFoe)).toEqual([7, 15, 30]);
+  });
+
   it('open one at a time, at the same levels for every class', () => {
     for (const c of CLASSES) expect(SPELL_MORPHS_BY_CLASS[c].map((g) => g.unlockLevel)).toEqual([3, 5, 8, 25]);
   });

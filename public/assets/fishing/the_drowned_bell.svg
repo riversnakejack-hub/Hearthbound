@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Regal sweeping deep-teal tail fin on right -->
+    <path d="M140,104 C156,78 174,68 184,74 C176,92 174,98 168,104 C174,110 176,118 184,134 C172,140 156,128 140,104 Z" fill="#23606B" stroke-width="4"/>
+    <path d="M148,100 C160,86 170,77 178,78 C172,90 164,97 154,102 Z" fill="#46969F" stroke="none"/>
+    <path d="M148,110 C160,120 170,128 178,128 C170,118 162,113 152,109 Z" fill="#17414A" stroke="none"/>
+
+    <!-- Flowing regal dorsal fin with golden trim -->
+    <path d="M84,70 C98,46 126,48 138,74 C122,78 102,78 84,70 Z" fill="#23606B" stroke-width="4"/>
+    <path d="M90,66 C102,52 120,53 130,68 C118,66 104,67 90,66 Z" fill="#D9A84E" stroke="none"/>
+
+    <!-- Flowing ventral & anal fins -->
+    <path d="M82,138 C86,156 104,158 112,138 Z" fill="#2B7480" stroke-width="4"/>
+    <path d="M118,132 C126,150 140,148 146,124 Z" fill="#23606B" stroke-width="4"/>
+
+    <!-- Regal deep-teal fish body swimming left -->
+    <path d="M26,106 C38,72 78,60 118,70 C138,76 148,90 152,104 C148,118 136,134 114,140 C74,148 36,136 26,106 Z" fill="#266D78" stroke-width="4.5"/>
+
+    <!-- Top-left seafoam highlight & deep-teal bottom-right shadow -->
+    <path d="M40,92 C58,72 90,66 124,76 C104,76 76,82 50,96 Z" fill="#4BA3AD" stroke="none"/>
+    <path d="M48,128 C74,140 108,142 138,122 C126,136 96,146 64,140 C54,138 50,134 48,128 Z" fill="#17444D" stroke="none"/>
+    <!-- Pale antique-gold regal belly accent -->
+    <path d="M44,122 C66,134 98,134 126,122 C104,130 70,130 44,122 Z" fill="#89B5AE" stroke="none"/>
+
+    <!-- Re-ink body contour -->
+    <path d="M26,106 C38,72 78,60 118,70 C138,76 148,90 152,104 C148,118 136,134 114,140 C74,148 36,136 26,106 Z" fill="none" stroke-width="4.5"/>
+
+    <!-- Tarnished bronze-and-gold bell collar band behind gill -->
+    <path d="M74,69 C86,92 86,120 74,140 L86,140 C98,120 98,92 86,69 Z" fill="#B58038" stroke-width="3.5"/>
+    <path d="M79,76 C87,94 87,114 80,132" fill="none" stroke="#E8C068" stroke-width="3"/>
+
+    <!-- Regal side fin -->
+    <path d="M88,110 C104,104 118,112 114,126 C100,132 88,124 88,110 Z" fill="#3B8E99" stroke-width="3.5"/>
+    <path d="M93,112 C102,109 110,113 108,119 C100,119 95,116 93,112 Z" fill="#70C2C7" stroke="none"/>
+
+    <!-- Miniature tarnished bronze-and-gold bell helmet perched on brow -->
+    <!-- Bell hanging loop on top -->
+    <circle cx="56" cy="48" r="6" fill="#B58038" stroke-width="3.5"/>
+    <!-- Main bell dome -->
+    <path d="M40,80 C40,60 46,50 58,50 C70,50 78,60 80,78 L86,86 L34,88 Z" fill="#C48F3F" stroke-width="4"/>
+    <!-- Top-left gold glint & verdigris tarnish patch on bronze bell -->
+    <path d="M46,78 C46,64 51,55 59,54 C54,60 52,69 52,80 Z" fill="#F2CA6E" stroke="none"/>
+    <path d="M64,56 C72,60 75,70 76,80 L66,81 C66,70 65,62 64,56 Z" fill="#4D9485" stroke="none"/>
+    <!-- Bell rim bottom shadow -->
+    <path d="M35,84 L85,82 L86,88 L34,90 Z" fill="#8C5D23" stroke-width="3.5"/>
+
+    <!-- Tiny glowing golden bell clapper dangling at brow front -->
+    <circle cx="38" cy="95" r="12" fill="#FFE680" fill-opacity="0.32" stroke="none"/>
+    <line x1="46" y1="88" x2="39" y2="94" stroke="#2A1A10" stroke-width="3.5"/>
+    <circle cx="38" cy="96" r="5.5" fill="#FFE680" stroke-width="3"/>
+    <circle cx="36.5" cy="94.5" r="2" fill="#FFFDF5" stroke="none"/>
+
+    <!-- Noble golden-amber eye looking left -->
+    <circle cx="54" cy="102" r="9.5" fill="#FFF2B8" stroke-width="3.5"/>
+    <circle cx="51.5" cy="102" r="5" fill="#2A1A10" stroke="none"/>
+    <circle cx="49.5" cy="99.5" r="2.2" fill="#FFFFFF" stroke="none"/>
+
+    <!-- Dignified serene mouth -->
+    <path d="M27,110 C35,113 43,113 49,110" fill="none" stroke="#2A1A10" stroke-width="3.5"/>
+  </g>
+</svg>

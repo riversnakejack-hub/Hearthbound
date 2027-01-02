@@ -1,10 +1,13 @@
+import { BOSS_MOVES, type BossMove } from '../data/bossMoves';
 import { useState } from 'react';
 import { ART_MANIFEST } from '../data/art-manifest';
 import { BESTIARY_CHAPTERS, FOE_PAGES, type BestiaryChapterId, type FoePage } from '../data/bestiary';
 import { DEEP_ELITES, NAMED_ELITES } from '../data/wilds';
 import { getChapterProgress, getPageStage, knowsTip } from '../sim/bestiary';
-import type { CodexState, MobKind } from '../sim/types';
+import { BOSS_MEDALS, BOSS_PAGES, formatFightTime } from '../sim/collection';
+import type { BossRecord, CodexState, MobKind } from '../sim/types';
 
+const TIER_NAME = { cozy: 'Cozy', adventurer: 'Adventurer', heroic: 'Heroic' } as const;
 const NAMED_FOES = [...NAMED_ELITES, ...Object.values(DEEP_ELITES)];
 
 /** A page opens under its chapter, which may be past the bottom of the drawer. */
@@ -15,9 +18,48 @@ interface BestiaryPagesProps {
   onClaimChapter: (id: BestiaryChapterId) => void;
 }
 
+/** What is left to prove against a boss that is beaten already. */
+function Medals({ record }: { record: BossRecord | undefined }) {
+  return (
+    <div className="hb-medals">
+      {BOSS_MEDALS.map((m) => {
+        const won = record?.medals.includes(m.id) ?? false;
+        return (
+          <span key={m.id} className={won ? 'is-won' : ''} title={m.task}>
+            {m.icon} {won ? m.name : m.task}
+          </span>
+        );
+      })}
+      {record && (
+        <span className="is-won">
+          ⏱ {formatFightTime(record.sec)} on {TIER_NAME[record.tier]}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function Moves({ moves }: { moves: readonly BossMove[] }) {
+  return (
+    <ul className="hb-boss-moves">
+      {moves.map((m) => (
+        <li key={m.name}>
+          <strong>
+            {m.name}
+            {m.from && <em>{m.from === 'heroic' ? 'Heroic only' : 'Adventurer and up'}</em>}
+          </strong>
+          <span>{m.sign}</span>
+          <span className="hb-boss-answer">{m.answer}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function OpenPage({ page, codex }: { page: FoePage; codex: CodexState }) {
   const stage = getPageStage(codex, page);
   const wins = codex.killsByKind[page.kind] ?? 0;
+  const moves = BOSS_MOVES[page.kind];
   if (stage === 'unknown') {
     return (
       <div ref={showPage} className="hb-foe-open" aria-live="polite">
@@ -33,6 +75,7 @@ function OpenPage({ page, codex }: { page: FoePage; codex: CodexState }) {
         {page.place} · beaten {wins} time{wins === 1 ? '' : 's'}
       </span>
       <p className="hb-foe-lore">{page.lore}</p>
+      {BOSS_PAGES.includes(page) && <Medals record={codex.bossBook?.[page.kind]} />}
       <p>
         <b>What it does</b> {page.does}
       </p>
@@ -45,6 +88,7 @@ function OpenPage({ page, codex }: { page: FoePage; codex: CodexState }) {
           {page.need === 1 ? 'Beat it once to work out how. Losing to it teaches you too.' : `Beat ${page.need - wins} more to work out how to handle it.`}
         </p>
       )}
+      {moves && knowsTip(codex, page) && <Moves moves={moves} />}
     </div>
   );
 }
@@ -87,6 +131,7 @@ export function BestiaryPages({ codex, onClaimChapter }: BestiaryPagesProps) {
                   >
                     <img src={ART_MANIFEST.sprites[page.art]} alt="" draggable={false} loading="lazy" />
                     {stage === 'full' && <i aria-hidden="true">★</i>}
+                    {codex.bossBook?.[page.kind] && <b aria-hidden="true">{BOSS_MEDALS.map((m) => (codex.bossBook?.[page.kind]?.medals.includes(m.id) ? '●' : '○'))}</b>}
                   </button>
                 );
               })}

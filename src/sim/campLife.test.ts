@@ -1,15 +1,12 @@
-import { isOnMainland } from './act3Shore';
 import { ACT3_OBSTACLES, resolveAct3WorldPosition } from './act3World';
 import { describe, expect, it } from 'vitest';
 import { FISH, FISHING_SPOTS, HUNT, MEALS, RESIDENTS } from '../data/camp';
-import { ACT2_OBSTACLES, isInShallowWater, resolveAct2WorldPosition } from './act2World';
+import { ACT2_OBSTACLES, resolveAct2WorldPosition } from './act2World';
 import { createDefaultCodex, recordCodexKill, recordNamedElite } from './bounties';
 import {
   applyMeal,
-  BITE_SEC,
   BITES_PER_SPOT,
   canCook,
-  castLine,
   cookMeal,
   createCampState,
   dealStall,
@@ -18,16 +15,13 @@ import {
   getHuntOffers,
   getMealFlaskMult,
   getResidents,
-  isBiteOver,
-  isBiting,
   landCatch,
   markWanted,
-  rollCatch,
   sanitizeCamp,
   startCampRun,
 } from './campLife';
-import { isInCreekWater, resolveWorldPosition } from './collision';
-import { createRng } from './rng';
+import { resolveWorldPosition } from './collision';
+import { isWaterAt } from './fishing';
 import { createDefaultSaveState } from './save';
 import { parseRpgSaveWithZod } from './saveSchema';
 import { ACT1_OBSTACLES } from './world';
@@ -58,44 +52,10 @@ describe('fishing', () => {
       const at = (spot.act === 1 ? resolveWorldPosition : spot.act === 2 ? resolveAct2WorldPosition : resolveAct3WorldPosition)(spot, spot, false);
       expect(Math.hypot(at.x - spot.x, at.y - spot.y), spot.id).toBeLessThan(1);
       expect(Math.hypot(spot.water.x - spot.x, spot.water.y - spot.y), spot.id).toBeLessThan(110);
-      const isWet = (p: { x: number; y: number }) => (spot.act === 1 ? isInCreekWater(p.x, p.y) : spot.act === 2 ? isInShallowWater(p, new Set()) : !isOnMainland(p));
+      const isWet = (p: { x: number; y: number }) => isWaterAt(spot.act, p, { openedGates: new Set(), sandbarDry: false });
       expect([isWet(spot), isWet(spot.water)], spot.id).toEqual([false, true]);
       const rocks = { 1: ACT1_OBSTACLES, 2: ACT2_OBSTACLES, 3: ACT3_OBSTACLES }[spot.act];
       expect(rocks.every((o) => Math.hypot(o.x - spot.water.x, o.y - spot.water.y) > o.radius), spot.id).toBe(true);
-    }
-  });
-
-  it('bites once, after any nibbles, and lets go again', () => {
-    const rng = createRng(4);
-    for (let i = 0; i < 200; i++) {
-      const line = castLine(rng);
-      expect(line.nibbles.every((n) => n + 0.3 < line.biteAt)).toBe(true);
-      expect(line.biteAt).toBeLessThan(5.3);
-      expect(isBiting(line)).toBe(false);
-      line.sec = line.biteAt + 0.1;
-      expect(isBiting(line)).toBe(true);
-      line.sec = line.biteAt + BITE_SEC;
-      expect(isBiting(line) || !isBiteOver(line)).toBe(false);
-    }
-  });
-
-  it('catches the fish of its own act, about as often as written', () => {
-    for (const act of [1, 2] as const) {
-      const here = FISH.filter((f) => f.act === act);
-      expect(here.reduce((sum, f) => sum + f.chance, 0)).toBeCloseTo(1);
-      const rng = createRng(act);
-      const tally: Record<string, number> = {};
-      for (let i = 0; i < 4000; i++) {
-        const got = rollCatch(act, rng);
-        const id = got.kind === 'fish' ? got.id : got.kind;
-        tally[id] = (tally[id] ?? 0) + 1;
-        if (got.kind === 'fish') {
-          const { cm } = here.find((f) => f.id === got.id)!;
-          expect(got.cm).toBeGreaterThanOrEqual(cm[0]);
-          expect(got.cm).toBeLessThanOrEqual(cm[1]);
-        }
-      }
-      for (const f of here) expect(tally[f.id] / 4000).toBeCloseTo(f.chance * 0.89, 1);
     }
   });
 
@@ -177,16 +137,17 @@ describe('the camp’s memory', () => {
     met: ['cook' as const],
     fish: { puddle_minnow: 2 },
     bestCm: { puddle_minnow: 9 },
+    angler: { skill: 88, rod: 'brass' as const, rods: ['bamboo' as const, 'brass' as const], bait: 7, sinceLegend: { 1: 12 }, notes: 2 },
     meal: 'minnow_soup' as const,
     fished: { 'fish-1-creek': 3, 'fish-2-lily': 1 },
-    hunts: { 1: { mobId: 'wild-1-auntie_hiss', done: true }, 2: { mobId: 'wild-2-x', done: false } },
+    hunts: { 1: { mobId: 'wild-1-auntie_hiss', done: true, count: 1 }, 2: { mobId: 'wild-2-x', done: false, count: 1 } },
     bought: ['stall-1-0', 'stall-2-key'],
   };
 
   it('starts over only for the act that was restarted, and keeps the fish', () => {
     const next = startCampRun(full, [1]);
     expect(next).toMatchObject({ met: ['cook'], fish: { puddle_minnow: 2 }, meal: null, fished: { 'fish-2-lily': 1 }, bought: ['stall-2-key'] });
-    expect(next.hunts).toEqual({ 2: { mobId: 'wild-2-x', done: false } });
+    expect(next.hunts).toEqual({ 2: { mobId: 'wild-2-x', done: false, count: 1 } });
     expect(finishHunt(next, 2).hunts[2]?.done).toBe(true);
     expect(finishHunt(next, 1)).toBe(next);
   });

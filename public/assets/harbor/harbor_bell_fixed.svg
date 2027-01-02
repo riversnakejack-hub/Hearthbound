@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Subtle golden glow around top lantern finial -->
+  <circle cx="100" cy="20" r="20" fill="#FFE073" opacity="0.28"/>
+
+  <!-- Clean warm stone footings grounded at y=180 (exact same footprint) -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="34" y="172" width="132" height="8" rx="2" fill="#8C847A"/>
+    <rect x="40" y="158" width="32" height="22" rx="3" fill="#A39B8F"/>
+    <line x1="44" y1="162" x2="68" y2="162" stroke="#C7C0B4" stroke-width="2.5"/>
+    <rect x="128" y="158" width="32" height="22" rx="3" fill="#91897E"/>
+    <line x1="132" y1="162" x2="156" y2="162" stroke="#B8B0A4" stroke-width="2.5"/>
+  </g>
+
+  <!-- Rich varnished oak timber bell-tower frame (exact same posts & beam) -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Left & right oak posts -->
+    <rect x="48" y="58" width="16" height="102" rx="2" fill="#8B5A2B"/>
+    <line x1="53" y1="62" x2="53" y2="156" stroke="#B88149" stroke-width="2.5"/>
+    <rect x="136" y="58" width="16" height="102" rx="2" fill="#784C23"/>
+    <line x1="141" y1="62" x2="141" y2="156" stroke="#9E6937" stroke-width="2.5"/>
+    <!-- Angled support braces -->
+    <polygon points="64,90 88,66 80,66 64,80" fill="#784C23"/>
+    <polygon points="136,90 112,66 120,66 136,80" fill="#69411D"/>
+    <!-- Sturdy oak crossbeam with brass end caps -->
+    <rect x="38" y="52" width="124" height="16" rx="3" fill="#966132"/>
+    <line x1="44" y1="56" x2="156" y2="56" stroke="#C48A52" stroke-width="2.8"/>
+    <rect x="46" y="52" width="18" height="16" rx="2" fill="#D9A83B" stroke-width="3"/>
+    <rect x="136" y="52" width="18" height="16" rx="2" fill="#C4912A" stroke-width="3"/>
+  </g>
+
+  <!-- Gleaming polished bronze-gold harbor bell hanging straight + coiled new rope -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Coiled golden rope secured neatly to right post -->
+    <path d="M100,136 Q116,144 134,132" fill="none" stroke="#E0BE77" stroke-width="4.5"/>
+    <ellipse cx="144" cy="134" rx="11" ry="5" fill="#E0BE77" stroke-width="3"/>
+    <ellipse cx="144" cy="140" rx="11" ry="5" fill="#CCA85E" stroke-width="3"/>
+
+    <!-- Bell mount yoke -->
+    <rect x="92" y="66" width="16" height="14" rx="3" fill="#B88323"/>
+    <!-- Bell clapper -->
+    <circle cx="100" cy="136" r="7" fill="#F2C138"/>
+    <!-- Polished golden-bronze bell dome -->
+    <path d="M100,76 C80,76 76,112 68,128 L132,128 C124,112 120,76 100,76 Z" fill="#E5B035"/>
+    <!-- Warm top-left highlight & bottom-right bronze shadow -->
+    <path d="M90,84 C84,96 82,110 78,122" fill="none" stroke="#FFF2A8" stroke-width="5"/>
+    <path d="M112,86 C116,98 118,112 122,122" fill="none" stroke="#B07A19" stroke-width="4.5"/>
+    <!-- Decorative rim band -->
+    <path d="M74,118 Q100,122 126,118" fill="none" stroke="#B07A19" stroke-width="3"/>
+    <ellipse cx="100" cy="128" rx="32" ry="7" fill="#B88323"/>
+  </g>
+
+  <!-- Terracotta shingle cap roof + glowing brass lantern finial (exact silhouette eaves 30..170 y=54, peak 100,28) -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <polygon points="30,54 100,28 170,54" fill="#C9593B"/>
+    <polygon points="36,52 100,30 100,52" fill="#E0724F" stroke="none"/>
+    <polygon points="30,54 100,28 170,54" fill="none" stroke="#2A1A10" stroke-width="4"/>
+
+    <!-- Glowing golden lantern finial -->
+    <rect x="93" y="14" width="14" height="14" rx="4" fill="#FFE066" stroke-width="3.2"/>
+    <rect x="96" y="17" width="8" height="8" rx="2" fill="#FFF8CC" stroke="none"/>
+    <polygon points="90,15 100,8 110,15" fill="#D9A83B" stroke-width="3"/>
+  </g>
+</svg>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Soft moonlit lavender glow halo -->
+  <circle cx="100" cy="76" r="56" fill="#D4C2FF" opacity="0.22"/>
+
+  <!-- Soil mound grounded firmly at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M52,180 Q62,158 100,156 Q138,158 148,180 Z" fill="#6F492D"/>
+    <path d="M64,174 Q78,162 100,160 Q114,160 124,165" fill="none" stroke="#8F6240" stroke-width="3.5"/>
+    <path d="M112,176 Q132,175 142,178" fill="none" stroke="#4F311C" stroke-width="3"/>
+  </g>
+
+  <!-- Indigo-green foliage & slender stem -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M96,162 Q60,150 48,116 Q72,118 94,144 Z" fill="#235258"/>
+    <path d="M58,124 Q72,134 86,148" fill="none" stroke="#4F969A" stroke-width="2.8"/>
+
+    <path d="M104,162 Q140,150 152,116 Q128,118 106,144 Z" fill="#1C424A"/>
+    <path d="M142,124 Q128,134 114,148" fill="none" stroke="#3F7E85" stroke-width="2.8"/>
+
+    <!-- Mid-height side leaves -->
+    <path d="M97,138 Q74,126 68,104 Q84,108 98,126 Z" fill="#2E6B6B"/>
+    <path d="M103,138 Q126,126 132,104 Q116,108 102,126 Z" fill="#255A5C"/>
+
+    <!-- Stem -->
+    <path d="M100,162 Q95,126 100,92" fill="none" stroke="#2D6A68" stroke-width="6.5"/>
+    <path d="M98,156 Q95,126 98,98" fill="none" stroke="#5EA9A4" stroke-width="2.5"/>
+  </g>
+
+  <!-- Luminous open moonlit lavender-and-cream night lily -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Back top petal -->
+    <path d="M100,82 Q84,54 100,26 Q116,54 100,82 Z" fill="#9D84D4"/>
+    <path d="M100,72 Q94,54 100,36" fill="none" stroke="#F4ECFF" stroke-width="3.5"/>
+
+    <!-- Upper-left & upper-right sweeping petals -->
+    <path d="M96,86 Q64,74 44,52 Q72,44 96,74 Z" fill="#B59BE6"/>
+    <path d="M56,56 Q72,58 88,74" fill="none" stroke="#FAF5FF" stroke-width="3.5"/>
+
+    <path d="M104,86 Q136,74 156,52 Q128,44 104,74 Z" fill="#8C71C7"/>
+    <path d="M144,56 Q128,58 112,74" fill="none" stroke="#DFD0FA" stroke-width="3"/>
+
+    <!-- Lower-left & lower-right cream-tipped petals -->
+    <path d="M96,88 Q68,108 54,94 Q68,78 96,84 Z" fill="#E8DCFA"/>
+    <path d="M64,92 Q76,88 88,88" fill="none" stroke="#FFFDF5" stroke-width="3"/>
+
+    <path d="M104,88 Q132,108 146,94 Q132,78 104,84 Z" fill="#D5C4F2"/>
+
+    <!-- Front drooping moon-cream center petal -->
+    <path d="M100,84 Q82,104 100,122 Q118,104 100,84 Z" fill="#FFF7E2"/>
+    <path d="M96,94 Q96,106 100,114" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+
+    <!-- Golden radiant stamens -->
+    <line x1="100" y1="84" x2="88" y2="62" stroke="#F5C33B" stroke-width="3"/>
+    <line x1="100" y1="84" x2="100" y2="54" stroke="#F5C33B" stroke-width="3"/>
+    <line x1="100" y1="84" x2="112" y2="62" stroke="#F5C33B" stroke-width="3"/>
+    <circle cx="88" cy="61" r="4.5" fill="#FFE46B" stroke="#2A1A10" stroke-width="2.5"/>
+    <circle cx="100" cy="53" r="5" fill="#FFF099" stroke="#2A1A10" stroke-width="2.5"/>
+    <circle cx="112" cy="61" r="4.5" fill="#FFE46B" stroke="#2A1A10" stroke-width="2.5"/>
+    <circle cx="100" cy="84" r="6" fill="#F2B42C" stroke="#2A1A10" stroke-width="2.8"/>
+  </g>
+</svg>

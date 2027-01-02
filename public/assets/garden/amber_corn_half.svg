@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Soil mound grounded firmly at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M56,180 Q64,160 100,158 Q136,160 144,180 Z" fill="#6F492D"/>
+    <path d="M68,174 Q80,164 100,162 Q110,162 118,166" fill="none" stroke="#8F6240" stroke-width="3.5"/>
+    <path d="M110,176 Q128,175 138,178" fill="none" stroke="#4F311C" stroke-width="3"/>
+    <ellipse cx="77" cy="174" rx="4.5" ry="2.4" fill="#4F311C" stroke="none"/>
+    <ellipse cx="123" cy="173" rx="4" ry="2.2" fill="#4F311C" stroke="none"/>
+  </g>
+
+  <!-- Leafy mid-growth cornstalk -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Lower left broad arching leaf -->
+    <path d="M96,144 Q70,138 56,120 Q76,118 96,132 Z" fill="#4B8734"/>
+    <path d="M66,124 Q80,127 92,135" fill="none" stroke="#81C258" stroke-width="2.5"/>
+
+    <!-- Lower right broad arching leaf -->
+    <path d="M104,144 Q130,138 144,120 Q124,118 104,132 Z" fill="#4B8734"/>
+    <path d="M134,124 Q120,127 108,135" fill="none" stroke="#81C258" stroke-width="2.5"/>
+
+    <!-- Upper left arching leaf -->
+    <path d="M96,114 Q70,104 60,84 Q80,86 96,102 Z" fill="#63A842"/>
+    <path d="M70,90 Q82,95 92,104" fill="none" stroke="#9ED96E" stroke-width="2.5"/>
+
+    <!-- Upper right arching leaf -->
+    <path d="M104,114 Q130,104 140,84 Q120,86 104,102 Z" fill="#63A842"/>
+    <path d="M130,90 Q118,95 108,104" fill="none" stroke="#9ED96E" stroke-width="2.5"/>
+
+    <!-- Sturdy segmented central stalk -->
+    <path d="M94,162 L95,78 Q100,66 105,78 L106,162 Z" fill="#77B84E"/>
+    <path d="M98,158 L98,82" fill="none" stroke="#B0E07C" stroke-width="2.8"/>
+    <line x1="94" y1="138" x2="106" y2="138" stroke="#3F742A" stroke-width="3"/>
+    <line x1="95" y1="112" x2="105" y2="112" stroke="#3F742A" stroke-width="3"/>
+
+    <!-- Small green silk-topped developing ear bud -->
+    <path d="M104,124 Q118,114 118,98 Q108,102 103,116 Z" fill="#8CC95B"/>
+    <path d="M118,98 Q122,90 118,86" fill="none" stroke="#E8C252" stroke-width="3"/>
+  </g>
+</svg>

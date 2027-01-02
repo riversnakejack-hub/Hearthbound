@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Soft floor drop shadow under flat oval rug centered around (100,145) -->
+  <ellipse cx="100" cy="151" rx="82" ry="33" fill="#2A1A10" opacity="0.20"/>
+
+  <!-- Outer braided sandy-cream scalloped seashell rug silhouette -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Scalloped fan shell outer edge + small hinge base on bottom -->
+    <path d="M76,174 Q64,177 56,171 Q40,168 30,159 Q18,150 22,138 Q26,126 42,121 Q54,112 74,112 Q88,108 100,111 Q112,108 126,112 Q146,112 158,121 Q174,126 178,138 Q182,150 170,159 Q160,168 144,171 Q136,177 124,174 Q112,180 100,178 Q88,180 76,174 Z" fill="#EFE0BE"/>
+
+    <!-- Subtle woven edge underside thickness (bottom rim) -->
+    <path d="M26,154 Q46,171 76,174 Q100,179 124,174 Q154,171 174,154" fill="none" stroke="#C9B28B" stroke-width="4"/>
+
+    <!-- Braided seafoam inner band following the shell contour -->
+    <path d="M80,168 Q56,166 40,154 Q29,144 36,133 Q48,123 72,120 Q88,116 100,119 Q112,116 128,120 Q152,123 164,133 Q171,144 160,154 Q144,166 120,168 Q100,171 80,168 Z" fill="#6EC2B4" stroke-width="3.2"/>
+
+    <!-- Inner sandy-cream woven heart of the seashell -->
+    <path d="M85,163 Q66,161 54,151 Q46,143 52,135 Q62,128 80,126 Q92,124 100,126 Q108,124 120,126 Q138,128 148,135 Q154,143 146,151 Q134,161 115,163 Q100,165 85,163 Z" fill="#F5E9CE" stroke-width="3"/>
+
+    <!-- Warm amber-sand inner shell hinge medallion -->
+    <ellipse cx="100" cy="156" rx="22" ry="9" fill="#E6B96E" stroke-width="2.8"/>
+    <ellipse cx="100" cy="155" rx="12" ry="4.5" fill="#F7DC9E" stroke="none"/>
+
+    <!-- Radiating seashell flute ribs fanning from hinge upward -->
+    <g stroke="#3F8278" stroke-width="2.8" fill="none">
+      <path d="M100,150 L100,117"/>
+      <path d="M94,151 Q82,136 74,119"/>
+      <path d="M106,151 Q118,136 126,119"/>
+      <path d="M88,153 Q66,142 48,128"/>
+      <path d="M112,153 Q134,142 152,128"/>
+      <path d="M84,156 Q56,152 34,144"/>
+      <path d="M116,156 Q144,152 166,144"/>
+    </g>
+
+    <!-- Soft cream braid stitch highlights around seafoam band -->
+    <path d="M44,132 Q66,122 100,122 Q134,122 156,132" fill="none" stroke="#B6EFE4" stroke-width="2.5" stroke-dasharray="6 7"/>
+    <path d="M36,150 Q64,167 100,169 Q136,167 164,150" fill="none" stroke="#FAF2DE" stroke-width="2.5" stroke-dasharray="6 7"/>
+  </g>
+</svg>

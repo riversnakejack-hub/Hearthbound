@@ -14,6 +14,12 @@ export interface QueuedSpell {
   remainingSec: number;
 }
 
+/**
+ * A spell pressed a moment too early waits for its turn. One that will still be recharging then does not, or mashing keys
+ * would push out the good spell already waiting.
+ */
+export const canQueueSpell = (gcdSec: number, cooldownSec: number): boolean => gcdSec <= 0.3 && cooldownSec <= gcdSec + 0.25;
+
 export function queueSpellInput(spellId: SpellId, windowSec = SPELL_QUEUE_WINDOW_SEC): QueuedSpell {
   return { spellId, remainingSec: windowSec };
 }

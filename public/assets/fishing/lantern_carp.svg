@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Soft luminous aura around forehead lantern sheen & ribbon fins -->
+  <circle cx="46" cy="80" r="24" fill="#FFE680" opacity="0.28"/>
+  <circle cx="154" cy="100" r="30" fill="#82F0DE" opacity="0.18"/>
+
+  <!-- Act 2 sunken ruins lantern carp / koi swimming LEFT -->
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Long flowing seafoam-and-gold ribbon tail fin on right -->
+    <path d="M134,102 C148,76 168,58 186,66 C178,80 170,92 162,102 C172,112 182,124 186,142 C166,148 148,128 134,102 Z" fill="#63C9B8" stroke-width="4"/>
+    <!-- Inner golden-cream ribbon streaks inside tail -->
+    <path d="M140,98 C154,82 168,70 180,71 C172,82 164,92 150,100 Z" fill="#FFE285" stroke="none"/>
+    <path d="M140,107 C154,120 168,132 179,136 C170,124 160,115 148,107 Z" fill="#A6F7EA" stroke="none"/>
+    <path d="M134,102 C148,76 168,58 186,66 C178,80 170,92 162,102 C172,112 182,124 186,142 C166,148 148,128 134,102 Z" fill="none" stroke-width="4"/>
+
+    <!-- Flowing seafoam-gold dorsal ribbon crest -->
+    <path d="M68,66 C82,42 114,38 136,56 C128,64 122,70 116,74 L68,72 Z" fill="#63C9B8" stroke-width="4"/>
+    <path d="M75,64 C88,48 110,46 126,56 C116,62 104,66 75,64 Z" fill="#A6F7EA" stroke="none"/>
+    <path d="M84,65 C94,54 108,52 118,58" fill="none" stroke="#FFE285" stroke-width="3.2"/>
+
+    <!-- Flowing ventral & anal ribbon fins -->
+    <path d="M76,136 C82,156 106,160 114,136 Z" fill="#63C9B8" stroke-width="3.8"/>
+    <path d="M83,138 C88,148 100,150 107,138 Z" fill="#A6F7EA" stroke="none"/>
+    <path d="M114,130 C122,148 138,146 142,120 Z" fill="#F29E38" stroke-width="3.8"/>
+
+    <!-- Plump glowing golden-orange & seafoam carp body (swimming left) -->
+    <path d="M22,104 C30,68 70,54 112,66 C132,72 142,88 146,102 C142,118 130,134 108,140 C68,148 30,134 22,104 Z" fill="#F2912B" stroke-width="4.5"/>
+
+    <!-- Warm top-left golden highlight along dorsal arc -->
+    <path d="M36,86 C52,66 86,60 118,71 C100,71 74,76 50,92 Z" fill="#FFD166" stroke="none"/>
+
+    <!-- Seafoam koi saddle patch & soft luminous belly -->
+    <path d="M86,64 C102,65 118,72 126,86 C116,96 98,98 86,88 C80,82 80,70 86,64 Z" fill="#70D6C4" stroke="none"/>
+    <path d="M90,68 C100,68 112,73 118,82 C108,85 96,84 90,78 Z" fill="#B5FAF0" stroke="none"/>
+    <path d="M34,118 C60,138 102,140 132,122 C120,134 92,142 62,138 C46,136 38,128 34,118 Z" fill="#FFE699" stroke="none"/>
+    <!-- Warm tangerine underside shadow -->
+    <path d="M80,139 C108,140 132,128 144,108 C138,124 116,142 80,139 Z" fill="#C95F1C" stroke="none"/>
+
+    <!-- Stylized carp scale arcs on mid-flank -->
+    <path d="M86,106 Q92,112 98,106 M100,104 Q106,110 112,104 M94,117 Q100,123 106,117 M110,115 Q116,121 122,115" fill="none" stroke="#C95F1C" stroke-width="2.6"/>
+
+    <!-- Luminous glowing forehead lantern sheen & sparkle -->
+    <path d="M34,88 C40,74 56,66 68,70 C62,78 52,84 42,90 Z" fill="#FFF7C8" stroke="none"/>
+    <path d="M48,68 L50,74 L56,76 L50,78 L48,84 L46,78 L40,76 L46,74 Z" fill="#FFFFFF" stroke="none"/>
+
+    <!-- Re-ink plump carp body silhouette -->
+    <path d="M22,104 C30,68 70,54 112,66 C132,72 142,88 146,102 C142,118 130,134 108,140 C68,148 30,134 22,104 Z" fill="none" stroke-width="4.5"/>
+
+    <!-- Gill curve & flowing ribbon pectoral fin -->
+    <path d="M66,82 C74,96 74,114 66,128" fill="none" stroke="#2A1A10" stroke-width="3.5"/>
+    <path d="M74,106 C94,98 114,108 110,126 C94,132 76,124 74,106 Z" fill="#63C9B8" stroke-width="3.5"/>
+    <path d="M80,109 C92,105 103,110 104,118 C94,120 84,117 80,109 Z" fill="#FFF2A6" stroke="none"/>
+
+    <!-- Bold golden-ringed carp eye looking left -->
+    <circle cx="48" cy="96" r="10" fill="#FFF0A8" stroke-width="3.5"/>
+    <circle cx="45.5" cy="96" r="5.5" fill="#2A1A10" stroke="none"/>
+    <circle cx="43.5" cy="93.5" r="2.3" fill="#FFFFFF" stroke="none"/>
+
+    <!-- Plump carp lips & graceful koi whisker barbels -->
+    <path d="M22,106 C30,111 38,110 44,106" fill="none" stroke="#2A1A10" stroke-width="4"/>
+    <path d="M28,110 C22,119 16,124 12,122" fill="none" stroke="#2A1A10" stroke-width="5"/>
+    <path d="M28,110 C22,119 16,124 12,122" fill="none" stroke="#FFD166" stroke-width="2.4"/>
+    <path d="M35,112 C32,122 27,128 22,129" fill="none" stroke="#2A1A10" stroke-width="4.5"/>
+    <path d="M35,112 C32,122 27,128 22,129" fill="none" stroke="#70D6C4" stroke-width="2"/>
+  </g>
+</svg>

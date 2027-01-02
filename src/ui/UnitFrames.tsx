@@ -1,3 +1,6 @@
+import { describeVows } from '../sim/vows';
+import { useState } from 'react';
+import { SPELL_MAP } from '../data/spells';
 import { countClaimableChapters } from '../sim/bestiary';
 import { DEED_MAP } from '../sim/deeds';
 import { toPaces } from '../sim/twists';
@@ -7,12 +10,12 @@ import { getJokeLevelMedal } from '../sim/jokeLevel';
 import { BLESSINGS } from '../data/wilds';
 import { WORLD_TIERS } from '../sim/difficulty';
 import { CAMPFIRE_TEAS } from '../sim/world';
-import type { ClassId, HeroHudSnapshot, ResidentId, TeaId, WorldTier } from '../sim/types';
+import type { ClassId, HeroHudSnapshot, ResidentId, TeaId, WorldTier, Vec2 } from '../sim/types';
 import { Minimap } from './Minimap';
 import { getWaitingMorphs } from '../sim/morphs';
 import { getQuestTrack } from './storyQuestTrack';
 
-export type ActiveDrawer = 'character' | 'talents' | 'acts' | 'camp' | 'rowan' | 'stash' | 'orin' | 'travel' | 'quests' | 'housing' | 'sound' | ResidentId | null;
+export type ActiveDrawer = 'character' | 'talents' | 'acts' | 'camp' | 'rowan' | 'stash' | 'orin' | 'travel' | 'quests' | 'housing' | 'sound' | 'map' | ResidentId | null;
 
 interface UnitFramesProps {
   hud: HeroHudSnapshot;
@@ -24,6 +27,8 @@ interface UnitFramesProps {
   onToggleNightfall: () => void;
   onOpenBossRush: () => void;
   onToggleDrawer: (drawer: Exclude<ActiveDrawer, null>) => void;
+  /** Where the hero wants to go, if that is in this area. */
+  mapPin: Vec2 | null;
   onBrewTea: (teaId: TeaId) => void;
   onSwitchClass: (classId: ClassId) => void;
   onSetWorldTier: (tier: WorldTier) => void;
@@ -47,6 +52,7 @@ export function UnitFrames({
   onToggleNightfall,
   onOpenBossRush,
   onToggleDrawer,
+  mapPin,
   onBrewTea,
   onSwitchClass,
   onSetWorldTier,
@@ -57,11 +63,14 @@ export function UnitFrames({
   onTeleportWaystone,
   onNewRun,
 }: UnitFramesProps) {
+  const [showsSpells, setShowsSpells] = useState(false);
   const campClaims = hud.claimableBounties + countClaimableChapters(hud.codex);
   const hpPct = Math.round((hud.hp / hud.maxHp) * 100);
   const lowHpDanger = hud.hp > 0 && hpPct <= 28;
   const xpPct = Math.round((hud.xp / hud.xpToNext) * 100);
 
+  // One bar for one boss. Its own frame is only for when the big bar makes room for a banner or a warning
+  const isBossInBar = hud.activeBossBar !== null && hud.activeBossBar.mobId === hud.target?.id && !hud.bossWarning && !hud.areaBanner;
   const waitingMorphs = getWaitingMorphs(hud.classId, hud.level, hud.spellMorphs).length;
   return (
     <>
@@ -105,14 +114,16 @@ export function UnitFrames({
             </div>
             <div className="hb-bar hb-bar-hp" aria-label={`Health ${hud.hp} of ${hud.maxHp}`}>
               <div className="hb-bar-fill" style={{ width: `${hpPct}%` }} />
+              {hud.flaskShield > 0 && <div className="hb-bar-shield" style={{ width: `${Math.min(100, (hud.flaskShield / hud.maxHp) * 100)}%` }} />}
               <span className="hb-bar-text">
-                {hud.hp} / {hud.maxHp}
+                {hud.hp} / {hud.maxHp}{hud.flaskShield > 0 ? ` +${hud.flaskShield}` : ''}
               </span>
             </div>
-            <div className="hb-bar hb-bar-xp" aria-label={`Experience ${hud.xp} of ${hud.xpToNext}`}>
+            <div className="hb-bar hb-bar-xp" aria-label={`Experience ${hud.xp} of ${hud.xpToNext}`} title={hud.rest > 0 ? 'Well rested! Foes give half again as much XP until the light part of the bar is used up. Time away fills it again.' : undefined}>
+              {hud.rest > 0 && <div className="hb-bar-rest" style={{ width: `${Math.min(100, xpPct + hud.rest * 100)}%` }} />}
               <div className="hb-bar-fill" style={{ width: `${xpPct}%` }} />
               <span className="hb-bar-text">
-                XP {hud.xp} / {hud.xpToNext}
+                {hud.rest > 0 && '💤 '}XP {hud.xp} / {hud.xpToNext}
               </span>
             </div>
             <div className="hb-sub-badges">
@@ -120,6 +131,11 @@ export function UnitFrames({
                 🏮 Glow ×{hud.lanternGlowStacks} (+{hud.magicFindPct}% MF)
               </span>
               <span className="hb-pill-badge">✨ {hud.hearthDust} Dust</span>
+              {hud.lanternsLit > 0 && (
+                <span className="hb-pill-badge hb-vow-badge" title={describeVows(hud.vows.lit[hud.actNumber] ?? {})}>
+                  🏮 {hud.lanternsLit} {hud.lanternsLit === 1 ? 'vow lantern' : 'vow lanterns'}
+                </span>
+              )}
               {hud.blessing && (
                 <span className="hb-pill-badge hb-blessing-badge" title={BLESSINGS[hud.blessing.id].text}>
                   {BLESSINGS[hud.blessing.id].icon} {BLESSINGS[hud.blessing.id].text} · {hud.blessing.remainingSec}s
@@ -286,13 +302,19 @@ export function UnitFrames({
 
           {hud.dpsMeter && (
             <div className="hb-frame hb-dps-meter" aria-label="Live DPS Meter">
-              <div className="hb-dps-main">
+              <button
+                type="button"
+                className="hb-dps-main"
+                aria-expanded={showsSpells}
+                title={showsSpells ? 'Hide damage by spell' : 'Show damage by spell'}
+                onClick={() => setShowsSpells(!showsSpells)}
+              >
                 <span className="hb-dps-label">🎯 DPS</span>
                 <strong className="hb-dps-val">{hud.dpsMeter.dps}</strong>
                 <span className="hb-dps-sub">
-                  Peak {hud.dpsMeter.peakHit} · Total {hud.dpsMeter.totalDamage}
+                  Peak {hud.dpsMeter.peakHit} · Total {hud.dpsMeter.totalDamage} {showsSpells ? '▴' : '▾'}
                 </span>
-              </div>
+              </button>
               <button
                 type="button"
                 className="hb-dps-reset"
@@ -302,6 +324,18 @@ export function UnitFrames({
               >
                 ↺
               </button>
+              {showsSpells && (
+                <ul className="hb-dps-spells">
+                  {hud.dpsMeter.bySpell.slice(0, 7).map(({ spellId, damage, pct }) => (
+                    <li key={spellId ?? 'other'}>
+                      <span>{spellId ? SPELL_MAP[spellId].name : 'Talents & gear'}</span>
+                      <i style={{ width: `${Math.max(3, pct * 0.7)}px` }} />
+                      <b>{pct}%</b>
+                      <em>{damage}</em>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           )}
 
@@ -327,6 +361,16 @@ export function UnitFrames({
                 </span>
                 {hud.deepKettle.bestFloor > 0 && <span className="hb-kettle-best">Best F{hud.deepKettle.bestFloor}</span>}
               </div>
+              {hud.deepKettle.sips.length > 0 && (
+                <ul className="hb-kettle-sips" aria-label="Sips so far">
+                  {hud.deepKettle.sips.map((s) => (
+                    <li key={s.id} className={s.isWild ? 'is-wild' : ''} title={`${s.name}: ${s.text}`}>
+                      {s.icon}
+                      {s.count > 1 && <b>{s.count}</b>}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           )}
 
@@ -367,7 +411,7 @@ export function UnitFrames({
             >
               <span>⚡ Off-Balance ×{hud.offBalance.stacks}</span>
               <strong>+{hud.offBalance.bonusPct}%</strong>
-              <span className="hb-debuff-tip">{hud.offBalance.remainingSec.toFixed(1)}s · Dodge!</span>
+              <span className="hb-debuff-tip">{hud.offBalance.remainingSec.toFixed(1)}s · Weaker heals. Dodge!</span>
             </div>
           )}
 
@@ -387,7 +431,7 @@ export function UnitFrames({
           )}
         </div>
 
-        {hud.target ? (
+        {hud.target && !isBossInBar ? (
           <div
             className={`hb-frame hb-target-frame ${hud.target.tier === 'actboss' ? 'is-actboss' : hud.target.isElite ? 'is-elite' : ''}`}
           >
@@ -541,6 +585,8 @@ export function UnitFrames({
             quest={hud.quest}
             storyQuest={getQuestTrack(hud)}
             onOpenQuests={() => onToggleDrawer('quests')}
+            pin={mapPin}
+            onOpenMap={() => onToggleDrawer('map')}
             shrineActive={hud.shrineActive}
             onHearthstone={onHearthstone}
             onTeleportWaystone={onTeleportWaystone}
@@ -566,6 +612,7 @@ export function UnitFrames({
           <div className="hb-cinematic-boss-head">
             <strong>{hud.activeBossBar.name}</strong>
             <span>
+              {isBossInBar && hud.target?.marked ? '✨ Marked +20% · ' : ''}
               {hud.activeBossBar.phase > 1 ? `🔥 PHASE ${hud.activeBossBar.phase} · ` : ''}
               {hud.activeBossBar.subtitle}
             </span>

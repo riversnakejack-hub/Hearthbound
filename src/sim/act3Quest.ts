@@ -1,3 +1,4 @@
+import { FAVOR_GATE_FOES } from '../data/favors';
 import { ACT3_DRIFT_BOTTLES } from './act3World';
 import { isPartOfRun } from './quest';
 import type { Act1QuestState, MobEntity } from './types';
@@ -17,13 +18,15 @@ export function computeAct3QuestState(params: {
   waystoneLit: boolean;
   mobs: readonly MobEntity[];
   act3AlreadyCompleted: boolean;
+  /** Small favors done on this run. Each is worth a few foes. */
+  favorsDone?: number;
   bottlesOpened: number;
 }): Act1QuestState {
   const { waystoneLit, mobs, act3AlreadyCompleted, bottlesOpened } = params;
   const lensesClaimed = ACT3_LENS_BOSS_IDS.filter((id) => mobs.find((entry) => entry.id === id)?.alive === false).length;
   const barnacleKingDefeated = mobs.find((m) => m.id === OLD_BARNACLE_KING_ID)?.alive === false;
   const slain = mobs.filter((m) => m.tier === 'normal' && !m.isDummy && isPartOfRun(m) && !m.alive).length;
-  const gateKills = Math.min(slain, LIGHTHOUSE_REQUIRED_KILLS);
+  const gateKills = Math.min(slain + (params.favorsDone ?? 0) * FAVOR_GATE_FOES, LIGHTHOUSE_REQUIRED_KILLS);
   const gateReady = barnacleKingDefeated || (lensesClaimed >= ACT3_LENS_BOSS_IDS.length && gateKills >= LIGHTHOUSE_REQUIRED_KILLS);
   const gateUnsealed = gateReady;
 

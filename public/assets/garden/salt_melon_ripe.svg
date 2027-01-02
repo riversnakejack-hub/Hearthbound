@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Cool seafoam sparkle halo -->
+  <circle cx="100" cy="118" r="58" fill="#A6F2E0" opacity="0.18"/>
+
+  <!-- Soil mound grounded firmly at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M46,180 Q58,158 100,156 Q142,158 154,180 Z" fill="#6F492D"/>
+    <path d="M58,174 Q74,163 100,161 Q116,161 128,166" fill="none" stroke="#8F6240" stroke-width="3.5"/>
+    <path d="M116,176 Q136,175 148,178" fill="none" stroke="#4F311C" stroke-width="3"/>
+  </g>
+
+  <!-- Coastal melon leaves & curling vine -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M60,158 Q34,154 34,132 Q38,114 60,118 L72,138 Z" fill="#5D9682"/>
+    <path d="M44,134 Q54,130 62,136" fill="none" stroke="#96D1BC" stroke-width="2.8"/>
+
+    <path d="M140,158 Q166,154 166,132 Q162,114 140,118 L128,138 Z" fill="#4B7F6E"/>
+    <path d="M156,134 Q146,130 138,136" fill="none" stroke="#7FB8A4" stroke-width="2.8"/>
+
+    <!-- Top curly vine -->
+    <path d="M100,76 Q114,56 126,64 Q134,70 126,78 Q120,82 118,74" fill="none" stroke="#47806E" stroke-width="4"/>
+
+    <!-- Plump coastal salt-melon body -->
+    <ellipse cx="100" cy="124" rx="46" ry="42" fill="#82D6C0"/>
+
+    <!-- Deep jade vertical wavy stripes -->
+    <path d="M74,89 Q62,124 76,159" fill="none" stroke="#2D7D6D" stroke-width="8"/>
+    <path d="M100,83 Q96,124 100,165" fill="none" stroke="#2D7D6D" stroke-width="8"/>
+    <path d="M126,89 Q138,124 124,159" fill="none" stroke="#23665A" stroke-width="8"/>
+
+    <!-- Outer ink outline redrawn cleanly over stripes -->
+    <ellipse cx="100" cy="124" rx="46" ry="42" fill="none" stroke="#2A1A10" stroke-width="4.5"/>
+
+    <!-- Soft top-left highlight & bottom-right shadow -->
+    <path d="M68,104 Q76,90 92,88" fill="none" stroke="#DCFAF2" stroke-width="5.5"/>
+    <path d="M122,154 Q136,144 139,128" fill="none" stroke="#1F594E" stroke-width="4.5"/>
+
+    <!-- Short woody melon stem -->
+    <path d="M95,84 Q96,68 106,62 Q112,62 110,70 Q106,74 105,84 Z" fill="#5D7D4E"/>
+
+    <!-- Sparkling white salt crystals flecked on the rind -->
+    <polygon points="82,110 86,104 90,110 86,116" fill="#FFFFFF" stroke="#2A1A10" stroke-width="2"/>
+    <polygon points="114,106 117,101 120,106 117,111" fill="#FFFFFF" stroke="#2A1A10" stroke-width="2"/>
+    <polygon points="94,138 98,132 102,138 98,144" fill="#F2FFFC" stroke="#2A1A10" stroke-width="2"/>
+    <polygon points="124,134 127,130 130,134 127,138" fill="#F2FFFC" stroke="#2A1A10" stroke-width="2"/>
+    <!-- Floating sea-salt sparkle above -->
+    <polygon points="72,72 74,77 79,79 74,81 72,86 70,81 65,79 70,77" fill="#FFFFFF" stroke="#2A1A10" stroke-width="2"/>
+    <polygon points="136,84 137.5,88 141.5,89.5 137.5,91 136,95 134.5,91 130.5,89.5 134.5,88" fill="#FFFFFF" stroke="#2A1A10" stroke-width="1.8"/>
+  </g>
+</svg>

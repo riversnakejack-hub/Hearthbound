@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Ground shadow at y=180 -->
+  <ellipse cx="100" cy="180" rx="74" ry="7" fill="#2A1A10" opacity="0.24"/>
+
+  <!-- Warm ambient crystal glow behind upper amber seams -->
+  <circle cx="96" cy="84" r="46" fill="#FFB938" opacity="0.2"/>
+
+  <!-- Chunky dark slate-brown coastal rock outcrop grounded at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Rear dark rock shoulder -->
+    <polygon points="34,174 44,116 74,78 122,74 156,104 170,152 162,178 38,178" fill="#59524D"/>
+    <!-- Left sunlit rock slope facet -->
+    <polygon points="38,174 46,118 75,80 106,86 92,134 52,176" fill="#7D756D" stroke="none"/>
+    <!-- Top-left crisp highlight ridge -->
+    <polygon points="48,118 75,80 96,84 74,118" fill="#999187" stroke="none"/>
+    <!-- Right shaded rock face -->
+    <polygon points="116,82 154,106 168,152 160,176 112,176 122,124" fill="#46403C" stroke="none"/>
+    <!-- Front chunky rock boulder slab -->
+    <polygon points="28,178 34,146 66,128 112,134 148,128 172,158 166,180 32,180" fill="#69615B"/>
+    <!-- Front boulder top-left bevel highlight -->
+    <polygon points="36,148 66,130 108,136 86,154 40,162" fill="#8C837A" stroke="none"/>
+    <!-- Front boulder bottom-right shadow -->
+    <polygon points="112,138 148,130 170,158 164,178 116,178" fill="#4D4641" stroke="none"/>
+    <!-- Rock facet ridge lines -->
+    <polyline points="66,130 82,156 76,178" fill="none" stroke="#3D3733" stroke-width="3"/>
+    <polyline points="112,136 124,158 118,178" fill="none" stroke="#3D3733" stroke-width="3"/>
+    <!-- Re-ink outer rock silhouette -->
+    <polygon points="34,174 44,116 74,78 122,74 156,104 170,152 162,178 38,178" fill="none" stroke-width="4.2"/>
+    <polygon points="28,178 34,146 66,128 112,134 148,128 172,158 166,180 32,180" fill="none" stroke-width="4"/>
+  </g>
+
+  <!-- 4 Glowing faceted golden-amber crystal ore seams shining warmly from top-left -->
+  <g stroke="#2A1A10" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Crystal 1 (Top-center tall hero amber spire) -->
+    <polygon points="82,98 86,44 104,34 118,52 114,100 96,106" fill="#F2A424"/>
+    <!-- Top-left sunlit amber facet -->
+    <polygon points="84,96 88,46 103,36 100,102" fill="#FFD966" stroke="none"/>
+    <!-- Bottom-right deep honey shadow facet -->
+    <polygon points="103,36 116,52 112,98 98,103" fill="#C77614" stroke="none"/>
+    <!-- Crisp inner crystal bevel & specular gleam -->
+    <polyline points="103,36 99,72 96,104" fill="none" stroke="#2A1A10" stroke-width="2.5"/>
+    <line x1="91" y1="52" x2="90" y2="74" stroke="#FFF7C8" stroke-width="3.8"/>
+    <polygon points="82,98 86,44 104,34 118,52 114,100 96,106" fill="none" stroke-width="3.8"/>
+
+    <!-- Crystal 2 (Upper-left angled amber shard) -->
+    <polygon points="48,118 42,74 58,64 74,80 76,122 60,126" fill="#F2A424"/>
+    <polygon points="50,116 44,76 58,66 60,122" fill="#FFE073" stroke="none"/>
+    <polygon points="58,66 72,81 74,120 60,124" fill="#C77614" stroke="none"/>
+    <line x1="50" y1="80" x2="52" y2="98" stroke="#FFF7C8" stroke-width="3.2"/>
+    <polygon points="48,118 42,74 58,64 74,80 76,122 60,126" fill="none" stroke-width="3.8"/>
+
+    <!-- Crystal 3 (Upper-right leaning amber crystal) -->
+    <polygon points="124,116 138,68 156,64 162,84 146,124 130,126" fill="#F2A424"/>
+    <polygon points="126,115 139,70 155,66 139,122" fill="#FFD966" stroke="none"/>
+    <polygon points="155,66 160,84 145,122 138,123" fill="#BD6B10" stroke="none"/>
+    <line x1="142" y1="77" x2="136" y2="96" stroke="#FFF7C8" stroke-width="3"/>
+    <polygon points="124,116 138,68 156,64 162,84 146,124 130,126" fill="none" stroke-width="3.8"/>
+
+    <!-- Crystal 4 (Front-lower glowing ore seam embedded in boulder) -->
+    <polygon points="84,156 98,120 116,122 124,148 110,164 90,164" fill="#F5AC28"/>
+    <polygon points="86,155 99,122 108,124 102,162 91,162" fill="#FFE27A" stroke="none"/>
+    <polygon points="108,124 115,124 122,147 109,162 102,162" fill="#C47212" stroke="none"/>
+    <line x1="98" y1="131" x2="94" y2="147" stroke="#FFF7C8" stroke-width="3"/>
+    <polygon points="84,156 98,120 116,122 124,148 110,164 90,164" fill="none" stroke-width="3.8"/>
+  </g>
+
+  <!-- Bright storybook sparkle gleams off amber facets -->
+  <g fill="#FFF9D6" stroke="none">
+    <path d="M80,36 L82.5,42 L88.5,44.5 L82.5,47 L80,53 L77.5,47 L71.5,44.5 L77.5,42 Z"/>
+    <path d="M158,52 L160,57 L165,59 L160,61 L158,66 L156,61 L151,59 L156,57 Z"/>
+    <circle cx="40" cy="64" r="3"/>
+  </g>
+</svg>

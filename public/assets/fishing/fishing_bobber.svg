@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Crisp turquoise water pool & concentric ripples centered around lower bobber -->
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="100" cy="134" rx="70" ry="24" fill="#3EA6AD" opacity="0.32"/>
+    <ellipse cx="100" cy="133" rx="64" ry="20" fill="#4DBAC0" stroke="#2A1A10" stroke-width="4"/>
+    <ellipse cx="96" cy="130" rx="52" ry="14" fill="#7CE0DE" stroke="none"/>
+    <!-- Inner ripple rings -->
+    <ellipse cx="100" cy="132" rx="44" ry="13" fill="none" stroke="#2A7A82" stroke-width="3"/>
+    <path d="M52,132 C62,141 80,145 100,145 C120,145 138,141 148,132" fill="none" stroke="#E8FFFF" stroke-width="3.5"/>
+    <path d="M68,125 C78,121 90,120 100,120" fill="none" stroke="#E8FFFF" stroke-width="3"/>
+  </g>
+
+  <!-- Chunky classic red-top & cream-bottom storybook cork fishing bobber -->
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Submerged shadow hint under water -->
+    <ellipse cx="100" cy="134" rx="22" ry="8" fill="#236E75" opacity="0.55" stroke="none"/>
+
+    <!-- Fine fishing line rising from top eyelet -->
+    <path d="M100,32 C98,22 108,16 118,16" fill="none" stroke="#E8F4F7" stroke-width="3"/>
+    <path d="M100,32 C98,22 108,16 118,16" fill="none" stroke="#2A1A10" stroke-width="1.8"/>
+
+    <!-- Top brass eyelet ring & cork stem peg -->
+    <circle cx="100" cy="36" r="6" fill="none" stroke="#E5B035" stroke-width="4.5"/>
+    <circle cx="100" cy="36" r="6" fill="none" stroke="#2A1A10" stroke-width="2.6"/>
+    <rect x="93" y="42" width="14" height="18" rx="4" fill="#C99660" stroke-width="4"/>
+    <line x1="97" y1="45" x2="97" y2="57" stroke="#E8C28E" stroke-width="3"/>
+
+    <!-- Main round bobber body: lower cream half -->
+    <circle cx="100" cy="96" r="42" fill="#FAF0D7" stroke-width="4.5"/>
+    <!-- Cream bottom-right shadow -->
+    <path d="M65,114 C74,130 92,138 112,136 C128,132 140,116 142,96 C134,116 114,128 88,126 C77,125 70,120 65,114 Z" fill="#D4C09B" stroke="none"/>
+
+    <!-- Classic crimson-red top dome half -->
+    <path d="M58,96 C58,72.8 76.8,54 100,54 C123.2,54 142,72.8 142,96 Q100,104 58,96 Z" fill="#D93E36" stroke-width="4"/>
+    <!-- Warm red right-side shadow -->
+    <path d="M116,58 C132,65 141,79 142,96 Q128,99 114,99 C125,88 124,70 116,58 Z" fill="#A62620" stroke="none"/>
+    <!-- Glossy top-left painted highlight -->
+    <path d="M68,85 C70,71 81,62 94,61 C83,68 77,77 75,87 Z" fill="#FF8578" stroke="none"/>
+    <ellipse cx="78" cy="72" rx="7" ry="4" transform="rotate(-35 78 72)" fill="#FFF5EE" stroke="none"/>
+
+    <!-- Crisp equator seam line & re-ink outer sphere -->
+    <path d="M58,96 Q100,104 142,96" fill="none" stroke="#2A1A10" stroke-width="4"/>
+    <circle cx="100" cy="96" r="42" fill="none" stroke-width="4.5"/>
+
+    <!-- Front water splash droplets & foreground ripple arc hugging bobber base -->
+    <path d="M68,130 C78,138 122,138 132,130" fill="none" stroke="#E8FFFF" stroke-width="4"/>
+    <path d="M62,134 C76,144 124,144 138,134" fill="none" stroke="#2A1A10" stroke-width="3.2"/>
+    <circle cx="52" cy="116" r="4" fill="#99EFEA" stroke="#2A1A10" stroke-width="2.5"/>
+    <circle cx="149" cy="114" r="3.5" fill="#99EFEA" stroke="#2A1A10" stroke-width="2.5"/>
+  </g>
+</svg>

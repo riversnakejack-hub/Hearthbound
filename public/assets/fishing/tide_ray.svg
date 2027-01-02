@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Long graceful sweeping stingray tail extending right -->
+    <path d="M126,108 C148,114 164,104 178,94 C182,91 184,96 179,102 C164,116 146,126 120,120 Z" fill="#2E7D82" stroke-width="4"/>
+    <!-- Tiny dorsal tail barb fin -->
+    <path d="M144,108 L152,98 L156,109 Z" fill="#52A8A8" stroke-width="3"/>
+
+    <!-- Far upper sweeping wing fin (rising gracefully behind body) -->
+    <path d="M58,86 C76,58 106,44 134,48 C132,68 122,84 108,94 Z" fill="#286E75" stroke-width="4"/>
+    <path d="M68,82 C82,62 104,52 126,53 C116,64 104,74 88,84 Z" fill="#46969A" stroke="none"/>
+
+    <!-- Main graceful sunlit teal ray body gliding left (side-3/4 view) -->
+    <path d="M22,102 C36,80 68,72 108,84 C126,90 136,100 136,112 C132,126 106,136 74,132 C46,128 28,118 22,102 Z" fill="#3C9496" stroke-width="4.5"/>
+
+    <!-- Warm sandy-cream underside peeking along belly -->
+    <path d="M26,106 C42,118 74,126 108,122 C116,121 124,118 130,114 C122,128 96,134 68,130 C44,126 30,118 26,106 Z" fill="#F2DEC0" stroke="none"/>
+    <path d="M56,124 C78,130 106,128 124,118 C112,130 84,134 56,124 Z" fill="#D4B78C" stroke="none"/>
+
+    <!-- Sunlit teal top-left highlight & coastal sand spots -->
+    <path d="M36,94 C54,80 82,78 110,88 C92,86 68,88 46,98 Z" fill="#74C4C2" stroke="none"/>
+    <circle cx="72" cy="94" r="5" fill="#F2DEC0" stroke="none"/>
+    <circle cx="90" cy="98" r="6" fill="#F2DEC0" stroke="none"/>
+    <circle cx="106" cy="103" r="4" fill="#F2DEC0" stroke="none"/>
+    <circle cx="80" cy="107" r="3.5" fill="#F2DEC0" stroke="none"/>
+
+    <!-- Re-ink body contour -->
+    <path d="M22,102 C36,80 68,72 108,84 C126,90 136,100 136,112 C132,126 106,136 74,132 C46,128 28,118 22,102 Z" fill="none" stroke-width="4.5"/>
+
+    <!-- Near sweeping foreground wing fin curving down-right -->
+    <path d="M56,110 C78,116 112,130 128,154 C104,154 78,144 62,126 C56,120 52,114 56,110 Z" fill="#4BA8A8" stroke-width="4"/>
+    <path d="M64,116 C82,122 104,132 118,146 C98,142 78,132 64,116 Z" fill="#7FD0CB" stroke="none"/>
+    <path d="M74,136 C92,146 110,152 124,152 C110,155 88,148 74,136 Z" fill="#2A6F75" stroke="none"/>
+
+    <!-- Cute gentle ray eye on top-left ridge -->
+    <circle cx="48" cy="93" r="8" fill="#FFFDF5" stroke-width="3.5"/>
+    <circle cx="46" cy="93" r="4.2" fill="#2A1A10" stroke="none"/>
+    <circle cx="44.2" cy="91" r="1.9" fill="#FFFFFF" stroke="none"/>
+
+    <!-- Cozy gentle smile on underside left -->
+    <path d="M30,111 C36,115 44,115 50,112" fill="none" stroke="#2A1A10" stroke-width="3.5"/>
+  </g>
+</svg>

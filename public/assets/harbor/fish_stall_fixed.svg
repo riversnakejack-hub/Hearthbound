@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Side oak barrel (left) & packed fish crate (right) grounded at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Left sturdy oak barrel with iron bands -->
+    <rect x="24" y="142" width="26" height="38" rx="6" fill="#8B5A2B"/>
+    <line x1="30" y1="146" x2="30" y2="176" stroke="#B88149" stroke-width="2.5"/>
+    <line x1="24" y1="154" x2="50" y2="154" stroke="#4A545C" stroke-width="3.5"/>
+    <line x1="24" y1="168" x2="50" y2="168" stroke="#4A545C" stroke-width="3.5"/>
+
+    <!-- Right sturdy market crate with fish tail peeking out -->
+    <polygon points="154,148 164,136 172,148" fill="#5BA6C4" stroke-width="3"/>
+    <rect x="148" y="148" width="28" height="32" rx="3" fill="#9E6837"/>
+    <line x1="150" y1="160" x2="174" y2="160" stroke="#6E4420" stroke-width="2.5"/>
+    <line x1="150" y1="170" x2="174" y2="170" stroke="#6E4420" stroke-width="2.5"/>
+  </g>
+
+  <!-- Tall oak canopy poles + glowing hanging lantern (exact same x=42..52 & x=148..158, y=52..128) -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="42" y="52" width="10" height="76" fill="#8B5A2B"/>
+    <rect x="148" y="52" width="10" height="76" fill="#754922"/>
+    <!-- Warm glowing stall lantern -->
+    <circle cx="64" cy="87" r="16" fill="#FFE073" opacity="0.28" stroke="none"/>
+    <line x1="64" y1="74" x2="64" y2="80" stroke="#2A1A10" stroke-width="3"/>
+    <rect x="58" y="80" width="12" height="14" rx="3" fill="#FFD24C" stroke-width="3"/>
+    <rect x="61" y="83" width="6" height="8" rx="1" fill="#FFF7C8" stroke="none"/>
+  </g>
+
+  <!-- Ice-bed counter piled high with bright silvery-blue & coral harbor fish -->
+  <g stroke="#2A1A10" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Crushed ice mound -->
+    <path d="M46,124 Q68,104 100,104 Q132,104 154,124 Z" fill="#D4F2F7"/>
+    <path d="M62,116 Q84,108 106,112" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+
+    <!-- Bright silvery-blue fish 1 -->
+    <ellipse cx="76" cy="116" rx="15" ry="7" transform="rotate(-12 76 116)" fill="#5DA8C9"/>
+    <polygon points="90,113 98,106 97,118" fill="#468AA8" stroke-width="2.5"/>
+    <circle cx="67" cy="116" r="1.8" fill="#2A1A10" stroke="none"/>
+
+    <!-- Bright coral-salmon fish 2 -->
+    <ellipse cx="106" cy="114" rx="16" ry="7.5" transform="rotate(8 106 114)" fill="#F0805D"/>
+    <polygon points="90,112 82,106 83,118" fill="#D46444" stroke-width="2.5"/>
+    <circle cx="115" cy="114" r="1.8" fill="#2A1A10" stroke="none"/>
+
+    <!-- Bright sea-teal fish 3 -->
+    <ellipse cx="132" cy="118" rx="14" ry="6.5" transform="rotate(-8 132 118)" fill="#52BAAC"/>
+    <circle cx="124" cy="118" r="1.8" fill="#2A1A10" stroke="none"/>
+  </g>
+
+  <!-- Fresh warm oak market counter grounded at y=180 (exact footprint x=36..164, y=124..180) -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="38" y="128" width="124" height="52" rx="3" fill="#8E5B2D"/>
+    <rect x="40" y="130" width="60" height="48" fill="#9E6836" stroke="none"/>
+    <line x1="64" y1="130" x2="64" y2="178" stroke="#633D1E" stroke-width="2.5"/>
+    <line x1="90" y1="130" x2="90" y2="178" stroke="#633D1E" stroke-width="2.5"/>
+    <line x1="116" y1="130" x2="116" y2="178" stroke="#633D1E" stroke-width="2.5"/>
+    <line x1="140" y1="130" x2="140" y2="178" stroke="#633D1E" stroke-width="2.5"/>
+    <!-- Countertop oak ledge -->
+    <rect x="34" y="122" width="132" height="10" rx="3" fill="#AD743E"/>
+    <line x1="40" y1="125" x2="160" y2="125" stroke="#D49B61" stroke-width="2.5"/>
+  </g>
+
+  <!-- Crisp blue-and-cream striped scalloped awning & cheerful painted fish sign (exact canopy span x=28..172, y=46..80) -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Painted wooden fish signboard at peak -->
+    <rect x="78" y="28" width="44" height="22" rx="5" fill="#F5E6C8" stroke-width="3.5"/>
+    <ellipse cx="97" cy="39" rx="10" ry="5" fill="#3B82A6" stroke-width="2.2"/>
+    <polygon points="107,39 114,34 114,44" fill="#3B82A6" stroke-width="2.2"/>
+
+    <!-- Crisp nautical blue-and-cream awning -->
+    <path d="M28,74 L40,46 L160,46 L172,74 Q160,82 148,74 Q136,82 124,74 Q112,82 100,74 Q88,82 76,74 Q64,82 52,74 Q40,82 28,74 Z" fill="#2F7199"/>
+    <!-- Cream stripes -->
+    <polygon points="56,48 76,48 76,74 52,74" fill="#FFF6E2" stroke="none"/>
+    <polygon points="100,48 122,48 124,74 100,74" fill="#FFF6E2" stroke="none"/>
+    <polygon points="144,48 158,48 168,72 148,74" fill="#FFF6E2" stroke="none"/>
+    <!-- Crisp outline redrawn over awning -->
+    <path d="M28,74 L40,46 L160,46 L172,74 Q160,82 148,74 Q136,82 124,74 Q112,82 100,74 Q88,82 76,74 Q64,82 52,74 Q40,82 28,74 Z" fill="none" stroke="#2A1A10" stroke-width="4"/>
+  </g>
+</svg>

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Sturdy oak cabinet stand in 3/4 side view (left side panel + right front slice, y=122..180) -->
+  <g stroke="#2A1A10" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Far front-right foot -->
+    <rect x="122" y="166" width="10" height="12" rx="2.5" fill="#4D2F1B"/>
+    <!-- Back-left & near front-right cabinet feet grounded on y=180 -->
+    <rect x="68" y="168" width="11" height="12" rx="2.5" fill="#5F3B22"/>
+    <rect x="98" y="168" width="11" height="12" rx="2.5" fill="#5F3B22"/>
+
+    <!-- Narrow right-facing front cabinet face with recessed door & brass knob -->
+    <polygon points="104,128 134,126 134,168 104,172" fill="#694020"/>
+    <polygon points="109,136 129,134 129,161 109,164" fill="#573419" stroke-width="2.6"/>
+    <circle cx="115" cy="150" r="3" fill="#E5B43F" stroke-width="2.2"/>
+
+    <!-- Broad left-facing oak cabinet side panel -->
+    <rect x="64" y="128" width="40" height="44" rx="3" fill="#7E4F29"/>
+    <rect x="70" y="136" width="28" height="28" rx="2" fill="#724623" stroke="#543218" stroke-width="2.2"/>
+    <line x1="68" y1="132" x2="100" y2="132" stroke="#A66D3C" stroke-width="2.5"/>
+
+    <!-- Top oak lip ledge seen slightly from above -->
+    <polygon points="60,122 106,122 138,120 138,128 106,132 60,132" fill="#996436"/>
+    <line x1="64" y1="125" x2="104" y2="125" stroke="#C28851" stroke-width="2.4"/>
+  </g>
+
+  <!-- 3/4 Glass Aquarium Tank (y=54..122) showing side & front water facing right -->
+  <g stroke="#2A1A10" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Far back-right water backdrop -->
+    <polygon points="68,54 104,54 132,52 132,120 104,122 68,122" fill="#5EC2CC"/>
+    <!-- Sunlit upper water surface band -->
+    <polygon points="70,56 104,56 130,54 130,70 104,73 70,73" fill="#89DCE3" stroke="none"/>
+    <!-- Water surface ripple -->
+    <path d="M70,64 Q87,61 104,64 Q118,66 130,62" fill="none" stroke="#C8F7FA" stroke-width="2.4"/>
+
+    <!-- Warm sandy bottom -->
+    <path d="M68,109 Q86,105 104,109 Q118,111 132,106 L132,120 L104,122 L68,122 Z" fill="#E6C687" stroke-width="2.6"/>
+    <ellipse cx="90" cy="116" rx="5.5" ry="3" fill="#8E867E" stroke-width="2"/>
+
+    <!-- Swaying green kelp inside tank -->
+    <path d="M78,113 Q73,98 79,84 Q83,75 78,68 Q85,78 83,94 Q82,104 83,113 Z" fill="#3B9C6B" stroke-width="2.4"/>
+    <path d="M120,111 Q125,96 119,82 Q115,74 120,68 Q126,78 125,94 Z" fill="#52BA82" stroke-width="2.4"/>
+
+    <!-- Rising crisp bubbles -->
+    <circle cx="84" cy="70" r="2.6" fill="#E8FCFF" stroke="#2A7A87" stroke-width="1.6"/>
+    <circle cx="116" cy="72" r="3" fill="#E8FCFF" stroke="#2A7A87" stroke-width="1.6"/>
+    <circle cx="120" cy="83" r="2" fill="#E8FCFF" stroke="#2A7A87" stroke-width="1.4"/>
+
+    <!-- Dyeable Fish swimming toward the right inside the glowing tank -->
+    <g>
+      <polygon points="94,90 83,83 84,97" fill="#7A302E" stroke-width="2.4"/>
+      <ellipse cx="104" cy="90" rx="12" ry="7.5" fill="#C0504D" stroke-width="2.6"/>
+      <path d="M99,86 Q105,84 110,86" fill="none" stroke="#DDA09B" stroke-width="2.6"/>
+      <circle cx="111" cy="88.5" r="1.8" fill="#2A1A10" stroke="none"/>
+    </g>
+
+    <!-- Diagonal glass reflection glare across side & front glass -->
+    <polygon points="72,58 84,58 74,88 70,88" fill="#FFFFFF" opacity="0.28" stroke="none"/>
+    <polygon points="108,57 116,57 108,85 106,85" fill="#FFFFFF" opacity="0.24" stroke="none"/>
+  </g>
+
+  <!-- Ornate brass corner posts, domed canopy hood & finial matching front height (y=32..124) -->
+  <g stroke="#2A1A10" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Far front-right brass corner post -->
+    <rect x="128" y="51" width="7" height="71" rx="2" fill="#B88625"/>
+    <!-- Near front-right (center-right) brass corner post -->
+    <rect x="101" y="52" width="7" height="72" rx="2" fill="#E5B43F"/>
+    <!-- Back-left brass corner post -->
+    <rect x="64" y="52" width="7" height="72" rx="2" fill="#D9A638"/>
+
+    <!-- Brass domed canopy hood in 3/4 view -->
+    <polygon points="60,54 70,42 126,41 138,52 104,54" fill="#E5B43F"/>
+    <polygon points="104,54 108,42 126,41 138,52" fill="#C4912A"/>
+    <line x1="72" y1="46" x2="104" y2="46" stroke="#FCE08B" stroke-width="2.6"/>
+
+    <!-- Center brass finial knob at y=38 (top at y=32, matching front view) -->
+    <circle cx="99" cy="38" r="6" fill="#F2C955"/>
+    <circle cx="97.5" cy="36.5" r="2" fill="#FFF4C2" stroke="none"/>
+  </g>
+</svg>

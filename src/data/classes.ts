@@ -7,6 +7,8 @@ export interface ClassDefinition {
   playable: boolean;
   blurb: string;
   baseHp: number;
+  /** Health each level adds. The pyro's gear rarely brings any, so her levels bring more. */
+  hpPerLevel: number;
   basePower: number;
   smartPrimaryStats: readonly StatKey[];
   smartSecondaryStats: readonly StatKey[];
@@ -20,6 +22,7 @@ export const CLASSES: Record<ClassId, ClassDefinition> = {
     playable: true,
     blurb: 'Balances warm ember strikes, woodland briar AoE, and lantern healing.',
     baseHp: 140,
+    hpPerLevel: 14,
     basePower: 10,
     smartPrimaryStats: ['power', 'vitality', 'critChance'],
     smartSecondaryStats: ['haste', 'magicFind', 'moveSpeed'],
@@ -31,6 +34,7 @@ export const CLASSES: Record<ClassId, ClassDefinition> = {
     playable: true,
     blurb: 'All-ranged campfire mage with Cinder Dart, Kindle Ring, Soothe Flame cleanse, and Phoenix Mortar.',
     baseHp: 126,
+    hpPerLevel: 23,
     basePower: 14,
     smartPrimaryStats: ['power', 'critChance', 'haste'],
     smartSecondaryStats: ['magicFind', 'vitality', 'moveSpeed'],
@@ -42,8 +46,9 @@ export const CLASSES: Record<ClassId, ClassDefinition> = {
     playable: true,
     blurb: 'Shield-bashing frontline protector with Thorn Whirlwind, Hearth Rally ward, and Bastion Slam.',
     baseHp: 176,
+    hpPerLevel: 14,
     basePower: 12,
-    smartPrimaryStats: ['vitality', 'power', 'moveSpeed'],
-    smartSecondaryStats: ['critChance', 'haste', 'magicFind'],
+    smartPrimaryStats: ['vitality', 'power', 'critChance'],
+    smartSecondaryStats: ['haste', 'moveSpeed', 'magicFind'],
   },
 };

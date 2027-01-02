@@ -5,6 +5,7 @@ import {
   computeDpsMeterSnapshot,
   moveBagToStash,
   moveStashToBag,
+  orderBag,
   salvageNonUpgrades,
   sortGearItems,
   STASH_MAX_SLOTS,
@@ -91,10 +92,33 @@ describe('Inventory, Town Stash, Item Locks & DPS Meter', () => {
     expect(snap?.peakHit).toBe(95);
     expect(snap?.dps).toBe(100); // 200 dmg over 2.0s
 
+    const split = computeDpsMeterSnapshot([
+      { timestampMs: 1000, amount: 30, spellId: 'ember_strike' },
+      { timestampMs: 1500, amount: 60, spellId: 'hearthbolt' },
+      { timestampMs: 2000, amount: 10 },
+      { timestampMs: 2500, amount: 20, spellId: 'ember_strike' },
+    ], 3000);
+    expect(split?.bySpell).toEqual([
+      { spellId: 'hearthbolt', damage: 60, pct: 50 },
+      { spellId: 'ember_strike', damage: 50, pct: 42 },
+      { spellId: null, damage: 10, pct: 8 },
+    ]);
+
     const expired = computeDpsMeterSnapshot(events, 12000, 6000);
     expect(expired).toBeNull();
 
     // Ensure starter weapon stays valid
     expect(createStarterWeapon().slot).toBe('weapon');
+  });
+
+  it('shows the backpack in the order asked for and leaves the real one alone', () => {
+    const bag = [makeItem('a', 'boots', 'common', 4), makeItem('b', 'weapon', 'rare', 2), makeItem('c', 'helm', 'epic', 9), makeItem('d', 'weapon', 'common', 7)];
+    const gains: Record<string, number> = { a: 5, b: -10, c: 40, d: 12 };
+    const ids = (order: Parameters<typeof orderBag>[1]) => orderBag(bag, order, (i) => gains[i.id]).map((i) => i.id).join('');
+    expect(ids('found')).toBe('abcd');
+    expect(ids('best')).toBe('cdab');
+    expect(ids('slot')).toBe('dbca');
+    expect(ids('rarity')).toBe('cbda');
+    expect(bag.map((i) => i.id).join('')).toBe('abcd');
   });
 });

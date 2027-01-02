@@ -1,4 +1,4 @@
-import { getReadSec, guessLabelWidth, stackAbove } from './labelSpots';
+import { collides, getReadSec, guessLabelWidth, stackAbove } from './labelSpots';
 import { Container, Graphics, Text, TextStyle } from 'pixi.js';
 import type { Rng } from '../sim/rng';
 
@@ -38,6 +38,8 @@ export class VfxManager {
   private readonly rings: RingVfx[] = [];
   private readonly dustPuffs: DustPuffVfx[] = [];
   private readonly floatTexts: FloatingTextVfx[] = [];
+  /** Words that found no free row, as after a boss. They follow as soon as there is one. */
+  private waitingTexts: Array<{ x: number; y: number; text: string; color: string; isCrit: boolean; age: number }> = [];
   private readonly beams: BeamVfx[] = [];
 
   constructor(
@@ -47,9 +49,20 @@ export class VfxManager {
   ) {}
 
   spawnFloatingText(x: number, y: number, textValue: string, color: string, isCrit: boolean): void {
+    if (this.showText(x, y, textValue, color, isCrit, false)) return;
+    if (this.waitingTexts.length < 8) this.waitingTexts.push({ x, y, text: textValue, color, isCrit, age: 0 });
+  }
+
+  /** False when it is words, every row is taken and it may still wait. */
+  private showText(x: number, y: number, textValue: string, color: string, isCrit: boolean, isLate: boolean): boolean {
     const isNumber = /^[+-]?\d+$/.test(textValue);
     const shown = isCrit && !/[!?.]$/.test(textValue) ? `${textValue}!` : textValue;
     const fontSize = isCrit ? 24 : 18;
+    const width = guessLabelWidth(shown, fontSize);
+    const others = this.floatTexts.map((f) => ({ x: f.text.x, y: f.text.y, width: f.width }));
+    const textX = x + (this.rng() - 0.5) * 20;
+    const textY = stackAbove({ x: textX, y, width }, others, 22);
+    if (!isNumber && !isLate && others.some((o) => collides({ x: textX, y: textY, width }, o, 22))) return false;
     const text = new Text({
       text: shown,
       style: new TextStyle({
@@ -61,13 +74,12 @@ export class VfxManager {
       }),
     });
     text.anchor.set(0.5);
-    text.x = x + (this.rng() - 0.5) * 20;
-    const width = guessLabelWidth(shown, fontSize);
-    const others = this.floatTexts.map((f) => ({ x: f.text.x, y: f.text.y, width: f.width }));
-    text.y = stackAbove({ x: text.x, y, width }, others, 22);
+    text.x = textX;
+    text.y = textY;
     this.vfxLayer.addChild(text);
     // One speed for all, or a fast one would climb through the one above it
     this.floatTexts.push({ text, width, age: 0, duration: isNumber ? 0.95 : getReadSec(shown, 1.1, 2.2), vy: -42 });
+    return true;
   }
 
   spawnRing(x: number, y: number, maxRadius: number, color: number, duration = 0.42): void {
@@ -100,6 +112,7 @@ export class VfxManager {
     this.rings.length = 0;
     this.dustPuffs.length = 0;
     this.floatTexts.length = 0;
+    this.waitingTexts = [];
     this.beams.length = 0;
   }
 
@@ -145,6 +158,11 @@ export class VfxManager {
       dp.graphic.scale.set(1 + t * 0.9);
       dp.graphic.alpha = (1 - t) * 0.45;
     }
+
+    this.waitingTexts = this.waitingTexts.filter((w) => {
+      w.age += dt;
+      return !this.showText(w.x, w.y, w.text, w.color, w.isCrit, w.age > 2.5);
+    });
 
     for (let i = this.floatTexts.length - 1; i >= 0; i--) {
       const f = this.floatTexts[i];

@@ -15,6 +15,7 @@ import {
 } from '../sim/act2World';
 import { createRng, type Rng } from '../sim/rng';
 import type { Vec2 } from '../sim/types';
+import { spoilsSight } from '../sim/sights';
 import { WILD_SPOTS } from '../sim/wilds';
 import { createBrokenArch, createCypress } from './act2FrontierBuilder';
 import { CLUTTER, mix, shade, type Draw } from './floorDressing';
@@ -86,7 +87,7 @@ export function planNorthClutter(roads: readonly RoadCurve[], northHeight: numbe
   const spots: (Vec2 & { zone: string | null })[] = [];
   for (let tries = 0; tries < 1500 && spots.length < 210; tries++) {
     const at = { x: 120 + rng() * (ACT2_WIDTH - 240), y: 130 + rng() * (northHeight - 200) };
-    if (isInPool(at, 60) || LOOKED_FOR.some((p) => gap(p, at) < 85) || spots.some((p) => gap(p, at) < 105)) continue;
+    if (spoilsSight(2, at) || isInPool(at, 60) || LOOKED_FOR.some((p) => gap(p, at) < 85) || spots.some((p) => gap(p, at) < 105)) continue;
     if (road.some((p) => gap(p, at) < p.half + 42)) continue;
     const zone = ACT2_CLEARINGS.find((z) => gap(z, at) < z.radius);
     if (zone?.id === 'dry_pier') continue;
@@ -117,7 +118,7 @@ export function dressNorth(layer: Container, roads: readonly RoadCurve[], northH
 
 /** One piece of scenery between the zones, or nothing where it would hide something. */
 export function createNorthRuin(at: Vec2, size: number, roll: number, roads: readonly RoadCurve[]): Graphics | null {
-  if (Math.abs(at.x - BELFRY_GATE_X) < 100) return null;
+  if (Math.abs(at.x - BELFRY_GATE_X) < 100 || spoilsSight(2, at, 50)) return null;
   // Neither on the road nor tall enough to hide it from just below
   if (roads.some((r) => walkRoad(r, 50).some((p) => gap(p, at) < r.width / 2 + 45 || gap(p, { x: at.x, y: at.y - 60 * size }) < r.width / 2 + 25))) return null;
   if (LOOKED_FOR.some((p) => gap(p, at) < 105) || FOES.some((m) => gap(m, at) < 90)) return null;

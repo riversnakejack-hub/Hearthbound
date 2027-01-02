@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Warm solid low-alpha glow rings around the harbor lantern lure (no filters!) -->
+    <circle cx="36" cy="92" r="24" fill="#FFD966" fill-opacity="0.22" stroke="none"/>
+    <circle cx="36" cy="92" r="15" fill="#FFE88A" fill-opacity="0.35" stroke="none"/>
+
+    <!-- Rounded deep-sea tail fin on right -->
+    <path d="M148,108 C162,92 174,84 182,92 C180,104 180,114 182,126 C172,134 160,124 148,108 Z" fill="#3B496B" stroke-width="4"/>
+    <path d="M154,105 C164,96 172,91 177,94 C174,102 168,106 158,108 Z" fill="#5D6F99" stroke="none"/>
+
+    <!-- Dorsal & ventral stubby fins -->
+    <path d="M108,72 C118,56 134,58 136,78 Z" fill="#3B496B" stroke-width="4"/>
+    <path d="M114,142 C122,156 136,154 138,136 Z" fill="#3B496B" stroke-width="4"/>
+
+    <!-- Round cozy plump anglerfish body (swimming left) -->
+    <path d="M56,112 C56,74 86,58 118,68 C142,76 154,92 154,110 C154,132 136,150 106,150 C76,150 56,136 56,112 Z" fill="#46557D" stroke-width="4.5"/>
+
+    <!-- Top-left soft lavender-slate highlight -->
+    <path d="M68,88 C78,70 104,64 128,74 C112,74 90,80 74,94 Z" fill="#6F82B0" stroke="none"/>
+    <!-- Warm underbelly patch & bottom-right deep shadow -->
+    <path d="M66,128 C82,144 114,146 136,134 C122,147 86,150 66,128 Z" fill="#2B3552" stroke="none"/>
+    <ellipse cx="96" cy="134" rx="22" ry="10" fill="#7C8CB5" stroke="none"/>
+
+    <!-- Cozy deep-sea speckles -->
+    <circle cx="116" cy="86" r="4.5" fill="#7C8CB5" stroke="none"/>
+    <circle cx="130" cy="96" r="3.5" fill="#7C8CB5" stroke="none"/>
+    <circle cx="122" cy="108" r="5" fill="#7C8CB5" stroke="none"/>
+
+    <!-- Re-ink body outline -->
+    <path d="M56,112 C56,74 86,58 118,68 C142,76 154,92 154,110 C154,132 136,150 106,150 C76,150 56,136 56,112 Z" fill="none" stroke-width="4.5"/>
+
+    <!-- Cute sturdy side fin -->
+    <path d="M104,114 C118,110 128,118 124,130 C114,134 102,126 104,114 Z" fill="#5D6F99" stroke-width="3.5"/>
+
+    <!-- Big underbite cozy grin with two cute tiny teeth -->
+    <path d="M58,118 C68,128 84,128 96,118" fill="none" stroke="#2A1A10" stroke-width="4"/>
+    <polygon points="65,123 70,113 75,124" fill="#FFFDF5" stroke-width="3"/>
+    <polygon points="80,124 85,115 90,122" fill="#FFFDF5" stroke-width="3"/>
+
+    <!-- Big friendly golden eye looking left at the lantern -->
+    <circle cx="80" cy="96" r="11" fill="#FFFDF5" stroke-width="3.5"/>
+    <circle cx="77" cy="96" r="6" fill="#2A1A10" stroke="none"/>
+    <circle cx="75" cy="93.5" r="2.4" fill="#FFFFFF" stroke="none"/>
+
+    <!-- Curving stalk arching from forehead over snout -->
+    <path d="M88,68 C78,42 46,44 38,70" fill="none" stroke="#2A1A10" stroke-width="8"/>
+    <path d="M88,68 C78,42 46,44 38,70" fill="none" stroke="#5D6F99" stroke-width="3.5"/>
+
+    <!-- Miniature brass harbor-lantern lure dangling in front of snout -->
+    <rect x="27" y="79" width="18" height="22" rx="4" fill="#FFD966" stroke-width="3.5"/>
+    <rect x="31" y="83" width="8" height="14" rx="2" fill="#FFF6C4" stroke="none"/>
+    <rect x="24" y="73" width="24" height="7" rx="3" fill="#C98A32" stroke-width="3.5"/>
+    <rect x="25" y="100" width="22" height="6" rx="3" fill="#A66D22" stroke-width="3.5"/>
+    <line x1="36" y1="80" x2="36" y2="100" stroke="#7A4C16" stroke-width="3"/>
+  </g>
+</svg>

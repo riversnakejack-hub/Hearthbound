@@ -1,6 +1,6 @@
 import { Graphics, type Container } from 'pixi.js';
 import type { Rng } from '../sim/rng';
-import type { SpellId, Vec2 } from '../sim/types';
+import type { SpellId, SpellRank, Vec2 } from '../sim/types';
 import type { CastReport } from './gearPowers';
 
 const INK = 0x22150e;
@@ -42,7 +42,8 @@ export class SpellLooks {
     });
   }
 
-  onCast(spellId: SpellId, hero: Vec2, { target, radius }: CastReport, isCrack: boolean): void {
+  onCast(spellId: SpellId, hero: Vec2, { target, radius }: CastReport, isCrack: boolean, rank: SpellRank): void {
+    if (rank === 5) this.sunAmber(target ? { x: target.x, y: target.y - 26 } : { x: hero.x, y: hero.y - 26 }, radius);
     if (spellId === 'ember_strike' || spellId === 'oak_cleave' || spellId === 'shield_bash') {
       if (target) this.sparks({ x: target.x, y: target.y - 30 }, SPARK_COLOR[spellId] ?? 0xffc857, 8, 42);
     } else if (spellId === 'briar_nova') this.brambles(hero, radius);
@@ -164,6 +165,21 @@ export class SpellLooks {
     });
   }
 
+  /** Rank V: splinters of sun-amber turn in the light and go out. */
+  private sunAmber(at: Vec2, radius: number): void {
+    const wide = Math.max(30, Math.min(110, radius * 0.6));
+    const spots = this.scatter({ x: 0, y: 0 }, wide, radius > 60 ? 9 : 5, 0.3);
+    this.show(this.air, 0.6, (g, t) => {
+      const light = Math.sin(t * Math.PI);
+      for (const { x, y, size, lean } of spots) {
+        const spread = 0.55 + t * 0.6;
+        g.star(at.x + x * spread, at.y + y * spread * 0.6 - t * 16, 4, 7.5 * size * light, 2.4 * size * light, lean * 0.1 + t * 1.6)
+          .fill({ color: 0xffb52e, alpha: light })
+          .stroke({ color: INK, width: 1, alpha: light * 0.7 });
+      }
+    });
+  }
+
   /** Warm motes rising around somebody who feels better. */
   motes(at: Vec2, color: number): void {
     const spots = this.scatter({ x: 0, y: 0 }, 40, 11, 0.3);
@@ -177,9 +193,13 @@ export class SpellLooks {
 }
 
 /** A bolt with a tail. Drawn flying to the right, so it has to be turned the way it goes. */
-export function drawBolt(isSmall: boolean): Graphics {
+export function drawBolt(isSmall: boolean, rank: SpellRank = 1): Graphics {
   const s = isSmall ? 0.68 : 1;
   const g = new Graphics();
+  if (rank === 5) {
+    for (const [x, y, r] of [[-44, -7, 5], [-54, 5, 4], [-32, 11, 4]]) g.star(x * s, y * s, 4, r * s, r * 0.3 * s).fill({ color: 0xffd76a, alpha: 0.9 });
+    g.ellipse(-4 * s, 0, 27 * s, 17 * s).fill({ color: 0xffb52e, alpha: 0.28 });
+  }
   g.moveTo(-38 * s, 0).quadraticCurveTo(-10 * s, -15 * s, 6 * s, -11 * s).quadraticCurveTo(19 * s, 0, 6 * s, 11 * s).quadraticCurveTo(-10 * s, 15 * s, -38 * s, 0).fill({ color: 0xf0642a, alpha: 0.55 });
   g.moveTo(-24 * s, 0).quadraticCurveTo(-6 * s, -9 * s, 5 * s, -8 * s).quadraticCurveTo(14 * s, 0, 5 * s, 8 * s).quadraticCurveTo(-6 * s, 9 * s, -24 * s, 0).fill({ color: isSmall ? 0xffe07a : 0xffc857 });
   g.circle(4 * s, 0, 5 * s).fill({ color: 0xfff8e0 });

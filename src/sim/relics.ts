@@ -1,5 +1,5 @@
 import { RARITY_META } from '../data/items';
-import { GEAR_SETS, NAMED_LOOK, NAMED_RARES, RUNE_PAIRS, SET_LOOK, type GearSetDef, type NamedRareDef, type RunePairDef } from '../data/relics';
+import { GEAR_SETS, NAMED_LOOK, NAMED_RARES, RUNE_PAIRS, RUNE_SONGS, SET_LOOK, type GearSetDef, type NamedRareDef, type RunePairDef, type RuneSongDef } from '../data/relics';
 import type { Rng } from './rng';
 import type { ActId, ClassId, EquipmentMap, GearItem, GearSlot, MobTier, RuneId, SetId, SpellPowerId } from './types';
 
@@ -95,6 +95,11 @@ export function getSpellPower(item: GearItem, classId: ClassId): SpellPowerId | 
 
 export const getRunePairs = (runes: ReadonlySet<RuneId>): RunePairDef[] => RUNE_PAIRS.filter((p) => p.runes.every((r) => runes.has(r)));
 
+/** The song three runes sing in weapon, chest and trinket, if they sit in the right order. */
+export function getRuneSong(equipped: EquipmentMap): RuneSongDef | null {
+  return RUNE_SONGS.find((s) => s.runes[0] === equipped.weapon?.runeId && s.runes[1] === equipped.chest?.runeId && s.runes[2] === equipped.trinket?.runeId) ?? null;
+}
+
 // ===== What the powers do, in numbers =====
 
 export const SET_POWER = {
@@ -119,10 +124,19 @@ export const SPELL_POWER = {
   knight_spinning_top: { spins: 2, everySec: 0.55, share: 0.3 },
   knight_welcome_mat: { delaySec: 0.6, share: 0.45, extraRadius: 70 },
   knight_breadbasket: { range: 210, perFoePct: 0.035, maxFoes: 5 },
+  warden_last_lamp: { delaySec: 2, radius: 115, share: 0.7 },
+  warden_star_chart: { secPerFoe: 2, maxSec: 8 },
+  pyro_far_harbor: { near: 140, far: 350, share: 0.7 },
+  pyro_hot_coals: { sec: 4, everyPx: 46, radius: 44, burnSec: 2.5, mult: 0.22 },
+  knight_ebb_cleaver: { everyCasts: 3, radius: 170, share: 0.75, healPct: 0.025 },
+  knight_dropped_anchor: { sec: 2.5, takenMult: 0.5, mult: 1.6 },
 } as const satisfies Record<SpellPowerId, Record<string, number>>;
 
-/** The six epics of the Amber Tidecoast. */
+/** Epics of any act whose power needs numbers. */
 export const EPIC_POWER = {
+  lanternSiphon: { healPct: 0.02, share: 0.6, range: 300 },
+  boarCharge: { takenMult: 0.9, windowSec: 2.5, share: 0.6, staggerSec: 0.8 },
+  stoneSkin: { everySec: 9, takenMult: 0.4, smallHit: 0.05, radius: 150, mult: 1.4 },
   tideglassSurge: { everyCrits: 4, share: 0.6, radius: 140 },
   harborlightGlide: { sec: 2.5, speed: 0.2 },
   clackclawSnare: { hits: 3, mult: 1.25, sec: 5 },
@@ -131,12 +145,29 @@ export const EPIC_POWER = {
   kingsBeacon: { sec: 14, radius: 190, mult: 1.2, extraRecharge: 0.25 },
 } as const;
 
+export const SONG_POWER = {
+  lamplightersRound: { delaySec: 1.3, radius: 130, mult: 1.5 },
+  holdTheDoor: { sec: 3 },
+  longNight: { shaveSec: 1, healPct: 0.012 },
+  highWater: { moveSec: 3, share: 0.8, radius: 110 },
+};
+
+/** What single runes do beyond their numbers. */
+export const RUNE_POWER = {
+  cinderheart: { radius: 115, sec: 3, mult: 0.3 },
+  sunAmberFirstHit: 1.4,
+  saltglass: { smallHit: 0.06, takenMult: 0.67 },
+} as const;
+
 export const PAIR_POWER = {
   tidalChime: { radius: 130, mult: 0.9 },
   stillWaterHealMult: 1.5,
   hotStones: { mult: 0.9, everySec: 0.8 },
   kindlingSecMult: 2,
   huntersEyeMult: 1.08,
+  luckyChime: { everyCrits: 4, shaveSec: 1 },
+  solarPrism: { range: 260, share: 0.33 },
+  tradeWinds: { sec: 3, extraRecharge: 0.33 },
 };
 
 /** Points on the item card, next to the 6 to 12 that chase epics are worth. */

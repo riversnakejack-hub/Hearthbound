@@ -20,7 +20,7 @@ export function inviteVisitor(housing: HousingState, hero: { act1Completed: bool
   const wish: VisitorWish =
     shown.length > 0 && rng() < 0.45
       ? { kind: 'furniture', id: pick(shown, rng).id }
-      : { kind: 'crop', seedId: pick(GARDEN_SEEDS.filter((s) => s.dustCost <= 14), rng).id, count: 2 };
+      : { kind: 'crop', seedId: pick(GARDEN_SEEDS.filter((s) => s.dustCost > 0 && s.dustCost <= 14), rng).id, count: 2 };
   return { ...housing, visitor: { who, wish }, visitorKills: 0 };
 }
 
@@ -54,7 +54,7 @@ export function grantWish(
     if (kept > 0) golden[wish.seedId] = kept;
     else delete golden[wish.seedId];
   }
-  const seedId = pick(GARDEN_SEEDS, rng).id;
+  const seedId = pick(GARDEN_SEEDS.filter((s) => s.dustCost > 0), rng).id;
   const visits = (housing.visits ?? 0) + 1;
   const guestBook = visits >= GUEST_BOOK_VISITS && !housing.ownedFurniture.includes('guest_book');
   return {

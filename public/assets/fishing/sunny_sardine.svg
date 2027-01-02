@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Forked tail fin on right -->
+    <path d="M138,100 C152,82 168,68 178,72 C170,88 166,95 160,100 C166,105 170,114 178,128 C166,132 152,118 138,100 Z" fill="#468B97" stroke-width="4"/>
+    <path d="M144,98 C154,86 164,78 172,78 C164,88 158,95 150,99 Z" fill="#70B5BE" stroke="none"/>
+    <path d="M144,104 C154,114 164,122 172,122 C164,114 156,108 148,103 Z" fill="#2F6673" stroke="none"/>
+
+    <!-- Dorsal fin on top -->
+    <path d="M84,66 C94,46 116,46 126,64 C114,68 98,70 84,66 Z" fill="#468B97" stroke-width="4"/>
+    <path d="M90,63 C98,52 110,51 118,58 C108,61 98,63 90,63 Z" fill="#70B5BE" stroke="none"/>
+
+    <!-- Bottom pelvic & anal fins -->
+    <path d="M82,130 C86,144 100,148 108,134 Z" fill="#F2C14E" stroke-width="3.5"/>
+    <path d="M118,126 C122,138 134,138 138,122 Z" fill="#468B97" stroke-width="3.5"/>
+
+    <!-- Plump golden-silver sardine body (swimming left, centered ~100,100) -->
+    <path d="M24,100 C36,68 78,56 118,68 C136,74 146,88 150,100 C146,112 136,126 118,132 C78,144 36,132 24,100 Z" fill="#E8E4D5" stroke-width="4.5"/>
+
+    <!-- Teal-blue dorsal back band -->
+    <path d="M29,95 C44,68 82,59 118,70 C134,76 143,86 147,96 C126,88 84,84 35,96 Z" fill="#3B7E8C" stroke="none"/>
+    <!-- Soft top-left highlight along teal back -->
+    <path d="M44,82 C64,68 94,64 120,73 C102,72 74,76 50,86 Z" fill="#76BCC4" stroke="none"/>
+
+    <!-- Warm sunny yellow belly stripe -->
+    <path d="M36,110 C62,118 104,118 142,107 C138,116 128,124 114,128 C80,137 48,129 36,110 Z" fill="#F6C94E" stroke="none"/>
+    <!-- Bright sunlit gold sheen along flank -->
+    <path d="M46,104 C74,108 106,108 134,101 C110,111 74,112 46,104 Z" fill="#FFE68C" stroke="none"/>
+    <!-- Subtle bottom-right belly shadow -->
+    <path d="M62,129 C86,136 114,132 134,120 C120,132 88,140 62,129 Z" fill="#C9962B" stroke="none"/>
+
+    <!-- Re-ink clean outer body contour over color bands -->
+    <path d="M24,100 C36,68 78,56 118,68 C136,74 146,88 150,100 C146,112 136,126 118,132 C78,144 36,132 24,100 Z" fill="none" stroke-width="4.5"/>
+
+    <!-- Subtle scale shimmer arcs -->
+    <path d="M84,96 Q90,100 84,104 M98,95 Q104,100 98,105 M112,96 Q117,100 112,104" fill="none" stroke="#9EA69E" stroke-width="3"/>
+
+    <!-- Gill curve & rosy cheek dot -->
+    <path d="M64,79 C72,91 72,110 64,122" fill="none" stroke="#2A1A10" stroke-width="3.5"/>
+    <ellipse cx="56" cy="109" rx="6" ry="4" fill="#F29B7E" stroke="none"/>
+
+    <!-- Pectoral side fin -->
+    <path d="M72,106 C86,102 98,108 94,120 C84,124 72,118 72,106 Z" fill="#F6C94E" stroke-width="3.5"/>
+    <path d="M76,108 C84,106 90,109 89,114 C82,114 78,112 76,108 Z" fill="#FFE68C" stroke="none"/>
+
+    <!-- Bright expressive eye looking left -->
+    <circle cx="48" cy="94" r="9.5" fill="#FFFDF5" stroke-width="3.5"/>
+    <circle cx="45.5" cy="94" r="5" fill="#2A1A10" stroke="none"/>
+    <circle cx="43.5" cy="91.5" r="2.2" fill="#FFFFFF" stroke="none"/>
+
+    <!-- Friendly little mouth on left -->
+    <path d="M25,102 C31,105 37,105 42,102" fill="none" stroke="#2A1A10" stroke-width="3.5"/>
+  </g>
+</svg>

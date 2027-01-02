@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Soil mound grounded firmly at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M54,180 Q62,160 100,158 Q138,160 146,180 Z" fill="#6F492D"/>
+    <path d="M66,174 Q80,163 100,162 Q112,162 120,166" fill="none" stroke="#8F6240" stroke-width="3.5"/>
+    <path d="M110,176 Q130,175 140,178" fill="none" stroke="#4F311C" stroke-width="3"/>
+    <ellipse cx="75" cy="174" rx="4.5" ry="2.4" fill="#4F311C" stroke="none"/>
+    <ellipse cx="125" cy="173" rx="4" ry="2.2" fill="#4F311C" stroke="none"/>
+  </g>
+
+  <!-- Curling leafy squash vine with pale budding gourd -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Spreading vine stem & curly tendrils -->
+    <path d="M100,162 Q84,142 74,122 Q68,108 78,100 Q86,96 86,104" fill="none" stroke="#457830" stroke-width="5"/>
+    <path d="M100,162 Q118,144 128,124 Q134,110 124,104 Q118,100 118,108" fill="none" stroke="#457830" stroke-width="5"/>
+
+    <!-- Broad scalloped squash leaves -->
+    <path d="M92,150 Q62,152 52,132 Q48,116 66,114 Q74,104 88,114 Q98,126 92,150 Z" fill="#56943B"/>
+    <path d="M62,126 Q74,124 84,132" fill="none" stroke="#8ED164" stroke-width="3"/>
+
+    <path d="M108,150 Q138,152 148,132 Q152,116 134,114 Q126,104 112,114 Q102,126 108,150 Z" fill="#498232"/>
+    <path d="M138,126 Q126,124 116,132" fill="none" stroke="#78BA52" stroke-width="3"/>
+
+    <!-- Top curling leaf behind bud -->
+    <path d="M100,126 Q86,104 98,90 Q114,90 114,108 Q112,120 100,126 Z" fill="#64A644"/>
+    <path d="M98,102 Q103,96 107,104" fill="none" stroke="#9EE072" stroke-width="2.5"/>
+
+    <!-- Pale budding gourd & squash flower -->
+    <ellipse cx="100" cy="142" rx="18" ry="15" fill="#E8D89C"/>
+    <path d="M92,132 Q90,142 93,152" fill="none" stroke="#FFF6CF" stroke-width="3"/>
+    <path d="M108,132 Q110,142 107,152" fill="none" stroke="#C7B26B" stroke-width="2.5"/>
+    <!-- Tiny yellow squash blossom atop bud -->
+    <path d="M94,128 Q90,116 100,118 Q110,116 106,128 Z" fill="#F2BE38"/>
+  </g>
+</svg>

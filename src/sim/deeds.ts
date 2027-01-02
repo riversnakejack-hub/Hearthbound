@@ -1,12 +1,27 @@
+import { POT_RECIPES } from '../data/potRecipes';
+import { SIGHTS } from '../data/sights';
+import { getBestEverywhere } from './vows';
+import { VOW_SHELF } from '../data/vows';
 import { FISH } from '../data/camp';
 import { FOE_PAGES } from '../data/bestiary';
 import { DEEDS, type Deed, type DeedId } from '../data/deeds';
 import { COMFORT_LEVELS, HOME_SETS, type HomeSetId } from '../data/homeSets';
+import { FAVORS } from '../data/favors';
+import { MAX_FISHING_SKILL } from '../data/fishing';
+import { GARDEN_SEEDS } from '../data/housing';
+import { HARBOR } from '../data/harbor';
+import { HEART_IDS, MOST_HEARTS } from '../data/hearts';
+import { PETS } from '../data/pets';
+import { SOUVENIRS } from '../data/trips';
 import { GEAR_SETS } from '../data/relics';
 import { STORY_QUESTS } from '../data/storyQuests';
 import { getPageStage } from './bestiary';
+import { STANDING_STEPS } from '../data/standing';
 import { CAMP_UPGRADES } from './bounties';
+import { countMedals, getCollection, getCollectionShare } from './collection';
 import { countCompletedClassQuests } from './classQuests';
+import { countHelped } from './favors';
+import { countGrownKinds } from './garden';
 import { getComfort, getSetProgress } from './comfort';
 import type { DeedState, MobEntity, PersistentRpgState, WorldTier } from './types';
 
@@ -21,13 +36,15 @@ interface Count {
 
 type Countable = Pick<
   PersistentRpgState,
-  'level' | 'codex' | 'camp' | 'campUpgrades' | 'storyQuests' | 'classQuests' | 'totalKills' | 'runsCleared' | 'deepKettle' | 'nightfallKills' | 'starsCaught' | 'bossRushBests' | 'housing' | 'snailMount' | 'jokeLevel' | 'act3Completed' | 'driftBottlesOpened'
+  'level' | 'codex' | 'camp' | 'campUpgrades' | 'storyQuests' | 'classQuests' | 'totalKills' | 'runsCleared' | 'deepKettle' | 'nightfallKills' | 'starsCaught' | 'bossRushBests' | 'housing' | 'snailMount' | 'jokeLevel' | 'act3Completed' | 'driftBottlesOpened' | 'favors' | 'trips' | 'harbor' | 'pets' | 'vows' | 'stall' | 'giants' | 'sights' | 'potRecipes'
 >;
 
 /** One deed for every furniture set that stands complete in the house. */
 const SET_COUNTS = Object.fromEntries(
   HOME_SETS.map((set) => [set.id, (s: Countable): Count => getSetProgress(s.housing ?? { placed: [] }, set)]),
 ) as Record<HomeSetId, (s: Countable) => Count>;
+
+const countCaught = (s: Countable): number => FISH.filter((f) => (s.camp.bestCm[f.id] ?? 0) > 0).length;
 
 /** Deeds that can be read off the save. The others are won in the moment: see getFightDeeds. */
 const COUNTS: Partial<Record<DeedId, (s: Countable) => Count>> = {
@@ -38,12 +55,18 @@ const COUNTS: Partial<Record<DeedId, (s: Countable) => Count>> = {
   giggle_catcher: (s) => ({ have: s.codex.killsByKind.lantern_thief ?? 0, need: 3 }),
   wild_hunter: (s) => ({ have: s.codex.namedElites?.length ?? 0, need: 15 }),
   naturalist: (s) => ({ have: FOE_PAGES.filter((p) => getPageStage(s.codex, p) === 'full').length, need: FOE_PAGES.length }),
+  medal_chest: (s) => ({ have: countMedals(s.codex), need: 24 }),
+  curator: (s) => ({ have: getCollectionShare(getCollection(s)), need: 50 }),
+  completionist: (s) => ({ have: getCollectionShare(getCollection(s)), need: 100 }),
   dressed_up: (s) => ({
     have: Math.max(...GEAR_SETS.map((set) => Object.values(set.pieces).filter((n) => s.codex.foundRelics?.includes(n)).length)),
     need: 4,
   }),
   treasure_nose: (s) => ({ have: s.codex.discoveredEpics.length, need: 8 }),
-  angler: (s) => ({ have: FISH.filter((f) => (s.camp.bestCm[f.id] ?? 0) > 0).length, need: FISH.length }),
+  angler: (s) => ({ have: countCaught(s), need: 6 }),
+  full_net: (s) => ({ have: countCaught(s), need: FISH.length }),
+  fish_legends: (s) => ({ have: FISH.filter((f) => f.legend && s.camp.bestCm[f.id]).length, need: FISH.filter((f) => f.legend).length }),
+  master_angler: (s) => ({ have: s.camp.angler.skill, need: MAX_FISHING_SKILL }),
   home_maker: (s) => ({ have: CAMP_UPGRADES.filter((u) => (s.campUpgrades[u.id] ?? 0) >= u.maxRank).length, need: 5 }),
   camp_friend: (s) => ({ have: s.storyQuests.done.length, need: STORY_QUESTS.length }),
   broom: (s) => ({ have: s.totalKills, need: 1000 }),
@@ -54,6 +77,23 @@ const COUNTS: Partial<Record<DeedId, (s: Countable) => Count>> = {
   abyssal_brewer: (s) => ({ have: s.deepKettle?.bestFloor ?? 0, need: 10 }),
   class_historian: (s) => ({ have: countCompletedClassQuests(s.classQuests), need: 3 }),
   star_catcher: (s) => ({ have: s.starsCaught ?? 0, need: 3 }),
+  road_friend: (s) => ({ have: Object.keys(s.favors?.helped ?? {}).length, need: FAVORS.length }),
+  postcards: (s) => ({ have: s.trips?.done ?? 0, need: 15 }),
+  shelf_of_wonders: (s) => ({ have: s.trips?.souvenirs.length ?? 0, need: SOUVENIRS.length }),
+  harbor_master: (s) => ({ have: s.harbor?.fixed.length ?? 0, need: HARBOR.length }),
+  small_friends: (s) => ({ have: s.pets?.friends.length ?? 0, need: PETS.length }),
+  heart_of_camp: (s) => ({ have: HEART_IDS.filter((id) => (s.camp.hearts?.[id] ?? 0) >= MOST_HEARTS).length, need: HEART_IDS.length }),
+  pillar_of_camp: (s) => ({ have: s.camp.standing ?? 0, need: STANDING_STEPS[STANDING_STEPS.length - 1].need }),
+  master_hunter: (s) => ({ have: s.camp.hunted ?? 0, need: 15 }),
+  many_hands: (s) => ({ have: countHelped(s.favors ?? { helped: {} }), need: 25 }),
+  vow_keeper: (s) => ({ have: Math.max(...getBestEverywhere(s.vows)), need: 3 }),
+  vow_bearer: (s) => ({ have: Math.max(...getBestEverywhere(s.vows)), need: 8 }),
+  vow_everywhere: (s) => ({ have: getBestEverywhere(s.vows).filter((n) => n >= 5).length, need: 3 }),
+  shelf_cleared: (s) => ({ have: s.vows?.shelf.length ?? 0, need: VOW_SHELF.length }),
+  shopkeeper: (s) => ({ have: s.stall?.sold ?? 0, need: 25 }),
+  giant_hunter: (s) => ({ have: s.giants?.beaten ?? 0, need: 6 }),
+  pot_whisperer: (s) => ({ have: s.potRecipes?.length ?? 0, need: POT_RECIPES.length }),
+  sightseer: (s) => ({ have: s.sights?.length ?? 0, need: SIGHTS.length }),
   ...SET_COUNTS,
   splendid_home: (s) => ({ have: getComfort(s.housing ?? { placed: [] }).points, need: COMFORT_LEVELS[COMFORT_LEVELS.length - 1].points }),
   good_host: (s) => ({ have: s.housing?.visits ?? 0, need: 10 }),
@@ -61,6 +101,8 @@ const COUNTS: Partial<Record<DeedId, (s: Countable) => Count>> = {
   snail_whisperer: (s) => ({ have: s.snailMount?.feedings ?? 0, need: 3 }),
   tea_party_crasher: (s) => ({ have: s.jokeLevel?.clears ?? 0, need: 1 }),
   tidecoast_explorer: (s) => ({ have: s.act3Completed ? 1 : 0, need: 1 }),
+  green_thumb: (s) => ({ have: countGrownKinds(s.housing), need: GARDEN_SEEDS.length }),
+  market_gardener: (s) => ({ have: s.housing?.ordersDone ?? 0, need: 15 }),
   bottle_collector: (s) => ({ have: s.driftBottlesOpened?.length ?? 0, need: 4 }),
 };
 

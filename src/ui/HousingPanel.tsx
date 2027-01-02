@@ -26,10 +26,20 @@ import { USE_NOTE } from '../sim/furnitureUse';
 import { canTurn, countPlaced, getRoomOf } from '../sim/cottageRoom';
 import { getHoliday } from '../sim/holidays';
 import { canCookGardenRecipe, countFoundFurniture, countReadyGardenPlots, getMealSec, getPlotProgress, getRoomLock, hasRoom } from '../sim/housing';
+import { countFillableOrders, formatGrowTime, getNextSeed, isWildSeed } from '../sim/garden';
+import type { GardenAction } from '../sim/gardenActions';
 import { describeWish } from '../sim/visitors';
+import { CropJournal, GardenTools, OrdersPage } from './GardenPages';
+import { FriendsPage, TripsPage } from './TripPages';
+import type { CampAction } from '../sim/campActions';
+import { PotPage } from './PotPage';
+import { countTripsHome } from '../sim/trips';
 import type { BuiltRoomId, DyeId, FurnitureId, GardenBuffId, HeroHudSnapshot, HomeRoomId, SeedId } from '../sim/types';
 
-type HousingTab = 'decorate' | 'dye' | 'garden' | 'cook' | 'rooms';
+type HousingTab = 'decorate' | 'dye' | 'garden' | 'orders' | 'cook' | 'rooms' | 'trips' | 'friends';
+
+/** Opened from a garden bed or the board, the window starts on that page. */
+const TAB_AT: Partial<Record<string, HousingTab>> = { garden_plot: 'garden', orders_board: 'orders', story_board: 'trips' };
 
 const FILTERS = [
   { id: 'floor', label: '🪑 Floor' },
@@ -57,6 +67,8 @@ export interface HousingPanelProps {
   onAskDelete: (uid: string) => void;
   onBuildRoom: (id: BuiltRoomId) => void;
   onVisitRoom: (id: HomeRoomId) => void;
+  onGardenAction: (action: GardenAction) => void;
+  onCampAction: (action: CampAction) => void;
   onBuySoil: () => void;
   onPackGardenBuff: (buffId: GardenBuffId) => void;
   onEatPackedMeal: (index?: number) => void;
@@ -78,7 +90,7 @@ function fmtMins(sec: number): string {
 
 export function HousingPanel({
   hud,
-  initialTab = 'decorate',
+  initialTab,
   onClose,
   onBuyFurniture,
   onSelectPlaceFurniture,
@@ -92,6 +104,8 @@ export function HousingPanel({
   onAskDelete,
   onBuildRoom,
   onVisitRoom,
+  onGardenAction,
+  onCampAction,
   onBuySoil,
   onPackGardenBuff,
   onEatPackedMeal,
@@ -104,18 +118,22 @@ export function HousingPanel({
   onEnterCottage,
   onExitCottage,
 }: HousingPanelProps) {
-  const [tab, setTab] = useState<HousingTab>(initialTab);
+  const [tab, setTab] = useState<HousingTab>(() => initialTab ?? TAB_AT[hud.interactPrompt?.kind ?? ''] ?? 'decorate');
   const [filter, setFilter] = useState<Filter>('floor');
   const [chosenUid, setChosenUid] = useState<string | null>(null);
-  const [selectedSeed, setSelectedSeed] = useState<SeedId>('sunpetal');
   const { housing } = hud;
+  const selectedSeed = housing.pickedSeed ?? getNextSeed(housing) ?? 'sunpetal';
   const inCottage = hud.currentArea === 'player_cottage';
   const ownedSet = new Set(housing.ownedFurniture);
   const readyCount = countReadyGardenPlots(housing);
+  const fillable = countFillableOrders(housing);
+  const tripsHome = countTripsHome(hud.trips, Date.now());
   const home = getHomeCompanions(hud);
   const room = inCottage ? hud.cottageRoom : 'main';
-  const here = housing.placed.filter((p) => getRoomOf(p) === room);
-  const count = countPlaced(housing.placed, room);
+  // Nothing stands out in the garden, so from there the main room is the one to arrange
+  const furnished = room === 'garden' ? 'main' : room;
+  const here = housing.placed.filter((p) => getRoomOf(p) === furnished);
+  const count = countPlaced(housing.placed, furnished);
   const comfort = getComfort(housing);
   const holiday = getHoliday(new Date());
   const lunchbox = housing.lunchbox ?? [];
@@ -129,7 +147,7 @@ export function HousingPanel({
   }, [markedUid, inCottage, onMarkFurniture]);
 
   const renderRoomButton = (id: HomeRoomId) => {
-    if (id !== 'main' && !hasRoom(housing, id)) {
+    if (id !== 'main' && id !== 'garden' && !hasRoom(housing, id)) {
       const lock = getRoomLock(id, hud);
       if (lock) return <span>🔒 {lock}</span>;
       const { cost } = ROOM_MAP[id];
@@ -142,7 +160,7 @@ export function HousingPanel({
     const { floor, wall } = countPlaced(housing.placed, id);
     return (
       <button type="button" className="hb-mini-btn" disabled={!inCottage || room === id} onClick={() => onVisitRoom(id)}>
-        {inCottage && room === id ? 'You are here' : `Go · ${floor + wall} ${floor + wall === 1 ? 'piece' : 'pieces'}`}
+        {inCottage && room === id ? 'You are here' : id === 'garden' ? 'Go' : `Go · ${floor + wall} ${floor + wall === 1 ? 'piece' : 'pieces'}`}
       </button>
     );
   };
@@ -295,6 +313,9 @@ export function HousingPanel({
         >
           🌱 Garden{readyCount > 0 ? ` (${readyCount})` : ''}
         </button>
+        <button type="button" role="tab" aria-selected={tab === 'orders'} className={`hb-tab-btn ${tab === 'orders' ? 'is-active' : ''}`} onClick={() => changeTab('orders')}>
+          📋 Orders{fillable > 0 ? ` (${fillable})` : ''}
+        </button>
         <button
           type="button"
           role="tab"
@@ -312,6 +333,12 @@ export function HousingPanel({
           onClick={() => changeTab('rooms')}
         >
           🚪 Rooms
+        </button>
+        <button type="button" role="tab" aria-selected={tab === 'trips'} className={`hb-tab-btn ${tab === 'trips' ? 'is-active' : ''}`} onClick={() => changeTab('trips')}>
+          🗺️ Trips{tripsHome > 0 ? ` (${tripsHome})` : ''}
+        </button>
+        <button type="button" role="tab" aria-selected={tab === 'friends'} className={`hb-tab-btn ${tab === 'friends' ? 'is-active' : ''}`} onClick={() => changeTab('friends')}>
+          🐾 Friends
         </button>
       </div>
 
@@ -517,32 +544,34 @@ export function HousingPanel({
             </div>
 
             <div className="hb-seed-pouch" role="group" aria-label="Seed Pouch">
-              {GARDEN_SEEDS.map((seed) => {
+              {GARDEN_SEEDS.filter((s) => !isWildSeed(s.id) || (housing.seeds[s.id] ?? 0) > 0).map((seed) => {
                 const count = housing.seeds[seed.id] ?? 0;
                 return (
                   <div key={seed.id} className={`hb-seed-card ${selectedSeed === seed.id ? 'is-selected' : ''}`}>
                     <button
                       type="button"
                       className="hb-seed-select"
-                      onClick={() => setSelectedSeed(seed.id)}
+                      onClick={() => onGardenAction({ kind: 'pick', seedId: seed.id })}
                       title={seed.hint}
                     >
                       <strong>
                         {seed.icon} {seed.cropName}
                       </strong>
                       <span>
-                        {count} seed{count === 1 ? '' : 's'} · {seed.growSec}s
+                        {count} seed{count === 1 ? '' : 's'} · {formatGrowTime(seed.growSec)}
                       </span>
                     </button>
-                    <button
-                      type="button"
-                      className="hb-mini-btn"
-                      disabled={hud.hearthDust < seed.dustCost * 2}
-                      onClick={() => onBuySeeds(seed.id)}
-                      title={`Buy 2× ${seed.name} for ${seed.dustCost * 2} Dust`}
-                    >
-                      +2 (✨{seed.dustCost * 2})
-                    </button>
+                    {!isWildSeed(seed.id) && (
+                      <button
+                        type="button"
+                        className="hb-mini-btn"
+                        disabled={hud.hearthDust < seed.dustCost * 2}
+                        onClick={() => onBuySeeds(seed.id)}
+                        title={`Buy 2× ${seed.name} for ${seed.dustCost * 2} Dust`}
+                      >
+                        +2 (✨{seed.dustCost * 2})
+                      </button>
+                    )}
                   </div>
                 );
               })}
@@ -561,6 +590,8 @@ export function HousingPanel({
                 )}
               </div>
             </div>
+            <GardenTools housing={housing} dust={hud.hearthDust} onAction={onGardenAction} />
+            <CropJournal housing={housing} />
             <p className="hb-camp-note">✨ Some crops come up golden and make a dish last longer. The same crop in two beds side by side can grow into one giant.</p>
 
             <div className="hb-garden-grid">
@@ -572,7 +603,7 @@ export function HousingPanel({
                     <div className="hb-plot-head">
                       <strong>Bed {plot.index + 1}</strong>
                       <span>
-                        {!seed ? 'Empty Soil' : prog.ready ? '✨ Ready!' : `${Math.ceil(prog.remainingSec)}s`}
+                        {!seed ? 'Empty Soil' : prog.ready ? '✨ Ready!' : formatGrowTime(prog.remainingSec)}
                       </span>
                     </div>
                     {seed ? (
@@ -619,6 +650,10 @@ export function HousingPanel({
           </section>
         )}
 
+        {tab === 'orders' && <OrdersPage housing={housing} onAction={onGardenAction} />}
+        {tab === 'trips' && <TripsPage hud={hud} onAction={onCampAction} />}
+        {tab === 'friends' && <FriendsPage hud={hud} onAction={onCampAction} />}
+
         {tab === 'cook' && (
           <section className="hb-hub-list" aria-label="Garden Buff Cooking">
             <p className="hb-camp-note">
@@ -636,7 +671,7 @@ export function HousingPanel({
             </p>
 
             <div className="hb-pouch" aria-label="Harvest Basket">
-              {GARDEN_SEEDS.map((s) => (
+              {GARDEN_SEEDS.filter((s) => !isWildSeed(s.id) || (housing.grown?.[s.id] ?? 0) > 0).map((s) => (
                 <span key={s.id}>
                   {s.icon} {s.cropName}: {housing.harvests[s.id] ?? 0}
                   {(housing.golden?.[s.id] ?? 0) > 0 && ` (✨${housing.golden![s.id]})`}
@@ -658,6 +693,8 @@ export function HousingPanel({
                 ))}
               </div>
             </div>
+
+            <PotPage hud={hud} onAction={onCampAction} />
 
             {GARDEN_RECIPES.map((rec) => {
               const active = housing.activeBuff?.id === rec.id;
@@ -712,6 +749,11 @@ export function HousingPanel({
               <strong>🏡 Main Room</strong>
               {renderRoomButton('main')}
               <em>Hearth, front door and the way to the garden</em>
+            </div>
+            <div className="hb-camp-row">
+              <strong>🌱 Garden</strong>
+              {renderRoomButton('garden')}
+              <em>Six beds and the orders board, out through the door on the right</em>
             </div>
             {ROOM_CATALOG.map((r) => (
               <div key={r.id} className={`hb-camp-row ${hasRoom(housing, r.id) ? '' : 'is-unknown'}`}>

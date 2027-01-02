@@ -1,36 +1,28 @@
 import { drawCampProps } from './campProps';
 import { Container, Graphics, Sprite, Text, TextStyle, type Texture } from 'pixi.js';
 import { cozyAudio } from '../audio/sfx';
-import { FISH_MAP, FISHING_SPOTS, RESIDENT_MAP, type FishingSpot } from '../data/camp';
-import { castLine, getBitesLeft, getCatchXp, isBiteOver, isBiting, landCatch, rollCatch, type Line } from '../sim/campLife';
-import type { Rng } from '../sim/rng';
-import type { ActId, CampState, CampUpgradeRanks, HeroHudSnapshot, MinimapBlip, ResidentId, Vec2 } from '../sim/types';
+import { RESIDENT_MAP } from '../data/camp';
+import type { ActId, CampState, CampUpgradeRanks, HeroHudSnapshot, ResidentId, Vec2 } from '../sim/types';
+import { addTalkBubble } from './talkBubble';
 
 export interface CampLifeHost {
-  hero: Vec2 & { hopTimer: number };
-  rng: Rng;
+  hero: Vec2;
   layer: Container;
-  /** Above everybody, for the line and the float. */
-  topLayer: Container;
   tex: Partial<Record<ResidentId, Texture | null>>;
   getOutdoorAct: () => ActId | null;
   getResidents: () => readonly ResidentId[];
   getCamp: () => CampState;
   setCamp: (next: CampState) => void;
-  getLevel: () => number;
   getUpgrades: () => CampUpgradeRanks;
   banner: (title: string, subtitle: string) => void;
   isHunted: () => boolean;
-  giveDust: (amount: number) => void;
-  giveXp: (amount: number) => void;
-  ring: (x: number, y: number, radius: number, color: number, sec?: number) => void;
-  text: (x: number, y: number, text: string, color: string, big?: boolean) => void;
+  /** Somebody new has moved in. */
+  onArrival: () => void;
   status: (text: string) => void;
 }
 
 const INK = 0x22150e;
 const TALK_RANGE = 74;
-const FISH_RANGE = 78;
 
 const sign = (text: string, y: number, color = '#ffe49e') => {
   const t = new Text({
@@ -42,29 +34,24 @@ const sign = (text: string, y: number, color = '#ffe49e') => {
   return t;
 };
 
-/** The people who moved into camp, and fishing. */
+/** The people who moved into camp. */
 export class CampLife {
   private drawn: Container[] = [];
-  private spotMarks = new Map<string, Container>();
   private steam: Graphics | null = null;
   private clock = 0;
   private newsSec = 0;
-  private fishing: { spot: FishingSpot; line: Line; at: Vec2; dipped: number; called: boolean } | null = null;
-  private lineG: Graphics | null = null;
 
   constructor(private readonly host: CampLifeHost) {}
 
   /** Draws everything afresh after the scene was rebuilt. The old drawings went with the old scene. */
   enterArea(): void {
     this.drawn = [];
-    this.spotMarks.clear();
     this.steam = null;
-    this.stopFishing();
     this.draw();
   }
 
   redraw(): void {
-    for (const c of [...this.drawn, ...this.spotMarks.values()]) if (!c.destroyed) c.destroy({ children: true });
+    for (const c of this.drawn) if (!c.destroyed) c.destroy({ children: true });
     this.enterArea();
   }
 
@@ -108,18 +95,8 @@ export class CampLife {
         c.addChild(pot, this.steam);
       }
       c.addChild(sign(`${def.name} [E]`, id === 'board' ? -76 : id === 'peddler' ? -108 : -100));
+      if (id !== 'board') addTalkBubble(c, id === 'peddler' ? 36 : 33);
       this.drawn.push(c);
-    }
-    if (residents.includes('fisher')) {
-      for (const spot of FISHING_SPOTS) {
-        if (spot.act !== act) continue;
-        const c = this.place(spot);
-        c.addChild(drawStool());
-        const label = sign('', -52);
-        label.label = 'sign';
-        c.addChild(label);
-        this.spotMarks.set(spot.id, c);
-      }
     }
   }
 
@@ -155,6 +132,7 @@ export class CampLife {
     cozyAudio.playHint();
     host.setCamp({ ...camp, met: [...camp.met, ...fresh] });
     this.redraw();
+    this.host.onArrival();
   }
 
   private nearestResident(): ResidentId | null {
@@ -170,109 +148,14 @@ export class CampLife {
     return best;
   }
 
-  private bitesLeft(spot: Pick<FishingSpot, 'id'>): number {
-    return getBitesLeft(spot, this.host.getCamp(), this.host.getUpgrades().tackle_box);
-  }
-
-  private nearestSpot(): FishingSpot | null {
-    const act = this.host.getOutdoorAct();
-    if (!act || !this.host.getResidents().includes('fisher')) return null;
-    return FISHING_SPOTS.find((s) => s.act === act && Math.hypot(s.x - this.host.hero.x, s.y - this.host.hero.y) < FISH_RANGE) ?? null;
-  }
-
   getPrompt(): HeroHudSnapshot['interactPrompt'] {
-    if (this.fishing) {
-      const biting = isBiting(this.fishing.line);
-      return { keyLabel: 'E', title: biting ? 'Now! Pull!' : 'Wait for it…', subtitle: biting ? 'It has the hook' : 'Pull when the float goes under', kind: 'fish' };
-    }
-    const spot = this.nearestSpot();
-    if (spot) {
-      const left = this.bitesLeft(spot);
-      if (left <= 0) return null;
-      return { keyLabel: 'E', title: spot.name, subtitle: `Cast a line (${left} more bite${left > 1 ? 's' : ''} this run)`, kind: 'fish' };
-    }
     const id = this.nearestResident();
     return id && { keyLabel: 'E', title: RESIDENT_MAP[id].name, subtitle: RESIDENT_MAP[id].prompt, kind: 'resident', targetId: id };
-  }
-
-  getBlips(): MinimapBlip[] {
-    const act = this.host.getOutdoorAct();
-    if (!act || !this.host.getResidents().includes('fisher')) return [];
-    return FISHING_SPOTS.filter((s) => s.act === act && this.bitesLeft(s) > 0).map(({ x, y }) => ({ x, y, kind: 'fish' }));
-  }
-
-  /** E at the water: cast, or pull. */
-  fish(): void {
-    const { host } = this;
-    if (!this.fishing) {
-      const spot = this.nearestSpot();
-      if (!spot || this.bitesLeft(spot) <= 0) return;
-      if (host.isHunted()) {
-        host.status('🎣 Not while something is chasing you.');
-        return;
-      }
-      this.fishing = { spot, line: castLine(host.rng), at: { x: host.hero.x, y: host.hero.y }, dipped: 0, called: false };
-      this.lineG = new Graphics();
-      host.topLayer.addChild(this.lineG);
-      host.ring(spot.water.x, spot.water.y, 26, 0xbfeaf5, 0.5);
-      cozyAudio.playWaterPlop();
-      return;
-    }
-    const { spot, line } = this.fishing;
-    if (!isBiting(line)) {
-      host.text(spot.water.x, spot.water.y - 24, 'Too soon!', '#cfe3ea');
-      this.recast();
-      return;
-    }
-    const act = spot.act;
-    const got = rollCatch(act, host.rng);
-    const { camp, isRecord } = landCatch(host.getCamp(), spot.id, got);
-    this.stopFishing();
-    const { x, y } = host.hero;
-    if (got.kind === 'fish') {
-      const fish = FISH_MAP[got.id];
-      host.text(x, y - 110, `${fish.icon} ${fish.name}, ${got.cm} cm`, '#a8f0ea', true);
-      host.status(isRecord ? `🎣 Your biggest ${fish.name} yet: ${got.cm} cm! ${fish.note}` : `🎣 ${fish.name}, ${got.cm} cm. ${fish.note}`);
-      if (isRecord) host.text(x, y - 138, '★ New record', '#ffe27a', true);
-    } else if (got.kind === 'boot') {
-      host.text(x, y - 110, '🥾 An old boot', '#d9c29a', true);
-      host.status('🎣 Somebody is walking around with one cold foot.');
-    } else {
-      host.giveDust(got.dust);
-      host.text(x, y - 110, `👛 A wet purse, +${got.dust} Dust`, '#ffe27a', true);
-      host.status('🎣 Somebody dropped this a long time ago.');
-    }
-    host.giveXp(getCatchXp(host.getLevel()));
-    host.ring(spot.water.x, spot.water.y, 44, 0xbfeaf5, 0.5);
-    cozyAudio.playFishCaught();
-    host.setCamp(camp);
-  }
-
-  private recast(): void {
-    if (!this.fishing) return;
-    this.fishing.line = castLine(this.host.rng);
-    this.fishing.dipped = 0;
-    this.fishing.called = false;
-    cozyAudio.playWaterPlop();
-  }
-
-  private stopFishing(): void {
-    this.fishing = null;
-    if (this.lineG && !this.lineG.destroyed) this.lineG.destroy();
-    this.lineG = null;
   }
 
   step(dt: number): void {
     this.clock += dt;
     this.announce(dt);
-    for (const [id, c] of this.spotMarks) {
-      const left = this.bitesLeft({ id });
-      const label = c.getChildByLabel('sign') as Text;
-      label.text = left > 0 ? `🎣 They’re biting (${left}) [E]` : 'Quiet water';
-      // Standing here, the prompt says it
-      label.visible = Math.hypot(c.x - this.host.hero.x, c.y - this.host.hero.y) >= FISH_RANGE;
-      c.alpha = left > 0 ? 1 : 0.55;
-    }
     if (this.steam) {
       this.steam.clear();
       for (let i = 0; i < 3; i++) {
@@ -280,46 +163,6 @@ export class CampLife {
         this.steam.circle(Math.sin(this.clock * 1.6 + i * 2) * 7, -t * 36, 5 + t * 8).fill({ color: 0xfff3dd, alpha: 0.28 * (1 - t) });
       }
     }
-    if (this.fishing) this.stepFishing(dt);
-  }
-
-  private stepFishing(dt: number): void {
-    const { host } = this;
-    const f = this.fishing!;
-    if (Math.hypot(host.hero.x - f.at.x, host.hero.y - f.at.y) > 26 || host.isHunted()) {
-      this.stopFishing();
-      host.status('🎣 You reel the line in. The fish will still be here.');
-      return;
-    }
-    f.line.sec += dt;
-    if (f.dipped < f.line.nibbles.length && f.line.sec >= f.line.nibbles[f.dipped]) {
-      f.dipped += 1;
-      host.ring(f.spot.water.x, f.spot.water.y, 13, 0xbfeaf5, 0.3);
-    }
-    const biting = isBiting(f.line);
-    if (biting && !f.called) {
-      f.called = true;
-      host.ring(f.spot.water.x, f.spot.water.y, 40, 0xffffff, 0.45);
-      host.text(f.spot.water.x, f.spot.water.y - 34, '', '#ffe27a', true);
-      cozyAudio.playFishBite();
-    }
-    if (isBiteOver(f.line)) {
-      host.text(f.spot.water.x, f.spot.water.y - 24, 'It let go. Try again…', '#cfe3ea');
-      this.recast();
-    }
-    const nibble = f.line.nibbles.some((n) => f.line.sec >= n && f.line.sec < n + 0.22);
-    const { water } = f.spot;
-    const float = { x: water.x + (biting ? Math.sin(this.clock * 34) * 3 : 0), y: water.y + (biting ? 7 : nibble ? 4 : Math.sin(this.clock * 2.4) * 1.8) };
-    const side = water.x >= host.hero.x ? 1 : -1;
-    const tip = { x: host.hero.x + side * 44, y: host.hero.y - 82 };
-    const g = this.lineG!;
-    g.clear();
-    g.moveTo(host.hero.x + side * 12, host.hero.y - 34).lineTo(tip.x, tip.y).stroke({ color: INK, width: 7, cap: 'round' });
-    g.moveTo(host.hero.x + side * 12, host.hero.y - 34).lineTo(tip.x, tip.y).stroke({ color: 0xa87442, width: 3.5, cap: 'round' });
-    g.moveTo(tip.x, tip.y).quadraticCurveTo((tip.x + float.x) / 2, Math.max(tip.y, float.y) - (biting ? 30 : 4), float.x, float.y - 6).stroke({ color: 0xf3ead2, width: 1.5, alpha: 0.9 });
-    g.ellipse(float.x, water.y + 3, 15, 5).stroke({ color: 0xbfeaf5, width: 1.5, alpha: 0.6 });
-    g.circle(float.x, float.y, 6).fill({ color: biting ? 0xff6a4d : 0xe25b46, alpha: biting ? 0.75 : 1 }).stroke({ color: INK, width: 2 });
-    g.rect(float.x - 1.5, float.y - 12, 3, 7).fill({ color: 0xfff3dd });
   }
 }
 
@@ -376,14 +219,5 @@ function drawStallFront(): Graphics {
   g.poly([-27, -31, -22, -48, -17, -31]).fill({ color: 0xd8dde6 }).stroke({ color: INK, width: 2.5, join: 'round' });
   g.roundRect(20, -42, 15, 12, 2).fill({ color: 0xc9a25a }).stroke({ color: INK, width: 2.5 });
   g.circle(48, -36, 6).fill({ color: 0xff9d4f }).stroke({ color: INK, width: 2.5 });
-  return g;
-}
-
-function drawStool(): Graphics {
-  const g = new Graphics();
-  g.ellipse(0, 4, 24, 8).fill({ color: 0x0b120e, alpha: 0.4 });
-  for (const x of [-12, 12]) g.moveTo(x * 0.7, -12).lineTo(x, 3).stroke({ color: INK, width: 7, cap: 'round' }).moveTo(x * 0.7, -12).lineTo(x, 3).stroke({ color: 0x8a5f39, width: 3.5, cap: 'round' });
-  g.ellipse(0, -14, 17, 6.5).fill({ color: 0xb98a55 }).stroke({ color: INK, width: 3 });
-  g.moveTo(25, 2).quadraticCurveTo(18, -30, 30, -46).stroke({ color: INK, width: 6, cap: 'round' }).moveTo(25, 2).quadraticCurveTo(18, -30, 30, -46).stroke({ color: 0xa87442, width: 3, cap: 'round' });
   return g;
 }

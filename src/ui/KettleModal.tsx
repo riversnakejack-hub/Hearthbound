@@ -27,7 +27,7 @@ export function KettleModal({ bestFloor, totalFloorsCleared, onStartFloor, onClo
         </div>
 
         <p className="hb-kettle-modal-copy">
-          Choose your starting depth. Every 5th floor spawns a traited Boss with a guaranteed 🎗️ Keepsake and boosted Epic odds.
+          Choose your starting depth. Every fifth floor has a boss, a sure 🎗️ Keepsake and better odds for an Epic. Every second floor, and after every boss, the Kettle offers you a sip: one of three, for this dive only.
         </p>
 
         <div className="hb-kettle-checkpoint-grid">

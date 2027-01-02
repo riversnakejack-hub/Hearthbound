@@ -9,7 +9,7 @@ export function guessLabelWidth(text: string, fontSize: number): number {
   return text.length * fontSize * 0.56;
 }
 
-const collides = (a: LabelBox, b: LabelBox, height: number) =>
+export const collides = (a: LabelBox, b: LabelBox, height: number) =>
   Math.abs(a.x - b.x) < (a.width + b.width) / 2 && Math.abs(a.y - b.y) < height;
 
 /** Lifts a label until it covers none of the others. After `maxSteps` it goes up anyway, rather than off the screen. */

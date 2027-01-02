@@ -28,8 +28,8 @@ describe('Using furniture', () => {
 
   it('gives every piece with a use something to say', () => {
     const usable = FURNITURE_CATALOG.filter((f) => f.use);
-    expect(new Set(usable.map((f) => f.use?.kind))).toEqual(new Set(['sit', 'lamp', 'shake']));
-    for (const f of usable) expect(describeUse(piece(f.id, 0, 0))).toMatchObject({ title: expect.stringMatching(/\w/), subtitle: f.name });
+    expect(new Set(usable.map((f) => f.use?.kind))).toEqual(new Set(['sit', 'lamp', 'shake', 'trips']));
+    for (const f of usable) expect(describeUse(piece(f.id, 0, 0))).toMatchObject({ title: expect.stringMatching(/\w/), subtitle: f.use?.kind === 'trips' ? expect.stringMatching(/\w/) : f.name });
     const rng = createRng(3);
     const use = FURNITURE_MAP.xmas_presents.use;
     if (use?.kind !== 'shake') throw new Error('presents are for shaking');

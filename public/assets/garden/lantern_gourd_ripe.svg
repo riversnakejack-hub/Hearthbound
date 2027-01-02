@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Warm lantern glow halo behind ripe gourd -->
+  <circle cx="100" cy="116" r="60" fill="#FFBE4D" opacity="0.20"/>
+
+  <!-- Soil mound grounded firmly at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M46,180 Q58,158 100,156 Q142,158 154,180 Z" fill="#6F492D"/>
+    <path d="M58,174 Q74,163 100,161 Q116,161 128,166" fill="none" stroke="#8F6240" stroke-width="3.5"/>
+    <path d="M116,176 Q136,175 148,178" fill="none" stroke="#4F311C" stroke-width="3"/>
+  </g>
+
+  <!-- Big lush vine leaves flanking the lantern gourd -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M62,158 Q36,154 34,132 Q36,114 54,118 Q62,108 74,120 Z" fill="#4E8A35"/>
+    <path d="M44,132 Q54,128 62,136" fill="none" stroke="#85C75D" stroke-width="2.8"/>
+
+    <path d="M138,158 Q164,154 166,132 Q164,114 146,118 Q138,108 126,120 Z" fill="#447A2E"/>
+    <path d="M156,132 Q146,128 138,136" fill="none" stroke="#75B550" stroke-width="2.8"/>
+
+    <!-- Curling green tendrils -->
+    <path d="M112,72 Q132,58 138,70 Q142,80 132,82 Q126,82 128,76" fill="none" stroke="#4D8A34" stroke-width="4"/>
+    <path d="M88,74 Q72,62 66,72 Q62,80 70,82" fill="none" stroke="#4D8A34" stroke-width="3.5"/>
+
+    <!-- Big ribbed warm-orange glowing lantern-pumpkin gourd -->
+    <!-- Outer left & right ribs -->
+    <ellipse cx="70" cy="126" rx="22" ry="38" fill="#D96B27"/>
+    <ellipse cx="130" cy="126" rx="22" ry="38" fill="#C4571B"/>
+    <!-- Inner left & right ribs -->
+    <ellipse cx="83" cy="126" rx="22" ry="42" fill="#EC8329"/>
+    <ellipse cx="117" cy="126" rx="22" ry="42" fill="#DF7222"/>
+    <!-- Bright glowing center rib -->
+    <ellipse cx="100" cy="126" rx="20" ry="44" fill="#F79B34"/>
+
+    <!-- Warm glowing highlights along ribs (lantern effect) -->
+    <path d="M62,108 Q58,124 64,142" fill="none" stroke="#F7B354" stroke-width="4" stroke-linecap="round"/>
+    <path d="M80,98 Q75,124 81,148" fill="none" stroke="#FFD26A" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M96,94 Q93,124 96,152" fill="none" stroke="#FFE999" stroke-width="5" stroke-linecap="round"/>
+    <!-- Soft inner lantern core glow -->
+    <ellipse cx="100" cy="124" rx="10" ry="20" fill="#FFF3B8" opacity="0.55" stroke="none"/>
+    <!-- Bottom-right rib shadow -->
+    <path d="M138,108 Q144,126 136,148" fill="none" stroke="#993E12" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- Sturdy gnarled curling stem -->
+    <path d="M93,86 Q95,64 106,52 Q115,46 119,55 Q111,64 108,86 Z" fill="#5D7D32"/>
+    <path d="M99,78 Q102,64 110,56" fill="none" stroke="#8FB554" stroke-width="3"/>
+  </g>
+</svg>

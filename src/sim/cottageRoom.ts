@@ -1,4 +1,4 @@
-import { FURNITURE_MAP, GARDEN_DOOR, HOME_ROOMS, MAX_PLACED_FLOOR, MAX_PLACED_WALL, ROOM_CATALOG, ROOM_MAP, type RoomDef } from '../data/housing';
+import { FURNITURE_MAP, GARDEN_DOOR, GARDEN_HOUSE, HOME_ROOMS, MAX_PLACED_FLOOR, MAX_PLACED_WALL, ROOM_CATALOG, ROOM_MAP, type RoomDef } from '../data/housing';
 import type { FurnitureId, HomeRoomId, PlacedFurniture, Vec2 } from './types';
 
 export const getRoomOf = (piece: Pick<PlacedFurniture, 'room'>): HomeRoomId => piece.room ?? 'main';
@@ -136,47 +136,38 @@ export function findFloorSpot(placed: readonly PlacedFurniture[], id: FurnitureI
 
 // ===== Walking about =====
 
-const LEFT = 188;
 const TOP = 232;
-const BOTTOM = HOME_ROOMS.main.yMax + 2;
-/** The garden door lies straight across from the front door, so one pair of numbers does for both. */
 const inDoorway = (y: number) => y >= GARDEN_DOOR.yMin && y <= GARDEN_DOOR.yMax;
-const isInside = (p: Vec2) => p.x > LEFT && p.x < GARDEN_DOOR.x && p.y < BOTTOM + 14;
 
-/** Walls are solid now that there is a real door. */
-export function walkInCottage(from: Vec2, to: Vec2, room: HomeRoomId): Vec2 {
-  if (room !== 'main') {
-    const b = HOME_ROOMS[room];
-    return { x: Math.max(b.xMin + 18, Math.min(b.xMax - 18, to.x)), y: Math.max(TOP, Math.min(b.yMax - 8, to.y)) };
-  }
-  let { x, y } = to;
-  y = Math.max(from.x > GARDEN_DOOR.x ? 180 : TOP, y);
-  for (const wall of [LEFT, GARDEN_DOOR.x]) {
-    if (from.x < wall !== x < wall && !inDoorway(y) && y < BOTTOM + 14) x = from.x < wall ? wall - 1 : wall + 1;
-  }
-  if (isInside({ x, y }) && isInside(from)) y = Math.min(y, BOTTOM);
-  else if (x > LEFT && x < GARDEN_DOOR.x && from.y >= BOTTOM + 14) y = Math.max(y, BOTTOM + 14);
+/** Walls are solid. The one gap is the garden door, where a step further leads outside. So is the house, seen from the garden. */
+export function walkInCottage(to: Vec2, room: HomeRoomId): Vec2 {
+  const b = HOME_ROOMS[room];
+  const right = room === 'main' && inDoorway(to.y) ? GARDEN_DOOR.x : b.xMax - 18;
+  const x = Math.max(b.xMin + 18, Math.min(right, to.x));
+  const y = Math.max(room === 'garden' ? b.yMin + 40 : TOP, Math.min(b.yMax - 8, to.y));
+  // Out of the house by the shorter way, so walking along it feels like walking along it
+  if (room === 'garden' && x < GARDEN_HOUSE.right && y < GARDEN_HOUSE.y) return GARDEN_HOUSE.right - x < GARDEN_HOUSE.y - y ? { x: GARDEN_HOUSE.right, y } : { x, y: GARDEN_HOUSE.y };
   return { x, y };
+}
+
+/** Where the hero ends up by walking through the garden door. */
+export function getGardenStep(at: Vec2, room: HomeRoomId): 'garden' | 'main' | null {
+  if (room === 'main') return inDoorway(at.y) && at.x >= GARDEN_DOOR.x - 4 ? 'garden' : null;
+  return room === 'garden' && Math.abs(at.x - GARDEN_HOUSE.doorX) < 24 && at.y <= GARDEN_HOUSE.y + 2 ? 'main' : null;
+}
+
+/** Close enough to the garden door to go through it with E. */
+export function isAtGardenDoor(at: Vec2, room: HomeRoomId): boolean {
+  if (room === 'garden') return Math.hypot(at.x - GARDEN_HOUSE.doorX, at.y - GARDEN_HOUSE.y) < 84;
+  return room === 'main' && Math.hypot(at.x - GARDEN_DOOR.x, at.y - (GARDEN_DOOR.yMin + GARDEN_DOOR.yMax) / 2) < 84;
 }
 
 const DOOR_RANGE = 92;
 
 /** The room behind the door the hero stands at. Inside a built room, that is the room itself: its door leads back. */
 export function getNearestDoor(pos: Vec2, room: HomeRoomId): RoomDef | null {
+  if (room === 'garden') return null;
   const doors = room === 'main' ? ROOM_CATALOG.map((def) => ({ def, at: def.door })) : [{ def: ROOM_MAP[room], at: ROOM_MAP[room].exit }];
   const near = doors.map(({ def, at }) => ({ def, dist: Math.hypot(at.x - pos.x, at.y - pos.y) })).sort((a, b) => a.dist - b.dist)[0];
   return near.dist < DOOR_RANGE ? near.def : null;
-}
-
-/** Where to walk first to get to a place on the other side of a wall. */
-export function getCottageStep(from: Vec2, to: Vec2, room: HomeRoomId): Vec2 {
-  if (room !== 'main') return to;
-  const mid = (GARDEN_DOOR.yMin + GARDEN_DOOR.yMax) / 2;
-  for (const wall of from.x < to.x ? [LEFT, GARDEN_DOOR.x] : [GARDEN_DOOR.x, LEFT]) {
-    if (from.x < wall === to.x < wall) continue;
-    const side = from.x < wall ? -1 : 1;
-    if (inDoorway(from.y) && Math.abs(from.x - wall) < 40) return { x: wall - side * 40, y: mid };
-    return { x: wall + side * 26, y: mid };
-  }
-  return to;
 }

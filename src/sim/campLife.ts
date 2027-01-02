@@ -1,7 +1,9 @@
 import { FISH, FISHING_SPOTS, HUNT, MEAL_MAP, RESIDENT_MAP, RESIDENTS, type FishingSpot } from '../data/camp';
 import { NAMED_ELITES } from '../data/wilds';
 import { generateSmartLootItem } from './loot';
-import { createRng, type Rng } from './rng';
+import { getPostersPerRun } from './standing';
+import { cleanAngler, createAngler, type Catch } from './fishing';
+import { createRng } from './rng';
 import { describeTraits } from './wilds';
 import { ACT_IDS } from './types';
 import type { ActId, CampState, ClassId, CodexState, EliteTrait, FishId, GearItem, HeroComputedStats, MealId, MobEntity, ResidentId } from './types';
@@ -15,7 +17,8 @@ export function getResidents(codex: CodexState): ResidentId[] {
 
 // ===== The camp's own memory =====
 
-export const createCampState = (): CampState => ({ met: [], fish: {}, bestCm: {}, meal: null, fished: {}, hunts: {}, bought: [] });
+import { HEART_IDS, MOST_HEARTS } from '../data/hearts';
+export const createCampState = (): CampState => ({ hearts: {}, treated: [], met: [], fish: {}, bestCm: {}, angler: createAngler(), meal: null, fished: {}, hunts: {}, standing: 0, hunted: 0, bought: [] });
 
 const count = (v: unknown, max: number): number => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(0, Math.floor(v))) : 0);
 
@@ -30,6 +33,7 @@ export function sanitizeCamp(raw: unknown): CampState {
     if (held > 0) clean.fish[id] = held;
     if (best > 0) clean.bestCm[id] = best;
   }
+  clean.angler = cleanAngler(camp.angler);
   for (const { id } of FISHING_SPOTS) {
     const used = count(record(camp.fished)[id], MOST_BITES);
     if (used > 0) clean.fished[id] = used;
@@ -38,8 +42,17 @@ export function sanitizeCamp(raw: unknown): CampState {
   if (typeof camp.meal === 'string' && camp.meal in MEAL_MAP) clean.meal = camp.meal as MealId;
   for (const act of ACT_IDS) {
     const hunt = record(record(camp.hunts)[act]);
-    if (typeof hunt.mobId === 'string') clean.hunts[act] = { mobId: hunt.mobId, done: hunt.done === true };
+    if (typeof hunt.mobId === 'string') clean.hunts[act] = { mobId: hunt.mobId, done: hunt.done === true, count: Math.max(1, count(hunt.count, 9)) };
   }
+  clean.standing = count(camp.standing, 99999);
+  clean.hunted = count(camp.hunted, 99999);
+  const collected = count(camp.collected, 10);
+  if (collected > 0) clean.collected = collected;
+  for (const id of HEART_IDS) {
+    const hearts = count(record(camp.hearts)[id], MOST_HEARTS);
+    if (hearts > 0) clean.hearts[id] = hearts;
+  }
+  if (Array.isArray(camp.treated)) clean.treated = HEART_IDS.filter((id) => (camp.treated as unknown[]).includes(id));
   if (Array.isArray(camp.bought)) clean.bought = camp.bought.filter((id): id is string => typeof id === 'string').slice(0, 16);
   return clean;
 }
@@ -50,7 +63,7 @@ export function startCampRun(camp: CampState, acts: readonly ActId[]): CampState
   for (const spot of FISHING_SPOTS) if (acts.includes(spot.act)) delete fished[spot.id];
   const hunts = { ...camp.hunts };
   for (const act of acts) delete hunts[act];
-  return { ...camp, meal: null, fished, hunts, bought: camp.bought.filter((id) => !acts.some((act) => id.startsWith(`stall-${act}-`))) };
+  return { ...camp, treated: [], meal: null, fished, hunts, bought: camp.bought.filter((id) => !acts.some((act) => id.startsWith(`stall-${act}-`))) };
 }
 
 // ===== Meals =====
@@ -73,6 +86,9 @@ export function applyMeal(stats: HeroComputedStats, meal: MealId | null): HeroCo
   if (meal === 'moonback_pie') return { ...stats, xpBonusPct: stats.xpBonusPct + 0.1, magicFind: stats.magicFind + 0.2 };
   if (meal === 'perch_skewers') return { ...stats, critChance: stats.critChance + 0.05 };
   if (meal === 'bream_stew') return { ...stats, damageTakenMult: stats.damageTakenMult * 0.94 };
+  if (meal === 'sardine_toast') return { ...stats, haste: stats.haste + 0.05 };
+  if (meal === 'snapper_grill') return { ...stats, power: Math.round(stats.power * 1.05) };
+  if (meal === 'ray_chowder') return { ...stats, maxHp: Math.round(stats.maxHp * 1.1), moveSpeedBonus: stats.moveSpeedBonus + 0.04 };
   return stats;
 }
 
@@ -83,45 +99,12 @@ export const getMealFlaskMult = (meal: MealId | null): number => (meal === 'eel_
 export const BITES_PER_SPOT = 3;
 /** With the best tackle box. */
 const MOST_BITES = BITES_PER_SPOT + 3;
-/** How long the float stays under. Generous, because nobody fishes to be rushed. */
-export const BITE_SEC = 1.15;
-
 /** `extra` comes from the tackle box. */
 export const getBitesLeft = (spot: Pick<FishingSpot, 'id'>, camp: CampState, extra = 0): number => Math.max(0, BITES_PER_SPOT + extra - (camp.fished[spot.id] ?? 0));
 
-export interface Line {
-  sec: number;
-  /** Little dips that mean nothing. */
-  nibbles: number[];
-  biteAt: number;
-}
-
-export function castLine(rng: Rng): Line {
-  const biteAt = 2 + rng() * 3.2;
-  const nibbles = biteAt > 3 ? [1.1 + rng() * 0.6, biteAt - 0.9] : [1 + rng() * 0.4];
-  return { sec: 0, nibbles, biteAt };
-}
-
-export const isBiting = (line: Line): boolean => line.sec >= line.biteAt && line.sec < line.biteAt + BITE_SEC;
-export const isBiteOver = (line: Line): boolean => line.sec >= line.biteAt + BITE_SEC;
-
-export type Catch = { kind: 'fish'; id: FishId; cm: number } | { kind: 'boot' } | { kind: 'purse'; dust: number };
-
-export function rollCatch(act: ActId, rng: Rng): Catch {
-  const roll = rng();
-  if (roll < 0.05) return { kind: 'boot' };
-  if (roll < 0.11) return { kind: 'purse', dust: act === 1 ? 8 : 12 };
-  let pick = rng();
-  const here = FISH.filter((f) => f.act === act);
-  const fish = here.find((f) => (pick -= f.chance) < 0) ?? here[0];
-  const [min, max] = fish.cm;
-  // Mostly middling, now and then a whopper
-  return { kind: 'fish', id: fish.id, cm: Math.round(min + (max - min) * ((rng() + rng() + rng()) / 3)) };
-}
-
-/** Writes a catch into the camp's book. */
-export function landCatch(camp: CampState, spotId: string, got: Catch): { camp: CampState; isRecord: boolean } {
-  const fished = { ...camp.fished, [spotId]: (camp.fished[spotId] ?? 0) + 1 };
+/** Writes a catch into the camp's book. `spotId` when it came out of one of the good spots, which hold only so many. */
+export function landCatch(camp: CampState, spotId: string | null, got: Catch): { camp: CampState; isRecord: boolean } {
+  const fished = spotId ? { ...camp.fished, [spotId]: (camp.fished[spotId] ?? 0) + 1 } : camp.fished;
   if (got.kind !== 'fish') return { camp: { ...camp, fished }, isRecord: false };
   const before = camp.bestCm[got.id];
   return {
@@ -165,9 +148,20 @@ export function markWanted(mobs: readonly MobEntity[], mobId: string): MobEntity
   return mob;
 }
 
+/** Whether another poster may be taken down on this run. */
+export const canTakeHunt = (camp: CampState, act: ActId): boolean => {
+  const hunt = camp.hunts[act];
+  return !hunt || (hunt.done && (hunt.count ?? 1) < getPostersPerRun(camp.hunted));
+};
+
+export const takeHunt = (camp: CampState, act: ActId, mobId: string): CampState => ({
+  ...camp,
+  hunts: { ...camp.hunts, [act]: { mobId, done: false, count: (camp.hunts[act]?.count ?? 0) + 1 } },
+});
+
 export const finishHunt = (camp: CampState, act: ActId): CampState => {
   const hunt = camp.hunts[act];
-  return hunt ? { ...camp, hunts: { ...camp.hunts, [act]: { ...hunt, done: true } } } : camp;
+  return hunt ? { ...camp, hunted: camp.hunted + 1, hunts: { ...camp.hunts, [act]: { ...hunt, done: true } } } : camp;
 };
 
 // ===== Pemberton's stall =====

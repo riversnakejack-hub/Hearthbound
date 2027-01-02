@@ -168,7 +168,7 @@ describe('Act 2 leftovers', () => {
       let bounties = createInitialBounties();
       for (let seq = 1; seq < 40; seq++) {
         bounties = bounties.map((b, i) => (i === seq % 3 ? { ...b, progress: b.goal } : b));
-        const next = replaceClaimedBounty(bounties, bounties[seq % 3].id, seq, act);
+        const next = replaceClaimedBounty(bounties, bounties[seq % 3].id, seq, { act, level: 10, residents: [], standing: 0 });
         expect(next.claimed).not.toBeNull();
         bounties = next.bounties;
         kinds.add(bounties[seq % 3].kind);

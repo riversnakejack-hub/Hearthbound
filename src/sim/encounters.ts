@@ -1,3 +1,4 @@
+import { GIANT_EVENT, GIANT_GIVES_UP_AT } from '../data/giants';
 import type { BossSeal, MobCharge, MobEntity, MobKind, MobTier, Vec2, WildRank } from './types';
 
 /** Foes give up once dragged this far from home. */
@@ -102,13 +103,14 @@ export function getLeashRadius(kind: MobKind, wildRank?: WildRank): number {
  * stays as long as the hero does, and only heals once it has really been left behind.
  */
 export function givesUpChase(
-  mob: Pick<MobEntity, 'kind' | 'wildRank' | 'tier'>,
+  mob: Pick<MobEntity, 'kind' | 'wildRank' | 'tier' | 'eventId'>,
   distFromHome: number,
   distToHero: number,
   isIndoors = false,
 ): boolean {
   // A lair has walls. Backing up to its door is no reason for a boss to walk off and heal.
   if (isIndoors && mob.tier !== 'normal') return false;
+  if (mob.eventId === GIANT_EVENT) return distToHero > GIANT_GIVES_UP_AT;
   if (distFromHome <= getLeashRadius(mob.kind, mob.wildRank)) return false;
   return mob.wildRank !== 'named' || distToHero > MOVEMENT[mob.kind].aggroRadius * 1.6;
 }

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Broad paddle catfish tail on right -->
+    <path d="M142,102 C156,82 174,74 182,82 C178,94 176,102 182,120 C172,130 156,120 142,102 Z" fill="#5E6B47" stroke-width="4"/>
+    <path d="M148,99 C158,88 168,82 176,84 C172,94 166,99 156,102 Z" fill="#859668" stroke="none"/>
+    <path d="M148,108 C158,116 168,122 176,120 C170,113 162,109 152,107 Z" fill="#414D31" stroke="none"/>
+
+    <!-- Dorsal fin & small adipose fin -->
+    <path d="M76,72 C84,52 104,50 112,70 Z" fill="#5E6B47" stroke-width="4"/>
+    <path d="M84,68 C90,57 100,56 105,66 Z" fill="#859668" stroke="none"/>
+    <path d="M122,78 C128,68 140,70 142,84 Z" fill="#5E6B47" stroke-width="3.5"/>
+
+    <!-- Long river-catfish anal fin underneath -->
+    <path d="M98,132 C112,146 134,142 146,118 Z" fill="#5E6B47" stroke-width="4"/>
+    <path d="M74,132 C76,146 90,148 96,134 Z" fill="#8A7B5C" stroke-width="3.5"/>
+
+    <!-- Far-side whisker peeking to left -->
+    <path d="M36,104 C24,98 16,106 14,116" fill="none" stroke="#2A1A10" stroke-width="8"/>
+    <path d="M36,104 C24,98 16,106 14,116" fill="none" stroke="#E8DEC6" stroke-width="3.5"/>
+
+    <!-- Giant stout mossy olive-brown catfish body (swimming left) -->
+    <path d="M26,106 C30,72 68,62 114,72 C136,78 148,90 152,102 C148,116 134,130 110,136 C68,144 26,134 26,106 Z" fill="#6F7A54" stroke-width="4.5"/>
+
+    <!-- Mossy olive top-left highlight & gentle river-moss patches -->
+    <path d="M38,90 C54,70 88,66 122,76 C104,76 74,80 48,94 Z" fill="#95A673" stroke="none"/>
+    <path d="M84,72 C94,68 106,72 108,80 C98,82 88,80 84,72 Z" fill="#5A8048" stroke="none"/>
+    <!-- Warm creamy-tan catfish belly -->
+    <path d="M32,116 C56,132 100,136 138,118 C126,132 94,140 60,138 C42,136 32,126 32,116 Z" fill="#D9CCA9" stroke="none"/>
+    <!-- Subtle bottom-right shadow -->
+    <path d="M82,134 C108,136 132,126 146,110 C136,126 112,138 82,134 Z" fill="#4A5438" stroke="none"/>
+
+    <!-- Re-ink body contour -->
+    <path d="M26,106 C30,72 68,62 114,72 C136,78 148,90 152,102 C148,116 134,130 110,136 C68,144 26,134 26,106 Z" fill="none" stroke-width="4.5"/>
+
+    <!-- Pectoral fin & gill line -->
+    <path d="M68,84 C74,98 74,116 66,128" fill="none" stroke="#2A1A10" stroke-width="3.5"/>
+    <path d="M74,112 C90,108 102,116 96,128 C84,132 72,124 74,112 Z" fill="#8A966C" stroke-width="3.5"/>
+
+    <!-- Wise gentle half-lidded eye & sage brow -->
+    <circle cx="50" cy="94" r="9.5" fill="#FFF8E2" stroke-width="3.5"/>
+    <circle cx="48" cy="95" r="4.8" fill="#2A1A10" stroke="none"/>
+    <circle cx="46" cy="92.5" r="2" fill="#FFFFFF" stroke="none"/>
+    <!-- Wise gentle eyelid & cream eyebrow -->
+    <path d="M40,90 C46,85 55,86 60,91" fill="#6F7A54" stroke="#2A1A10" stroke-width="3.5"/>
+    <path d="M39,84 C47,79 56,80 62,84" fill="none" stroke="#F5EFE0" stroke-width="4"/>
+
+    <!-- Long sweeping cream mustache-whiskers (iconic Old Whiskers silhouette!) -->
+    <path d="M34,110 C22,116 16,130 22,144 C26,152 38,154 44,146" fill="none" stroke="#2A1A10" stroke-width="11"/>
+    <path d="M34,110 C22,116 16,130 22,144 C26,152 38,154 44,146" fill="none" stroke="#F5EFE0" stroke-width="5.5"/>
+
+    <path d="M42,112 C50,126 60,144 48,154" fill="none" stroke="#2A1A10" stroke-width="9"/>
+    <path d="M42,112 C50,126 60,144 48,154" fill="none" stroke="#E8DEC6" stroke-width="4"/>
+
+    <!-- Wide gentle catfish smile -->
+    <path d="M28,112 C36,117 48,116 56,111" fill="none" stroke="#2A1A10" stroke-width="3.5"/>
+  </g>
+</svg>

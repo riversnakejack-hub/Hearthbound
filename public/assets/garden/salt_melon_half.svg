@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Soil mound grounded firmly at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M54,180 Q62,160 100,158 Q138,160 146,180 Z" fill="#6F492D"/>
+    <path d="M66,174 Q80,163 100,162 Q112,162 120,166" fill="none" stroke="#8F6240" stroke-width="3.5"/>
+    <path d="M110,176 Q130,175 140,178" fill="none" stroke="#4F311C" stroke-width="3"/>
+    <ellipse cx="76" cy="174" rx="4.5" ry="2.4" fill="#4F311C" stroke="none"/>
+    <ellipse cx="124" cy="173" rx="4" ry="2.2" fill="#4F311C" stroke="none"/>
+  </g>
+
+  <!-- Spreading sandy-green coastal melon leaves & small pale melon orb -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Curly tendrils -->
+    <path d="M74,128 Q60,112 68,100 Q76,94 80,102" fill="none" stroke="#4E8775" stroke-width="4"/>
+    <path d="M126,128 Q140,112 132,100 Q124,94 120,102" fill="none" stroke="#4E8775" stroke-width="4"/>
+
+    <!-- Broad rounded sandy-sage leaves -->
+    <path d="M92,154 Q58,156 48,136 Q46,118 68,118 Q84,118 94,138 Z" fill="#6FA38D"/>
+    <path d="M58,132 Q70,128 82,136" fill="none" stroke="#A8D9C3" stroke-width="3"/>
+
+    <path d="M108,154 Q142,156 152,136 Q154,118 132,118 Q116,118 106,138 Z" fill="#588A77"/>
+    <path d="M142,132 Q130,128 118,136" fill="none" stroke="#8CC2AB" stroke-width="3"/>
+
+    <!-- Back leaf -->
+    <ellipse cx="100" cy="122" rx="18" ry="14" fill="#7AB39B"/>
+    <path d="M92,117 Q100,113 108,117" fill="none" stroke="#B6E6D1" stroke-width="2.5"/>
+
+    <!-- Small pale seafoam melon orb -->
+    <circle cx="100" cy="144" r="19" fill="#B5E3D4"/>
+    <!-- Subtle faint jade stripes -->
+    <path d="M91,127 Q88,144 92,161" fill="none" stroke="#64A894" stroke-width="3"/>
+    <path d="M109,127 Q112,144 108,161" fill="none" stroke="#64A894" stroke-width="3"/>
+    <!-- Highlight -->
+    <path d="M89,134 Q92,130 97,130" fill="none" stroke="#EEFCF7" stroke-width="3.5"/>
+  </g>
+</svg>

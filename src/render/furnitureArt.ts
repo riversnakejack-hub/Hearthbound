@@ -2,7 +2,7 @@ import { Assets, Container, Graphics, Sprite, type Texture } from 'pixi.js';
 import { DYE_MAP } from '../data/dyes';
 import { FURNITURE_MAP } from '../data/housing';
 import { getFacing, getTilt } from '../sim/cottageRoom';
-import type { DyeId, FurnitureId } from '../sim/types';
+import type { DyeId, FishId, FurnitureId } from '../sim/types';
 
 const INK = 0x22150e;
 const OAK = 0x8a5a35;
@@ -28,8 +28,14 @@ interface Brush {
   dark: number;
   /** A painted picture. Floor pieces stand on its lower edge, wall pieces hang by its middle. */
   picture: (file: string, height: number, standsAt?: number) => void;
+  /** A storybook drawing of that name, `size` pixels for the whole sheet. */
+  sheet: (id: FurnitureId, size: number, middle?: number) => void;
+  /** The painted fish of that name, by its middle. */
+  swim: (id: FishId, size: number, y: number) => void;
   /** One color for each holiday on the keepsake string. */
   charms: readonly number[];
+  /** One color for every kind of fish the hero has caught. */
+  catches: readonly number[];
   /** False for a lamp somebody has put out. */
   lit: boolean;
 }
@@ -55,6 +61,13 @@ function loadPicture(file: string): Promise<Texture | null> {
   return wait;
 }
 
+function loadSheet(id: FurnitureId | FishId, folder = 'furniture'): Promise<Texture | null> {
+  const url = `/assets/${folder}/${id}.svg`;
+  const wait = loaded.get(url) ?? Assets.load<Texture>({ src: url, data: { resolution: 2 } }).catch(() => null);
+  loaded.set(url, wait);
+  return wait;
+}
+
 const sides = new Map<FurnitureId, Promise<string | null>>();
 /** Drawings from the side, facing right. Fetched once somebody picks such a piece up. */
 function loadSide(id: FurnitureId): Promise<string | null> {
@@ -72,6 +85,8 @@ function loadSide(id: FurnitureId): Promise<string | null> {
 const SIDE_SHADES = { main: /#C0504D/gi, light: /#DDA09B/gi, dark: /#7A302E/gi };
 /** The middle of the floor line in those files, and where that is on the floor of the room. */
 const SIDE_FEET = { x: 100, y: 180, floor: 16 };
+/** These fill their whole sheet, so they are drawn as small as their front. */
+const SIDE_SCALE: Partial<Record<FurnitureId, number>> = { clackclaw_trophy: 0.6, wisp_trophy: 0.6, kraken_trophy: 0.6, aquarium: 0.8 };
 const SIDE_GLOW: Partial<Record<FurnitureId, { y: number; r: number; color: number }>> = {
   bellkeeper_chime: { y: -28, r: 48, color: 0x6ff5dd },
   floating_lectern: { y: -52, r: 42, color: 0x8fd6ff },
@@ -84,6 +99,7 @@ function drawSide(id: FurnitureId, { g, layer, main, light, dark }: Brush): Anim
   if (halo) glow(g, 0, halo.y, halo.r, halo.color);
   const art = layer(0, SIDE_FEET.floor);
   art.pivot.set(SIDE_FEET.x, SIDE_FEET.y);
+  art.scale.set(SIDE_SCALE[id] ?? 1);
   void loadSide(id).then((text) => {
     if (!text || art.destroyed) return;
     const hex = (color: number) => `#${color.toString(16).padStart(6, '0')}`;
@@ -107,6 +123,24 @@ const drawCrest = (g: Graphics, main: number, dark: number) => {
 const painted = (file: string, height: number, w: number): Draw => ({ g, picture }) => {
   shadow(g, w, 8);
   picture(file, height, 13);
+};
+
+/** Painted on a sheet of 200 by 200, like the side views. Floor pieces stand on its floor line, the others lie or hang by their middle. */
+const storybook = (id: FurnitureId, size: number, { w = 30, middle, halo }: { w?: number; middle?: number; halo?: { y: number; r: number; color: number } } = {}): Draw => ({ g, layer, lit, sheet }) => {
+  if (middle === undefined) shadow(g, w, SIDE_FEET.floor - 3);
+  const light = layer(0, halo?.y ?? 0);
+  if (halo && lit) glow(light, 0, 0, halo.r, halo.color);
+  sheet(id, size, middle);
+  if (halo) return (t) => light.scale.set(1 + Math.sin(t * 2.3) * 0.06);
+};
+
+/** A fish with a name, painted on an oak board with a brass sign. */
+const plaque = (fish: FishId, water: number): Draw => ({ g, swim }) => {
+  g.roundRect(-44, -31, 88, 62, 16).fill(OAK_DARK).stroke(OUTLINE);
+  g.roundRect(-38, -26, 76, 44, 11).fill(water).stroke({ color: GOLD, width: 2.5 });
+  g.ellipse(-12, -14, 20, 5).fill({ color: 0xffffff, alpha: 0.16 });
+  g.roundRect(-17, 19, 34, 9, 3).fill(GOLD).stroke({ color: INK, width: 1.8 });
+  swim(fish, 62, -4);
 };
 
 /** The color the dyeable part has before anybody dyes it, and how to draw the piece. */
@@ -749,6 +783,21 @@ const ART: Record<FurnitureId, { color: number; draw: Draw }> = {
       g.moveTo(-20, -21).lineTo(-20, 3).stroke({ color: light, width: 2.4, alpha: 0.6, cap: 'round' });
     },
   },
+  camp_banner: {
+    color: 0xb5483c,
+    draw: ({ g, layer, main, light, dark }) => {
+      g.roundRect(-31, -47, 62, 6, 3).fill(OAK_DARK).stroke(OUTLINE);
+      for (const x of [-32, 32]) g.circle(x, -44, 4.5).fill(GOLD).stroke(THIN);
+      const cloth = layer(0, -41);
+      cloth.moveTo(-25, 0).lineTo(25, 0).lineTo(25, 76).lineTo(0, 62).lineTo(-25, 76).closePath().fill(main).stroke(OUTLINE);
+      cloth.moveTo(-20, 4).lineTo(-20, 66).moveTo(20, 4).lineTo(20, 66).stroke({ color: light, width: 2, alpha: 0.7 });
+      // The fire everybody sits around
+      cloth.moveTo(-13, 46).lineTo(13, 40).moveTo(-13, 40).lineTo(13, 46).stroke({ color: dark, width: 5, cap: 'round' });
+      cloth.moveTo(0, 12).quadraticCurveTo(14, 26, 8, 37).quadraticCurveTo(0, 43, -8, 37).quadraticCurveTo(-14, 26, 0, 12).closePath().fill(0xffb347).stroke(THIN);
+      cloth.moveTo(0, 23).quadraticCurveTo(6, 30, 3, 37).quadraticCurveTo(0, 40, -3, 37).quadraticCurveTo(-6, 30, 0, 23).closePath().fill(0xfff0b8);
+      return (t) => cloth.skew.set(Math.sin(t * 1.1) * 0.025, 0);
+    },
+  },
   keepsake_string: {
     color: GOLD,
     draw: ({ g, layer, charms }) => {
@@ -1011,6 +1060,38 @@ const ART: Record<FurnitureId, { color: number; draw: Draw }> = {
       for (const x of [-42, 26]) g.roundRect(x, -26, 16, 38, 8).fill(0xd4be9c).stroke(OUTLINE);
     },
   },
+  clackclaw_trophy: { color: GOLD, draw: storybook('clackclaw_trophy', 120, { w: 32 }) },
+  wisp_trophy: { color: GOLD, draw: storybook('wisp_trophy', 120, { w: 28, halo: { y: -44, r: 56, color: 0x6ff5dd } }) },
+  kraken_trophy: { color: GOLD, draw: storybook('kraken_trophy', 120, { w: 32 }) },
+  seashell_rug: { color: GOLD, draw: storybook('seashell_rug', 168, { middle: 145 }) },
+  driftwood_bench: { color: GOLD, draw: storybook('driftwood_bench', 130, { w: 44 }) },
+  porthole_window: { color: GOLD, draw: storybook('porthole_window', 86, { middle: 100 }) },
+  story_board: { color: GOLD, draw: storybook('story_board', 150, { w: 44 }) },
+  aquarium: {
+    color: GOLD,
+    draw: ({ g, sheet, layer, catches }) => {
+      shadow(g, 52, SIDE_FEET.floor - 3);
+      sheet('aquarium', 160);
+      const swimmers = catches.map((color, i) => {
+        const fish = layer();
+        fish.poly([7, 0, 14, -5, 13, 5]).fill(color).stroke({ color: INK, width: 1.6, join: 'round' });
+        fish.ellipse(0, 0, 9, 5.5).fill(color).stroke({ color: INK, width: 1.8 }).ellipse(-1, -2, 5, 1.6).fill({ color: 0xffffff, alpha: 0.4 }).circle(-5, -1, 1.3).fill(INK);
+        return { fish, i };
+      });
+      // Every one on a round of its own, so they never move as a block
+      return (t) => {
+        for (const { fish, i } of swimmers) {
+          const at = t * (0.22 + (i % 5) * 0.045) + i * 2.4;
+          fish.position.set(Math.cos(at) * 31, -79 + ((i * 7) % 29) + Math.sin(t * 1.3 + i) * 2);
+          fish.scale.set(Math.sin(at) > 0 ? 0.72 : -0.72, 0.72);
+        }
+      };
+    },
+  },
+  whiskers_plaque: { color: GOLD, draw: plaque('old_whiskers', 0xb9cf95) },
+  bell_fish_plaque: { color: GOLD, draw: plaque('the_drowned_bell', 0x8fd0cf) },
+  regret_plaque: { color: GOLD, draw: plaque('captains_regret', 0xa9c8e0) },
+  little_lighthouse: { color: GOLD, draw: storybook('little_lighthouse', 124, { w: 26, halo: { y: -72, r: 66, color: 0xffd98a } }) },
 };
 
 export interface FurnitureArt {
@@ -1019,7 +1100,7 @@ export interface FurnitureArt {
 }
 
 /** Draws a piece of furniture, in its own color or a dye. */
-export function createFurnitureArt(id: FurnitureId, { dye, flip, turn = 0, off, charms = [] }: { dye?: DyeId; flip?: boolean; turn?: number; off?: boolean; charms?: readonly number[] } = {}): FurnitureArt {
+export function createFurnitureArt(id: FurnitureId, { dye, flip, turn = 0, off, charms = [], catches = [] }: { dye?: DyeId; flip?: boolean; turn?: number; off?: boolean; charms?: readonly number[]; catches?: readonly number[] } = {}): FurnitureArt {
   const container = new Container();
   const layer = (x = 0, y = 0) => {
     const g = new Graphics();
@@ -1038,9 +1119,31 @@ export function createFurnitureArt(id: FurnitureId, { dye, flip, turn = 0, off, 
       sprite.scale.set(height / texture.height);
     });
   };
+  const sheet = (file: FurnitureId, size: number, middle?: number) => {
+    const sprite = new Sprite();
+    sprite.anchor.set(0.5, (middle ?? SIDE_FEET.y) / 200);
+    sprite.y = middle === undefined ? SIDE_FEET.floor : 0;
+    container.addChild(sprite);
+    void loadSheet(file).then((texture) => {
+      if (!texture || sprite.destroyed) return;
+      sprite.texture = texture;
+      sprite.setSize(size);
+    });
+  };
+  const swim = (fish: FishId, size: number, y: number) => {
+    const sprite = new Sprite();
+    sprite.anchor.set(0.5);
+    sprite.y = y;
+    container.addChild(sprite);
+    void loadSheet(fish, 'fishing').then((texture) => {
+      if (!texture || sprite.destroyed) return;
+      sprite.texture = texture;
+      sprite.setSize(size);
+    });
+  };
   const { color, draw } = ART[id];
   const main = dye ? DYE_MAP[dye].color : color;
-  const brush: Brush = { g: layer(), layer, picture, charms, lit: !off, main, light: mixColor(main, 0xfff4dc, 0.34), dark: mixColor(main, INK, 0.34) };
+  const brush: Brush = { g: layer(), layer, picture, sheet, swim, charms, catches, lit: !off, main, light: mixColor(main, 0xfff4dc, 0.34), dark: mixColor(main, INK, 0.34) };
   const facing = getFacing(id, turn);
   const animate = facing === 'front' ? draw(brush) : drawSide(id, brush);
   // So it is there by the time the wheel asks for it

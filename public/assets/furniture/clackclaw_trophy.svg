@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Soft sea-glass crystal aura -->
+  <circle cx="100" cy="108" r="56" fill="#7CE8D8" opacity="0.20"/>
+
+  <!-- Subtle shadow grounded at y=180 -->
+  <ellipse cx="100" cy="180" rx="54" ry="6" fill="#2A1A10" opacity="0.22"/>
+
+  <!-- Dark oak trophy plinth grounded at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Bottom step -->
+    <rect x="46" y="164" width="108" height="16" rx="4" fill="#633D22"/>
+    <line x1="52" y1="168" x2="148" y2="168" stroke="#8C5934" stroke-width="2.5"/>
+    <!-- Main plinth block -->
+    <rect x="56" y="140" width="88" height="26" rx="3" fill="#7E4F2B"/>
+    <line x1="62" y1="145" x2="138" y2="145" stroke="#A66D3E" stroke-width="2.5"/>
+    <!-- Top cap molding -->
+    <rect x="50" y="132" width="100" height="10" rx="3" fill="#966136"/>
+    <!-- Brass nameplate -->
+    <rect x="78" y="148" width="44" height="12" rx="3" fill="#E5B43F" stroke-width="3"/>
+    <line x1="84" y1="154" x2="116" y2="154" stroke="#8A5E14" stroke-width="2.2"/>
+  </g>
+
+  <!-- Glowing faceted sea-glass crystal cluster -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Left angled crystal shard -->
+    <polygon points="74,134 56,94 72,78 90,134" fill="#46B8AA"/>
+    <polygon points="62,96 72,82 78,128" fill="#91EFE2" stroke="none"/>
+
+    <!-- Right angled crystal shard -->
+    <polygon points="126,134 146,96 130,80 110,134" fill="#2D8C84"/>
+    <polygon points="130,84 138,98 122,128" fill="#5ED1C3" stroke="none"/>
+
+    <!-- Center tall faceted crystal spire -->
+    <polygon points="82,134 78,86 100,60 122,86 118,134" fill="#5CD6C6"/>
+    <!-- Bright left crystal facet highlight -->
+    <polygon points="84,130 82,88 100,65 100,130" fill="#A6FAF0" stroke="none"/>
+    <!-- Inner facet ridge lines -->
+    <line x1="100" y1="62" x2="100" y2="132" stroke="#2B7A73" stroke-width="2.5"/>
+    <line x1="80" y1="88" x2="100" y2="96" stroke="#2B7A73" stroke-width="2.5"/>
+    <line x1="120" y1="88" x2="100" y2="96" stroke="#2B7A73" stroke-width="2.5"/>
+  </g>
+
+  <!-- Captain Clackclaw's jauntily perched tricorne captain's hat (navy & gold with coral feather) -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Coral plume feather sweeping up-right -->
+    <path d="M124,58 Q144,34 162,38 Q154,54 138,62 Q132,64 124,58 Z" fill="#EB6C58"/>
+    <path d="M130,55 Q144,44 156,42" fill="none" stroke="#FFB4A6" stroke-width="3"/>
+
+    <!-- Hat crown behind upturned brim -->
+    <path d="M74,64 Q78,36 102,34 Q124,36 128,64 Z" fill="#1F3654"/>
+    <path d="M84,48 Q94,40 106,40" fill="none" stroke="#3B5D8A" stroke-width="3"/>
+
+    <!-- Sweeping tricorne upturned navy brim tilted jauntily -->
+    <path d="M52,66 Q72,46 102,48 Q132,48 150,70 Q132,84 100,82 Q68,80 52,66 Z" fill="#2A466B"/>
+    <!-- Shadow underside of front fold -->
+    <path d="M62,72 Q100,80 140,72" fill="none" stroke="#162840" stroke-width="4"/>
+
+    <!-- Bold gold trim ribbon along brim edge -->
+    <path d="M54,66 Q74,49 102,51 Q130,51 148,70" fill="none" stroke="#F0BE42" stroke-width="5.5"/>
+    <path d="M60,64 Q78,51 102,52" fill="none" stroke="#FFF0A8" stroke-width="2.2"/>
+
+    <!-- Brass emblem button / cockade at hat front -->
+    <circle cx="118" cy="60" r="6" fill="#F2C138" stroke-width="3"/>
+    <circle cx="116.5" cy="58.5" r="2" fill="#FFF4B8" stroke="none"/>
+  </g>
+</svg>

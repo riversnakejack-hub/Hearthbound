@@ -4,6 +4,7 @@ import { JOKE_FOE_TEMPLATES, type JokeMobKind } from '../data/jokeLevel';
 import {
   ACT2_BOSS_DAMAGE,
   createBellTollWaves,
+  YANK_EXTRA_SEC,
   DREDGE_SHELL_DURATION_SEC,
   FROG_TONGUE_RANGE,
   getDredgeShardCount,
@@ -16,6 +17,7 @@ import {
   getMarcusRattleRadius,
   getVenomRainSpots,
   MARCUS_LUNGE,
+  MARCUS_MOST_LUNGES,
   MARCUS_RATTLE_DURATION_SEC,
   VENOM_RAIN_DAMAGE,
   VENOM_RAIN_DURATION_SEC,
@@ -95,10 +97,13 @@ export function stepMobSpecialMove(mob: MobEntity, distToHero: number, dt: numbe
   if (mob.kind === 'marcus_rattlesnake') {
     mob.specialCooldown -= dt;
     mob.phaseMoveCooldown = (mob.phaseMoveCooldown ?? ctx.marcusPhase.moveCooldownSec) - dt;
+    // The ring goes where he goes, so while he rattles he stays put and does nothing else
+    if ((mob.rattlingTimer ?? 0) > 0) mob.phaseMoveCooldown = Math.max(0.8, mob.phaseMoveCooldown);
     if (mob.phaseMoveCooldown <= 0 && mob.specialCooldown > 1.5) {
       mob.phaseMoveCooldown = ctx.marcusPhase.moveCooldownSec * tierCfg.bossTempo;
       if (mob.bossPhase === 3) {
-        mob.chainedCharges = tierCfg.chargeChain - 1;
+        // Two in a row is his limit: he still spits in between, and a hop needs a second to come back
+        mob.chainedCharges = Math.min(MARCUS_MOST_LUNGES, tierCfg.chargeChain) - 1;
         ctx.startCharge(mob, MARCUS_LUNGE);
       } else {
         const aim = leadTarget(ctx.heroPos, { x: ctx.heroPos.vx, y: ctx.heroPos.vy }, VENOM_RAIN_DURATION_SEC * 0.7);
@@ -192,13 +197,14 @@ export function stepMobSpecialMove(mob: MobEntity, distToHero: number, dt: numbe
       ctx.startCharge(mob, getFrogFlop(ctx.worldTier));
       ctx.spawnFloatingText(mob.x, mob.y - 125, '🐸 BELLY FLOP!', '#6ef096', true);
     } else if (ready) {
-      if (distToHero > 165) {
+      const yanks = distToHero > 165;
+      if (yanks) {
         ctx.triggerFrogTonguePull(mob.id);
         cozyAudio.playSquelch(0.7);
         ctx.spawnFloatingText(mob.x, mob.y - 125, '👅 TONGUE YANK!', '#ff96b4', true);
       }
       const waveDmg = Math.round(computeBossDamage(mob, ACT2_BOSS_DAMAGE.mire_lantern_frog.special, ctx.worldTier) * tierCfg.groundAttackMult);
-      ctx.pushShockwaves(...createBellTollWaves(mob.id, mob, ctx.worldTier, 1, waveDmg, 'Croak Wave'));
+      ctx.pushShockwaves(...createBellTollWaves(mob.id, mob, ctx.worldTier, 1, waveDmg, 'Croak Wave').map((w) => ({ ...w, delaySec: w.delaySec + (yanks ? YANK_EXTRA_SEC : 0) })));
       ctx.spawnFloatingText(mob.x, mob.y - 102, '🐸 CROAK WAVE! HOP!', '#6ef096', false);
     }
     return;

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Plump layered storybook cottage berry bush grounded at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Rear darker foliage puffs for depth -->
+    <circle cx="56" cy="134" r="34" fill="#2F6B41"/>
+    <circle cx="144" cy="134" r="34" fill="#295E39"/>
+    <circle cx="100" cy="108" r="38" fill="#357848"/>
+
+    <!-- Main unified rounded bush cloud grounded firmly on y=180 -->
+    <path d="M36,174 C22,162 24,134 44,124 C46,98 72,82 100,84 C128,82 154,98 156,124 C176,134 178,162 164,174 C150,182 124,180 100,180 C76,180 50,182 36,174 Z" fill="#468F50"/>
+
+    <!-- Deep shaded lower-right foliage crescent -->
+    <path d="M154,126 C173,136 173,162 161,172 C148,179 124,178 100,178 C78,178 56,179 42,174 C64,170 90,168 118,158 C138,150 148,138 154,126 Z" fill="#326E3F" stroke="none"/>
+
+    <!-- Sunlit upper-left leaf clusters -->
+    <path d="M46,126 C50,102 74,88 99,90 C114,89 128,95 136,106 C120,108 106,116 90,122 C74,128 58,134 46,136 Z" fill="#6BB563" stroke="none"/>
+    <path d="M62,106 Q78,94 98,98" fill="none" stroke="#99DC86" stroke-width="4"/>
+    <path d="M42,138 Q54,128 68,132" fill="none" stroke="#8AD17B" stroke-width="3.6"/>
+
+    <!-- Crisp outer storybook silhouette ink -->
+    <path d="M36,174 C22,162 24,134 44,124 C46,98 72,82 100,84 C128,82 154,98 156,124 C176,134 178,162 164,174 C150,182 124,180 100,180 C76,180 50,182 36,174 Z" fill="none" stroke="#2A1A10" stroke-width="4.2"/>
+
+    <!-- Soft internal leaf-scallop shadow arcs -->
+    <path d="M66,148 Q82,158 98,148" fill="none" stroke="#2A5E36" stroke-width="3.2"/>
+    <path d="M112,142 Q128,152 142,142" fill="none" stroke="#265732" stroke-width="3.2"/>
+    <path d="M84,122 Q98,130 112,122" fill="none" stroke="#357543" stroke-width="2.8"/>
+  </g>
+
+  <!-- Cheerful red cottage berries & cream hedge blossoms -->
+  <g stroke="#2A1A10" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Berry cluster 1 (left) -->
+    <circle cx="60" cy="134" r="5" fill="#D94B43"/>
+    <circle cx="69" cy="140" r="4.5" fill="#C73E37"/>
+    <circle cx="58.5" cy="132.5" r="1.6" fill="#FFB3AC" stroke="none"/>
+
+    <!-- Berry cluster 2 (top-center) -->
+    <circle cx="106" cy="108" r="5" fill="#E3564B"/>
+    <circle cx="114" cy="114" r="4.5" fill="#D1453C"/>
+    <circle cx="104.5" cy="106.5" r="1.6" fill="#FFB3AC" stroke="none"/>
+
+    <!-- Berry cluster 3 (right) -->
+    <circle cx="138" cy="146" r="5" fill="#D1453C"/>
+    <circle cx="146" cy="153" r="4.2" fill="#BD3830"/>
+    <circle cx="136.5" cy="144.5" r="1.5" fill="#FFA8A0" stroke="none"/>
+
+    <!-- Two tiny cream hedge flowers -->
+    <circle cx="80" cy="116" r="4.5" fill="#FFF4D8"/>
+    <circle cx="80" cy="116" r="1.7" fill="#F2B83B" stroke="none"/>
+    <circle cx="132" cy="122" r="4.2" fill="#FFF4D8"/>
+    <circle cx="132" cy="122" r="1.6" fill="#F2B83B" stroke="none"/>
+  </g>
+</svg>

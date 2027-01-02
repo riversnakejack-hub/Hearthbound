@@ -111,7 +111,7 @@ describe('The lunchbox', () => {
     expect(eatPackedMeal(base()).ok).toBe(false);
   });
   it('can pack every dish there is', () => {
-    const harvests = { sunpetal: 9, ember_pepper: 9, moon_mint: 9, iron_root: 9, star_berry: 9, golden_truffle: 9, sea_kelp: 9, sun_fig: 9, amber_lotus: 9 };
+    const harvests = { sunpetal: 9, ember_pepper: 9, moon_mint: 9, iron_root: 9, star_berry: 9, golden_truffle: 9, sea_kelp: 9, sun_fig: 9, amber_lotus: 9, amber_corn: 9, lantern_gourd: 9, night_lily: 9, tide_kelp: 9, salt_melon: 9 };
     for (const r of GARDEN_RECIPES) expect(packGardenRecipe(r.id, base({ harvests })).ok, r.id).toBe(true);
   });
 });

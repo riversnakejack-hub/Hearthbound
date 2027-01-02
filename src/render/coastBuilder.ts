@@ -27,11 +27,16 @@ import type { CollisionCircle, PortalDef, RoadLantern, Vec2 } from '../sim/types
 import { WAYSTONES } from '../sim/waystones';
 import { WILD_SPOTS } from '../sim/wilds';
 import { createPortalArchway } from './dungeonBuilder';
-import { CLUTTER, mix, shade, type Draw } from './floorDressing';
+import { drawRegions } from './coastRegions';
+import { buildSights } from './sightArt';
+import type { Sight } from '../data/sights';
+import { spoilsSight } from '../sim/sights';
+import { CLUTTER, shade, type Draw } from './floorDressing';
 import { createCottageGateProp } from './housingRenderer';
 import { createKettleHatchProp } from './kettleVisuals';
 import { createMasonry, walkRoad, type RoadCurve } from './scenery';
 import { createWaystone, type WaystoneVisual } from './southlandsBuilder';
+import { addTalkBubble } from './talkBubble';
 
 /** The Amber Tidecoast: golden sand with the sea on all sides, and everything the tide covers and uncovers. */
 
@@ -180,12 +185,18 @@ const isOpenSand = (p: Vec2, spare: number) =>
   Math.abs(p.x - LIGHTHOUSE_GATE_X) > 100 &&
   LOOKED_FOR.every((q) => gap(p, q) > spare + 45);
 
+/** Open sand that no sight takes up either. */
+const isClear = (p: Vec2, spare: number) => isOpenSand(p, spare) && !spoilsSight(3, p, spare);
+
+/** Whether a sight stands on free ground, all of its width. */
+export const hasRoomFor = ({ at, half }: Sight): boolean => [-1, -0.5, 0, 0.5, 1].every((t) => isOpenSand({ x: at.x + half * t, y: at.y }, 30));
+
 /** Spots for small things, clear of roads, coves and whatever a hero looks for. */
 export function planBeachClutter(count: number, rng: Rng): Vec2[] {
   const spots: Vec2[] = [];
   for (let tries = 0; tries < count * 8 && spots.length < count; tries++) {
     const at = { x: rng() * ACT3_WIDTH, y: rng() * ACT3_HEIGHT };
-    if (isOpenSand(at, 42) && spots.every((p) => gap(p, at) > 105)) spots.push(at);
+    if (isClear(at, 42) && spots.every((p) => gap(p, at) > 105)) spots.push(at);
   }
   return spots;
 }
@@ -196,7 +207,7 @@ export function planPines(count: number, rng: Rng): Vec2[] {
   for (let tries = 0; tries < count * 14 && spots.length < count; tries++) {
     const at = { x: rng() * ACT3_WIDTH, y: rng() * ACT3_HEIGHT };
     const behind = { x: at.x, y: at.y - 95 };
-    if (!isOpenSand(at, 60) || !isOpenSand(behind, 30)) continue;
+    if (!isClear(at, 60) || !isOpenSand(behind, 30)) continue;
     if (ACT3_CLEARINGS.some((z) => gap(z, at) < z.radius * 0.8) || FOES.some((m) => gap(m, at) < 105 || gap(m, behind) < 85)) continue;
     if (spots.every((p) => gap(p, at) > 150)) spots.push(at);
   }
@@ -297,11 +308,17 @@ function drawBoardwalk(layer: Container): void {
   layer.addChild(g);
 }
 
-/** Water over the coves, the sandbar and the shoreline, for this moment of the tide. */
-export function drawTide(v: CoastVisuals, tide: TideState, elapsed: number): void {
+/** How far from the hero anything that moves is still drawn: half a large screen and a bit. */
+const VIEW = { x: 1400, y: 900 };
+const STEP = 24;
+
+/** Water over the coves, the sandbar and the shoreline near the hero, for this moment of the tide. Drawn anew every frame, so only what can be seen. */
+export function drawTide(v: CoastVisuals, tide: TideState, elapsed: number, hero: Vec2): void {
   v.sandbar.alpha = Math.max(0.16, Math.min(1, 1.5 - tide.level * 1.7));
   ACT3_TIDE_POOLS.forEach((pool, i) => {
     const g = v.coves[i];
+    g.visible = Math.abs(pool.x - hero.x) < VIEW.x + pool.rx && Math.abs(pool.y - hero.y) < VIEW.y + pool.ry;
+    if (!g.visible) return;
     const size = 0.34 + tide.level * 0.66;
     g.clear();
     g.ellipse(pool.x, pool.y, pool.rx * size, pool.ry * size).fill({ color: 0x2f8f93, alpha: 0.38 + tide.level * 0.4 }).stroke({ color: 0xfff1cf, width: 3, alpha: 0.3 + tide.level * 0.35 });
@@ -317,17 +334,23 @@ export function drawTide(v: CoastVisuals, tide: TideState, elapsed: number): voi
   // Two lines of foam wash up and back with the tide
   for (const [lag, alpha] of [[0, 0.7], [1.7, 0.35]]) {
     const reach = (1 - tide.level) * 26 + Math.sin(elapsed * 0.9 + lag) * 9 + lag * 9;
-    for (let x = 120; x < ACT3_WIDTH - 260; x += 24) {
-      const wob = (px: number) => Math.sin(px / 46 + elapsed * 1.3 + lag) * 4;
-      g.moveTo(x, getNorthShore(x) - reach + wob(x)).lineTo(x + 24, getNorthShore(x + 24) - reach + wob(x + 24));
-      g.moveTo(x, getSouthShore(x) + reach + wob(x)).lineTo(x + 24, getSouthShore(x + 24) + reach + wob(x + 24));
-    }
-    for (let y = 440; y < 3460; y += 24) {
-      const wob = (py: number) => Math.sin(py / 46 + elapsed * 1.3 + lag) * 4;
-      g.moveTo(getWestShore(y) - reach + wob(y), y).lineTo(getWestShore(y + 24) - reach + wob(y + 24), y + 24);
-      g.moveTo(getEastShore(y) + reach + wob(y), y).lineTo(getEastShore(y + 24) + reach + wob(y + 24), y + 24);
-    }
-    g.stroke({ color: 0xfff6df, width: 4, alpha, cap: 'round' });
+    const wob = (along: number) => Math.sin(along / 46 + elapsed * 1.3 + lag) * 4;
+    /** One unbroken line along a shore, over the stretch on screen. */
+    const foam = (from: number, to: number, at: (along: number) => Vec2) => {
+      let drawing = false;
+      for (let s = from; s <= to; s += STEP) {
+        const p = at(s);
+        const seen = Math.abs(p.x - hero.x) < VIEW.x && Math.abs(p.y - hero.y) < VIEW.y;
+        if (seen && drawing) g.lineTo(p.x, p.y);
+        else if (seen) g.moveTo(p.x, p.y);
+        drawing = seen;
+      }
+    };
+    foam(120, ACT3_WIDTH - 260, (x) => ({ x, y: getNorthShore(x) - reach + wob(x) }));
+    foam(120, ACT3_WIDTH - 260, (x) => ({ x, y: getSouthShore(x) + reach + wob(x) }));
+    foam(440, 3460, (y) => ({ x: getWestShore(y) - reach + wob(y), y }));
+    foam(440, 3460, (y) => ({ x: getEastShore(y) + reach + wob(y), y }));
+    g.stroke({ color: 0xfff6df, width: 4, alpha });
   }
   for (const lane of ACT3_GUST_LANES) {
     const len = gap(lane.from, lane.to);
@@ -338,6 +361,7 @@ export function drawTide(v: CoastVisuals, tide: TideState, elapsed: number): voi
       const off = Math.sin(i * 2.4) * lane.halfWidth * 0.72;
       const x = lane.from.x + ux * len * t - uy * off;
       const y = lane.from.y + uy * len * t + ux * off;
+      if (Math.abs(x - hero.x) > VIEW.x || Math.abs(y - hero.y) > VIEW.y) continue;
       g.moveTo(x - ux * 44, y - uy * 44).quadraticCurveTo(x - uy * 6, y + ux * 6, x + ux * 30, y + uy * 30).stroke({ color: 0xfff3d2, width: 2.5, alpha: 0.42 * Math.sin(t * Math.PI), cap: 'round' });
     }
   }
@@ -368,11 +392,7 @@ export function buildCoast(ground: Container, entities: Container, lanterns: rea
     if (!isOnMainland({ x: at.x - rx, y: at.y }) || !isOnMainland({ x: at.x + rx, y: at.y }) || !isOnMainland({ x: at.x, y: at.y - 60 }) || !isOnMainland({ x: at.x, y: at.y + 60 })) continue;
     sand.ellipse(at.x, at.y, rx, 20 + rng() * 34).fill({ color: rng() < 0.6 ? 0xe0b878 : 0x86673c, alpha: 0.18 });
   }
-  for (const z of ACT3_CLEARINGS) {
-    if (z.id === HOME.area || z.id === 'lanternkeep_harbor') continue;
-    sand.circle(z.x, z.y, z.radius).fill({ color: mix(z.groundTint, 0xe2b873, 0.7), alpha: 0.24 });
-    sand.circle(z.x, z.y, z.radius * 0.62).fill({ color: mix(z.groundTint, 0xe8c284, 0.75), alpha: 0.18 });
-  }
+  drawRegions(sand, createRng(36021), isClear);
   ground.addChild(sand);
 
   // Gull Rock, and the bar that leads to it
@@ -436,6 +456,7 @@ export function buildCoast(ground: Container, entities: Container, lanterns: rea
     const g = obs.x === LIGHTHOUSE_GATE_X || obs.x > 3000 ? createMasonry(obs, 0xb39a6e, 0x7d8c4a) : isHull ? createHullRib(obs) : createSeaStack(obs);
     stand(entities, obs, [g]);
   }
+  buildSights(3, ground, entities);
   planPines(46, createRng(36012)).forEach((at, i) => stand(entities, at, [createPine(0.85 + (i % 4) * 0.12, i % 3 === 0 ? -1 : 1)]));
 
   // Sea-wall: one block per row, so the hero passes in front of and behind it correctly
@@ -511,10 +532,10 @@ export function buildCoast(ground: Container, entities: Container, lanterns: rea
       body.anchor.set(0.5, 0.92);
       body.scale.set(size);
     }
-    stand(entities, at, [shadow, body, label(name, -104)], onClick);
+    addTalkBubble(stand(entities, at, [shadow, body, label(name, -104)], onClick));
   };
   person(HOME.orin!, orinTex, 0.45, '⚒️ Tinker-Smith Orin [E]', 0xd9a84e, cb.onClickOrin);
-  person(HOME.rowan, elderTex, 0.42, '💬 Kettle-Keeper Rowan [E]', 0xc9883a, cb.onClickRowan);
+  person(HOME.rowan, elderTex, 0.42, 'Kettle-Keeper Rowan [E]', 0xc9883a, cb.onClickRowan);
 
   const vault = new Graphics();
   vault.circle(0, 0, 34).fill({ color: 0xffd56b, alpha: 0.16 });

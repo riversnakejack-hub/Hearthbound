@@ -34,6 +34,8 @@ const HOME_SPOTS: Record<HomeRoomId, Record<HomeCompanionId, RestSpot>> = {
   cellar: besideDoor('cellar'),
   hall: besideDoor('hall'),
   balcony: besideDoor('balcony'),
+  // In the grass, and on a fence post: on the orders board it would be in the way
+  garden: { pip: { uid: null, x: 350, y: 560, lift: 0, love: 2 }, owl: { uid: null, x: 1022, y: 470, lift: 44, love: 1 } },
 };
 
 export function getRestSpots(id: HomeCompanionId, placed: readonly PlacedFurniture[], room: HomeRoomId = 'main'): RestSpot[] {

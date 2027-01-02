@@ -5,16 +5,20 @@ import { ENCHANT_DUST_COST, getSalvageDustValue } from '../sim/loot';
 import { evaluateItemUpgrade } from '../sim/stats';
 import { getItemLook, getLookClass, getRunePairs, getSetProgress, isCollectible } from '../sim/relics';
 import { MAX_BUILD_LOADOUTS } from '../sim/loadouts';
-import type { GearItem, GearSlot, HeroHudSnapshot, LookId, LootFilterMode } from '../sim/types';
+import { orderBag, type BagOrder } from '../sim/inventory';
+import type { BagDeed, ChasePassiveId, GearItem, GearSlot, HeroHudSnapshot, LookId, LootFilterMode, MobKind } from '../sim/types';
 import { HelpTip } from './HelpTip';
 import { InspectorFlyout } from './InspectorFlyout';
 import { ItemTooltip } from './ItemTooltip';
+import { MARKS_FULL } from '../data/powerBook';
+import { PowerBookPage } from './PowerBookPage';
 
 interface CharacterPanelProps {
   hud: HeroHudSnapshot;
   onClose: () => void;
   onEquipFromBag: (itemId: string) => void;
   onSalvageItem: (itemId: string) => void;
+  onHandleMany: (what: BagDeed, itemIds: readonly string[]) => void;
   onSalvageJunk: () => void;
   onSalvageDowngrades: () => void;
   onToggleLock: (itemId: string) => void;
@@ -24,6 +28,8 @@ interface CharacterPanelProps {
   onSetTransmog: (slot: GearSlot, lookId: LookId | 'none' | null) => void;
   onClearTransmog: () => void;
   onSetLootFilter: (mode: LootFilterMode) => void;
+  onWearPower: (id: ChasePassiveId | null) => void;
+  onClaimEpic: (boss: MobKind, key: string) => void;
   onSaveLoadout: (slotIndex: number, name: string) => void;
   onApplyLoadout: (loadoutId: string) => void;
   onDeleteLoadout: (loadoutId: string) => void;
@@ -35,6 +41,9 @@ interface HoveredItemState {
   anchorTop: number;
 }
 
+/** Stays as chosen until the game is closed. */
+let lastOrder: BagOrder = 'found';
+
 const SLOTS: readonly GearSlot[] = ['weapon', 'helm', 'chest', 'boots', 'trinket'];
 
 export function CharacterPanel({
@@ -42,6 +51,7 @@ export function CharacterPanel({
   onClose,
   onEquipFromBag,
   onSalvageItem,
+  onHandleMany,
   onSalvageJunk,
   onSalvageDowngrades,
   onToggleLock,
@@ -51,14 +61,19 @@ export function CharacterPanel({
   onSetTransmog,
   onClearTransmog,
   onSetLootFilter,
+  onWearPower,
+  onClaimEpic,
   onSaveLoadout,
   onApplyLoadout,
   onDeleteLoadout,
 }: CharacterPanelProps) {
-  const [tab, setTab] = useState<'gear' | 'wardrobe' | 'loadouts'>('gear');
+  const [tab, setTab] = useState<'gear' | 'epics' | 'wardrobe' | 'loadouts'>('gear');
   const [loadoutName, setLoadoutName] = useState('');
   const [wardrobeSlot, setWardrobeSlot] = useState<GearSlot>('chest');
   const [hovered, setHovered] = useState<HoveredItemState | null>(null);
+  const [order, setOrder] = useState<BagOrder>(lastOrder);
+  /** Null while no pieces are being marked. */
+  const [marked, setMarked] = useState<ReadonlySet<string> | null>(null);
   const drawerRef = useRef<HTMLElement | null>(null);
   const lockSet = new Set(hud.lockedItemIds);
   const unlockedSet = new Set(hud.unlockedTransmogs);
@@ -74,6 +89,21 @@ export function CharacterPanel({
     (item) => !lockSet.has(item.id) && !isCollectible(item) && evaluateItemUpgrade(item, hud.equipped[item.slot], hud.classId, hud.equipped).verdict !== 'upgrade',
   ).length;
 
+  const gainOf = (item: GearItem) => evaluateItemUpgrade(item, hud.equipped[item.slot], hud.classId, hud.equipped).percentDelta;
+  const shownBag = orderBag(hud.bag, order, gainOf);
+  const markedItems = hud.bag.filter((i) => marked?.has(i.id));
+  const markedLoose = markedItems.filter((i) => !lockSet.has(i.id));
+  const toggleMark = (id: string) => {
+    const next = new Set(marked);
+    if (!next.delete(id)) next.add(id);
+    setMarked(next);
+  };
+  const handleMarked = (what: BagDeed) => {
+    onHandleMany(what, markedItems.map((i) => i.id));
+    if (what !== 'lock') setMarked(new Set());
+  };
+
+  const hasFullBar = Object.values(hud.powerBook.marks).some((n) => n >= MARKS_FULL);
   const sets = getSetProgress(hud.equipped);
   const pairs = getRunePairs(new Set(Object.values(hud.equipped).flatMap((i) => (i?.runeId ? [i.runeId] : []))));
 
@@ -122,6 +152,18 @@ export function CharacterPanel({
           <button
             type="button"
             role="tab"
+            aria-selected={tab === 'epics'}
+            className={`hb-tab-btn ${tab === 'epics' ? 'is-active' : ''}`}
+            onClick={() => {
+              setTab('epics');
+              setHovered(null);
+            }}
+          >
+            📖 Epics{hasFullBar ? ' 🏅' : ''}
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected={tab === 'wardrobe'}
             className={`hb-tab-btn ${tab === 'wardrobe' ? 'is-active' : ''}`}
             onClick={() => {
@@ -129,7 +171,7 @@ export function CharacterPanel({
               setHovered(null);
             }}
           >
-            ✨ Wardrobe ({hud.unlockedTransmogs.length}/{ALL_LOOK_IDS.length})
+            ✨ Wardrobe
           </button>
           <button
             type="button"
@@ -146,7 +188,9 @@ export function CharacterPanel({
         </div>
 
         <div className="hb-drawer-scroll">
-          {tab === 'loadouts' ? (
+          {tab === 'epics' ? (
+            <PowerBookPage hud={hud} onWear={onWearPower} onClaim={onClaimEpic} />
+          ) : tab === 'loadouts' ? (
             <section className="hb-loadouts-pane" aria-label="Saved Build Loadouts">
               <p className="hb-camp-note">
                 Save up to {MAX_BUILD_LOADOUTS} builds for <strong>{hud.name}</strong> (Gear from Equipped/Bag, Talents, Spell Morphs &amp; Wardrobe).
@@ -453,15 +497,54 @@ export function CharacterPanel({
                   <option value="off">Off</option>
                   <option value="common">Common</option>
                   <option value="uncommon">≤ Uncommon</option>
+                  <option value="rare">≤ Plain rare</option>
                 </select>
               </label>
+              <label className="hb-filter-select">
+                <span>Order:</span>
+                <select
+                  aria-label="Order of the backpack"
+                  value={order}
+                  onChange={(e) => {
+                    lastOrder = e.target.value as BagOrder;
+                    setOrder(lastOrder);
+                  }}
+                >
+                  <option value="found">As found</option>
+                  <option value="best">Best first</option>
+                  <option value="slot">By slot</option>
+                  <option value="rarity">By rarity</option>
+                </select>
+              </label>
+              <button type="button" className={`hb-mini-btn ${marked ? 'hb-claim-btn' : ''}`} aria-pressed={marked !== null} disabled={hud.bag.length === 0 && !marked} onClick={() => setMarked(marked ? null : new Set())}>
+                {marked ? '✓ Done' : 'Mark several'}
+              </button>
             </div>
+
+            {marked && (
+              <div className="hb-bag-actions hb-bag-marked" role="group" aria-label="Marked pieces">
+                <span>{markedItems.length === 0 ? 'Click the pieces you mean.' : `${markedItems.length} marked:`}</span>
+                {markedItems.length > 0 && (
+                  <>
+                    <button type="button" className="hb-mini-btn hb-salvage-down-btn" disabled={markedLoose.length === 0} onClick={() => handleMarked('salvage')}>
+                      Salvage (+{markedLoose.reduce((sum, i) => sum + getSalvageDustValue(i), 0)} Dust)
+                    </button>
+                    <button type="button" className="hb-mini-btn" onClick={() => handleMarked('vault')}>
+                      📦 To the vault
+                    </button>
+                    <button type="button" className="hb-mini-btn" onClick={() => handleMarked('lock')}>
+                      {markedLoose.length === 0 ? '🔓 Unlock' : '🔒 Lock'}
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
 
             {hud.bag.length === 0 ? (
               <div className="hb-bag-empty">Defeat mobs, shrines, or Mini-Bosses for Smart-Loot drops!</div>
             ) : (
               <div className="hb-bag-grid" role="list" aria-label="Backpack Loot Grid">
-                {hud.bag.map((item) => {
+                {shownBag.map((item) => {
                   const up = evaluateItemUpgrade(item, hud.equipped[item.slot], hud.classId, hud.equipped);
                   const isUp = up.verdict === 'upgrade';
                   const isLocked = lockSet.has(item.id);
@@ -469,25 +552,28 @@ export function CharacterPanel({
                     <div
                       key={item.id}
                       role="listitem"
-                      className={`hb-bag-tile rarity-${item.rarity} ${getLookClass(item)} ${isUp ? 'is-upgrade' : ''} ${isLocked ? 'is-locked' : ''} ${hovered?.item.id === item.id ? 'is-inspected' : ''}`}
+                      className={`hb-bag-tile rarity-${item.rarity} ${getLookClass(item)} ${isUp ? 'is-upgrade' : ''} ${isLocked ? 'is-locked' : ''} ${marked?.has(item.id) ? 'is-marked' : ''} ${hovered?.item.id === item.id ? 'is-inspected' : ''}`}
                       onMouseEnter={(e) => inspectItem(item, 'bag', e.currentTarget)}
                       onMouseLeave={() => setHovered(null)}
                       onFocus={(e) => inspectItem(item, 'bag', e.currentTarget)}
                       onBlur={() => setHovered(null)}
                       onClick={(e) => {
-                        if (e.shiftKey) onToggleLock(item.id);
+                        if (marked) toggleMark(item.id);
+                        else if (e.shiftKey) onToggleLock(item.id);
                         else onEquipFromBag(item.id);
                       }}
                       onContextMenu={(e) => {
                         e.preventDefault();
-                        onSalvageItem(item.id);
+                        if (marked) toggleMark(item.id);
+                        else onSalvageItem(item.id);
                       }}
                       tabIndex={0}
                       aria-label={`${item.name} iLvl ${item.itemLevel}${isLocked ? ' locked' : ''}${isUp ? ` +${up.percentDelta}% upgrade` : ''}`}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
-                          onEquipFromBag(item.id);
+                          if (marked) toggleMark(item.id);
+                          else onEquipFromBag(item.id);
                         }
                       }}
                     >
@@ -519,10 +605,12 @@ export function CharacterPanel({
             equipped={hud.equipped}
             equippedInSlot={hovered.source === 'bag' ? hud.equipped[hovered.item.slot] : undefined}
             actionHint={
-              hovered.source === 'bag'
+              hovered.source === 'bag' && marked
+                ? 'Click to mark it'
+                : hovered.source === 'bag'
                 ? lockSet.has(hovered.item.id)
                   ? '🔒 Locked · Left-Click Equip · Shift+Click Unlock'
-                  : `Left-Click Equip · Right-Click Salvage (+${getSalvageDustValue(hovered.item)} Dust) · Shift+Click 🔒 Lock`
+                  : `Left-Click Equip · Right-Click Salvage (+${getSalvageDustValue(hovered.item)} Dust${hovered.item.rarity === 'epic' && hovered.item.passiveId && !hud.powerBook.known.includes(hovered.item.passiveId) ? ', and keep its power for good' : ''}) · Shift+Click 🔒 Lock`
                 : 'Currently Equipped'
             }
           />

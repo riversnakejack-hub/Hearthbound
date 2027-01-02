@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Subtle wall shadow behind round brass porthole centered at (100,100) -->
+  <circle cx="102" cy="105" r="72" fill="#2A1A10" opacity="0.20"/>
+
+  <!-- Outer brass hinge (left) and dog-clamp latches (right & bottom) -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Left brass hinge knuckle -->
+    <rect x="20" y="86" width="16" height="28" rx="5" fill="#B88323"/>
+    <line x1="25" y1="92" x2="25" y2="108" stroke="#FCE08B" stroke-width="2.5"/>
+    <!-- Right brass screw dog-clamp lug -->
+    <rect x="164" y="92" width="16" height="16" rx="4" fill="#C9962E"/>
+    <circle cx="176" cy="100" r="6" fill="#E8B843" stroke-width="3"/>
+    <!-- Top brass latch lug -->
+    <rect x="93" y="20" width="14" height="14" rx="4" fill="#D9A638"/>
+  </g>
+
+  <!-- Main polished brass ship's porthole frame -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Outer heavy brass ring -->
+    <circle cx="100" cy="100" r="70" fill="#D9A638"/>
+    <!-- Sunlit top-left polished brass sheen & lower-right bronze shadow -->
+    <path d="M46,66 A64,64 0 0,1 134,46" fill="none" stroke="#FCE292" stroke-width="7"/>
+    <path d="M154,134 A64,64 0 0,1 66,154" fill="none" stroke="#A6741B" stroke-width="6"/>
+
+    <!-- Inner recessed brass bezel lip -->
+    <circle cx="100" cy="100" r="52" fill="#9E6D1A" stroke-width="3.5"/>
+
+    <!-- Sunny golden-hour amber ocean view through porthole glass -->
+    <circle cx="100" cy="100" r="48" fill="#FFD37A" stroke-width="3"/>
+    <!-- Upper warm peach-amber sky band -->
+    <path d="M54,84 A48,48 0 0,1 146,84 Q124,90 100,86 Q76,82 54,84 Z" fill="#F7A863" stroke="none"/>
+    <!-- Soft golden cloud wisps -->
+    <ellipse cx="78" cy="76" rx="14" ry="4.5" fill="#FFF1C2" stroke="none"/>
+    <ellipse cx="122" cy="72" rx="12" ry="4" fill="#FFF1C2" stroke="none"/>
+
+    <!-- Glowing golden-hour sun resting above the horizon -->
+    <circle cx="84" cy="96" r="13" fill="#FFF6C9" stroke="none"/>
+    <circle cx="84" cy="96" r="8" fill="#FFFFFF" stroke="none"/>
+
+    <!-- Deep warm amber-teal sunset ocean below horizon (y=104) -->
+    <path d="M52,104 L148,104 A48,48 0 0,1 52,104 Z" fill="#3B8D99" stroke="none"/>
+    <!-- Shimmering golden sun reflection ripples on the water -->
+    <path d="M68,112 L100,112 M74,120 L96,120 M79,128 L92,128" fill="none" stroke="#FFD978" stroke-width="3.5"/>
+    <path d="M108,116 Q120,113 134,116 M102,130 Q116,127 128,130" fill="none" stroke="#75C7CE" stroke-width="2.6"/>
+
+    <!-- Tiny white sailboat gliding across the horizon -->
+    <g stroke="#2A1A10" stroke-width="2.2">
+      <!-- Wooden hull -->
+      <path d="M110,104 L134,104 L129,110 L114,110 Z" fill="#7D4927"/>
+      <!-- Crisp white main sail & jib -->
+      <polygon points="122,82 122,102 132,102" fill="#FFFFFF"/>
+      <polygon points="120,86 120,102 112,102" fill="#F2EAD8"/>
+    </g>
+
+    <!-- Horizon line & subtle curved glass glare -->
+    <line x1="53" y1="104" x2="147" y2="104" stroke="#2A1A10" stroke-width="2.2" opacity="0.45"/>
+    <path d="M64,74 Q82,56 108,58" fill="none" stroke="#FFFFFF" stroke-width="4.5" opacity="0.55"/>
+    <path d="M60,84 Q64,76 69,72" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.45"/>
+    <!-- Crisp inner glass rim outline -->
+    <circle cx="100" cy="100" r="48" fill="none" stroke="#2A1A10" stroke-width="3.8"/>
+
+    <!-- 6 Polished Brass Rivets spaced evenly around the ring (radius 60) -->
+    <g fill="#F7D368" stroke="#2A1A10" stroke-width="2.8">
+      <circle cx="100" cy="40" r="4.5"/>
+      <circle cx="152" cy="70" r="4.5"/>
+      <circle cx="152" cy="130" r="4.5"/>
+      <circle cx="100" cy="160" r="4.5"/>
+      <circle cx="48" cy="130" r="4.5"/>
+      <circle cx="48" cy="70" r="4.5"/>
+    </g>
+  </g>
+</svg>

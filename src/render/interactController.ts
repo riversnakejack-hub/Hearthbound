@@ -1,3 +1,8 @@
+import { countLanterns, isShrineAwake } from '../sim/vows';
+import { isSold } from '../sim/stall';
+import { getFlask } from '../sim/flask';
+import { ORDERS_BOARD_POS } from '../data/garden';
+import { countFillableOrders, formatGrowTime, getNextSeed } from '../sim/garden';
 import { COTTAGE_EXIT_POS, COTTAGE_WORKBENCH_POS, FURNITURE_MAP, GARDEN_PLOT_SPOTS, HOME_COMPANION_MAP, SEED_MAP } from '../data/housing';
 import { JOKE_EXIT_POS, STRANGE_PORTAL_CAMP_POS } from '../data/jokeLevel';
 import { SNAIL_CAMP_POS, SNAIL_DUST_TREAT_COST, SNAIL_FEEDINGS_REQUIRED, SNAIL_NAME } from '../data/mount';
@@ -5,7 +10,7 @@ import { VISITOR_MAP, VISITOR_POS } from '../data/visitors';
 import { ACT2_FLOODGATES } from '../sim/act2World';
 import { ACT_HOMES } from '../sim/actHomes';
 import { distance } from '../sim/combat';
-import { getNearestDoor } from '../sim/cottageRoom';
+import { getNearestDoor, isAtGardenDoor } from '../sim/cottageRoom';
 import { KETTLE_DESCEND_POS, KETTLE_EXIT_POS, KETTLE_HATCH_ACT1_POS } from '../sim/deepKettle';
 import { describeUse, getUsable } from '../sim/furnitureUse';
 import {
@@ -64,6 +69,8 @@ export interface InteractFindContext {
   describeGateNeeds: (quest: Act1QuestState, act: ActId) => string;
   getPortalKeeper: (portal: PortalDef) => MobEntity | null | undefined;
   getWildPrompt: () => InteractPrompt;
+  getFavorPrompt: () => InteractPrompt;
+  getChestPrompt: () => { id: string; dist: number; title: string; subtitle: string } | null;
   getCoastPrompt: () => InteractPrompt;
   /** Doors to places that are not finished yet. */
   getQuestPrompt: () => InteractPrompt;
@@ -86,8 +93,17 @@ export interface InteractExecuteContext {
   onPetAtHome: (id: HomeCompanionId) => void;
   onUseFurniture: (uid: string) => void;
   onUseDoor: (id: BuiltRoomId) => void;
+  onGardenDoor: () => void;
+  onOpenChest: (id: string | undefined) => void;
+  onOpenFlaskWell: () => void;
+  onOpenCampWindow: (which: 'vows' | 'stall') => void;
+  onFavor: () => void;
+  onHarbor: () => void;
+  /** A shy animal, or the day's parcel beside it. */
+  onPet: () => void;
   onTalkToVisitor: () => void;
   onGardenPlotInteract: (plotIndex: number) => void;
+  onOpenOrders: () => void;
   onEnterDeepKettle: () => void;
   onExitDeepKettle: () => void;
   onDescendKettle: () => void;
@@ -97,6 +113,48 @@ export interface InteractExecuteContext {
   onToggleFloodgate: (id: string) => void;
   onTouchGate: () => void;
   onTryUsePortal: (portal: PortalDef, viaKey: boolean) => void;
+}
+
+/** Out in the garden: the orders board, or the nearest bed. A giant crop can be picked from either of its beds. */
+function getGardenPrompt(heroPos: Vec2, housing: HousingState): InteractPrompt {
+  let bestPlot: { idx: number; d: number } | null = null;
+  for (const spot of GARDEN_PLOT_SPOTS) {
+    const x = housing.plots[spot.index]?.giant ? spot.x + (spot.index % 2 === 0 ? 80 : -80) : spot.x;
+    const d = Math.min(distance(heroPos, spot), distance(heroPos, { x, y: spot.y }));
+    if (d < 92 && (!bestPlot || d < bestPlot.d)) bestPlot = { idx: spot.index, d };
+  }
+  if (distance(heroPos, ORDERS_BOARD_POS) < 96) {
+    const ready = countFillableOrders(housing);
+    return { keyLabel: 'E', title: '📋 Orders Board', subtitle: ready > 0 ? `You can fill ${ready} right now` : 'See what camp folk are hungry for', kind: 'orders_board' };
+  }
+  if (bestPlot) {
+    const plot = housing.plots[bestPlot.idx];
+    const seed = plot?.seedId ? SEED_MAP[plot.seedId] : null;
+    const prog = plot ? getPlotProgress(plot) : { ready: false, remainingSec: 0 };
+    const nextSeed = getNextSeed(housing);
+    return {
+      keyLabel: 'E',
+      title: !seed
+        ? `Garden Bed ${bestPlot.idx + 1} (Empty)`
+        : prog.ready
+          ? `Harvest ${seed.icon} ${seed.cropName}`
+          : plot.watered
+            ? `${seed.icon} ${seed.cropName} (${formatGrowTime(prog.remainingSec)})`
+            : `Water ${seed.icon} ${seed.cropName}`,
+      subtitle: !seed
+        ? nextSeed
+          ? `Plant ${SEED_MAP[nextSeed].icon} ${SEED_MAP[nextSeed].cropName} (${housing.seeds[nextSeed]} left). Pick another in 🏡 Home`
+          : 'No seeds left. Open the garden window to buy some'
+        : prog.ready
+          ? `Collect +${seed.yieldCount} ${seed.cropName} for buff cooking`
+          : plot.watered
+            ? 'Growing (wild kills ripen crops faster!)'
+            : 'Water once to shave 25% off grow time',
+      kind: 'garden_plot',
+      targetId: String(bestPlot.idx),
+    };
+  }
+  return null;
 }
 
 export function findNearestInteractablePrompt(ctx: InteractFindContext): InteractPrompt {
@@ -124,7 +182,7 @@ export function findNearestInteractablePrompt(ctx: InteractFindContext): Interac
     getPortalKeeper,
   } = ctx;
 
-  const trader = ctx.getWildPrompt();
+  const trader = ctx.getFavorPrompt() ?? ctx.getWildPrompt();
   if (trader) return trader;
   const hatch = ctx.getQuestPrompt() ?? ctx.getTreasurePrompt() ?? ctx.getCampLifePrompt();
   if (hatch) return hatch;
@@ -161,6 +219,12 @@ export function findNearestInteractablePrompt(ctx: InteractFindContext): Interac
         targetId: door.id,
       };
     }
+    if (isAtGardenDoor(heroPos, cottageRoom) && !usable) {
+      const out = cottageRoom === 'main';
+      return { keyLabel: 'E', title: out ? 'Out to the Garden' : 'Back Inside', subtitle: out ? 'Six beds, and the orders board' : 'Hearth, furniture and the way out', kind: 'garden_door' };
+    }
+    const inGarden = cottageRoom === 'garden' ? getGardenPrompt(heroPos, getHousing()) : null;
+    if (inGarden) return inGarden;
     const friend = ctx.getNearestHomeCompanion(heroPos);
     if (friend && friend.dist < distance(heroPos, COTTAGE_WORKBENCH_POS) && (!usable || friend.isOn === usable.piece.uid)) {
       const { name } = HOME_COMPANION_MAP[friend.id];
@@ -173,11 +237,11 @@ export function findNearestInteractablePrompt(ctx: InteractFindContext): Interac
       };
     }
     if (usable && (cottageRoom !== 'main' || (usable.dist < distance(heroPos, COTTAGE_EXIT_POS) && usable.dist < distance(heroPos, COTTAGE_WORKBENCH_POS)))) {
-      return { keyLabel: 'E', ...describeUse(usable.piece), kind: 'furniture', targetId: usable.piece.uid };
+      return { keyLabel: 'E', ...describeUse(usable.piece), kind: FURNITURE_MAP[usable.piece.furnitureId].use?.kind === 'trips' ? 'story_board' : 'furniture', targetId: usable.piece.uid };
     }
     if (cottageRoom !== 'main') return null;
     const dExit = distance(heroPos, COTTAGE_EXIT_POS);
-    if (dExit < 115) {
+    if (dExit < 96) {
       return {
         keyLabel: 'E',
         title: 'Step Back Outside to Camp',
@@ -192,37 +256,6 @@ export function findNearestInteractablePrompt(ctx: InteractFindContext): Interac
         title: 'Decorate & Cook Hearth',
         subtitle: 'Place furniture, tend seeds & cook buff dishes',
         kind: 'cottage_workbench',
-      };
-    }
-    const housing = getHousing();
-    let bestPlot: { idx: number; d: number } | null = null;
-    for (const spot of GARDEN_PLOT_SPOTS) {
-      const x = housing.plots[spot.index]?.giant ? spot.x + (spot.index % 2 === 0 ? 80 : -80) : spot.x;
-      const d = Math.min(distance(heroPos, spot), distance(heroPos, { x, y: spot.y }));
-      if (d < 92 && (!bestPlot || d < bestPlot.d)) bestPlot = { idx: spot.index, d };
-    }
-    if (bestPlot) {
-      const plot = housing.plots[bestPlot.idx];
-      const seed = plot?.seedId ? SEED_MAP[plot.seedId] : null;
-      const prog = plot ? getPlotProgress(plot) : { ready: false, remainingSec: 0 };
-      return {
-        keyLabel: 'E',
-        title: !seed
-          ? `Garden Bed ${bestPlot.idx + 1} (Empty)`
-          : prog.ready
-            ? `Harvest ${seed.icon} ${seed.cropName}`
-            : plot.watered
-              ? `${seed.icon} ${seed.cropName} (${Math.ceil(prog.remainingSec)}s)`
-              : `Water ${seed.icon} ${seed.cropName}`,
-        subtitle: !seed
-          ? 'Plant a seed from your pouch or open Garden'
-          : prog.ready
-            ? `Collect +${seed.yieldCount} ${seed.cropName} for buff cooking`
-            : plot.watered
-              ? 'Growing (wild kills ripen crops faster!)'
-              : 'Water once to shave 25% off grow time',
-        kind: 'garden_plot',
-        targetId: String(bestPlot.idx),
       };
     }
   }
@@ -259,6 +292,26 @@ export function findNearestInteractablePrompt(ctx: InteractFindContext): Interac
         kind: 'kettle_descend',
       };
     }
+  }
+
+  if (isOverworldArea(currentArea) && distance(heroPos, ACT_HOMES[activeAct].vowShrine) < 74) {
+    const lit = countLanterns(rpg.vows?.lit[activeAct]);
+    return {
+      keyLabel: 'E',
+      title: 'The Vow Shrine',
+      subtitle: !isShrineAwake(rpg, activeAct) ? 'Still dark. It wakes once this act’s story is over' : lit > 0 ? `${lit} ${lit === 1 ? 'lantern burns' : 'lanterns burn'}` : 'Make the road harder, and be paid for it',
+      kind: 'vow_shrine',
+    };
+  }
+  if (isOverworldArea(currentArea) && distance(heroPos, ACT_HOMES[activeAct].marketStall) < 82) {
+    const sold = rpg.stall?.goods.filter((g) => isSold(g, Date.now())).length ?? 0;
+    return { keyLabel: 'E', title: 'Your Market Stall', subtitle: sold > 0 ? `${sold} sold! Empty the till` : 'Put spare gear out for sale', kind: 'market_stall' };
+  }
+
+  // Right at the well, nothing else is meant
+  if (isOverworldArea(currentArea) && distance(heroPos, ACT_HOMES[activeAct].flaskWell) < 62) {
+    const flask = getFlask(rpg.flask);
+    return { keyLabel: 'E', title: 'The Flask Well', subtitle: `Change what your Hearth Flask does. Now: ${flask.name}`, kind: 'flask_well' };
   }
 
   if (currentArea === 'overworld') {
@@ -489,8 +542,10 @@ export function findNearestInteractablePrompt(ctx: InteractFindContext): Interac
     }
   }
 
+  const chest = ctx.getChestPrompt();
   let bestPortal: PortalDef | null = null;
-  let bestDist = 115;
+  // Of a chest and a portal side by side, the nearer one counts
+  let bestDist = chest?.dist ?? 115;
   for (const p of activeArea.portals) {
     const d = distance(heroPos, p);
     if (d < bestDist) {
@@ -498,6 +553,7 @@ export function findNearestInteractablePrompt(ctx: InteractFindContext): Interac
       bestPortal = p;
     }
   }
+  if (!bestPortal && chest) return { keyLabel: 'E', title: chest.title, subtitle: chest.subtitle, kind: 'chest', targetId: chest.id };
   if (bestPortal) {
     const vaultLocked = bestPortal.id === 'portal-to-vault' && openedFloodgates.size < 2;
     const locked = Boolean(bestPortal.requiresGateUnsealed && !getQuestState().gateUnsealed);
@@ -570,11 +626,43 @@ export function executeInteraction(prompt: InteractPrompt, ctx: InteractExecuteC
     case 'cottage_door':
       ctx.onUseDoor(prompt.targetId as BuiltRoomId);
       return;
+    case 'favor':
+      ctx.onFavor();
+      return;
+    case 'flask_well':
+      ctx.onOpenFlaskWell();
+      return;
+    case 'vow_shrine':
+      ctx.onOpenCampWindow('vows');
+      return;
+    case 'market_stall':
+      ctx.onOpenCampWindow('stall');
+      return;
+    case 'chest':
+      ctx.onOpenChest(prompt.targetId);
+      return;
+    case 'garden_door':
+      ctx.onGardenDoor();
+      return;
     case 'visitor':
       ctx.onTalkToVisitor();
       return;
     case 'cottage_workbench':
       ctx.onToggleDrawer('housing');
+      return;
+    case 'story_board':
+      ctx.onToggleDrawer('housing');
+      return;
+    case 'pile':
+    case 'harbor':
+      ctx.onHarbor();
+      return;
+    case 'parcel':
+    case 'pet':
+      ctx.onPet();
+      return;
+    case 'orders_board':
+      ctx.onOpenOrders();
       return;
     case 'garden_plot':
       if (prompt.targetId !== undefined) ctx.onGardenPlotInteract(Number(prompt.targetId));

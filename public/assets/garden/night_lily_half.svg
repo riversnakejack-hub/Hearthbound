@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Soil mound grounded firmly at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M56,180 Q64,160 100,158 Q136,160 144,180 Z" fill="#6F492D"/>
+    <path d="M68,174 Q80,164 100,162 Q110,162 118,166" fill="none" stroke="#8F6240" stroke-width="3.5"/>
+    <path d="M110,176 Q128,175 138,178" fill="none" stroke="#4F311C" stroke-width="3"/>
+    <ellipse cx="77" cy="174" rx="4.5" ry="2.4" fill="#4F311C" stroke="none"/>
+    <ellipse cx="123" cy="173" rx="4" ry="2.2" fill="#4F311C" stroke="none"/>
+  </g>
+
+  <!-- Slender stem with curving indigo-green leaves & closed violet bud -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Left sweeping blade -->
+    <path d="M97,162 Q70,144 62,112 Q80,118 94,142 Z" fill="#2A5B5F"/>
+    <path d="M70,122 Q79,134 89,148" fill="none" stroke="#53979A" stroke-width="2.5"/>
+
+    <!-- Right sweeping blade -->
+    <path d="M103,162 Q130,144 138,112 Q120,118 106,142 Z" fill="#204952"/>
+    <path d="M130,122 Q121,134 111,148" fill="none" stroke="#44828A" stroke-width="2.5"/>
+
+    <!-- Slender arching flower stem -->
+    <path d="M100,162 Q94,126 102,96" fill="none" stroke="#2D6A68" stroke-width="6"/>
+    <path d="M99,156 Q95,128 100,102" fill="none" stroke="#5AA39E" stroke-width="2.2"/>
+
+    <!-- Sepal cup at base of bud -->
+    <path d="M90,102 Q100,112 110,102 L106,90 L94,90 Z" fill="#2B5E5B"/>
+
+    <!-- Closed teardrop violet bud -->
+    <path d="M100,60 Q82,78 88,100 Q100,106 112,100 Q118,78 100,60 Z" fill="#7D5BA6"/>
+    <!-- Highlight petal edge -->
+    <path d="M94,69 Q89,82 92,94" fill="none" stroke="#BFA4E8" stroke-width="3.5"/>
+    <!-- Subtle shadow fold -->
+    <path d="M106,72 Q110,84 107,95" fill="none" stroke="#533878" stroke-width="3"/>
+  </g>
+</svg>

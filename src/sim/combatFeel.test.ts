@@ -4,6 +4,7 @@ import {
   exportSaveBackupJson,
   HIT_STOP_BOSS_DEFEAT_SEC,
   parseSaveBackupJson,
+  canQueueSpell,
   queueSpellInput,
   SPELL_QUEUE_WINDOW_SEC,
   stepHitStop,
@@ -67,5 +68,14 @@ describe('combatFeel — spell queue, hit-stop, and save backup codec', () => {
     expect(computeWardMitigationMult(true, true, 2, 'adventurer')).toBe(1);
     expect(computeWardMitigationMult(true, true, 1, 'heroic')).toBe(0.9);
     expect(computeWardMitigationMult(true, true, 2, 'heroic')).toBe(1);
+  });
+});
+
+describe('what may wait in the queue', () => {
+  it('lets in a spell that will be ready, and keeps out one that will not', () => {
+    expect(canQueueSpell(0.2, 0)).toBe(true);
+    expect(canQueueSpell(0.2, 0.4)).toBe(true);
+    expect(canQueueSpell(0.2, 3)).toBe(false);
+    expect(canQueueSpell(0.6, 0)).toBe(false);
   });
 });

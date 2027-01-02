@@ -1,9 +1,14 @@
-import { FISH, FISH_MAP, FISHING_SPOTS, HUNT, MEAL_MAP, MEALS, RESIDENT_MAP } from '../data/camp';
+import { FISH_MAP, MEAL_MAP, MEALS, RESIDENT_MAP } from '../data/camp';
 import { GARDEN_RECIPES, GARDEN_RECIPE_MAP, LUNCHBOX_SIZE, SEED_MAP } from '../data/housing';
 import type { HelpTopic } from '../data/help';
-import { canCook, getBitesLeft, getStallKeyId, getStallPrice, getStallSaleId, STALL_KEY_PRICE } from '../sim/campLife';
+import { canCook, getStallKeyId, getStallPrice, getStallSaleId, STALL_KEY_PRICE } from '../sim/campLife';
 import { canCookGardenRecipe } from '../sim/housing';
-import type { FishId, GardenBuffId, HeroHudSnapshot, HuntOffer, MealId, ResidentId, SeedId } from '../sim/types';
+import type { FishId, GardenBuffId, HeartId, HeroHudSnapshot, HuntOffer, MealId, ResidentId, RodId, SeedId } from '../sim/types';
+import { FisherPage } from './FisherPage';
+import { HEARTS, MOST_HEARTS } from '../data/hearts';
+import { HUNTER } from '../data/standing';
+import { getHunterRank } from '../sim/standing';
+import type { CampAction } from '../sim/campActions';
 import { HelpTip } from './HelpTip';
 import { ItemTooltip } from './ItemTooltip';
 
@@ -13,6 +18,10 @@ export interface ResidentActions {
   onPackGardenBuff: (buffId: GardenBuffId) => void;
   onTakeHunt: (mobId: string) => void;
   onBuyFromStall: (pick: number | 'key') => void;
+  onBuyRod: (id: RodId) => void;
+  onHoldRod: (id: RodId) => void;
+  onBuyBait: () => void;
+  onCampAction: (action: CampAction) => void;
 }
 
 const HELP_FOR: Record<ResidentId, HelpTopic> = { cook: 'meals', fisher: 'fishing', board: 'hunts', peddler: 'stall' };
@@ -37,13 +46,36 @@ export function ResidentPanel({ id, hud, onClose, ...actions }: { id: ResidentId
       </div>
       <div className="hb-drawer-scroll">
         <blockquote className="hb-rowan-quote">{def.greetings[hud.runProgress.slain % def.greetings.length]}</blockquote>
+        {id !== 'board' && <Hearts id={id} hud={hud} onGift={() => actions.onCampAction({ kind: 'gift', id })} />}
         <HelpTip topic={HELP_FOR[id]} />
         {id === 'cook' && <Kitchen hud={hud} onCook={actions.onCook} onCookGardenBuff={actions.onCookGardenBuff} onPackGardenBuff={actions.onPackGardenBuff} />}
-        {id === 'fisher' && <CatchBook hud={hud} />}
+        {id === 'fisher' && <FisherPage hud={hud} onBuyRod={actions.onBuyRod} onHoldRod={actions.onHoldRod} onBuyBait={actions.onBuyBait} />}
         {id === 'board' && <Hunts hud={hud} onTakeHunt={actions.onTakeHunt} />}
         {id === 'peddler' && <Stall hud={hud} onBuy={actions.onBuyFromStall} />}
       </div>
     </aside>
+  );
+}
+
+/** Their favorite from the garden, and how well they know the hero by now. */
+function Hearts({ id, hud, onGift }: { id: HeartId; hud: HeroHudSnapshot; onGift: () => void }) {
+  const hearts = hud.camp.hearts[id] ?? 0;
+  const crop = SEED_MAP[HEARTS[id].likes];
+  const held = hud.housing.harvests[HEARTS[id].likes] ?? 0;
+  const treated = hud.camp.treated.includes(id);
+  const isBest = hearts >= MOST_HEARTS;
+  return (
+    <div className="hb-bounty-foot">
+      <span className="hb-camp-note" title="Five gifts make a best friend, whose trips always go well">
+        {'💛'.repeat(hearts)}
+        {'🤍'.repeat(MOST_HEARTS - hearts)} {isBest ? 'Best friends' : `Loves ${crop.icon} ${crop.cropName} (you have ${held})`}
+      </span>
+      {!isBest && (
+        <button type="button" className="hb-mini-btn hb-claim-btn" disabled={treated || held < 1} onClick={onGift}>
+          {treated ? 'Again next run' : 'Give one'}
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -159,39 +191,16 @@ function Kitchen({
   );
 }
 
-function CatchBook({ hud }: { hud: HeroHudSnapshot }) {
-  const { camp } = hud;
-  return (
-    <div className="hb-hub-list">
-      <h3 className="hb-camp-h">Where they bite in Act {hud.actNumber}</h3>
-      {FISHING_SPOTS.filter((s) => s.act === hud.actNumber).map((spot) => {
-        const left = getBitesLeft(spot, camp, hud.campUpgrades.tackle_box);
-        return (
-          <div key={spot.id} className="hb-camp-row">
-            <strong>{spot.name}</strong>
-            <span>{left > 0 ? `${left} bite${left > 1 ? 's' : ''} left` : 'Quiet until your next New Run'}</span>
-          </div>
-        );
-      })}
-      <p className="hb-camp-note">The light blue dots on your map.</p>
-      <h3 className="hb-camp-h">Your catch</h3>
-      {FISH.map((fish) => {
-        const best = camp.bestCm[fish.id];
-        return (
-          <div key={fish.id} className={`hb-camp-row ${best ? '' : 'is-unknown'}`}>
-            <strong>{best ? `${fish.icon} ${fish.name}` : `??? · Act ${fish.act}`}</strong>
-            <span>{best ? `${camp.fish[fish.id] ?? 0} in the basket · biggest ${best} cm` : 'Not caught yet'}</span>
-            {best && <em>{fish.note}</em>}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
 function Hunts({ hud, onTakeHunt }: { hud: HeroHudSnapshot; onTakeHunt: ResidentActions['onTakeHunt'] }) {
   const { offers, wanted, done } = hud.hunt;
-  const reward = `✨ ${HUNT.dust[hud.actNumber]} Dust · 🔑 a brass key`;
+  const reward = `✨ ${hud.hunt.dust} Dust · 🔑 a brass key`;
+  const rank = getHunterRank(hud.camp.hunted);
+  const pips = (
+    <p className="hb-camp-note">
+      🏹 Hunter rank {rank} of {HUNTER.ranks} · {hud.camp.hunted} beaten
+      {rank < HUNTER.ranks ? `, ${(rank + 1) * HUNTER.perRank - hud.camp.hunted} more to the next` : ''}
+    </p>
+  );
   const card = (offer: HuntOffer, action: React.ReactNode) => (
     <div key={offer.id} className="hb-bounty-card">
       <div className="hb-bounty-top">
@@ -212,6 +221,7 @@ function Hunts({ hud, onTakeHunt }: { hud: HeroHudSnapshot; onTakeHunt: Resident
   if (offers.length === 0) return <p className="hb-camp-note">No one left to hunt in this act. New posters come with your next New Run.</p>;
   return (
     <div className="hb-hub-list">
+      {pips}
       {offers.map((offer) =>
         card(
           offer,
@@ -241,7 +251,7 @@ function Stall({ hud, onBuy }: { hud: HeroHudSnapshot; onBuy: ResidentActions['o
           {buyButton('key', getStallKeyId(hud.actNumber), STALL_KEY_PRICE)}
         </div>
       </div>
-      {hud.stall.map((item, i) => (
+      {hud.peddlerWares.map((item, i) => (
         <div key={item.id} className="hb-stall-item">
           <ItemTooltip item={item} classId={hud.classId} equipped={hud.equipped} equippedInSlot={hud.equipped[item.slot]} />
           {buyButton(i, getStallSaleId(hud.actNumber, i), getStallPrice(item.itemLevel))}

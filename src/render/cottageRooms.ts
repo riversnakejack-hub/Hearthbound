@@ -1,6 +1,7 @@
 import { Graphics } from 'pixi.js';
 import { COTTAGE_HEIGHT, COTTAGE_VIEW_ABOVE, COTTAGE_WIDTH, HOME_ROOMS, type RoomBounds } from '../data/housing';
-import type { BuiltRoomId, HomeRoomId } from '../sim/types';
+import type { BuiltRoomId, FurnishedRoomId, HomeRoomId } from '../sim/types';
+import { drawGardenGround } from './gardenGround';
 
 const INK = 0x20150e;
 
@@ -14,7 +15,7 @@ interface RoomLook {
 }
 
 const WOOD = { panel: 0x5b3d27, panelLine: 0x452c1b, floorLine: 0x523722 };
-const LOOKS: Record<HomeRoomId, RoomLook> = {
+const LOOKS: Record<FurnishedRoomId, RoomLook> = {
   main: { ...WOOD, outside: 0x263f2d, wall: 0x7d6f57, floor: 0x6b4b32 },
   loft: { ...WOOD, outside: 0x17110c, wall: 0x7c6a58, floor: 0x75543a },
   sunroom: { outside: 0x2f4d34, wall: 0x9a9272, panel: 0x6f7f5c, panelLine: 0x56654a, floor: 0xa0694a, floorLine: 0x7c4d36 },
@@ -40,7 +41,7 @@ function drawTiles(g: Graphics, b: RoomBounds, color: number, size: number, isSt
 }
 
 /** What makes each room its own place. All of it is flat or behind the wall pieces, so nothing is in the way of decorating. */
-const DRESSING: Record<HomeRoomId, (g: Graphics, b: RoomBounds) => void> = {
+const DRESSING: Record<FurnishedRoomId, (g: Graphics, b: RoomBounds) => void> = {
   main: (g, b) => drawPlanks(g, b, LOOKS.main.floorLine),
   loft: (g, b) => {
     drawPlanks(g, b, LOOKS.loft.floorLine);
@@ -114,14 +115,15 @@ const DRESSING: Record<HomeRoomId, (g: Graphics, b: RoomBounds) => void> = {
 
 /** Floor, back wall and frame of a room, with the dark or the glade around it. */
 export function drawRoom(room: HomeRoomId): Graphics {
+  if (room === 'garden') return drawGardenGround();
   const b = HOME_ROOMS[room];
   const { xMin, xMax, yMin, yMax } = b;
   const look = LOOKS[room];
   const w = width(b);
   const g = new Graphics();
-  g.rect(-400, -COTTAGE_VIEW_ABOVE - 40, COTTAGE_WIDTH + 800, COTTAGE_HEIGHT + COTTAGE_VIEW_ABOVE + 240).fill({ color: look.outside });
+  g.rect(-900, -COTTAGE_VIEW_ABOVE - 540, COTTAGE_WIDTH + 1800, COTTAGE_HEIGHT + COTTAGE_VIEW_ABOVE + 1240).fill({ color: look.outside });
   if (room === 'loft') g.poly([xMin - 46, 66, (xMin + xMax) / 2, -90, xMax + 46, 66]).fill({ color: 0x6b3527 }).stroke({ color: INK, width: 3, join: 'round' });
-  if (room === 'main') g.roundRect(90, 385, 1120, 70, 20).fill({ color: 0x5c5346, alpha: 0.72 });
+  if (room === 'main') g.rect(-900, 385, 900 + xMin, 70).fill({ color: 0x5c5346, alpha: 0.72 });
 
   // Timber frame, then the back wall with its panelling
   g.roundRect(xMin - 24, 62, w + 48, yMax - 62 + 26, 14).fill({ color: 0x453122 }).stroke({ color: INK, width: 3 });

@@ -194,7 +194,7 @@ export const FOE_PAGES: readonly FoePage[] = [
     need: 1,
     lore: 'Self-proclaimed monarch of the pinewood. Rattles at earsplitting volume when offended.',
     does: 'Rattles for three seconds, and then takes half your health if you are still close. Later he rains venom and lunges.',
-    tip: 'Run the moment he rattles; everything else can wait. Keep slot 4 ready for the venom.',
+    tip: 'Run the moment he rattles; everything else can wait. Hop as a lunge lands: once the last one misses, he is wide open. Keep slot 4 ready for the venom.',
   },
   {
     kind: 'moss_golem',

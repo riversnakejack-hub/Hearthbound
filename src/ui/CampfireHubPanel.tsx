@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { ACT1_CHASE_EPICS, ACT2_CHASE_EPICS, ACT3_CHASE_EPICS } from '../data/items';
 import { CLASSES } from '../data/classes';
+import { STANDING_STEPS } from '../data/standing';
+import { getJobDustMult, getStandingLevel } from '../sim/standing';
 import { RESIDENTS } from '../data/camp';
+import { CollectionCard } from './CollectionCard';
 import { GEAR_SETS, NAMED_RARES } from '../data/relics';
 import type { BestiaryChapterId } from '../data/bestiary';
 import type { DeedId } from '../data/deeds';
@@ -20,9 +23,30 @@ interface CampfireHubPanelProps {
   hud: HeroHudSnapshot;
   onClose: () => void;
   onClaimBounty: (bountyId: string) => void;
+  onSwapBounty: (bountyId: string) => void;
+  onClaimCollection: () => void;
   onBuyUpgrade: (upgradeId: CampUpgradeId) => void;
   onClaimChapter: (id: BestiaryChapterId) => void;
   onWearTitle: (id: DeedId) => void;
+}
+
+/** What the camp thinks of you, and what comes next. */
+function Standing({ points }: { points: number }) {
+  const level = getStandingLevel(points);
+  const next = STANDING_STEPS[level];
+  const from = level > 0 ? STANDING_STEPS[level - 1].need : 0;
+  return (
+    <div className="hb-standing">
+      <div className="hb-bounty-top">
+        <strong>🏕️ {level > 0 ? STANDING_STEPS[level - 1].name : 'New in Camp'}</strong>
+        <span>{next ? `${points} / ${next.need}` : `${points}`}</span>
+      </div>
+      <div className="hb-bar hb-bar-bounty">
+        <div className="hb-bar-fill" style={{ width: `${next ? Math.round(((points - from) / (next.need - from)) * 100) : 100}%` }} />
+      </div>
+      <p>{next ? `Next: ${next.text}` : 'Everybody knows your name, and how you take your tea.'}</p>
+    </div>
+  );
 }
 
 type HubTab = 'bounties' | 'upgrades' | 'folk' | 'foes' | 'deeds' | 'codex';
@@ -31,6 +55,8 @@ export function CampfireHubPanel({
   hud,
   onClose,
   onClaimBounty,
+  onSwapBounty,
+  onClaimCollection,
   onBuyUpgrade,
   onClaimChapter,
   onWearTitle,
@@ -108,19 +134,23 @@ export function CampfireHubPanel({
           className={`hb-tab-btn ${tab === 'codex' ? 'is-active' : ''}`}
           onClick={() => setTab('codex')}
         >
-          Relics
+          Codex
         </button>
       </div>
 
       {tab === 'bounties' && (
         <div className="hb-hub-list">
+          <Standing points={hud.camp.standing} />
           {hud.bounties.map((b) => {
             const pct = Math.min(100, Math.round((b.progress / b.goal) * 100));
             const ready = b.progress >= b.goal;
             return (
-              <div key={b.id} className={`hb-bounty-card ${ready ? 'is-ready' : ''}`}>
+              <div key={b.id} className={`hb-bounty-card ${ready ? 'is-ready' : ''} ${b.hard ? 'is-hard' : ''}`}>
                 <div className="hb-bounty-top">
-                  <strong>{b.title}</strong>
+                  <strong>
+                    {b.hard ? '★ ' : ''}
+                    {b.title}
+                  </strong>
                   <span>
                     {b.progress} / {b.goal}
                   </span>
@@ -130,16 +160,12 @@ export function CampfireHubPanel({
                 </div>
                 <div className="hb-bounty-foot">
                   <span>
-                    +{b.dustReward} Dust · +{b.xpReward} XP
+                    +{Math.round(b.dustReward * getJobDustMult(hud.camp.standing))} Dust · +{b.xpReward} XP
                     {b.grantsLootCache ? ' · 🎁 Rare+ Cache' : ''}
+                    {b.hard ? ' · 🎗️ 1' : ''}
                   </span>
-                  <button
-                    type="button"
-                    className={`hb-mini-btn ${ready ? 'hb-claim-btn' : ''}`}
-                    disabled={!ready}
-                    onClick={() => onClaimBounty(b.id)}
-                  >
-                    {ready ? 'Claim!' : 'In Progress'}
+                  <button type="button" className={`hb-mini-btn ${ready ? 'hb-claim-btn' : ''}`} onClick={() => (ready ? onClaimBounty(b.id) : onSwapBounty(b.id))}>
+                    {ready ? 'Claim!' : '↻ Swap'}
                   </button>
                 </div>
               </div>
@@ -203,6 +229,7 @@ export function CampfireHubPanel({
 
       {tab === 'codex' && (
         <div className="hb-hub-list">
+          <CollectionCard hud={hud} onClaim={onClaimCollection} />
           {[ACT1_CHASE_EPICS, ACT2_CHASE_EPICS, ACT3_CHASE_EPICS.filter((e) => !e.soon)].filter((epics) => epics.length > 0).map((epics, i) => (
             <div key={i} className="hb-codex-section">
               <h3>Act {i + 1} Chase Epics (+5% Permanent MF Each)</h3>

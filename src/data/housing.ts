@@ -1,4 +1,4 @@
-import type { ActId, BuiltRoomId, FurnitureId, GardenBuffId, HolidayId, HomeCompanionId, HomeRoomId, MobKind, SeedId, Vec2 } from '../sim/types';
+import type { ActId, BuiltRoomId, FishId, FurnitureId, GardenBuffId, HolidayId, HomeCompanionId, HomeRoomId, MobKind, SeedId, Vec2 } from '../sim/types';
 
 /** Who carries a rare piece. Named elites share their kind with ordinary foes, so they go by id. */
 export interface FurnitureFind {
@@ -15,7 +15,9 @@ export type FurnitureUse =
   | { kind: 'sit'; lift: number; rocks?: true; line: string }
   /** Where its light comes from, above the middle, and how far it reaches once the room is dim. */
   | { kind: 'lamp'; y: number; reach: number }
-  | { kind: 'shake'; lines: readonly string[] };
+  | { kind: 'shake'; lines: readonly string[] }
+  /** Opens the story board. */
+  | { kind: 'trips' };
 
 export interface FurnitureDef {
   id: FurnitureId;
@@ -200,7 +202,27 @@ export const FURNITURE_CATALOG: readonly FurnitureDef[] = [
   { id: 'halloween_ghost', name: 'Shy Little Ghost', icon: '👻', category: 'holiday', holiday: 'halloween', dustCost: 0, description: 'Scared of the dark, so it brought a candle.', radius: 26, dyePart: 'candle', use: { kind: 'lamp', y: 30, reach: 120 } },
   { id: 'halloween_cauldron', name: 'Treat Cauldron', icon: '🍬', category: 'holiday', holiday: 'halloween', dustCost: 0, description: 'Take one. We both know you took three.', radius: 32, dyePart: 'sweets' },
   { id: 'halloween_bats', name: 'Paper Bats', icon: '🦇', category: 'holiday', holiday: 'halloween', dustCost: 0, description: 'Cut from Rowan’s old newspapers.', radius: 80, dyePart: 'paper', wall: { w: 84, h: 24 } },
+  { id: 'clackclaw_trophy', name: 'Clackclaw’s Second-Best Hat', icon: '🦀', category: 'found', dustCost: 0, description: 'He has a best one. He is wearing it.', radius: 34, side: 30, find: { act: 3, who: 'Captain Clackclaw', where: 'Sea-Glass Grotto', kind: 'captain_clackclaw' } },
+  { id: 'wisp_trophy', name: 'Caged Glimmer', icon: '💠', category: 'found', dustCost: 0, description: 'The door is open. It likes the view from inside.', radius: 30, side: 28, find: { act: 3, who: 'The Lighthouse Wisp', where: 'Old Signal Tower', kind: 'lighthouse_wisp' }, use: { kind: 'lamp', y: 48, reach: 170 } },
+  { id: 'kraken_trophy', name: 'Kraken Paperweight', icon: '🐙', category: 'found', dustCost: 0, description: 'It will not let go of the bell. Do not ask for the bell.', radius: 34, side: 30, find: { act: 3, who: 'The Tide-Glass Kraken', where: 'Barnacle Drydock', kind: 'tideglass_kraken' } },
+  { id: 'seashell_rug', name: 'Seashell Rug', icon: '🐚', category: 'gift', dustCost: 0, description: 'Put an ear to it and you can hear the floor.', radius: 46, flat: true, rest: { pip: { lift: 0, love: 3 } }, source: 'Fill 3 garden orders' },
+  { id: 'driftwood_bench', name: 'Driftwood Bench', icon: '🪵', category: 'gift', dustCost: 0, description: 'Went around the world once. Would like to sit down now, too.', radius: 42, source: 'Fill 6 garden orders', use: { kind: 'sit', lift: 12, line: 'The wood still rocks a little, like the sea.' } },
+  { id: 'porthole_window', name: 'Porthole Window', icon: '⛵', category: 'gift', dustCost: 0, description: 'It is always evening out there.', radius: 40, wall: { w: 34, h: 34 }, source: 'Fill 10 garden orders' },
+  { id: 'little_lighthouse', name: 'Little Lighthouse', icon: '🗼', category: 'gift', dustCost: 0, description: 'Keeps your chairs from running into the table.', radius: 26, source: 'Fill 15 garden orders', use: { kind: 'lamp', y: 62, reach: 210 } },
+  { id: 'aquarium', name: 'Barnaby’s Big Tank', icon: '🐠', category: 'gift', dustCost: 0, description: 'One of every kind you have caught moves in. They voted on the gravel.', radius: 50, side: 34, source: 'Reach fishing skill 75' },
+  { id: 'story_board', name: 'Story Board', icon: '🗺️', category: 'gift', dustCost: 0, description: 'A map, some string, and far too many pins. Somebody always wants to go somewhere.', radius: 42, side: 30, source: 'When somebody new moves into camp', use: { kind: 'trips' } },
+  { id: 'camp_banner', name: 'Camp Banner', icon: '🎌', category: 'gift', dustCost: 0, description: 'Everybody sewed one corner. There are more than four corners.', radius: 34, dyePart: 'cloth', wall: { w: 30, h: 46 }, source: 'Be One of Us at camp' },
+  { id: 'whiskers_plaque', name: 'Old Whiskers, in Oak', icon: '🐡', category: 'gift', dustCost: 0, description: 'Only his portrait. He is back in the pond, telling everybody.', radius: 40, wall: { w: 44, h: 32 }, source: 'Catch Old Whiskers' },
+  { id: 'bell_fish_plaque', name: 'The Drowned Bell, in Oak', icon: '🔔', category: 'gift', dustCost: 0, description: 'Hangs very still. Rings when nobody is looking.', radius: 40, wall: { w: 44, h: 32 }, source: 'Catch The Drowned Bell' },
+  { id: 'regret_plaque', name: 'The Captain’s Regret, in Oak', icon: '🦈', category: 'gift', dustCost: 0, description: 'The captain came by, looked at it for a while, and asked about his pipe.', radius: 40, wall: { w: 44, h: 32 }, source: 'Catch The Captain’s Regret' },
 ];
+
+/** Every fish with a name hangs on the wall once it was caught. */
+export const FISH_PLAQUES: Partial<Record<FishId, FurnitureId>> = {
+  old_whiskers: 'whiskers_plaque',
+  the_drowned_bell: 'bell_fish_plaque',
+  captains_regret: 'regret_plaque',
+};
 
 /** The pieces only a boss can give. */
 export const FOUND_FURNITURE: ReadonlyArray<FurnitureDef & { find: FurnitureFind }> = FURNITURE_CATALOG.filter(
@@ -319,6 +341,12 @@ export const GARDEN_SEEDS: readonly SeedDef[] = [
     accent: 0xfff6c7,
     hint: 'Act 3 rare bloom · Used for Lighthouse Elixir (+25% XP, +14% Haste & +35% MF)',
   },
+  // Not for sale: see `garden.ts` for where they come from. Slow on purpose, for the time away from the game
+  { id: 'amber_corn', name: 'Amber Corn Kernels', cropName: 'Amber Corn', icon: '🌽', dustCost: 0, growSec: 1200, yieldCount: 3, color: 0xf2b53c, accent: 0xffe9a0, hint: 'Foes and bosses of the Pinewood carry some' },
+  { id: 'lantern_gourd', name: 'Lantern Gourd Seeds', cropName: 'Lantern Gourd', icon: '🎃', dustCost: 0, growSec: 3600, yieldCount: 2, color: 0xe88a35, accent: 0xffd98a, hint: 'Foes and bosses of the Sunken Ruins carry some' },
+  { id: 'night_lily', name: 'Night Lily Bulbs', cropName: 'Night Lily', icon: '🌷', dustCost: 0, growSec: 7200, yieldCount: 2, color: 0xa98be8, accent: 0xf0e6ff, hint: 'Carried by foes you beat at Nightfall' },
+  { id: 'tide_kelp', name: 'Ribbon Kelp Spores', cropName: 'Ribbon Kelp', icon: '🌿', dustCost: 0, growSec: 1800, yieldCount: 3, color: 0x3fbf9f, accent: 0xb6ffe9, hint: 'Foes and bosses of the Tidecoast carry some' },
+  { id: 'salt_melon', name: 'Salt Melon Pips', cropName: 'Salt Melon', icon: '🍈', dustCost: 0, growSec: 14400, yieldCount: 2, color: 0x8fcf8a, accent: 0xf3ffd9, hint: 'Foes and bosses of the Tidecoast carry some' },
 ];
 
 export const SEED_MAP = Object.fromEntries(GARDEN_SEEDS.map((s) => [s.id, s])) as Record<SeedId, SeedDef>;
@@ -405,6 +433,10 @@ export const GARDEN_RECIPES: readonly GardenRecipeDef[] = [
     recipe: { amber_lotus: 1, sea_kelp: 1, sun_fig: 1 },
     line: 'Glows like the Great Amber Lighthouse at dusk.',
   },
+  // From the slow crops: they last longer, they do not hit harder
+  { id: 'harvest_stew', name: 'Long Road Stew', icon: '🫕', durationSec: 2400, effectText: '+10% Power & +10% Max HP (40m)', recipe: { lantern_gourd: 1, amber_corn: 2 }, line: 'There is a whole evening in this pot.' },
+  { id: 'moonlight_tea', name: 'Night Lily Tea', icon: '🫖', durationSec: 2400, effectText: '+15% XP & +10% Haste (40m)', recipe: { night_lily: 1, moon_mint: 2 }, line: 'Smells like the hour when everyone else is asleep.' },
+  { id: 'melon_cooler', name: 'Salt Melon Cooler', icon: '🍹', durationSec: 2400, effectText: '+20% Magic Find, +10% Speed & -6% Dmg Taken (40m)', recipe: { salt_melon: 1, tide_kelp: 1 }, line: 'The little umbrella is load-bearing.' },
 ];
 
 export const GARDEN_RECIPE_MAP = Object.fromEntries(GARDEN_RECIPES.map((r) => [r.id, r])) as Record<GardenBuffId, GardenRecipeDef>;
@@ -412,9 +444,9 @@ export const GARDEN_RECIPE_MAP = Object.fromEntries(GARDEN_RECIPES.map((r) => [r
 /** Cottage area geometry constants */
 export const COTTAGE_WIDTH = 1740;
 export const COTTAGE_HEIGHT = 900;
-/** How far the view may look over the top edge, so the back wall clears the panels in the corner. */
+/** How far above the rooms the ground goes on. */
 export const COTTAGE_VIEW_ABOVE = 170;
-export const COTTAGE_EXIT_POS: Vec2 = { x: 130, y: 420 };
+export const COTTAGE_EXIT_POS: Vec2 = { x: 190, y: 420 };
 export const COTTAGE_WORKBENCH_POS: Vec2 = { x: 620, y: 175 };
 
 export interface RoomBounds {
@@ -434,11 +466,17 @@ export const HOME_ROOMS: Record<HomeRoomId, RoomBounds> = {
   sunroom: { xMin: 240, xMax: 1000, yMin: 220, yMax: 620, wall: { xMin: 244, xMax: 888, yMin: 84, yMax: 214 } },
   cellar: { xMin: 320, xMax: 940, yMin: 220, yMax: 580, wall: { xMin: 324, xMax: 828, yMin: 84, yMax: 214 } },
   hall: { xMin: 200, xMax: 1440, yMin: 220, yMax: 720, wall: { xMin: 204, xMax: 1328, yMin: 84, yMax: 214 } },
+  // No furniture in the rain, so the wall is only there for the numbers
+  garden: { xMin: 200, xMax: 1040, yMin: 130, yMax: 700, wall: { xMin: 204, xMax: 1036, yMin: 84, yMax: 126 } },
   balcony: { xMin: 220, xMax: 1240, yMin: 220, yMax: 650, wall: { xMin: 224, xMax: 1128, yMin: 84, yMax: 214 } },
 };
 
 /** The way out to the garden, in the right-hand wall. */
 export const GARDEN_DOOR = { x: 1052, yMin: 368, yMax: 472 } as const;
+/** The cottage as it stands in the garden: the middle of its foot, how big it is drawn, and its front door. */
+export const GARDEN_HOUSE = { x: 300, y: 338, size: 262, doorX: 255, right: 430 } as const;
+/** Where somebody stands who has just gone through the door, either way. */
+export const GARDEN_STEPS = { out: { x: 262, y: 408 }, back: { x: 984, y: 420 } } as const;
 
 export interface RoomDef {
   id: BuiltRoomId;
@@ -467,14 +505,14 @@ export const ROOM_CATALOG: readonly RoomDef[] = [
 
 export const ROOM_MAP = Object.fromEntries(ROOM_CATALOG.map((r) => [r.id, r])) as Record<BuiltRoomId, RoomDef>;
 
-/** Six sunlit soil beds arranged in a tidy 2×3 courtyard garden on the east side. */
+/** Six sunlit soil beds, in pairs. Saves know them by number, so they can be moved. */
 export const GARDEN_PLOT_SPOTS: ReadonlyArray<{ index: number; x: number; y: number }> = [
-  { index: 0, x: 1205, y: 265 },
-  { index: 1, x: 1365, y: 265 },
-  { index: 2, x: 1205, y: 420 },
-  { index: 3, x: 1365, y: 420 },
-  { index: 4, x: 1205, y: 575 },
-  { index: 5, x: 1365, y: 575 },
+  { index: 0, x: 500, y: 270 },
+  { index: 1, x: 660, y: 270 },
+  { index: 2, x: 500, y: 425 },
+  { index: 3, x: 660, y: 425 },
+  { index: 4, x: 500, y: 580 },
+  { index: 5, x: 660, y: 580 },
 ];
 
 /** For each room. */

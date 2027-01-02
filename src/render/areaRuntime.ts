@@ -282,3 +282,15 @@ export function getAreaBannerInfo(areaId: AreaId): { title: string; subtitle: st
   const spec = ALL_INTERIOR_SPECS[areaId];
   return { title: spec.name, subtitle: spec.subtitle };
 }
+
+/** More or less health for everybody in these areas, in the same state as before. */
+export function stretchHealth(areas: ReadonlyArray<{ mobs: MobEntity[] }>, mult: number): void {
+  if (mult === 1) return;
+  for (const { mobs } of areas) {
+    for (const m of mobs) {
+      if (m.isDummy) continue;
+      m.maxHp = Math.max(1, Math.round(m.maxHp * mult));
+      m.hp = m.alive ? Math.max(1, Math.round(m.hp * mult)) : m.hp;
+    }
+  }
+}

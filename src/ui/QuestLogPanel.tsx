@@ -56,6 +56,23 @@ export function QuestLogPanel({ hud, onAcceptClassQuest, onClaimClassQuest, onCl
       </div>
       <HelpTip topic="quests" />
 
+      {hud.nearGoals.length > 0 && (
+        <section className="hb-near" aria-label="Nearly there">
+          <h3>Nearly there</h3>
+          {hud.nearGoals.map((g) => (
+            <div key={g.name}>
+              <span aria-hidden="true">{g.icon}</span>
+              <p>
+                <strong>{g.name}</strong>
+                <em>{g.how}</em>
+              </p>
+              <b>{g.need === 100 ? `${g.have}%` : `${g.have} / ${g.need}`}</b>
+              <i style={{ width: `${Math.round((g.have / g.need) * 100)}%` }} />
+            </div>
+          ))}
+        </section>
+      )}
+
       <section className={`hb-class-quest-box is-${classStatus}`} aria-label="Class Origin Quest">
         <div className="hb-class-quest-head">
           <strong>✨ {CLASSES[hud.classId].name} Origin · {activeClassQuest.title}</strong>

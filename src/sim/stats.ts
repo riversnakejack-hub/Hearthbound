@@ -23,12 +23,11 @@ import { createDefaultCampUpgrades, createDefaultCodex } from './bounties';
 import { BASE_CRIT_CHANCE } from './combat';
 import { WORLD_TIERS } from './difficulty';
 import { getEffectiveItemStats } from './forging';
-import { getActiveSetPowers, getRunePairs, getSetProgress, getSpellPower, NAMED_RARE_MAP, SET_FOUR_SCORE, SPELL_POWER_SCORE } from './relics';
+import { getActiveSetPowers, getRunePairs, getRuneSong, getSetProgress, getSpellPower, NAMED_RARE_MAP, SET_FOUR_SCORE, SPELL_POWER_SCORE } from './relics';
 import { CAMPFIRE_TEAS } from './world';
 import type { WorldTier } from './types';
 
 export const HP_PER_VITALITY = 5;
-export const HP_PER_LEVEL = 14;
 export const POWER_PER_LEVEL = 2;
 export const MAX_LANTERN_GLOW_STACKS = 6; // up to +30% Magic Find & XP
 
@@ -59,6 +58,8 @@ export function computeHeroStats(
   campUpgrades: CampUpgradeRanks = createDefaultCampUpgrades(),
   codex: CodexState = createDefaultCodex(),
   worldTier: WorldTier = 'cozy',
+  /** One power out of the Book of Powers, worn without its epic. */
+  bookPower: ChasePassiveId | null = null,
 ): HeroComputedStats {
   const cls = CLASSES[classId];
   const tea = CAMPFIRE_TEAS[activeTea] ?? CAMPFIRE_TEAS.pine_classic;
@@ -117,7 +118,8 @@ export function computeHeroStats(
   for (const progress of getSetProgress(equipped)) if (progress.two) applyBlock(progress.set.twoStats);
   const pairs = getRunePairs(runes);
   for (const pair of pairs) applyBlock(pair.stats);
-  if (passives.has('sunken_ward')) damageTakenMult *= 0.88;
+  if (bookPower) passives.add(bookPower);
+  const song = getRuneSong(equipped);
 
   for (const [id, rank] of Object.entries(talents) as Array<[TalentId, number | undefined]>) {
     if (!rank || rank <= 0) continue;
@@ -139,7 +141,7 @@ export function computeHeroStats(
     if (id === 'knight_unyielding_bulwark') damageTakenMult *= 0.82;
   }
 
-  const maxHp = Math.round(cls.baseHp + (level - 1) * HP_PER_LEVEL + vitality * HP_PER_VITALITY + anvilRank * 18);
+  const maxHp = Math.round(cls.baseHp + (level - 1) * cls.hpPerLevel + vitality * HP_PER_VITALITY + anvilRank * 18);
 
   return {
     maxHp,
@@ -164,6 +166,7 @@ export function computeHeroStats(
     spellPowers,
     twists,
     runePairs: new Set(pairs.map((p) => p.id)),
+    runeSongs: new Set(song ? [song.id] : []),
   };
 }
 
@@ -266,10 +269,10 @@ const CHASE_PASSIVE_DPS_BONUS: Record<ChasePassiveId, number> = {
   eclipse_decoy: 6.0,
   grumble_crush: 6.5,
   badger_erupt: 6.5,
-  lantern_siphon: 2.5,
-  boarhide_ward: 2.5,
+  lantern_siphon: 5.5,
+  boarhide_ward: 5.5,
   chimebell_echo: 9.0,
-  sunken_ward: 4.5,
+  sunken_ward: 8.0,
   clockwork_overdrive: 8.5,
   mirehopper_leap: 7.5,
   veyra_mirror: 9.5,

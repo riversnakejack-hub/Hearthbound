@@ -2,24 +2,38 @@ import { describe, expect, it } from 'vitest';
 import { SPELL_MORPHS_BY_CLASS } from '../data/morphs';
 import { getClassSpell, getSpellsForClass, SPELL_MAP } from '../data/spells';
 import { getTalentsForClass, TALENT_MAP } from '../data/talents';
-import { THIRD_FORMS, TWISTS, type TwistId } from '../data/twists';
+import { MASTERY_TIER, THIRD_FORMS, TWISTS, type TwistId } from '../data/twists';
 import { createDefaultSaveState } from './save';
 import { parseRpgSaveWithZod } from './saveSchema';
 import { computeHeroStats } from './stats';
 import { creepToward, getFanEnds, getGrudgeDamage, getSpellRange, getSpellReach, planLeap, toPaces } from './twists';
+import { getTalentLockReason, MASTERY_MIN_LEVEL } from './talents';
 import type { ClassId } from './types';
 
 const CLASSES: readonly ClassId[] = ['hearth_warden', 'ember_pyromancer', 'ironbark_knight'];
 const NO_GEAR = { weapon: null, helm: null, chest: null, boots: null, trinket: null };
 const IDS = Object.keys(TWISTS) as TwistId[];
+const MASTERIES = IDS.filter((id) => TALENT_MAP[id].tier === MASTERY_TIER);
 
 describe('talents that change a spell', () => {
   it('gives every class five, one rank each, beside the old third-row talents', () => {
     for (const cls of CLASSES) {
-      const own = getTalentsForClass(cls).filter((t) => t.id in TWISTS);
+      const own = getTalentsForClass(cls).filter((t) => t.id in TWISTS && t.tier < MASTERY_TIER);
       expect(own, cls).toHaveLength(5);
       expect(own.every((t) => t.tier === 3 && t.maxRank === 1), cls).toBe(true);
       expect(new Set(own.map((t) => t.icon)).size, cls).toBe(5);
+    }
+  });
+
+  it('ends every branch with a mastery that waits for Act 3 and its capstone', () => {
+    expect(MASTERIES).toHaveLength(9);
+    expect(new Set(MASTERIES.map((id) => TALENT_MAP[id].branch)).size).toBe(9);
+    for (const id of MASTERIES) {
+      const capstone = TALENT_MAP[id].requires!;
+      expect(TALENT_MAP[capstone], id).toMatchObject({ tier: 4, branch: TALENT_MAP[id].branch });
+      expect(getTalentLockReason(id, MASTERY_MIN_LEVEL - 1, { [capstone]: 1 })).toContain('level 21');
+      expect(getTalentLockReason(id, MASTERY_MIN_LEVEL, {})).toContain(TALENT_MAP[capstone].name);
+      expect(getTalentLockReason(id, MASTERY_MIN_LEVEL, { [capstone]: 1 })).toBeNull();
     }
   });
 

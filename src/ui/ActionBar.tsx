@@ -1,3 +1,4 @@
+import { getFlask } from '../sim/flask';
 import { SPELL_MORPHS_BY_CLASS } from '../data/morphs';
 import { getActiveMorph } from '../sim/morphs';
 import { toPaces } from '../sim/twists';
@@ -30,6 +31,7 @@ export function ActionBar({ hud, onCast, onTabTarget, onUseFlask, onInteract }: 
   const rank = hud.unlockedSpellRank;
   const haste = hud.stats.hastePct / 100;
   const spells = getSpellsForClass(hud.classId);
+  const flask = getFlask(hud.flask);
 
   return (
     <footer className="hb-bottom-hud">
@@ -98,10 +100,10 @@ export function ActionBar({ hud, onCast, onTabTarget, onUseFlask, onInteract }: 
           type="button"
           className={`hb-flask-btn ${hud.flaskCharges === 0 ? 'is-empty' : hud.hp / hud.maxHp <= 0.35 ? 'is-urgent' : ''}`}
           onClick={onUseFlask}
-          title={`Hearth Flask (Q): Instantly heals 35% Max HP & cleanses 1 Venom stack. Refills every 3 kills (${hud.flaskKillsTowardNext}/3) or at Campfire.`}
+          title={`Hearth Flask (Q): ${flask.name}. ${flask.text} One more for every ${flask.killsPerCharge} foes (${hud.flaskKillsTowardNext}/${flask.killsPerCharge}), or full again at the fire. The Flask Well at camp changes it.`}
         >
           <span className="hb-hotkey">Q</span>
-          <span className="hb-flask-emoji">🧪</span>
+          <span className="hb-flask-emoji">{flask.icon}</span>
           <span className="hb-flask-charges">
             {hud.flaskCharges}/{hud.flaskMaxCharges}
           </span>

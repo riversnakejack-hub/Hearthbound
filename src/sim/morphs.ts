@@ -18,6 +18,9 @@ export function getActiveMorph(classId: ClassId, slot: SpellMorphSlot, level: nu
   return canPickMorph(classId, slot, level, chosen) ? chosen[slot] : undefined;
 }
 
+/** What the mending forms give back for each foe hit. A flat number would mean nothing at level 20. */
+export const getLeechPerFoe = (maxHp: number): number => Math.max(7, Math.round(maxHp * 0.015));
+
 /** Spells that can have a version picked and do not have one yet. */
 export function getWaitingMorphs(classId: ClassId, level: number, chosen: SpellMorphSelections): readonly SpellMorphGroup[] {
   return SPELL_MORPHS_BY_CLASS[classId].filter((g) => level >= g.unlockLevel && chosen[g.slot] === undefined);

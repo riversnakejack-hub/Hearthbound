@@ -33,6 +33,7 @@ import { createCottageGateProp } from './housingRenderer';
 import { createKettleHatchProp } from './kettleVisuals';
 import { createMasonry, type RoadCurve } from './scenery';
 import { createWaystone, type WaystoneVisual } from './southlandsBuilder';
+import { addTalkBubble } from './talkBubble';
 
 export interface Act2WorldVisuals {
   campfireGlow: Graphics;
@@ -493,6 +494,7 @@ export function buildAct2World(
   orinLbl.anchor.set(0.5, 1);
   orinLbl.y = -104;
   orinC.addChild(orinShadow, orinSprite, orinLbl);
+  addTalkBubble(orinC);
   entityLayer.addChild(orinC);
 
   // Kettle-Keeper Rowan at The Dry Pier
@@ -512,7 +514,7 @@ export function buildAct2World(
     rSprite.scale.set(0.42);
   }
   const rLbl = new Text({
-    text: '💬 Kettle-Keeper Rowan [E]',
+    text: 'Kettle-Keeper Rowan [E]',
     style: new TextStyle({
       fontFamily: 'Georgia, serif',
       fontSize: 11,
@@ -524,6 +526,7 @@ export function buildAct2World(
   rLbl.anchor.set(0.5, 1);
   rLbl.y = -104;
   rowanC.addChild(rShadow, rSprite, rLbl);
+  addTalkBubble(rowanC);
   entityLayer.addChild(rowanC);
 
   // Shared 48-Slot Campfire Vault Chest at The Dry Pier

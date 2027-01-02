@@ -32,7 +32,7 @@ export const SPELL_MORPHS_BY_CLASS: Record<ClassId, readonly SpellMorphGroup[]> 
       spellLabel: 'Briar Nova Morph',
       unlockLevel: 5,
       options: [
-        { choice: 'a', name: 'Mending Meadow', description: 'Restores 7 warm HP for each enemy hit by Briar Nova.' },
+        { choice: 'a', name: 'Mending Meadow', description: 'Every foe hit by Briar Nova mends 1.5% of your health.' },
         { choice: 'b', name: 'Wild Overgrowth', description: 'Reaches 5 paces wider, and +18% Briar Nova damage.' },
       ],
     },
@@ -75,7 +75,7 @@ export const SPELL_MORPHS_BY_CLASS: Record<ClassId, readonly SpellMorphGroup[]> 
       spellLabel: 'Kindle Ring Morph',
       unlockLevel: 5,
       options: [
-        { choice: 'a', name: 'Cinder Leech', description: 'Heals 7 HP for every enemy caught in Kindle Ring.' },
+        { choice: 'a', name: 'Cinder Leech', description: 'Every foe caught in Kindle Ring mends 1.5% of your health.' },
         { choice: 'b', name: 'Wildfire Ring', description: 'Burns 5 paces wider, and +18% Kindle Ring damage.' },
         { choice: 'c', name: 'Hearth Moat', description: 'Burns around you, needs no target, deals +10% damage and shoves ordinary foes back.' },
       ],
@@ -118,7 +118,7 @@ export const SPELL_MORPHS_BY_CLASS: Record<ClassId, readonly SpellMorphGroup[]> 
       spellLabel: 'Thorn Whirlwind Morph',
       unlockLevel: 5,
       options: [
-        { choice: 'a', name: 'Siphoning Thorns', description: 'Restores 7 HP for every enemy sliced by Thorn Whirlwind.' },
+        { choice: 'a', name: 'Siphoning Thorns', description: 'Every foe sliced by Thorn Whirlwind mends 1.5% of your health.' },
         { choice: 'b', name: 'Oak Tempest', description: 'Spins 5 paces wider, and +18% Thorn Whirlwind damage.' },
       ],
     },

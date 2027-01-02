@@ -1,7 +1,11 @@
+import { getPantry } from '../sim/potRecipes';
 import type { HintId } from '../data/hints';
 import { CHESTS, getChestKind } from '../sim/chests';
 import type { HintSpot } from '../sim/hints';
+import { isGiant } from '../sim/giants';
 import { isCollectible } from '../sim/relics';
+import { getTripWorld } from '../sim/campActions';
+import { getTripFolk } from '../sim/trips';
 import { evaluateItemUpgrade } from '../sim/stats';
 import type { ActId, ChestNode, GroundLootEntity, HerbNode, MobEntity, PersistentRpgState, PortalDef, RoadLantern, SporeTrap, Vec2, WildEvent } from '../sim/types';
 
@@ -9,7 +13,7 @@ import type { ActId, ChestNode, GroundLootEntity, HerbNode, MobEntity, Persisten
 export interface HintScene {
   act: ActId;
   outdoors: boolean;
-  people: ReadonlyArray<Vec2 & { id: 'rowan' | 'vault' | 'orin' | 'cook' | 'hunt_board' | 'stall' | 'snail_mount' | 'strange_portal' }>;
+  people: ReadonlyArray<Vec2 & { id: 'rowan' | 'vault' | 'orin' | 'cook' | 'hunt_board' | 'stall' | 'snail_mount' | 'strange_portal' | 'vow_shrine' | 'market_stall' }>;
   /** Where something still bites. */
   fishing: readonly Vec2[];
   lanterns: readonly RoadLantern[];
@@ -18,6 +22,7 @@ export interface HintScene {
   brazier: Vec2 | null;
   gate: Vec2 | null;
   floodgates: readonly Vec2[];
+  travelers: readonly Vec2[];
   treasure: readonly Vec2[];
   events: readonly WildEvent[];
   mobs: readonly MobEntity[];
@@ -42,6 +47,7 @@ export function collectHintSpots(scene: HintScene): HintSpot[] {
     add('lantern', scene.lanterns.filter((l) => !l.lit));
     add('waystone', scene.darkStones);
     add('floodgate', scene.floodgates);
+    add('favor', scene.travelers);
     add('treasure_spot', scene.treasure);
     add('fishing', scene.fishing);
     if (scene.brazier) add('shrine_waves', [scene.brazier]);
@@ -54,6 +60,7 @@ export function collectHintSpots(scene: HintScene): HintSpot[] {
   for (const mob of scene.mobs) {
     if (!mob.alive || mob.dormant) continue;
     if (mob.isDummy) add('dummy', [mob]);
+    else if (isGiant(mob)) add('giant', [mob]);
     else if (mob.wildRank === 'named') add('named_elite', [mob]);
     else if (mob.wildRank === 'champion') add('champions', [mob]);
     else if (mob.tier === 'normal') add('first_foe', [mob]);
@@ -84,6 +91,11 @@ export interface HintMoment {
   mimicAwake: boolean;
   /** A warned attack is about to land where the hero stands. */
   inMarkedGround: boolean;
+  /** Own heals do less right now. */
+  healsWeakened: boolean;
+  /** A boss has drawn back to bite. */
+  bossBites: boolean;
+  atCamp: boolean;
   /** Share of this act's foes beaten on this run. */
   cleared: number;
   playedSec: number;
@@ -97,6 +109,8 @@ export function collectHintMoments(now: HintMoment): Set<HintId> {
   const gear = [...rpg.bag, ...Object.values(rpg.equipped)].filter((i) => i !== null);
   const due: Array<[HintId, boolean]> = [
     ['ground_mark', now.inMarkedGround],
+    ['boss_bite', now.bossBites],
+    ['weak_heal', now.healsWeakened && now.hpShare < 0.7],
     ['low_health', now.hpShare > 0 && now.hpShare < 0.4 && now.flasks > 0],
     ['mimic', now.mimicAwake],
     ['moving', now.playedSec > 1 && rpg.level === 1 && rpg.totalKills === 0],
@@ -114,6 +128,10 @@ export function collectHintMoments(now: HintMoment): Set<HintId> {
     ['rune', Object.values(rpg.runesOwned).some((n) => (n ?? 0) > 0)],
     ['blessing', now.blessed],
     ['kettle', now.playedSec > 300],
+    ['next_tier', rpg.act1Completed && rpg.worldTier === 'cozy' && now.atCamp],
+    ['trips', now.atCamp && !rpg.trips?.done && !rpg.trips?.away.length && getTripFolk(getTripWorld(rpg)).length > 0],
+    ['harbor', rpg.act2Completed && !!rpg.harbor?.timber && rpg.harbor.fixed.length === 0],
+    ['old_pot', now.atCamp && !rpg.potRecipes?.length && getPantry(rpg).length >= 3],
     ['run_clear', now.cleared > 0.75],
   ];
   return new Set(due.filter(([, isDue]) => isDue).map(([id]) => id));

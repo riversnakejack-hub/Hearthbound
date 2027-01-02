@@ -4,6 +4,8 @@ import type { HeroHudSnapshot } from '../sim/types';
 
 export interface QuestTrack {
   title: string;
+  /** Instead of the book. */
+  icon?: string;
   line: string;
   /** The giver has something for the hero. */
   calling: boolean;
@@ -11,6 +13,8 @@ export interface QuestTrack {
 
 /** What the tracker under the map says about the act's story. */
 export function getQuestTrack(hud: HeroHudSnapshot): QuestTrack {
+  // What is going on right now comes first
+  if (hud.favorNote) return { ...hud.favorNote, icon: '', calling: true };
   const giver = QUEST_GIVERS[hud.actNumber];
   const quest = getCurrentQuest(hud.storyQuests, hud.actNumber);
   if (!quest) return { title: 'Every story told', line: 'All six quests of this act are finished.', calling: false };

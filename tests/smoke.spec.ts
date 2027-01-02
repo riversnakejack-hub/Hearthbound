@@ -262,7 +262,7 @@ test('Orin Dye Vat (K) and Hearthside Cottage & Garden (N) work end-to-end with 
 
   // Rare finds are listed but not for sale; a placed piece takes the same dyes as gear, and can be put away
   await housingDrawer.getByRole('button', { name: /Finds/ }).click();
-  await expect(housingDrawer.getByText('Rare finds (0/14)')).toBeVisible();
+  await expect(housingDrawer.getByText('Rare finds (0/17)')).toBeVisible();
   await housingDrawer.getByRole('tab', { name: /Arrange/i }).click();
   await expect(housingDrawer.getByText('Who lives here')).toBeVisible();
   const rug = housingDrawer.getByRole('button', { name: /Woven Hearth Rug/i }).first();

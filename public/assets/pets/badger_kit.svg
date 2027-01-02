@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Fluffy little cream-tipped stubby badger tail on right -->
+    <path d="M144,140 C162,134 170,120 164,108 C152,110 142,120 138,134 Z" fill="#F2E4C8" stroke-width="4"/>
+    <path d="M148,134 C156,128 162,120 161,112 C154,114 148,122 145,130 Z" fill="#FFFDF5" stroke="none"/>
+
+    <!-- Four chubby rounded paws standing cleanly on y=180 -->
+    <rect x="122" y="150" width="24" height="30" rx="11" fill="#4F392F" stroke-width="4.5"/>
+    <rect x="94" y="152" width="24" height="28" rx="11" fill="#5E4539" stroke-width="4.5"/>
+    <rect x="62" y="150" width="24" height="30" rx="11" fill="#5E4539" stroke-width="4.5"/>
+    <!-- Soft rounded cream paw-tip highlights -->
+    <ellipse cx="72" cy="175" rx="7" ry="3.5" fill="#E8D2A6" stroke="none"/>
+    <ellipse cx="104" cy="175" rx="7" ry="3.5" fill="#E8D2A6" stroke="none"/>
+    <ellipse cx="132" cy="175" rx="7" ry="3.5" fill="#D4BA8C" stroke="none"/>
+
+    <!-- Chubby round honey-badger cub body -->
+    <ellipse cx="114" cy="138" rx="44" ry="32" fill="#4F392F" stroke-width="4.5"/>
+    <!-- Cream-white dorsal honey-badger mantle across back -->
+    <path d="M78,122 C92,102 138,104 156,128 C144,132 132,126 122,132 C110,124 94,130 78,122 Z" fill="#F2E4C8" stroke="none"/>
+    <path d="M90,114 C106,106 128,108 144,118 C128,116 108,116 90,114 Z" fill="#FFFDF5" stroke="none"/>
+    <path d="M84,158 C102,168 134,168 152,152 C142,166 112,174 84,158 Z" fill="#33231C" stroke="none"/>
+    <ellipse cx="114" cy="138" rx="44" ry="32" fill="none" stroke-width="4.5"/>
+
+    <!-- Back fluffy rounded ear -->
+    <circle cx="54" cy="74" r="14" fill="#3B2A23" stroke-width="4"/>
+    <circle cx="54" cy="75" r="7" fill="#D99B8C" stroke="none"/>
+
+    <!-- Big cozy round cub head looking left -->
+    <ellipse cx="78" cy="102" rx="44" ry="39" fill="#4F392F" stroke-width="4.5"/>
+
+    <!-- Signature cream forehead cap & badger face stripe -->
+    <path d="M36,96 C38,70 58,62 82,63 C106,64 120,80 121,102 C110,90 98,94 86,86 C74,94 58,86 48,94 C42,92 38,94 36,96 Z" fill="#F2E4C8" stroke="none"/>
+    <path d="M48,74 C62,64 86,64 104,74 C88,71 66,72 48,74 Z" fill="#FFFDF5" stroke="none"/>
+    <!-- Cream nose bridge stripe running down between espresso eye masks -->
+    <path d="M58,86 L72,86 L68,112 L56,112 Z" fill="#F2E4C8" stroke="none"/>
+
+    <!-- Re-ink round head -->
+    <ellipse cx="78" cy="102" rx="44" ry="39" fill="none" stroke-width="4.5"/>
+
+    <!-- Front fluffy rounded ear -->
+    <circle cx="106" cy="72" r="15" fill="#4F392F" stroke-width="4"/>
+    <circle cx="105" cy="73" r="8" fill="#E8A99B" stroke="none"/>
+
+    <!-- Cute head tuft -->
+    <path d="M72,64 C72,54 80,50 86,56 C90,50 96,54 94,64 Z" fill="#F2E4C8" stroke-width="3.5"/>
+
+    <!-- Big friendly sparkling eyes looking left -->
+    <circle cx="52" cy="102" r="9.5" fill="#FFFDF5" stroke-width="3.5"/>
+    <circle cx="49.5" cy="102.5" r="5.5" fill="#2A1A10" stroke="none"/>
+    <circle cx="47.5" cy="100" r="2.3" fill="#FFFFFF" stroke="none"/>
+
+    <circle cx="84" cy="102" r="9.5" fill="#FFFDF5" stroke-width="3.5"/>
+    <circle cx="81.5" cy="102.5" r="5.5" fill="#2A1A10" stroke="none"/>
+    <circle cx="79.5" cy="100" r="2.3" fill="#FFFFFF" stroke="none"/>
+
+    <!-- Cute cream muzzle, button nose, rosy cheeks & happy smile -->
+    <ellipse cx="64" cy="119" rx="16" ry="11" fill="#E8D8BE" stroke-width="3.5"/>
+    <ellipse cx="61" cy="114" rx="6.5" ry="4.5" fill="#2A1A10" stroke="none"/>
+    <path d="M55,122 Q62,127 69,122" fill="none" stroke="#2A1A10" stroke-width="3"/>
+    <ellipse cx="44" cy="116" rx="6.5" ry="4" fill="#F29B8A" stroke="none"/>
+    <ellipse cx="94" cy="116" rx="6.5" ry="4" fill="#F29B8A" stroke="none"/>
+  </g>
+</svg>

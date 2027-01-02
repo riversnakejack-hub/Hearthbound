@@ -1,4 +1,4 @@
-import type { ChasePassiveId, GearItem, GearSlot, ItemRarity, StatBlock } from '../sim/types';
+import type { ChasePassiveId, ClassId, GearItem, GearSlot, ItemRarity, StatBlock } from '../sim/types';
 import { ART_MANIFEST } from './art-manifest';
 
 export const SLOT_ICONS: Record<GearSlot, string> = {
@@ -70,7 +70,7 @@ export const ACT1_CHASE_EPICS: readonly ChaseEpicTemplate[] = [
     minLevel: 4,
     stats: { power: 16, critChance: 0.08, vitality: 6 },
     passiveId: 'lantern_siphon',
-    passiveText: 'Unique: Hearthbolt critical hits restore 10 warm health.',
+    passiveText: 'Unique: Critical hits with spell 1 or 2 restore 2% of your health. At full health they throw a spark at another foe instead.',
     sourceLabel: 'Act 1 Chase Epic · Misty Pinewood',
   },
   {
@@ -80,7 +80,7 @@ export const ACT1_CHASE_EPICS: readonly ChaseEpicTemplate[] = [
     minLevel: 4,
     stats: { vitality: 14, power: 8, moveSpeed: 0.08 },
     passiveId: 'boarhide_ward',
-    passiveText: 'Unique: You take 15% less damage.',
+    passiveText: 'Unique: Take 10% less damage. After a hop, your next spell 1 or 2 is a charge: it strikes again for 60% and knocks small foes silly.',
     sourceLabel: 'Act 1 Chase Epic · Bramble Boars',
   },
   {
@@ -163,7 +163,7 @@ export const ACT2_CHASE_EPICS: readonly ChaseEpicTemplate[] = [
     minLevel: 15,
     stats: { vitality: 28, power: 18, haste: 0.06 },
     passiveId: 'sunken_ward',
-    passiveText: 'Unique: You take 12% less damage.',
+    passiveText: 'Unique: Every 9 seconds a skin of stone grows over you. It takes 60% of the next big hit and shatters, cutting foes around you.',
     sourceLabel: 'Act 2 Chase Epic · Bellkeeper Sentinel',
   },
   {
@@ -317,10 +317,12 @@ export const ALL_CHASE_EPICS: readonly ChaseEpicTemplate[] = [
   ...ACT3_CHASE_EPICS,
 ];
 
-export function createStarterWeapon(): GearItem {
+const STARTER_NAMES: Record<ClassId, string> = { hearth_warden: 'Apprentice Hearthblade', ember_pyromancer: 'Apprentice Ember Staff', ironbark_knight: 'Apprentice Briar Mace' };
+
+export function createStarterWeapon(classId: ClassId = 'hearth_warden'): GearItem {
   return {
     id: 'starter-hearth-blade',
-    name: 'Apprentice Hearthblade',
+    name: STARTER_NAMES[classId],
     slot: 'weapon',
     rarity: 'common',
     itemLevel: 1,

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { SPELL_MAP } from '../data/spells';
-import { EPIC_POWER } from '../sim/relics';
-import type { ChasePassiveId, HeroComputedStats, MobEntity } from '../sim/types';
+import { EPIC_POWER, PAIR_POWER } from '../sim/relics';
+import type { ChasePassiveId, HeroComputedStats, MobEntity, RuneId, RunePairId } from '../sim/types';
 import { GearPowers, type GearPowersHost } from './gearPowers';
 
 const foe = (id: string, x: number): MobEntity => ({ id, x, y: 0, alive: true, aggroTimer: 5, isElite: true }) as MobEntity;
@@ -9,11 +9,13 @@ const foe = (id: string, x: number): MobEntity => ({ id, x, y: 0, alive: true, a
 /** Draws nothing: every call gives itself back. */
 const ink = new Proxy({}, { get: (_t, _k, self) => () => self }) as never;
 
-function setup(passive: ChasePassiveId, foes: MobEntity[]) {
+function setup(passive: ChasePassiveId | null, foes: MobEntity[], pair?: RunePairId, rune?: RuneId) {
   const hits: Array<[string, number]> = [];
   const host = {
     hero: { x: 0, y: 0, hopCooldown: 0, cooldowns: { astral_hearthstorm: 60, ember_strike: 4 } as Partial<Record<string, number>> },
-    getStats: () => ({ power: 100, maxHp: 1000, passives: new Set([passive]), setPowers: new Set(), spellPowers: new Set(), runePairs: new Set() }) as unknown as HeroComputedStats,
+    getStats: () => ({ power: 100, maxHp: 1000, passives: new Set(passive ? [passive] : []), setPowers: new Set(), spellPowers: new Set(), runes: new Set(rune ? [rune] : []), runePairs: new Set(pair ? [pair] : []), runeSongs: new Set() }) as unknown as HeroComputedStats,
+    getHp: () => 1000,
+    ward: vi.fn(),
     getFoes: () => foes.filter((m) => m.alive),
     hit: (m: MobEntity, n: number) => void hits.push([m.id, n]),
     heal: vi.fn(),
@@ -70,7 +72,7 @@ describe('the epics of the Amber Tidecoast', () => {
 
   it('sends a beam back, but not for every scratch', () => {
     const { powers, hits } = setup('lighthouse_prism', [foe('a', 90)]);
-    expect(powers.takeWardedHit()).toBe(EPIC_POWER.lighthousePrism.takenMult);
+    expect(powers.takeWardedHit(100)).toBe(EPIC_POWER.lighthousePrism.takenMult);
     powers.onHurt();
     powers.onHurt();
     expect(hits).toEqual([['a', 150]]);
@@ -100,5 +102,53 @@ describe('the epics of the Amber Tidecoast', () => {
     host.hero.x = 0;
     powers.step(13.5, ink);
     expect(powers.getDamageMult(a)).toBe(1);
+  });
+});
+
+describe('runes that used to be plain numbers', () => {
+  it('Sun-Amber hits harder while the foe is unhurt', () => {
+    const a = { ...foe('a', 50), hp: 100, maxHp: 100 } as MobEntity;
+    const { powers } = setup(null, [a], undefined, 'sun_amber');
+    expect(powers.getDamageMult(a)).toBe(1.4);
+    a.hp = 99;
+    expect(powers.getDamageMult(a)).toBe(1);
+  });
+
+  it('Saltglass softens small hits only', () => {
+    const { powers } = setup(null, [], undefined, 'saltglass');
+    expect(powers.takeWardedHit(40)).toBe(0.67);
+    expect(powers.takeWardedHit(90)).toBe(1);
+  });
+});
+
+describe('rune pairs that used to be plain numbers', () => {
+  it('Solar Prism passes a third of a critical hit to one more foe', () => {
+    const a = foe('a', 50);
+    const { powers, hits } = setup(null, [a, foe('b', 120), foe('c', 200)], 'solar_prism');
+    powers.onCrit(a, 300);
+    powers.step(0.3, ink);
+    expect(hits).toEqual([['b', Math.round(300 * PAIR_POWER.solarPrism.share)]]);
+  });
+
+  it('Lucky Chime rings on every fourth critical hit, and leaves the ultimate alone', () => {
+    const a = foe('a', 50);
+    const { powers, host } = setup(null, [a], 'lucky_chime');
+    for (let i = 0; i < 3; i++) powers.onCrit(a, 100);
+    expect(host.hero.cooldowns.ember_strike).toBe(4);
+    powers.onCrit(a, 100);
+    expect(host.hero.cooldowns).toEqual({ astral_hearthstorm: 60, ember_strike: 3 });
+  });
+
+  it('Trade Winds fills the sails for three seconds after a hop', () => {
+    const { powers, host } = setup(null, [], 'trade_winds');
+    powers.step(1, ink);
+    expect(host.hero.cooldowns.ember_strike).toBe(4);
+    powers.onHop();
+    powers.step(1, ink);
+    powers.step(1, ink);
+    powers.step(1, ink);
+    powers.step(1, ink);
+    expect(host.hero.cooldowns.ember_strike).toBeCloseTo(4 - 3 * PAIR_POWER.tradeWinds.extraRecharge);
+    expect(host.hero.cooldowns.astral_hearthstorm).toBe(60);
   });
 });

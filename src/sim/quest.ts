@@ -1,3 +1,4 @@
+import { FAVOR_GATE_FOES } from '../data/favors';
 import { HONEY_BADGER_ID } from './badger';
 import type { Act1QuestState, ActId, MobEntity } from './types';
 
@@ -17,6 +18,8 @@ export function computeAct1QuestState(params: {
   waystoneLit: boolean;
   mobs: readonly MobEntity[];
   act1AlreadyCompleted: boolean;
+  /** Small favors done on this run. Each is worth a few foes. */
+  favorsDone?: number;
 }): Act1QuestState {
   const { waystoneLit, mobs, act1AlreadyCompleted } = params;
   const miniBossesSlain = BRAMBLE_MINIBOSS_IDS.filter((id) => {
@@ -26,7 +29,7 @@ export function computeAct1QuestState(params: {
   const marcus = mobs.find((m) => m.id === 'marcus-de-rattlesnake');
   const marcusDefeated = marcus ? !marcus.alive : false;
   const slain = mobs.filter((m) => m.tier === 'normal' && isPartOfRun(m) && !m.alive).length;
-  const gateKills = Math.min(slain, GATE_REQUIRED_KILLS);
+  const gateKills = Math.min(slain + (params.favorsDone ?? 0) * FAVOR_GATE_FOES, GATE_REQUIRED_KILLS);
   const badger = mobs.find((m) => m.id === HONEY_BADGER_ID);
   // She only wakes for a hero who has earned passage, so a beaten badger means the gate was already won
   const gateReady =

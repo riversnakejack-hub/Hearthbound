@@ -85,20 +85,36 @@ export interface FishDef {
   name: string;
   icon: string;
   act: ActId;
-  /** Share of bites. The three of an act add up to 1. */
+  /** How common it is next to the others about at the same time. */
   chance: number;
+  /** Only then, for a fish that keeps hours. */
+  when?: 'night' | 'low tide' | 'high tide';
+  /** The one of its act that has a name. It comes by its own rule, see LEGENDS. */
+  legend?: true;
+  /** Its picture in assets/fishing. */
+  art: string;
   cm: readonly [number, number];
   color: number;
   note: string;
 }
 
 export const FISH: readonly FishDef[] = [
-  { id: 'puddle_minnow', name: 'Puddle Minnow', icon: '🐟', act: 1, chance: 0.5, cm: [4, 12], color: 0x9fd0d8, note: 'Travels in groups of one.' },
-  { id: 'speckled_trout', name: 'Speckled Trout', icon: '🐠', act: 1, chance: 0.36, cm: [22, 58], color: 0xd99a5b, note: 'Has an opinion about your hat.' },
-  { id: 'moonback_carp', name: 'Moonback Carp', icon: '🌙', act: 1, chance: 0.14, cm: [45, 96], color: 0xf1e6b0, note: 'Glows, and knows it.' },
-  { id: 'lantern_perch', name: 'Lantern Perch', icon: '🏮', act: 2, chance: 0.5, cm: [14, 34], color: 0xffb454, note: 'Good to read by.' },
-  { id: 'clockwork_bream', name: 'Clockwork Bream', icon: '⚙️', act: 2, chance: 0.36, cm: [26, 60], color: 0xc9a25a, note: 'Bites at exactly quarter past.' },
-  { id: 'glass_eel', name: 'Glass Eel', icon: '💠', act: 2, chance: 0.14, cm: [60, 140], color: 0xa8f0ea, note: 'You can see what it had for lunch.' },
+  { id: 'puddle_minnow', name: 'Puddle Minnow', icon: '🐟', act: 1, chance: 0.5, cm: [4, 12], color: 0x9fd0d8, note: 'Travels in groups of one.', art: 'puddle_minnow' },
+  { id: 'speckled_trout', name: 'Speckled Trout', icon: '🐠', act: 1, chance: 0.36, cm: [22, 58], color: 0xd99a5b, note: 'Has an opinion about your hat.', art: 'speckled_trout' },
+  { id: 'moonback_carp', name: 'Moonback Carp', icon: '🌙', act: 1, chance: 0.14, cm: [45, 96], color: 0xf1e6b0, note: 'Glows, and knows it.', art: 'moonback_carp' },
+  { id: 'pine_trout', name: 'Pine Trout', icon: '🌲', act: 1, chance: 0.18, cm: [30, 74], color: 0x6f8f5a, note: 'Smells of resin. Denies it.', art: 'pine_trout' },
+  { id: 'old_whiskers', name: 'Old Whiskers', icon: '🐡', act: 1, chance: 0, cm: [120, 190], color: 0x5e6b47, note: 'Older than the mill. He let you win, and he wants you to know that.', legend: true, art: 'old_whiskers' },
+  { id: 'lantern_perch', name: 'Lantern Perch', icon: '🏮', act: 2, chance: 0.5, cm: [14, 34], color: 0xffb454, note: 'Good to read by.', art: 'lantern_perch' },
+  { id: 'clockwork_bream', name: 'Clockwork Bream', icon: '⚙️', act: 2, chance: 0.36, cm: [26, 60], color: 0xc9a25a, note: 'Bites at exactly quarter past.', art: 'clockwork_bream' },
+  { id: 'glass_eel', name: 'Glass Eel', icon: '💠', act: 2, chance: 0.14, cm: [60, 140], color: 0xa8f0ea, note: 'You can see what it had for lunch.', art: 'glass_eel' },
+  { id: 'lantern_carp', name: 'Lantern Carp', icon: '🎏', act: 2, chance: 0.24, cm: [40, 88], color: 0xf2a33c, note: 'Only comes up in the dark, to show off.', when: 'night', art: 'lantern_carp' },
+  { id: 'the_drowned_bell', name: 'The Drowned Bell', icon: '🔔', act: 2, chance: 0, cm: [110, 170], color: 0x23606b, note: 'Swallowed a bell as a child. You can hear it change its mind.', legend: true, art: 'the_drowned_bell' },
+  { id: 'sunny_sardine', name: 'Sunny Sardine', icon: '🐟', act: 3, chance: 0.42, cm: [8, 19], color: 0xffd56b, note: 'Has never had a bad day.', art: 'sunny_sardine' },
+  { id: 'harbor_mackerel', name: 'Harbor Mackerel', icon: '🐠', act: 3, chance: 0.32, cm: [24, 56], color: 0x5f93a8, note: 'Knows every ship by its bottom.', art: 'harbor_mackerel' },
+  { id: 'amber_snapper', name: 'Amber Snapper', icon: '🔶', act: 3, chance: 0.15, cm: [38, 84], color: 0xf0913c, note: 'Warm to the touch. Short-tempered.', when: 'high tide', art: 'amber_snapper' },
+  { id: 'tide_ray', name: 'Tide Ray', icon: '🪁', act: 3, chance: 0.15, cm: [70, 150], color: 0x6fa3a0, note: 'Left behind when the water goes out. Not in a hurry.', when: 'low tide', art: 'tide_ray' },
+  { id: 'lamp_angler', name: 'Lamp Angler', icon: '💡', act: 3, chance: 0.18, cm: [32, 78], color: 0x4a4f7c, note: 'It was fishing for you, too.', when: 'night', art: 'lamp_angler' },
+  { id: 'captains_regret', name: 'The Captain’s Regret', icon: '🦈', act: 3, chance: 0, cm: [180, 290], color: 0x3b4a5e, note: 'Took his leg, his boat and his good pipe. It still has the pipe.', legend: true, art: 'captains_regret' },
 ];
 
 export const FISH_MAP = Object.fromEntries(FISH.map((f) => [f.id, f])) as Record<FishId, FishDef>;
@@ -120,6 +136,7 @@ export const FISHING_SPOTS: readonly FishingSpot[] = [
   { id: 'fish-2-aqueduct', act: 2, name: 'Under the Aqueduct', x: 3060, y: 1800, water: { x: 3060, y: 1715 } },
   { id: 'fish-3-harbor', act: 3, name: 'Lanternkeep Jetty', x: 150, y: 2010, water: { x: 55, y: 2015 } },
   { id: 'fish-3-cove', act: 3, name: 'Drydock Shallows', x: 2300, y: 3455, water: { x: 2300, y: 3550 } },
+  { id: 'fish-3-seaglass', act: 3, name: 'Sea-Glass Basin', x: 2180, y: 950, water: { x: 2180, y: 1018 } },
 ];
 
 export interface MealDef {
@@ -139,6 +156,9 @@ export const MEALS: readonly MealDef[] = [
   { id: 'perch_skewers', name: 'Perch Skewers', icon: '🍢', effect: '+5% Crit Chance', recipe: { lantern_perch: 3 }, line: 'Pointy food for pointy people.' },
   { id: 'bream_stew', name: 'Quarter-Past Stew', icon: '🍲', effect: '-6% damage taken', recipe: { clockwork_bream: 2 }, line: 'Ready when it chimes. Mind the springs.' },
   { id: 'eel_noodles', name: 'Glass Noodles', icon: '🍜', effect: 'Hearth Flasks heal 25% more', recipe: { glass_eel: 1, lantern_perch: 1 }, line: 'Yes, the noodles are the eel. Eat up.' },
+  { id: 'sardine_toast', name: 'Sunny Sardines on Toast', icon: '🍞', effect: '+5% Haste', recipe: { sunny_sardine: 3 }, line: 'Breakfast. At any hour. That’s the point of it.' },
+  { id: 'snapper_grill', name: 'Amber Snapper off the Fire', icon: '🔥', effect: '+5% Power', recipe: { amber_snapper: 1, harbor_mackerel: 1 }, line: 'It was angry before I added the pepper.' },
+  { id: 'ray_chowder', name: 'Low-Tide Chowder', icon: '🥘', effect: '+10% Max Health and +4% Move Speed', recipe: { tide_ray: 1, harbor_mackerel: 1 }, line: 'Thick enough to stand a spoon in. Please take the spoon out.' },
 ];
 
 /** What changes when a named elite goes up on the hunt board. Dust is per act, on top of a brass key. */

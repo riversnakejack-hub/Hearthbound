@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Side weathered barrel (left) & empty tilted crate (right) grounded at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Left weathered barrel -->
+    <rect x="24" y="142" width="26" height="38" rx="6" fill="#6E5D4F"/>
+    <line x1="24" y1="154" x2="50" y2="154" stroke="#4D4845" stroke-width="3.5"/>
+    <line x1="24" y1="168" x2="50" y2="168" stroke="#4D4845" stroke-width="3.5"/>
+    <path d="M26,178 Q34,170 42,178 Z" fill="#577344" stroke-width="2.2"/>
+
+    <!-- Right empty tilted crate -->
+    <rect x="148" y="148" width="26" height="30" rx="2" transform="rotate(10 161 163)" fill="#786656"/>
+    <line x1="148" y1="162" x2="174" y2="166" stroke="#574A3E" stroke-width="2.5"/>
+  </g>
+
+  <!-- Tall wooden canopy poles (exact same x=42..52 & x=148..158, y=52..128) -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="42" y="52" width="10" height="76" fill="#6B5B4D"/>
+    <rect x="148" y="52" width="10" height="76" fill="#5E4F43"/>
+    <!-- Cobweb on right pole -->
+    <path d="M148,80 Q138,88 134,76 M148,92 Q136,96 130,82" fill="none" stroke="#CFC7BC" stroke-width="2"/>
+    <!-- Unlit hanging lantern -->
+    <rect x="58" y="80" width="12" height="14" rx="3" fill="#57595E" stroke-width="3"/>
+    <line x1="64" y1="74" x2="64" y2="80" stroke="#2A1A10" stroke-width="3"/>
+  </g>
+
+  <!-- Weathered empty stall counter grounded at y=180 (exact footprint x=36..164, y=124..180) -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="38" y="128" width="124" height="52" rx="3" fill="#756456"/>
+    <!-- Vertical plank grooves + one broken snapped plank gap -->
+    <line x1="64" y1="130" x2="64" y2="178" stroke="#54473C" stroke-width="2.5"/>
+    <line x1="90" y1="130" x2="90" y2="178" stroke="#54473C" stroke-width="2.5"/>
+    <line x1="116" y1="130" x2="116" y2="178" stroke="#54473C" stroke-width="2.5"/>
+    <line x1="140" y1="130" x2="140" y2="178" stroke="#54473C" stroke-width="2.5"/>
+    <!-- Broken gap revealing dark interior -->
+    <polygon points="90,148 116,144 116,178 90,178" fill="#3B312B" stroke-width="2.5"/>
+    <!-- Countertop ledge -->
+    <rect x="34" y="122" width="132" height="10" rx="3" fill="#8A7766"/>
+  </g>
+
+  <!-- Tattered drooping canopy & faded fish sign (exact canopy span x=28..172, y=46..80) -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Cracked crooked signboard at center peak -->
+    <rect x="78" y="28" width="44" height="22" rx="4" transform="rotate(-6 100 39)" fill="#756456" stroke-width="3.5"/>
+    <path d="M96,30 L102,42 L98,48" fill="none" stroke="#2A1A10" stroke-width="2.5"/>
+
+    <!-- Tattered faded-blue drooping awning -->
+    <path d="M28,74 L40,46 L160,46 L172,74 Q158,68 144,78 Q128,68 114,80 Q96,70 82,77 Q66,68 52,78 Q40,70 28,74 Z" fill="#5D7482"/>
+    <!-- Faded dull cream stripes -->
+    <polygon points="56,48 76,48 74,72 52,74" fill="#B8B0A0" stroke="none"/>
+    <polygon points="104,48 124,48 126,74 102,75" fill="#B8B0A0" stroke="none"/>
+    <polygon points="146,48 158,48 166,70 150,73" fill="#B8B0A0" stroke="none"/>
+    <!-- Crisp outline over awning -->
+    <path d="M28,74 L40,46 L160,46 L172,74 Q158,68 144,78 Q128,68 114,80 Q96,70 82,77 Q66,68 52,78 Q40,70 28,74 Z" fill="none" stroke="#2A1A10" stroke-width="4"/>
+  </g>
+</svg>

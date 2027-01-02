@@ -1,6 +1,12 @@
+import { cleanPotRecipes } from './potRecipes';
+import { cleanSights } from './sights';
+import { cleanGiants } from './giants';
+import { cleanVows } from './vows';
+import { cleanStall } from './stall';
 import { sanitizeDeeds } from './deeds';
 import { sanitizeDyeState } from './dyes';
-import { getWelcomeKeepsakes } from './bounties';
+import { cleanBossBook } from './collection';
+import { cleanBounties, getWelcomeKeepsakes } from './bounties';
 import { sanitizeCamp } from './campLife';
 import { sanitizeHints } from './hints';
 import { sanitizeHousingState } from './housing';
@@ -15,6 +21,13 @@ import { sanitizeStoryQuests } from './storyQuests';
 import { sanitizeClassQuests } from './classQuests';
 import { sanitizeBossRushBests } from './bossRush';
 import { refundTalentsIfOutdated } from './talents';
+import { cleanDaily } from './daily';
+import { cleanFavors } from './favors';
+import { cleanHarbor } from './harbor';
+import { cleanPets } from './pets';
+import { cleanTrips } from './trips';
+import { cleanFlask } from './flask';
+import { cleanPowerBook } from './powerBook';
 import { sanitizeTreasureMaps } from './treasure';
 import { sanitizeTransmog } from './transmog';
 import { sanitizeDeepKettle } from './deepKettle';
@@ -74,6 +87,18 @@ const RawSaveSchema = z
     jokeLevel: z.unknown().optional(),
     deepKettle: z.unknown().optional(),
     bossEpicPity: z.unknown().optional(),
+    powerBook: z.unknown().optional(),
+    flask: z.unknown().optional(),
+    favors: z.unknown().optional(),
+    trips: z.unknown().optional(),
+    harbor: z.unknown().optional(),
+    vows: z.unknown().optional(),
+    stall: z.unknown().optional(),
+    giants: z.unknown().optional(),
+    sights: z.unknown().optional(),
+    potRecipes: z.unknown().optional(),
+    pets: z.unknown().optional(),
+    daily: z.unknown().optional(),
     nightfallMode: z.unknown().optional(),
     nightfallKills: z.unknown().optional(),
     starsCaught: z.unknown().optional(),
@@ -235,6 +260,18 @@ export function parseRpgSaveWithZod(rawJson: unknown, defaults: PersistentRpgSta
     loadouts: sanitizeBuildLoadouts((parsed as Record<string, unknown>).loadouts),
     deepKettle: sanitizeDeepKettle(parsed.deepKettle),
     bossEpicPity: cleanNonNegInt(parsed.bossEpicPity, 0, 0),
+    powerBook: cleanPowerBook(parsed.powerBook),
+    flask: cleanFlask(parsed.flask),
+    favors: cleanFavors(parsed.favors),
+    trips: cleanTrips(parsed.trips),
+    harbor: cleanHarbor(parsed.harbor),
+    vows: cleanVows(parsed.vows),
+    giants: cleanGiants(parsed.giants),
+    sights: cleanSights(parsed.sights),
+    potRecipes: cleanPotRecipes(parsed.potRecipes),
+    stall: cleanStall(parsed.stall, cleanGearOrNull),
+    pets: cleanPets(parsed.pets),
+    daily: cleanDaily(parsed.daily),
     nightfallMode: parsed.nightfallMode === true,
     nightfallKills: cleanNonNegInt(parsed.nightfallKills, 0, 0),
     starsCaught: cleanNonNegInt(parsed.starsCaught, 0, 0),
@@ -247,7 +284,7 @@ export function parseRpgSaveWithZod(rawJson: unknown, defaults: PersistentRpgSta
     ...(talentsRefunded ? { talentsRefunded } : {}),
     spellMorphs: parsed.spellMorphs ?? {},
     campUpgrades: { ...defaults.campUpgrades, ...(parsed.campUpgrades ?? {}) },
-    bounties: Array.isArray(parsed.bounties) && parsed.bounties.length > 0 ? parsed.bounties : defaults.bounties,
+    bounties: cleanBounties(parsed.bounties, defaults.bounties),
     bountyCycleSeq: cleanNonNegInt(parsed.bountyCycleSeq, defaults.bountyCycleSeq, 1),
     codex: {
       killsByKind: parsed.codex?.killsByKind ?? {},
@@ -257,6 +294,7 @@ export function parseRpgSaveWithZod(rawJson: unknown, defaults: PersistentRpgSta
       metFoes: cleanStrings(parsed.codex?.metFoes),
       lessons: cleanStrings(parsed.codex?.lessons),
       chaptersClaimed: cleanStrings(parsed.codex?.chaptersClaimed),
+      bossBook: cleanBossBook(parsed.codex?.bossBook),
     },
     totalKills: cleanNonNegInt(parsed.totalKills, defaults.totalKills, 0),
     bossKills: cleanNonNegInt(parsed.bossKills, defaults.bossKills, 0),

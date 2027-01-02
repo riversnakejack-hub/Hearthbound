@@ -219,6 +219,8 @@ export function createBellChimeWisps(center: Vec2, level: number): MobEntity[] {
 
 const TOLL_DELAY_SEC = 0.75;
 const TOLL_START_RADIUS = 96;
+/** The frog's tongue leaves its catch right where the ring begins, so the ring waits until there is time to see it. */
+export const YANK_EXTRA_SEC = 0.55;
 const getTollPace = (tier: WorldTier) => ({ speed: tier === 'heroic' ? 320 : tier === 'adventurer' ? 265 : 215, gap: tier === 'heroic' ? 1.15 : 1.3 });
 /** Shortest warning the slam ever gives. */
 const SLAM_WARN_SEC = 1.4;

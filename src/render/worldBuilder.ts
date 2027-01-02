@@ -10,6 +10,8 @@ import { createPortalArchway } from './dungeonBuilder';
 import { createCottageGateProp } from './housingRenderer';
 import { createKettleHatchProp } from './kettleVisuals';
 import { createMasonry, type RoadCurve } from './scenery';
+import { buildSights } from './sightArt';
+import { spoilsSight } from '../sim/sights';
 import { buildSouthlands, isSouthlandProp, SOUTHLAND_TRAILS, type SouthlandVisuals } from './southlandsBuilder';
 import {
   ACT1_BRIDGES,
@@ -27,6 +29,7 @@ import {
   WORLD_HEIGHT,
   WORLD_WIDTH,
 } from '../sim/world';
+import { addTalkBubble } from './talkBubble';
 
 export interface WorldDynamicVisuals {
   campfireGlow: Graphics;
@@ -219,12 +222,14 @@ export function buildAct1World(
     entityLayer.addChild(g);
   }
 
+  buildSights(1, groundLayer, entityLayer);
+
   // Decorative background pines outside trails & clearings
   for (let i = 0; i < 150; i++) {
     const tx = 80 + rng() * (WORLD_WIDTH - 160);
     const ty = 90 + rng() * (NORTH_WOODS_HEIGHT - 180);
     if (Math.abs(tx - CREEK_CENTER_X) < 110) continue;
-    let tooClose = false;
+    let tooClose = spoilsSight(1, { x: tx, y: ty }, 50);
     for (const z of ACT1_CLEARINGS) {
       if (Math.hypot(tx - z.x, ty - z.y) < z.radius - 18) {
         tooClose = true;
@@ -410,7 +415,7 @@ export function buildAct1World(
     elderSprite.scale.set(0.42);
   }
   const elderLabel = new Text({
-    text: '💬 Kettle-Keeper Rowan [E]',
+    text: 'Kettle-Keeper Rowan [E]',
     style: new TextStyle({
       fontFamily: 'Georgia, serif',
       fontSize: 11,
@@ -422,6 +427,7 @@ export function buildAct1World(
   elderLabel.anchor.set(0.5, 1);
   elderLabel.y = -104;
   elderContainer.addChild(elderShadow, elderSprite, elderLabel);
+  addTalkBubble(elderContainer);
   entityLayer.addChild(elderContainer);
 
   // Town Stash Chest ("Campfire Vault" — 48-Slot Storage!)

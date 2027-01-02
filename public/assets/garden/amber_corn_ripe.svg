@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Subtle warm amber glow behind ripe cobs -->
+  <circle cx="100" cy="96" r="54" fill="#FFD966" opacity="0.16"/>
+
+  <!-- Soil mound grounded firmly at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M52,180 Q62,158 100,156 Q138,158 148,180 Z" fill="#6F492D"/>
+    <path d="M64,174 Q78,162 100,160 Q114,160 124,165" fill="none" stroke="#8F6240" stroke-width="3.5"/>
+    <path d="M112,176 Q132,175 142,178" fill="none" stroke="#4F311C" stroke-width="3"/>
+    <ellipse cx="74" cy="174" rx="5" ry="2.5" fill="#4F311C" stroke="none"/>
+    <ellipse cx="126" cy="173" rx="4.5" ry="2.3" fill="#4F311C" stroke="none"/>
+  </g>
+
+  <!-- Tall golden-amber cornstalk with 2 plump honey-gold cobs -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Top tassel plumes -->
+    <path d="M100,52 Q88,36 82,26" fill="none" stroke="#D99B2E" stroke-width="4.5"/>
+    <path d="M100,52 Q112,36 118,26" fill="none" stroke="#D99B2E" stroke-width="4.5"/>
+    <path d="M100,52 L100,22" fill="none" stroke="#F0BE46" stroke-width="5"/>
+
+    <!-- Back arching leaves -->
+    <path d="M95,146 Q62,142 46,120 Q68,116 95,132 Z" fill="#5C8A32"/>
+    <path d="M105,146 Q138,142 154,120 Q132,116 105,132 Z" fill="#5C8A32"/>
+    <path d="M95,86 Q64,74 54,54 Q76,56 96,72 Z" fill="#77A842"/>
+    <path d="M105,86 Q136,74 146,54 Q124,56 104,72 Z" fill="#77A842"/>
+
+    <!-- Central golden-green stalk -->
+    <path d="M94,162 L95,50 L105,50 L106,162 Z" fill="#88B54A"/>
+    <path d="M98,158 L98,54" fill="none" stroke="#C4DF76" stroke-width="3"/>
+    <line x1="94" y1="138" x2="106" y2="138" stroke="#537A28" stroke-width="3"/>
+    <line x1="95" y1="108" x2="105" y2="108" stroke="#537A28" stroke-width="3"/>
+    <line x1="95" y1="78" x2="105" y2="78" stroke="#537A28" stroke-width="3"/>
+
+    <!-- Left plump honey-gold cob peeking from peeled husk -->
+    <g>
+      <path d="M88,128 Q66,112 68,84 Q74,70 86,78 Q98,94 94,124 Z" fill="#F2B42C"/>
+      <!-- Highlight strip -->
+      <path d="M74,108 Q73,90 78,80" fill="none" stroke="#FFE98A" stroke-width="4"/>
+      <!-- Kernel rows -->
+      <path d="M72,96 L88,92 M72,106 L90,102 M76,116 L90,112" fill="none" stroke="#B87614" stroke-width="2.2"/>
+      <path d="M82,80 L84,116" fill="none" stroke="#B87614" stroke-width="2"/>
+      <!-- Peeled-back husk petals -->
+      <path d="M92,130 Q74,132 62,118 Q72,112 88,118 Z" fill="#7AB348"/>
+      <path d="M94,128 Q94,110 88,98 Q98,104 98,124 Z" fill="#639638"/>
+    </g>
+
+    <!-- Right plump honey-gold cob peeking from peeled husk -->
+    <g>
+      <path d="M112,118 Q134,102 132,74 Q126,60 114,68 Q102,84 106,114 Z" fill="#F2B42C"/>
+      <!-- Highlight strip -->
+      <path d="M118,98 Q119,80 124,70" fill="none" stroke="#FFE98A" stroke-width="4"/>
+      <!-- Kernel rows -->
+      <path d="M112,82 L128,86 M110,92 L128,96 M110,102 L124,106" fill="none" stroke="#B87614" stroke-width="2.2"/>
+      <path d="M118,70 L116,106" fill="none" stroke="#B87614" stroke-width="2"/>
+      <!-- Peeled-back husk petals -->
+      <path d="M108,120 Q126,122 138,108 Q128,102 112,108 Z" fill="#7AB348"/>
+      <path d="M106,118 Q106,100 112,88 Q102,94 102,114 Z" fill="#639638"/>
+    </g>
+  </g>
+</svg>

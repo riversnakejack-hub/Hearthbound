@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Gnarled warm-oak cottage tree trunk with flared roots grounded at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M82,110 Q86,144 70,174 Q84,182 100,177 Q116,182 130,174 Q114,144 118,110 Z" fill="#85532C"/>
+    <!-- Left sunlit bark highlight & right shadow -->
+    <path d="M86,114 Q89,144 76,172 Q86,176 94,173 Q95,144 96,114 Z" fill="#AD7444" stroke="none"/>
+    <path d="M107,114 Q106,144 113,174 Q121,175 126,172 Q112,144 115,114 Z" fill="#633C1E" stroke="none"/>
+    <path d="M82,110 Q86,144 70,174 Q84,182 100,177 Q116,182 130,174 Q114,144 118,110 Z" fill="none" stroke="#2A1A10" stroke-width="4"/>
+    <!-- Cozy little tree hollow knot -->
+    <ellipse cx="99" cy="144" rx="5.5" ry="7.5" fill="#472A15" stroke-width="2.8"/>
+    <path d="M90,158 Q96,166 92,174" fill="none" stroke="#54331A" stroke-width="2.4"/>
+  </g>
+
+  <!-- Plump multi-puff rounded cottage orchard canopy -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Deep leafy underside puffs -->
+    <circle cx="60" cy="100" r="28" fill="#367542"/>
+    <circle cx="140" cy="100" r="28" fill="#2E663A"/>
+    <circle cx="100" cy="106" r="32" fill="#33703F"/>
+
+    <!-- Main bright-olive & meadow-green canopy cloud -->
+    <path d="M44,104 C28,96 28,68 48,58 C52,36 78,24 100,28 C122,24 148,36 152,58 C172,68 172,96 156,104 C146,120 120,122 100,116 C80,122 54,120 44,104 Z" fill="#4F9650"/>
+
+    <!-- Rich lower-right canopy shadow crescent -->
+    <path d="M150,62 C168,71 167,95 153,102 C143,116 118,118 100,112 C116,104 134,92 142,74 C146,68 148,64 150,62 Z" fill="#397843" stroke="none"/>
+
+    <!-- Sunlit upper-left warm leafy crown puffs -->
+    <path d="M48,64 C52,41 76,30 98,33 C112,31 128,36 136,46 C122,48 110,56 96,60 C78,66 64,74 48,80 C38,76 40,68 48,64 Z" fill="#74BA65" stroke="none"/>
+    <path d="M62,48 Q78,36 98,40" fill="none" stroke="#A3DF8B" stroke-width="4"/>
+    <path d="M48,74 Q58,64 72,66" fill="none" stroke="#96D680" stroke-width="3.4"/>
+
+    <!-- Re-stroke clean canopy outer ink -->
+    <path d="M44,104 C28,96 28,68 48,58 C52,36 78,24 100,28 C122,24 148,36 152,58 C172,68 172,96 156,104 C146,120 120,122 100,116 C80,122 54,120 44,104 Z" fill="none" stroke="#2A1A10" stroke-width="4.2"/>
+
+    <!-- Soft internal leaf-scallop curves for painted storybook feel -->
+    <path d="M64,88 Q76,96 90,88" fill="none" stroke="#2E663A" stroke-width="3"/>
+    <path d="M110,84 Q124,92 138,84" fill="none" stroke="#2A5C35" stroke-width="3"/>
+    <path d="M88,62 Q100,70 114,62" fill="none" stroke="#3D8247" stroke-width="2.8"/>
+  </g>
+
+  <!-- Cozy rosy cottage apples & tiny cream blossoms tucked in the canopy -->
+  <g stroke="#2A1A10" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Apple 1 (left) -->
+    <circle cx="62" cy="80" r="7" fill="#D94F45"/>
+    <circle cx="59.5" cy="77.5" r="2.2" fill="#FFABA3" stroke="none"/>
+    <!-- Apple 2 (top-right) -->
+    <circle cx="122" cy="60" r="6.8" fill="#D94F45"/>
+    <circle cx="119.5" cy="57.5" r="2.1" fill="#FFABA3" stroke="none"/>
+    <!-- Apple 3 (bottom-right) -->
+    <circle cx="136" cy="96" r="7" fill="#C94238"/>
+    <circle cx="133.5" cy="93.5" r="2" fill="#F29891" stroke="none"/>
+    <!-- Apple 4 (center) -->
+    <circle cx="96" cy="94" r="6.5" fill="#E05A4F"/>
+    <circle cx="93.8" cy="91.8" r="2" fill="#FFB3AB" stroke="none"/>
+
+    <!-- Tiny cream blossoms -->
+    <circle cx="82" cy="50" r="4" fill="#FFF4D8" stroke-width="2.2"/>
+    <circle cx="144" cy="72" r="3.8" fill="#FFF4D8" stroke-width="2.2"/>
+  </g>
+
+  <!-- Base grass tufts anchoring roots at y=180 -->
+  <g stroke="#2A1A10" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M62,180 Q68,169 76,174 Q82,168 88,180 Z" fill="#529956"/>
+    <path d="M114,180 Q120,169 128,175 Q134,170 138,180 Z" fill="#438549"/>
+  </g>
+</svg>

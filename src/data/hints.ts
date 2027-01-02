@@ -15,8 +15,10 @@ export interface HintDef {
 
 export const HINTS = [
   // In a fight
+  { id: 'weak_heal', icon: '💔', title: 'Off balance', text: 'On Adventurer and Heroic, getting hit makes your own healing weaker for a few seconds. Your flask always works in full.', urgent: true },
   { id: 'ground_mark', icon: '⚠️', title: 'Get out of the circle', text: 'A mark on the ground shows where a hit will land. Walk out of it, or press Space to hop clear.', urgent: true },
-  { id: 'low_health', icon: '🧪', title: 'Running low', text: 'Press Q to drink from your Hearth Flask. Every 3 foes you beat refill one charge, and the campfire refills them all.', urgent: true },
+  { id: 'boss_bite', icon: '🦷', title: 'It is about to bite', text: 'A boss draws back before it bites. Step out of the arc and it snaps at nothing, then takes extra damage for a moment.', urgent: true },
+  { id: 'low_health', icon: '🧪', title: 'Running low', text: 'Press Q to drink from your Hearth Flask. Beating foes refills it, the campfire fills it up, and the Flask Well at camp changes what it does.', urgent: true },
   { id: 'mimic', icon: '🦷', title: 'That chest has teeth', text: 'Step out of its leap. While its tongue is stuck it cannot move and takes extra damage.', urgent: true },
   { id: 'first_foe', icon: '⚔️', title: 'Your first fight', text: 'Press 1 to 5 to cast. Your spells go for the nearest foe, and Tab picks the next one.', range: 330, urgent: true },
 
@@ -33,12 +35,14 @@ export const HINTS = [
   { id: 'shrine_waves', icon: '🔥', title: 'An old shrine', text: 'Step up to it only when you are ready: two waves of foes come at once. Beat them all for a good reward.', range: 330 },
   { id: 'wayside_shrine', icon: '🙏', title: 'Wayside shrine', text: 'Touch it for a blessing. Most last about a minute, so touch it when there is something to fight.', range: 280 },
   { id: 'merchant', icon: '🛒', title: 'Somebody needs help', text: 'A merchant is being robbed. Drive the robbers off for a thank-you gift. Afterwards the merchant has relics to sell.', range: 520 },
+  { id: 'favor', icon: '💬', title: 'Somebody in a small light', text: 'Foes leave you alone in there. Press E to lend a hand: it is quick, costs nothing if it goes wrong, and counts toward the gate.', range: 300 },
   { id: 'thief', icon: '🦝', title: 'Lantern Thief', text: 'It runs, but it stops to giggle. Catch it before it slips away and it drops what it stole.', range: 480 },
   { id: 'herb', icon: '🌿', title: 'Dewleaf', text: 'Walk over it to pick it. It heals you right away and gives a little Dust.', range: 170 },
   { id: 'chest', icon: '🧰', title: 'A chest', text: 'Walk up to open it. The light shows the colour of the best thing inside.', range: 220 },
   { id: 'chest_locked', icon: '🔑', title: 'A locked chest', text: 'Brass chests need a 🔑 from named elites or finished quests. Royal ones need a 👑, which act bosses always have.', range: 240 },
   { id: 'chest_cursed', icon: '☠️', title: 'Cursed chest', text: 'Always holds something rare or better, but opening it springs an ambush. Fill your flask first.', range: 270 },
   { id: 'named_elite', icon: '★', title: 'A named elite', text: 'Much tougher than the rest, with tricks listed under its name. It always drops something good, and it is fine to walk around it.', range: 430 },
+  { id: 'giant', icon: '🌋', title: 'A giant out for a walk', text: 'It stamps when you are close, comes walking when you are far, and then rocks fall. Walk out of the marks. It waits for you, for days if need be.', range: 620 },
   { id: 'champions', icon: '✦', title: 'Champions', text: 'A blue name means a stronger foe that hunts with friends. They drop more than ordinary ones.', range: 380 },
   { id: 'portal', icon: '🌀', title: 'A way down', text: 'Press E to go in. Dungeons end in a boss. If you leave, the foes you beat stay beaten.', range: 210 },
   { id: 'locked_portal', icon: '🔒', title: 'Not open yet', text: 'Stand close to see what it is waiting for. The gold box on the right keeps count.', range: 210 },
@@ -53,6 +57,8 @@ export const HINTS = [
   { id: 'hunt_board', icon: '📌', title: 'The Hunt Board', text: 'Press E to choose one named elite as Wanted. It gets tougher, and pays Dust and a brass key on top of what it drops.', range: 150 },
   { id: 'stall', icon: '🧺', title: 'Pemberton’s stall', text: 'Press E to see three rare pieces and a chest key, for Dust. He brings new ones on every New Run.', range: 150 },
   { id: 'snail_mount', icon: '🐌', title: 'Mossback the Giant Snail', text: 'Feed Mossback 3 garden crops or Dust treats to win it over. Once befriended, press Z outdoors to ride faster on the roads—foe hits knock you off!', range: 200 },
+  { id: 'vow_shrine', icon: '🏮', title: 'The Vow Shrine', text: 'Press E to choose what makes your road harder. Every lantern you light brings better finds, and you can put them out whenever you like.', range: 150 },
+  { id: 'market_stall', icon: '🪙', title: 'Your own market stall', text: 'Press E to put out gear you do not need. Somebody buys it after a while, also while you are away, and pays more than salvage does.', range: 150 },
   { id: 'strange_portal', icon: '🫖', title: 'A suspicious kettle stone', text: 'Something absurd is steeping beyond this odd stone. Reach Lv 7 or clear Act 1 to open the Strange Portal!', range: 210 },
   { id: 'treasure_spot', icon: '⛏️', title: 'X marks the spot', text: 'Stand on the X and press E to dig. Somebody else may have had the same map.', range: 260 },
 
@@ -71,6 +77,10 @@ export const HINTS = [
   { id: 'rune', icon: '🔮', title: 'A rune', text: 'Orin can set it into a weapon, chest piece or trinket. Some runes do more when worn in pairs.' },
   { id: 'blessing', icon: '🌠', title: 'Blessed', text: 'The timer shows how long it lasts. Go and find something to fight.' },
   { id: 'kettle', icon: '☕', title: 'The kettle', text: 'The four cups on the left change the weather and give a small bonus. Switch whenever you like.' },
+  { id: 'next_tier', icon: '⚔️', title: 'Ready for a real fight?', text: 'On Adventurer, bosses know new tricks and you find far better gear. Ask Rowan at camp whenever you like. Switching back is fine.' },
+  { id: 'trips', icon: '🗺️', title: 'Somebody is itching to travel', text: 'Press H and open Trips. Friends go out on their own and come home with things and stories, also while you are away.' },
+  { id: 'harbor', icon: '🪵', title: 'Timber for the harbor', text: 'The storm broke the harbor in Act 3. Mend it bit by bit where it stands: every building helps you in all three acts.' },
+  { id: 'old_pot', icon: '🫕', title: 'The Old Pot', text: 'Press H and open Cook. Put three different things in the pot and stir: some belong together and make something new. A wrong try costs nothing.' },
   { id: 'run_clear', icon: '↻', title: 'A quiet wood', text: 'Most foes are gone. “New Run” under the map brings them all back in new places. You keep everything.' },
 ] as const satisfies readonly HintDef[];
 

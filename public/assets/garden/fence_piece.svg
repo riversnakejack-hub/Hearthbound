@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Horizontal wooden rails spanning full width so fence pieces tile cleanly -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Upper cross rail -->
+    <rect x="2" y="114" width="196" height="14" rx="2.5" fill="#8B5A2B"/>
+    <line x1="6" y1="118" x2="194" y2="118" stroke="#B8824A" stroke-width="3"/>
+    <line x1="6" y1="125" x2="194" y2="125" stroke="#633D22" stroke-width="2.4"/>
+
+    <!-- Lower cross rail -->
+    <rect x="2" y="150" width="196" height="14" rx="2.5" fill="#7E4F27"/>
+    <line x1="6" y1="154" x2="194" y2="154" stroke="#A66D3C" stroke-width="2.6"/>
+    <line x1="6" y1="161" x2="194" y2="161" stroke="#59351C" stroke-width="2.4"/>
+  </g>
+
+  <!-- Four cozy hand-hewn rounded oak pickets -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Picket 1 -->
+    <path d="M44,104 L53,94 L62,104 L62,178 L44,178 Z" fill="#A66F3D"/>
+    <line x1="49" y1="105" x2="49" y2="173" stroke="#CC945C" stroke-width="2.8"/>
+    <line x1="57" y1="108" x2="57" y2="173" stroke="#7A4C2A" stroke-width="2.2"/>
+
+    <!-- Picket 2 -->
+    <path d="M76,102 L85,91 L94,102 L94,178 L76,178 Z" fill="#9A6334"/>
+    <line x1="81" y1="103" x2="81" y2="173" stroke="#C28952" stroke-width="2.8"/>
+    <line x1="89" y1="107" x2="89" y2="173" stroke="#704422" stroke-width="2.2"/>
+
+    <!-- Picket 3 -->
+    <path d="M108,104 L117,93 L126,104 L126,178 L108,178 Z" fill="#A8713F"/>
+    <line x1="113" y1="105" x2="113" y2="173" stroke="#CE975F" stroke-width="2.8"/>
+    <line x1="121" y1="108" x2="121" y2="173" stroke="#7A4C2A" stroke-width="2.2"/>
+
+    <!-- Picket 4 -->
+    <path d="M140,103 L149,93 L158,103 L158,178 L140,178 Z" fill="#966032"/>
+    <line x1="145" y1="104" x2="145" y2="173" stroke="#BF864F" stroke-width="2.8"/>
+    <line x1="153" y1="108" x2="153" y2="173" stroke="#6E4221" stroke-width="2.2"/>
+
+    <!-- Wrought-iron nail dots on pickets -->
+    <circle cx="53" cy="121" r="2.2" fill="#4A382E" stroke="none"/>
+    <circle cx="85" cy="121" r="2.2" fill="#4A382E" stroke="none"/>
+    <circle cx="117" cy="121" r="2.2" fill="#4A382E" stroke="none"/>
+    <circle cx="149" cy="121" r="2.2" fill="#4A382E" stroke="none"/>
+    <circle cx="53" cy="157" r="2.2" fill="#4A382E" stroke="none"/>
+    <circle cx="85" cy="157" r="2.2" fill="#4A382E" stroke="none"/>
+    <circle cx="117" cy="157" r="2.2" fill="#4A382E" stroke="none"/>
+    <circle cx="149" cy="157" r="2.2" fill="#4A382E" stroke="none"/>
+  </g>
+
+  <!-- Sturdy left and right corner fence posts grounded at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Left post -->
+    <rect x="14" y="88" width="24" height="92" rx="4" fill="#7E4F29"/>
+    <rect x="18" y="92" width="7" height="84" fill="#A67040" stroke="none"/>
+    <rect x="10" y="82" width="32" height="11" rx="3" fill="#996436"/>
+    <line x1="14" y1="86" x2="36" y2="86" stroke="#C9925B" stroke-width="2.4"/>
+
+    <!-- Right post -->
+    <rect x="162" y="88" width="24" height="92" rx="4" fill="#7E4F29"/>
+    <rect x="166" y="92" width="7" height="84" fill="#A67040" stroke="none"/>
+    <rect x="158" y="82" width="32" height="11" rx="3" fill="#996436"/>
+    <line x1="162" y1="86" x2="184" y2="86" stroke="#C9925B" stroke-width="2.4"/>
+  </g>
+
+  <!-- Cozy tufts of moss & grass hugging the fence post bases at y=180 -->
+  <g stroke="#2A1A10" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M12,180 Q15,168 23,172 Q29,165 36,174 Q42,170 44,180 Z" fill="#4E9454"/>
+    <path d="M17,177 Q22,172 28,175" fill="none" stroke="#85C97B" stroke-width="2.4"/>
+
+    <path d="M156,180 Q160,169 169,173 Q177,166 184,173 Q190,171 190,180 Z" fill="#4E9454"/>
+    <path d="M162,177 Q170,171 178,175" fill="none" stroke="#85C97B" stroke-width="2.4"/>
+
+    <!-- Tiny cream daisy near left post -->
+    <circle cx="38" cy="172" r="4" fill="#FFF4D8" stroke-width="2.2"/>
+    <circle cx="38" cy="172" r="1.6" fill="#F2B83B" stroke="none"/>
+  </g>
+</svg>

@@ -48,6 +48,8 @@ export interface SouthFightsHost {
   text: (x: number, y: number, text: string, color: string, big?: boolean) => void;
   dust: (x: number, y: number) => void;
   status: (text: string) => void;
+  /** A hop went through one of these attacks. */
+  dodged: () => void;
   sound: (name: 'warn' | 'squeak' | 'puff' | 'bonk') => void;
 }
 
@@ -164,7 +166,10 @@ export class SouthFights {
         drawCheeseWheel(g, step.wheel);
       }
       if (!step.touchesHero) continue;
-      if (this.host.hero.hopTimer > 0.05) this.host.text(this.host.hero.x, this.host.hero.y - 96, 'Hopped it!', '#85f2a6', false);
+      if (this.host.hero.hopTimer > 0.05) {
+        this.host.text(this.host.hero.x, this.host.hero.y - 96, 'Hopped it!', '#85f2a6', false);
+        this.host.dodged();
+      }
       else {
         this.host.hero.screenShake = Math.max(this.host.hero.screenShake, 7);
         this.host.hitHero(pending.damage, 'Rolling Cheese');

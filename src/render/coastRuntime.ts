@@ -213,7 +213,7 @@ export class CoastRuntime {
     v.campfireFlame.ellipse(0, -5 * flicker, 6, 10 * flicker).fill({ color: 0xffe07a, alpha: 0.95 });
     v.beam.rotation = Math.sin(elapsed * 0.25) * 0.22;
     v.gate.visible = !gateUnsealed;
-    drawTide(v, tide, elapsed);
+    drawTide(v, tide, elapsed, host.getHero());
     v.portalRings.forEach((ring, i) => {
       ring.scale.set(1 + Math.sin(elapsed * 4.2) * 0.06);
       ring.alpha = isPortalShut(i) ? 0.18 : 1;

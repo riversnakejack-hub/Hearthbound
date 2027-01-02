@@ -323,7 +323,7 @@ const OBSTACLES: Record<ActId, ReadonlyArray<Vec2 & { radius: number }>> = {
 };
 
 /** A short stroll around the spot that stays clear of rocks and trees. */
-function strollAround(act: ActId, spot: Vec2, reach: number, rng: Rng): Vec2[] {
+export function strollAround(act: ActId, spot: Vec2, reach: number, rng: Rng): Vec2[] {
   const turn = rng() * Math.PI * 2;
   const points: Vec2[] = [{ x: spot.x, y: spot.y }];
   for (let i = 0; i < 3; i++) {

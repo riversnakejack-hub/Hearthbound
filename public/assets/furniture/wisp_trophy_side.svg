@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Warm oak trophy pedestal in 3/4 side view facing right (y=134..180) -->
+  <g stroke="#2A1A10" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Bottom step: front-right slice + left side -->
+    <polygon points="104,164 134,162 134,177 104,180" fill="#4D2F1B"/>
+    <rect x="66" y="164" width="40" height="16" rx="3" fill="#633D22"/>
+    <line x1="70" y1="168" x2="102" y2="168" stroke="#8C5934" stroke-width="2.4"/>
+
+    <!-- Main pedestal block -->
+    <polygon points="104,142 128,140 128,163 104,166" fill="#633D22"/>
+    <rect x="72" y="142" width="34" height="24" rx="2.5" fill="#7E4F2B"/>
+    <line x1="76" y1="147" x2="102" y2="147" stroke="#A66D3E" stroke-width="2.4"/>
+
+    <!-- Brass plaque peeking on right front face -->
+    <polygon points="109,149 125,148 125,158 109,159" fill="#E5B43F" stroke-width="2.6"/>
+    <line x1="112" y1="154" x2="122" y2="153.5" stroke="#8A5E14" stroke-width="2"/>
+
+    <!-- Top wooden cap molding -->
+    <polygon points="68,134 106,134 131,132 131,140 106,143 68,143" fill="#966136"/>
+    <line x1="72" y1="137" x2="104" y2="137" stroke="#BA8250" stroke-width="2.2"/>
+  </g>
+
+  <!-- Ornate antique brass birdcage lantern in 3/4 side view (y=16..136, exact front height) -->
+  <g stroke="#2A1A10" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Top brass suspension ring at cy=24 r=8 (top y=16) -->
+    <circle cx="100" cy="24" r="8" fill="none" stroke="#D9A83B" stroke-width="5"/>
+    <circle cx="100" cy="24" r="8" fill="none" stroke="#2A1A10" stroke-width="2.5"/>
+
+    <!-- Cage interior warm glass glow backdrop (dyeable light tint) -->
+    <path d="M70,126 L70,76 Q70,42 100,42 Q130,42 130,76 L130,126 Z" fill="#DDA09B" opacity="0.40" stroke="none"/>
+
+    <!-- Far rear-left brass cage ribs behind crystal -->
+    <path d="M84,126 L84,74 Q86,46 100,42" fill="none" stroke="#9C6F1E" stroke-width="3"/>
+    <path d="M116,126 L116,74 Q114,46 100,42" fill="none" stroke="#9C6F1E" stroke-width="3"/>
+
+    <!-- Dyeable Floating Radiant Prism Crystal inside cage (#C0504D / #DDA09B / #7A302E ONLY) -->
+    <!-- Outer faceted crystal diamond -->
+    <polygon points="102,56 84,88 102,118 120,88" fill="#C0504D" stroke-width="3.4"/>
+    <!-- Dark right-bottom crystal shadow facet -->
+    <polygon points="102,56 120,88 102,118" fill="#7A302E" stroke="none"/>
+    <!-- Bright left-upper crystal glow facet & luminous core -->
+    <polygon points="102,58 86,88 102,114" fill="#C0504D" stroke="none"/>
+    <polygon points="102,66 93,88 102,108 111,88" fill="#DDA09B" stroke="#2A1A10" stroke-width="2.4"/>
+    <!-- Re-stroke crystal diamond outline -->
+    <polygon points="102,56 84,88 102,118 120,88" fill="none" stroke="#2A1A10" stroke-width="3.4"/>
+    <!-- Tiny floating dyeable prism sparkles -->
+    <circle cx="82" cy="72" r="3.2" fill="#DDA09B" stroke="#2A1A10" stroke-width="1.8"/>
+    <circle cx="121" cy="100" r="3" fill="#DDA09B" stroke="#2A1A10" stroke-width="1.8"/>
+
+    <!-- Foreground curved antique brass cage dome & 3/4 ribs -->
+    <path d="M70,126 L70,76 Q70,42 100,42 Q130,42 130,76 L130,126" fill="none" stroke="#C9962E" stroke-width="5"/>
+    <path d="M98,126 L98,74 Q99,48 100,42" fill="none" stroke="#E5B43F" stroke-width="4"/>
+    <path d="M70,126 L70,76 Q70,42 100,42 Q130,42 130,76 L130,126" fill="none" stroke="#2A1A10" stroke-width="3.6"/>
+
+    <!-- Decorative horizontal brass cage belt & slight front latch on right -->
+    <rect x="66" y="76" width="68" height="8" rx="3" fill="#E5B43F" stroke-width="3.2"/>
+    <rect x="128" y="73" width="6" height="14" rx="2" fill="#B88323" stroke-width="2.4"/>
+
+    <!-- Scalloped brass crown cap -->
+    <path d="M84,46 Q100,28 116,46 Z" fill="#E5B43F" stroke-width="3.5"/>
+    <line x1="91" y1="40" x2="100" y2="33" stroke="#FFF2A8" stroke-width="2.4"/>
+
+    <!-- Brass lantern base collar resting on wooden pedestal -->
+    <rect x="66" y="124" width="68" height="12" rx="4" fill="#D9A638"/>
+    <line x1="72" y1="128" x2="128" y2="128" stroke="#FCE08B" stroke-width="2.4"/>
+  </g>
+</svg>

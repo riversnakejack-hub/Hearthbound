@@ -1,7 +1,8 @@
 import { isTwistId } from './twists';
 import { describe, expect, it } from 'vitest';
 import { getTalentsForClass, TALENT_MAP } from '../data/talents';
-import { xpForLevel } from './combat';
+import { createActRun } from '../render/areaRuntime';
+import { getKillXp, xpForLevel } from './combat';
 import { generateSmartLootItem, shouldMobDropLoot } from './loot';
 import { getOffBalanceMult } from './difficulty';
 import { createRng } from './rng';
@@ -42,7 +43,8 @@ describe('talent pacing', () => {
 
   it('leaves a finished Act 2 hero with a good third of the tree, and two of the three capstones at most', () => {
     for (const cls of CLASS_IDS) {
-      const nodes = getTalentsForClass(cls);
+      // The fifth row belongs to Act 3
+      const nodes = getTalentsForClass(cls).filter((t) => t.tier < 5);
       const size = nodes.reduce((sum, t) => sum + t.maxRank, 0);
       const share = getTotalTalentPoints(FINISHED) / size;
       expect(share, cls).toBeGreaterThan(0.35);
@@ -61,6 +63,28 @@ describe('talent pacing', () => {
       }
       expect(capstones.filter((c) => tree[c.id]).length, cls).toBe(2);
       expect(getUnspentTalentPoints(FINISHED, tree), cls).toBe(0);
+    }
+  });
+
+  it('lets a hero at the end of Act 3 master two of the three branches, and never all of them', () => {
+    const done: TalentProgress = { ...hero(30, true, true), act3Completed: true };
+    for (const cls of CLASS_IDS) {
+      const nodes = getTalentsForClass(cls);
+      const branches = [...new Set(nodes.map((t) => t.branch))];
+      // Cheapest way down: one of each row, then enough in the branch for its capstone
+      const spendOn = (wanted: readonly string[]) => {
+        let tree: TalentAllocations = {};
+        for (const branch of wanted) {
+          const own = nodes.filter((t) => t.branch === branch).sort((x, y) => x.tier - y.tier);
+          const mastery = own[own.length - 1];
+          const path: TalentId[] = [mastery.id];
+          while (TALENT_MAP[path[0]].requires) path.unshift(TALENT_MAP[path[0]].requires!);
+          for (const id of [...path.slice(0, 3), path[0], path[0], path[1], path[3], path[4]]) tree = allocateTalentPoint(id, done, tree);
+        }
+        return nodes.filter((t) => t.tier === 5 && tree[t.id]).length;
+      };
+      expect(spendOn(branches.slice(0, 2)), cls).toBe(2);
+      expect(spendOn(branches), cls).toBe(2);
     }
   });
 
@@ -122,9 +146,19 @@ describe('off balance', () => {
 });
 
 describe('levels and loot', () => {
-  it('always asks for more experience each level, and far more past the end of Act 2', () => {
+  it('always asks for more experience each level, and far more past the end of Act 3', () => {
     for (let l = 1; l < 40; l++) expect(xpForLevel(l + 1)).toBeGreaterThan(xpForLevel(l));
-    expect(xpForLevel(26) / xpForLevel(20)).toBeGreaterThan(4);
+    expect(xpForLevel(30) / xpForLevel(20)).toBeLessThan(1.5);
+    expect(xpForLevel(36) / xpForLevel(30)).toBeGreaterThan(4);
+  });
+
+  it('leaves every level of Act 3 within reach: a few clears each, never dozens', () => {
+    const { areas } = createActRun(3, 22, 'cozy', 5);
+    const clear = Object.values(areas).flatMap((a) => a!.mobs).filter((m) => !m.isDummy).reduce((sum, m) => sum + getKillXp(m), 0);
+    let needed = 0;
+    for (let l = 22; l < 30; l++) needed += xpForLevel(l);
+    expect(needed / clear).toBeGreaterThan(3);
+    expect(needed / clear).toBeLessThan(8);
   });
 
   it('drops gear from fewer than one in five regular foes, mostly uncommon or better', () => {

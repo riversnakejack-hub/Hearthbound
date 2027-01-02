@@ -18,7 +18,7 @@ import type { MobEntity, Vec2 } from '../sim/types';
 import type { SouthFightsHost } from './southFights';
 
 export interface AdmiralFightHost
-  extends Pick<SouthFightsHost, 'getTier' | 'warnGround' | 'hitHero' | 'ring' | 'text' | 'dust' | 'status'> {
+  extends Pick<SouthFightsHost, 'getTier' | 'warnGround' | 'hitHero' | 'ring' | 'text' | 'dust' | 'status' | 'dodged'> {
   hero: SouthFightsHost['hero'] & { selectedMobId: string | null };
   addFoe: (base: MobEntity) => void;
   /** Keeps a foe out of walls and pillars. */
@@ -164,7 +164,10 @@ export class AdmiralFight {
       host.hitHero(Math.round(damage), 'The Big Gulp');
       return;
     }
-    if (caught) host.text(host.hero.x, host.hero.y - 96, 'Hopped it!', '#85f2a6', false);
+    if (caught) {
+      host.text(host.hero.x, host.hero.y - 96, 'Hopped it!', '#85f2a6', false);
+      host.dodged();
+    }
     mob.dazed = true;
     mob.staggerTimer = getAdmiralPace(tier).hiccupSec;
     host.sound('hiccup');

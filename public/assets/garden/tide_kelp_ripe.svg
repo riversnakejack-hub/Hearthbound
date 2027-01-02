@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Subtle warm golden sea-glow behind ripe bladders -->
+  <circle cx="100" cy="86" r="56" fill="#FFE680" opacity="0.16"/>
+
+  <!-- Soil mound grounded firmly at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M52,180 Q62,158 100,156 Q138,158 148,180 Z" fill="#6F492D"/>
+    <path d="M64,174 Q78,162 100,160 Q114,160 124,165" fill="none" stroke="#8F6240" stroke-width="3.5"/>
+    <path d="M112,176 Q132,175 142,178" fill="none" stroke="#4F311C" stroke-width="3"/>
+    <ellipse cx="74" cy="174" rx="5" ry="2.5" fill="#4F311C" stroke="none"/>
+    <ellipse cx="126" cy="173" rx="4.5" ry="2.3" fill="#4F311C" stroke="none"/>
+  </g>
+
+  <!-- Tall lustrous emerald-teal kelp cluster -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Far left sweeping ribbon -->
+    <path d="M90,162 Q64,148 54,118 Q46,90 62,70 Q72,60 76,74 Q70,96 78,118 Q84,138 96,160 Z" fill="#1E6B66"/>
+    <path d="M58,108 Q57,88 66,76" fill="none" stroke="#4CB4A8" stroke-width="3"/>
+
+    <!-- Far right sweeping ribbon -->
+    <path d="M110,162 Q136,146 146,116 Q154,88 138,68 Q128,58 124,72 Q130,94 122,118 Q116,138 104,160 Z" fill="#1E6B66"/>
+    <path d="M138,82 Q142,104 132,126" fill="none" stroke="#4CB4A8" stroke-width="3"/>
+
+    <!-- Tall center-left crown frond -->
+    <path d="M95,162 Q78,130 84,96 Q90,62 78,38 Q92,26 104,46 Q112,72 104,108 Q100,134 102,162 Z" fill="#2A8F86"/>
+    <path d="M87,114 Q86,78 90,46" fill="none" stroke="#7AE0D2" stroke-width="3.2"/>
+
+    <!-- Tall center-right crown frond -->
+    <path d="M104,162 Q122,130 116,94 Q112,62 124,38 Q110,28 99,48 Q93,76 99,112 Q101,136 98,162 Z" fill="#3BA89C"/>
+    <path d="M110,114 Q111,80 114,50" fill="none" stroke="#8CECE0" stroke-width="3"/>
+
+    <!-- Foreground central curly frond -->
+    <path d="M98,162 Q88,138 96,112 Q104,88 98,64 Q110,72 110,98 Q110,126 104,162 Z" fill="#4DC2B4"/>
+    <path d="M101,126 Q102,102 102,80" fill="none" stroke="#A6F5EA" stroke-width="2.8"/>
+
+    <!-- Luminous golden air-bladders -->
+    <circle cx="71" cy="96" r="8.5" fill="#F2B830"/>
+    <circle cx="68.5" cy="93.5" r="3" fill="#FFF3B0" stroke="none"/>
+
+    <circle cx="129" cy="94" r="8.5" fill="#F2B830"/>
+    <circle cx="126.5" cy="91.5" r="3" fill="#FFF3B0" stroke="none"/>
+
+    <circle cx="88" cy="60" r="8" fill="#F2B830"/>
+    <circle cx="85.5" cy="57.5" r="2.8" fill="#FFF3B0" stroke="none"/>
+
+    <circle cx="113" cy="62" r="8" fill="#F2B830"/>
+    <circle cx="110.5" cy="59.5" r="2.8" fill="#FFF3B0" stroke="none"/>
+
+    <circle cx="101" cy="118" r="9" fill="#F7C948"/>
+    <circle cx="98" cy="115" r="3.2" fill="#FFF7C8" stroke="none"/>
+
+    <!-- Tiny sparkle stars -->
+    <polygon points="100,24 102,29 107,31 102,33 100,38 98,33 93,31 98,29" fill="#FFF3B0" stroke="#2A1A10" stroke-width="2"/>
+  </g>
+</svg>

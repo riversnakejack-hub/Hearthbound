@@ -1,4 +1,4 @@
-import type { ActId, ClassId, GearSlot, RuneId, RunePairId, SetId, SpellPowerId, StatBlock } from '../sim/types';
+import type { ActId, ClassId, GearSlot, RuneId, RunePairId, RuneSongId, SetId, SpellPowerId, StatBlock } from '../sim/types';
 
 /** Names shown in place of "Rare". Rolls are those of a rare; what sets them apart is what they do. */
 export const SET_LOOK = { label: 'Set', color: '#4fe3c1', hex: 0x4fe3c1 };
@@ -95,6 +95,31 @@ export const NAMED_RARES: readonly NamedRareDef[] = [
   { id: 'knight_spinning_top', act: 1, classId: 'ironbark_knight', slot: 'trinket', name: 'Runaway Spinning Top', spell: 'Thorn Whirlwind', text: 'Thorn Whirlwind spins twice more around you, wherever you walk.' },
   { id: 'knight_welcome_mat', act: 2, classId: 'ironbark_knight', slot: 'boots', name: 'Welcome Mat of the Fallen Gate', spell: 'Bastion Slam', text: 'Bastion Slam sends out a second, wider shockwave.' },
   { id: 'knight_breadbasket', act: 2, classId: 'ironbark_knight', slot: 'chest', name: 'Breadbasket Breastplate', spell: 'Hearth Rally', text: 'Hearth Rally heals more for every foe standing close to you.' },
+  { id: 'warden_last_lamp', act: 3, classId: 'hearth_warden', slot: 'helm', name: 'The Last Lamp Left On', spell: 'Hearthbolt', text: 'Hearthbolt hangs a lamp on its target. Two seconds later it bursts, burning every foe around.' },
+  { id: 'warden_star_chart', act: 3, classId: 'hearth_warden', slot: 'boots', name: 'Star-Chart Sea Legs', spell: 'Starlight Lance', text: 'Starlight Lance takes 2 seconds off your Ultimate for every foe on its line, up to 8.' },
+  { id: 'pyro_far_harbor', act: 3, classId: 'ember_pyromancer', slot: 'weapon', name: 'Letter to a Far Harbor', spell: 'Hearthbolt', text: 'Hearthbolt burns hotter the farther it flies: up to 70% more damage from far away.' },
+  { id: 'pyro_hot_coals', act: 3, classId: 'ember_pyromancer', slot: 'trinket', name: 'A Pair of Hot Coals', spell: 'Kindle Ring', text: 'For 4 seconds after Kindle Ring, your footprints burn.' },
+  { id: 'knight_ebb_cleaver', act: 3, classId: 'ironbark_knight', slot: 'weapon', name: 'Ebb-and-Flow Cleaver', spell: 'Oak Cleave', text: 'Every third Oak Cleave breaks like a wave: it strikes everything around you and heals you a little.' },
+  { id: 'knight_dropped_anchor', act: 3, classId: 'ironbark_knight', slot: 'boots', name: 'Dropped-Anchor Greaves', spell: 'Shield Bash', text: 'For 2.5 seconds after Shield Bash, the next hit does half damage and is thrown back at whoever swung.' },
+];
+
+export interface RuneSongDef {
+  id: RuneSongId;
+  /** Weapon, chest, trinket. The order matters. */
+  runes: readonly [RuneId, RuneId, RuneId];
+  name: string;
+  icon: string;
+  text: string;
+  /** All that is known before it has been heard once. */
+  riddle: string;
+}
+
+/** Three runes in the right order wake something more. The riddle stands at Orin's bench until the song was heard. */
+export const RUNE_SONGS: readonly RuneSongDef[] = [
+  { id: 'lamplighters_round', runes: ['cinderheart', 'bellstrike', 'lantern_eye'], name: 'The Lamplighter’s Round', icon: '🏮', text: 'Every hop leaves a lantern behind that bursts a moment later.', riddle: '“Fire in the hand, a bell on the heart, and an eye that sees by night.”' },
+  { id: 'hold_the_door', runes: ['amberfang', 'mossguard', 'tideglass'], name: 'Hold the Door', icon: '🚪', text: 'Hopping through an attack wards you for 3 seconds: 30% less damage.', riddle: '“Bite first, wear the moss, and let the tide hang at your neck.”' },
+  { id: 'long_night', runes: ['bellstrike', 'cinderheart', 'mossguard'], name: 'The Long Night', icon: '🌙', text: 'Every foe you beat takes a second off all your spells and heals you a little.', riddle: '“Ring it, keep the fire close, and carry a piece of the wood for luck.”' },
+  { id: 'high_water', runes: ['harbor_wind', 'saltglass', 'sun_amber'], name: 'High Water', icon: '🌊', text: 'Keep moving for 3 seconds and the tide rises: your next hit strikes again for 80%.', riddle: '“Wind before, salt between, and the sun goes down last.”' },
 ];
 
 export interface RunePairDef {
@@ -111,9 +136,9 @@ export const RUNE_PAIRS: readonly RunePairDef[] = [
   { id: 'tidal_chime', runes: ['bellstrike', 'tideglass'], name: 'Tidal Chime', icon: '🔔🌊', text: 'Hopping rings a bell that strikes everything around you.' },
   { id: 'still_water', runes: ['tideglass', 'mossguard'], name: 'Still Water', icon: '🌊🛡️', text: 'Your Hearth Flask heals half as much again.' },
   { id: 'hot_stones', runes: ['mossguard', 'cinderheart'], name: 'Hot Stones', icon: '🛡️🔥', text: 'When something hits you, it gets burned back.' },
-  { id: 'kindling', runes: ['cinderheart', 'amberfang'], name: 'Kindling', icon: '🔥🟠', text: 'Your Cinderheart ember ring burns twice as long.' },
+  { id: 'kindling', runes: ['cinderheart', 'amberfang'], name: 'Kindling', icon: '🔥🟠', text: 'Your Cinderheart ember ring burns twice as long, so it hardly ever goes out.' },
   { id: 'hunters_eye', runes: ['amberfang', 'lantern_eye'], name: 'Hunter’s Eye', icon: '🟠🏮', text: 'You deal 8% more damage to elites and bosses.' },
-  { id: 'lucky_chime', runes: ['lantern_eye', 'bellstrike'], name: 'Lucky Chime', icon: '🏮🔔', text: '+4% Crit and +10% Magic Find.', stats: { critChance: 0.04, magicFind: 0.1 } },
-  { id: 'solar_prism', runes: ['sun_amber', 'saltglass'], name: 'Solar Prism', icon: '☀️💎', text: '+14 Power and +6% Crit Chance.', stats: { power: 14, critChance: 0.06 } },
-  { id: 'trade_winds', runes: ['harbor_wind', 'tideglass'], name: 'Trade Winds', icon: '🌬️🌊', text: '+8% Move Speed and +8% Haste.', stats: { moveSpeed: 0.08, haste: 0.08 } },
+  { id: 'lucky_chime', runes: ['lantern_eye', 'bellstrike'], name: 'Lucky Chime', icon: '🏮🔔', text: '+10% Magic Find. Every fourth critical hit rings, and all your spells are ready a second sooner.', stats: { magicFind: 0.1 } },
+  { id: 'solar_prism', runes: ['sun_amber', 'saltglass'], name: 'Solar Prism', icon: '☀️💎', text: '+4% Crit Chance. A critical hit breaks like light: a third of it strikes one more foe nearby.', stats: { critChance: 0.04 } },
+  { id: 'trade_winds', runes: ['harbor_wind', 'tideglass'], name: 'Trade Winds', icon: '🌬️🌊', text: '+8% Move Speed. A hop fills your sails: for 3 seconds your spells recharge a third faster.', stats: { moveSpeed: 0.08 } },
 ];

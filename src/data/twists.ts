@@ -17,9 +17,25 @@ export const TWISTS = {
   knight_thorn_coat: { sec: 4, powerShare: 0.5, everySec: 0.35 },
   knight_bastion_leap: { range: 240, sec: 0.26 },
   knight_long_grudge: { returned: 1.2, basePower: 0.6, maxPower: 2.5, radius: 170 },
+
+  // Masteries: the fifth row, for the road through Act 3
+  warden_shared_star: { sec: 6, radius: 140, powerShare: 1.1 },
+  warden_flower_bed: { sec: 5, radius: 120, bonus: 0.2, healPct: 0.015 },
+  warden_kept_light: { shaveSec: 3, markSec: 4, radius: 240 },
+
+  pyro_fan_flames: { share: 0.4, extraSec: 0.7, maxSec: 9 },
+  pyro_meteor_rain: { max: 5, share: 0.18, radius: 95, everySec: 0.16 },
+  pyro_phoenix_feather: { sec: 4, powerShare: 0.9, radius: 150 },
+
+  knight_timber: { blows: 3, flatSec: 1.2, bonus: 0.15, sec: 5 },
+  knight_loose_thorns: { max: 6, powerShare: 0.35, range: 420 },
+  knight_return_post: { shaveSec: 1.5, wardSec: 1.5 },
 } as const;
 
 export type TwistId = keyof typeof TWISTS;
+
+/** The fifth row's talents. */
+export const MASTERY_TIER = 5;
 
 /** The third form of one spell per class. */
 export const THIRD_FORMS = {

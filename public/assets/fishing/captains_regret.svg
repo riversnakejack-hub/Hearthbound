@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Sweeping crescent swordfish tail on right -->
+    <path d="M150,104 C164,80 176,66 184,68 C178,86 174,96 168,104 C174,112 178,122 184,140 C174,142 162,126 150,104 Z" fill="#2B528C" stroke-width="4"/>
+    <path d="M156,100 C166,84 174,74 179,74 C174,87 168,95 160,101 Z" fill="#5282C4" stroke="none"/>
+    <path d="M156,109 C166,120 174,130 179,132 C173,122 166,115 160,108 Z" fill="#1B3561" stroke="none"/>
+
+    <!-- Tall proud cobalt dorsal sail fin with iconic tiny V-notch -->
+    <path d="M78,82 C84,50 100,40 116,44 L112,56 L124,52 C128,62 126,74 122,82 Z" fill="#2B528C" stroke-width="4"/>
+    <path d="M84,78 C90,56 101,48 111,48 L108,58 L118,57 C118,65 116,72 114,78 Z" fill="#5282C4" stroke="none"/>
+    <!-- Gold captain stripe on sail fin -->
+    <path d="M88,78 C92,62 100,53 108,50" fill="none" stroke="#F0BD4F" stroke-width="4"/>
+
+    <!-- Small secondary dorsal & ventral fins -->
+    <path d="M132,84 L142,74 L146,88 Z" fill="#2B528C" stroke-width="3.5"/>
+    <path d="M94,126 L104,144 L114,126 Z" fill="#F0BD4F" stroke-width="3.5"/>
+    <path d="M126,120 L138,136 L146,116 Z" fill="#2B528C" stroke-width="3.5"/>
+
+    <!-- Long swordfish bill comically bent upward at a sharp crook near the tip! -->
+    <path d="M62,96 L36,92 L24,62 L32,60 L44,85 L68,87 Z" fill="#D9A643" stroke-width="4"/>
+    <path d="M36,89 L28,66 L32,65 L40,86 L62,89 Z" fill="#FFE082" stroke="none"/>
+    <!-- Comical little stress/bend crease line at the crook -->
+    <path d="M34,88 L43,92" fill="none" stroke="#2A1A10" stroke-width="3"/>
+
+    <!-- Proud cobalt-and-gold swordfish body swimming left -->
+    <path d="M56,98 C66,76 96,70 128,80 C144,85 154,94 158,104 C154,114 142,124 124,128 C92,134 64,124 56,104 Z" fill="#315EA1" stroke-width="4.5"/>
+
+    <!-- Top-left cobalt highlight -->
+    <path d="M68,88 C84,76 108,75 134,84 C116,83 92,85 74,94 Z" fill="#5D8FD4" stroke="none"/>
+    <!-- Regal gold flank stripe & cream-gold belly -->
+    <path d="M62,108 C88,116 122,116 152,106 C146,116 134,124 116,127 C86,132 66,122 62,108 Z" fill="#F2C252" stroke="none"/>
+    <path d="M74,118 C96,126 122,126 144,114 C132,125 104,132 74,118 Z" fill="#C48B27" stroke="none"/>
+
+    <!-- Re-ink body contour -->
+    <path d="M56,98 C66,76 96,70 128,80 C144,85 154,94 158,104 C154,114 142,124 124,128 C92,134 64,124 56,104 Z" fill="none" stroke-width="4.5"/>
+
+    <!-- Gill curve & sweeping pectoral fin -->
+    <path d="M88,84 C94,95 94,112 88,122" fill="none" stroke="#2A1A10" stroke-width="3.5"/>
+    <path d="M96,108 L122,112 L112,128 L94,118 Z" fill="#5282C4" stroke-width="3.5"/>
+
+    <!-- Proud slightly-chagrined eye looking left toward its bent sword -->
+    <circle cx="74" cy="96" r="9" fill="#FFFDF5" stroke-width="3.5"/>
+    <circle cx="71.5" cy="95.5" r="4.8" fill="#2A1A10" stroke="none"/>
+    <circle cx="69.8" cy="93.5" r="2" fill="#FFFFFF" stroke="none"/>
+    <!-- Proud brow line -->
+    <path d="M64,87 L83,90" fill="none" stroke="#2A1A10" stroke-width="4"/>
+
+    <!-- Lower jaw tucked neatly beneath bent sword -->
+    <path d="M58,105 C64,110 74,110 81,107" fill="none" stroke="#2A1A10" stroke-width="3.5"/>
+  </g>
+</svg>

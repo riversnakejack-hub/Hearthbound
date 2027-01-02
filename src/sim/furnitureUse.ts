@@ -15,6 +15,7 @@ export const USE_NOTE: Record<FurnitureUse['kind'], string> = {
   sit: '🪑 Press E to sit down',
   lamp: '💡 Press E to put it out or light it',
   shake: '👋 Press E to shake it',
+  trips: '🗺️ Press E to send somebody on a trip',
 };
 
 export const getUse = (piece: Pick<PlacedFurniture, 'furnitureId'>): FurnitureUse | undefined => FURNITURE_MAP[piece.furnitureId].use;
@@ -41,6 +42,7 @@ export function describeUse(piece: PlacedFurniture): { title: string; subtitle: 
   const { name } = FURNITURE_MAP[piece.furnitureId];
   const kind = getUse(piece)?.kind;
   if (kind === 'sit') return { title: 'Sit Down', subtitle: name };
+  if (kind === 'trips') return { title: 'Plan a Trip', subtitle: 'Who is home, who is out, and where to next' };
   if (kind === 'shake') return { title: 'Give It a Shake', subtitle: name };
   return { title: piece.off ? 'Light It Again' : 'Put Out the Light', subtitle: name };
 }

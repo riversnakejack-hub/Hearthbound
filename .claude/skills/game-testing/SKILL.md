@@ -26,9 +26,22 @@ node tools/playtest/play.mjs boss=king hero=all tier=heroic skill=good runs=3
 | `watch` | opens a window at normal speed for the user to watch |
 | `stand` | never dodges. Must lose on Adventurer and Heroic |
 | `shots=8` | pictures on the way, folder printed at the end |
+| `live=1` | prints every fight as it ends, so a long table can be read while it runs |
+| `boss=floors`, `boss=giants` | the elites of the second floors, and the six roaming giants |
+| `wear=song:<id>,set:<id>,pair:<id>,rare:<id>` | the same fights in different outfits, side by side, with `none` to compare |
+| `heals=1` | where a hero's healing came from |
 | `level`, `gear=none`, `max` | another level, no gear, longest fight in game seconds |
 
-The hero wears ordinary rares for the level and has every talent point and spell form used. Without those, results are far too harsh.
+The hero has the level and the gear of a first playthrough, and every talent point and spell form used. Where those numbers come from:
+`node tools/playtest/journey.mjs tier=cozy` plays the whole story on paper and prints level, power, health and guessed fight time at every boss.
+Run it after touching XP, drops or a boss's health, and bring `src/dev/startingPoints.ts` in line.
+
+## Starting points for play by hand
+`http://localhost:5287/?preset=act1-boss-adventurer` (any dev server), then press Continue.
+- `act1-entry act1-boss act2-entry act2-boss act3-entry act3-boss`, or any boss name from the table, then `-cozy`, `-adventurer` or `-heroic`
+- `&hero=warden|pyro|knight`, `&speed=2` (0.25 to 4)
+- Nothing is saved: while `?preset=` is in the address, the game keeps its saves in memory only. Real ones are neither read nor changed, and a reload starts afresh.
+The bots use the same heroes (`src/dev/startingPoints.ts`), so a new boss is added there once.
 
 ## What to aim for
 | Player | Tier | Result |
@@ -53,6 +66,36 @@ Read "what hurt": most health should go to moves that were seen and not dodged, 
 - A foe's reach must be longer than the distance it keeps, or it never hits anyone.
 - Helpers' health is a share of the boss's, never a fixed number: tiers multiply it.
 - Rings with a safe middle can be ignored by standing close. Every spot needs a reason to move.
+- Tune for the hero of a first playthrough. With rares in every slot and a few levels extra every boss looked fine, while real first runs were a different game.
+- Each page load reads the source afresh: an edit halfway done makes the next fight fail to start. While a table runs, only touch documents and new files.
 - A bot that loses may be a bad player. Check whether it ran, hopped and used its points before changing the game.
+- Talents live in the save twice (`talents` and `talentsByClass`); a made-up save needs both, or the hero comes without any.
+- Do not edit source while browser tests run on the same dev server: the page reloads under them.
 - Two browser pages at once is the most, and not together with the full tests or a build.
 - The full gate is in `AGENTS.md` section 4. Rewards that do nothing yet are marked `soon`; codex tips must stay true.
+- **Let bots fight in a frozen copy.** Editing source while a table runs reloads its page and spoils the numbers. Copy `src`, `public` and `player.js` to a second folder first.
+- **A bot that cannot dodge says nothing about a boss.** When a good player loses every time, look at what the bot did in that second. Marcus seemed unfair because the bot hopped early at lunges that follow the hero; the real fault was smaller (three lunges in a row with no opening).
+- **After touching XP, run `journey.mjs`.** It prints the level at each boss on a first trip. Every boss table assumes those levels.
+- **Flat numbers go stale.** A flat 7 health was good at level 5 and nothing at level 20. Look for plain numbers in powers and make them shares.
+
+## Loot
+`node tools/playtest/loot.mjs` (or `heroes=20000`) rolls drops with the game's own rules: wins until a boss's first epic, and what one run of an act gives on each tier. Run it after touching drop odds, pools or the boss bars.
+Test a power by what it does (who was hit, for how much), never by "no errors": Lantern-Heart did nothing for the Knight for weeks without one. Check the number keys first: Hearthbolt is key 2 for the Warden and the Pyromancer.
+
+## Windows
+`node tools/playtest/windows.mjs port=5287 sizes=1366x768,1920x1080` opens every window and tab, takes a picture of each, and lists covered buttons, cut-off words, text too small to read and windows past the screen. Look at the pictures too: it cannot tell ugly from pretty. It needs the graphics card (it asks for it); without one the page is so slow that clicks fail.
+
+`node tools/playtest/speed.mjs` builds the release and measures frames per second at camp and in a busy fight, as if the processor were 4 and 6 times slower. Run it alone. `prof` lists what takes the time. Never judge speed in the dev server: it is less than half as fast.
+
+**Changing a boss? Fight it once without the change, too.** Otherwise an old weakness looks like a new one.
+
+**When an expert does no better than a good player, a rule is at fault, not the numbers.** That is how these were found: a hop
+away from a ring did not count, a chained rush hit twice in a row, and waiting rings could not be seen. Read the line "last blows"
+in the table first: when every lost fight ends with the same two hits, look there. And check the bot as well: it once pressed all its
+keys at the same time, which queued its weakest spell.
+
+## Places
+- Photograph whole maps now and then. Act 3 looked fine at every camp and turned out to be one empty beach in between.
+- Every open spot in Act 3 is taken by a surprise on every run. New roaming things have to look for ground between them.
+- New things at a camp: add them to `campExtras.test.ts`, which also knows the training dummy. The stall once hid it.
+- Move the hero with a position. `enterArea` without one gives a hero that is nowhere (NaN).

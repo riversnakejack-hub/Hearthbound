@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Subtle floor shadow at y=180 -->
+  <ellipse cx="100" cy="180" rx="56" ry="6" fill="#2A1A10" opacity="0.22"/>
+
+  <!-- Sturdy oak easel legs standing firmly on y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Center rear support strut -->
+    <polygon points="94,136 106,136 108,176 92,176" fill="#5F3B22"/>
+    <!-- Left angled easel leg -->
+    <polygon points="58,128 70,128 58,180 46,180" fill="#7A4C2A"/>
+    <line x1="60" y1="134" x2="52" y2="174" stroke="#9C683E" stroke-width="2.5"/>
+    <!-- Right angled easel leg -->
+    <polygon points="130,128 142,128 154,180 142,180" fill="#694022"/>
+    <!-- Horizontal crossbar shelf -->
+    <rect x="44" y="138" width="112" height="12" rx="4" fill="#8B5A2B"/>
+    <line x1="50" y1="142" x2="148" y2="142" stroke="#B57E48" stroke-width="2.5"/>
+  </g>
+
+  <!-- Rustic wooden-framed cork expedition board -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Outer oak frame -->
+    <rect x="34" y="42" width="132" height="98" rx="8" fill="#8B5A2B"/>
+    <!-- Top-left wood highlight & bottom-right shadow -->
+    <path d="M42,46 L156,46" fill="none" stroke="#BA854C" stroke-width="3"/>
+    <path d="M42,136 L158,136" fill="none" stroke="#5C381C" stroke-width="3"/>
+    <!-- Corner brass brackets -->
+    <rect x="34" y="42" width="14" height="14" rx="3" fill="#D9A83B"/>
+    <rect x="152" y="42" width="14" height="14" rx="3" fill="#D9A83B"/>
+    <rect x="34" y="126" width="14" height="14" rx="3" fill="#C4912A"/>
+    <rect x="152" y="126" width="14" height="14" rx="3" fill="#C4912A"/>
+
+    <!-- Warm textured cork board interior -->
+    <rect x="45" y="53" width="110" height="76" rx="4" fill="#C49563"/>
+    <path d="M49,57 L151,57" fill="none" stroke="#D9AE7C" stroke-width="3"/>
+    <path d="M49,125 L151,125" fill="none" stroke="#9C6F42" stroke-width="3"/>
+  </g>
+
+  <!-- Pinned parchment coastline map, colorful notes & red twine -->
+  <g stroke="#2A1A10" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Coastline parchment map (left-center) -->
+    <rect x="52" y="62" width="48" height="42" rx="2" transform="rotate(-4 76 83)" fill="#F7E8C4"/>
+    <!-- Tiny sea & coastline silhouette inside map -->
+    <path d="M57,72 Q70,68 74,80 Q80,90 94,86 L94,98 L57,98 Z" fill="#6BB8B0" stroke="none"/>
+    <path d="M58,72 Q70,68 74,80 Q80,90 93,86" fill="none" stroke="#6B4C2E" stroke-width="2"/>
+    <!-- Tiny compass cross -->
+    <line x1="84" y1="68" x2="84" y2="76" stroke="#8C4A32" stroke-width="1.8"/>
+    <line x1="80" y1="72" x2="88" y2="72" stroke="#8C4A32" stroke-width="1.8"/>
+
+    <!-- Teal/sage expedition note (top right) -->
+    <rect x="114" y="60" width="32" height="28" rx="2" transform="rotate(6 130 74)" fill="#DDF0DF"/>
+    <line x1="120" y1="70" x2="140" y2="72" stroke="#5A7A62" stroke-width="2.2"/>
+    <line x1="120" y1="78" x2="136" y2="80" stroke="#5A7A62" stroke-width="2.2"/>
+
+    <!-- Warm amber parchment note (bottom right) -->
+    <rect x="108" y="94" width="36" height="26" rx="2" transform="rotate(-5 126 107)" fill="#FCE2A6"/>
+    <line x1="114" y1="104" x2="136" y2="102" stroke="#8A6132" stroke-width="2.2"/>
+    <line x1="115" y1="111" x2="132" y2="110" stroke="#8A6132" stroke-width="2.2"/>
+
+    <!-- Coral sticky slip (bottom left) -->
+    <rect x="56" y="106" width="28" height="18" rx="2" transform="rotate(3 70 115)" fill="#F2B19E"/>
+
+    <!-- Red twine connecting pins -->
+    <path d="M76,65 Q102,74 130,63" fill="none" stroke="#C93B32" stroke-width="2.8"/>
+    <path d="M130,63 Q120,82 125,97" fill="none" stroke="#C93B32" stroke-width="2.8"/>
+    <path d="M76,65 Q70,88 70,109" fill="none" stroke="#C93B32" stroke-width="2.8"/>
+    <path d="M70,109 Q98,108 125,97" fill="none" stroke="#C93B32" stroke-width="2.4"/>
+
+    <!-- Bright round pushpins -->
+    <circle cx="76" cy="65" r="4.5" fill="#E04A3F"/>
+    <circle cx="130" cy="63" r="4.5" fill="#F2C138"/>
+    <circle cx="125" cy="97" r="4.5" fill="#E04A3F"/>
+    <circle cx="70" cy="109" r="4" fill="#4BA89F"/>
+  </g>
+</svg>

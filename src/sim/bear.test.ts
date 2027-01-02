@@ -8,6 +8,8 @@ import {
   getBearPace,
   isInRushPath,
   planBearRush,
+  isHoppingOver,
+  type Shockwave,
   stepShockwave,
 } from './bear';
 import { INTERIOR_AREAS } from './dungeons';
@@ -87,5 +89,21 @@ describe('Old Grumblepaw', () => {
     };
     expect(roll({ x: 250, y: 0 })).toBe(1);
     expect(roll({ x: BEAR_SLAM.waveMaxRadius + 60, y: 0 })).toBe(0);
+  });
+});
+
+describe('hopping a ring', () => {
+  const ring = (over = {}): Shockwave => ({ mobId: 'x', x: 0, y: 0, delaySec: 0, radius: 200, speed: 320, damage: 1, label: '', spent: false, ...over });
+
+  it('counts when the hero hops away from it, just ahead of the ring', () => {
+    expect(isHoppingOver(ring(), { x: 250, y: 0 }, 0.2)).toBe(true);
+    expect(isHoppingOver(ring(), { x: 320, y: 0 }, 0.2)).toBe(false);
+  });
+
+  it('does not count on foot, for a ring already past, spent or still waiting', () => {
+    expect(isHoppingOver(ring(), { x: 250, y: 0 }, 0)).toBe(false);
+    expect(isHoppingOver(ring(), { x: 150, y: 0 }, 0.2)).toBe(false);
+    expect(isHoppingOver(ring({ spent: true }), { x: 250, y: 0 }, 0.2)).toBe(false);
+    expect(isHoppingOver(ring({ delaySec: 0.4 }), { x: 250, y: 0 }, 0.2)).toBe(false);
   });
 });

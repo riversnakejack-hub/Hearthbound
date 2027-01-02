@@ -149,6 +149,8 @@ export function sanitizeStoryQuests(raw: unknown): StoryQuestState {
 
 const LAST_ITEM_LEVEL: Record<ActId, number> = { 1: 8, 2: 20, 3: 30 };
 /** Of the XP that the quest's own level asks for. */
+/** Heroes reach the coast well below its levels, and its stories help them catch up. */
+const ACT3_XP_SHARE = 0.65;
 const XP_SHARE = 0.1;
 
 export interface QuestPurse {
@@ -160,7 +162,7 @@ export interface QuestPurse {
 export type QuestReward = { kind: 'item'; item: GearItem } | { kind: 'purse'; purse: QuestPurse };
 
 export function getQuestXp(quest: StoryQuest): number {
-  return Math.round(xpForLevel(quest.level) * XP_SHARE);
+  return Math.round(xpForLevel(quest.level) * (quest.act === 3 ? ACT3_XP_SHARE : XP_SHARE));
 }
 
 /** Three to pick one from. The same hero is always shown the same three, so closing the panel rolls nothing. */

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Dark oak trophy plinth in 3/4 side view facing right (y=134..180) -->
+  <g stroke="#2A1A10" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Bottom step: front-right slice + left side -->
+    <polygon points="104,164 136,162 136,177 104,180" fill="#3B2313"/>
+    <rect x="64" y="164" width="42" height="16" rx="3" fill="#4D2F1B"/>
+    <line x1="68" y1="168" x2="102" y2="168" stroke="#754A2C" stroke-width="2.4"/>
+
+    <!-- Main plinth block -->
+    <polygon points="104,142 130,140 130,163 104,166" fill="#4D2F1B"/>
+    <rect x="70" y="142" width="36" height="24" rx="2.5" fill="#633D22"/>
+    <line x1="74" y1="147" x2="102" y2="147" stroke="#8C5934" stroke-width="2.4"/>
+
+    <!-- Brass nameplate peeking on right front face -->
+    <polygon points="109,149 126,148 126,158 109,159" fill="#E5B43F" stroke-width="2.6"/>
+    <line x1="112" y1="154" x2="123" y2="153.5" stroke="#8A5E14" stroke-width="2"/>
+
+    <!-- Top wooden cap molding -->
+    <polygon points="66,134 106,134 133,132 133,140 106,143 66,143" fill="#7A4C2A"/>
+    <line x1="70" y1="137" x2="104" y2="137" stroke="#9C683E" stroke-width="2.2"/>
+  </g>
+
+  <!-- Back coil of sea-glass kraken tentacle rising behind bell (top y=24, exact front height) -->
+  <g stroke="#2A1A10" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M80,136 Q56,118 64,84 Q70,56 92,46 Q106,40 104,30 Q98,24 90,32 Q88,38 94,43" fill="none" stroke="#369E95" stroke-width="16"/>
+    <path d="M80,136 Q56,118 64,84 Q70,56 92,46 Q106,40 104,30 Q98,24 90,32 Q88,38 94,43" fill="none" stroke="#7BE8DC" stroke-width="8.5"/>
+    <path d="M72,134 Q48,116 56,82 Q63,52 86,42 Q100,36 98,28" fill="none" stroke="#2A1A10" stroke-width="3.8"/>
+  </g>
+
+  <!-- Gleaming brass ship's bell angled slightly rightward in 3/4 view -->
+  <g stroke="#2A1A10" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Top brass mounting loop -->
+    <circle cx="100" cy="54" r="8.5" fill="#D9A638"/>
+    <circle cx="100" cy="54" r="3" fill="#633D22" stroke-width="2.4"/>
+    <!-- Bell clapper underneath -->
+    <circle cx="104" cy="128" r="6.5" fill="#B88323"/>
+    <!-- Main brass ship's bell body -->
+    <path d="M100,60 C80,60 76,98 70,120 L132,120 C124,98 120,60 100,60 Z" fill="#E5B43F"/>
+    <!-- Sunlit left highlight & right bronze shadow -->
+    <path d="M88,70 C83,84 81,100 78,114" fill="none" stroke="#FFF4B5" stroke-width="5"/>
+    <path d="M112,74 C116,88 118,102 122,114" fill="none" stroke="#B07A19" stroke-width="4.2"/>
+    <!-- Bell base rim -->
+    <ellipse cx="101" cy="120" rx="31" ry="7.5" fill="#C4912A"/>
+  </g>
+
+  <!-- Foreground translucent sea-glass kraken tentacle coiling across bell toward the right -->
+  <g stroke="#2A1A10" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Coiled foreground tentacle band -->
+    <path d="M74,136 Q66,118 82,102 Q102,86 126,90 Q144,94 140,114 Q136,128 118,136 L104,136 Q120,126 124,114 Q126,104 112,103 Q96,102 88,116 Q84,125 90,136 Z" fill="#59D6C7"/>
+    <!-- Translucent luminous sea-glass highlight rib -->
+    <path d="M82,110 Q96,95 118,95 Q132,96 134,108" fill="none" stroke="#C8FFF7" stroke-width="4"/>
+
+    <!-- Curling tentacle tip flourishing forward-right -->
+    <path d="M134,94 Q148,76 138,60 Q128,50 120,60 Q116,68 126,72 Q132,72 132,66" fill="none" stroke="#2A1A10" stroke-width="13"/>
+    <path d="M134,94 Q148,76 138,60 Q128,50 120,60 Q116,68 126,72 Q132,72 132,66" fill="none" stroke="#59D6C7" stroke-width="6.5"/>
+    <path d="M138,80 Q142,68 134,62" fill="none" stroke="#C8FFF7" stroke-width="2.4"/>
+
+    <!-- Sea-glass suction cups along tentacle underside -->
+    <circle cx="94" cy="112" r="4.2" fill="#B5FAF0" stroke-width="2.4"/>
+    <circle cx="108" cy="109" r="4.6" fill="#B5FAF0" stroke-width="2.4"/>
+    <circle cx="122" cy="114" r="4.5" fill="#B5FAF0" stroke-width="2.4"/>
+    <circle cx="116" cy="126" r="4" fill="#B5FAF0" stroke-width="2.4"/>
+
+    <!-- Sea-glass sparkle -->
+    <polygon points="146,56 148,61 153,63 148,65 146,70 144,65 139,63 144,61" fill="#FFFFFF" stroke="#2A1A10" stroke-width="2"/>
+  </g>
+</svg>

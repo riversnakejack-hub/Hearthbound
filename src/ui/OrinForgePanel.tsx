@@ -12,8 +12,8 @@ import {
 import { canReforgeItem, getReforgeCost } from '../sim/reforge';
 import type { DyeChannel, DyeId, GearSlot, HeroHudSnapshot, RuneId, StatKey } from '../sim/types';
 import { HelpTip } from './HelpTip';
-import { RUNE_PAIRS } from '../data/relics';
-import { getItemLook, getRunePairs } from '../sim/relics';
+import { RUNE_PAIRS, RUNE_SONGS } from '../data/relics';
+import { getItemLook, getRunePairs, getRuneSong } from '../sim/relics';
 import { ItemTooltip } from './ItemTooltip';
 import { QUEST_GIVERS } from '../data/storyQuests';
 import { StoryQuestCard, type StoryQuestActions } from './StoryQuestCard';
@@ -66,6 +66,7 @@ export function OrinForgePanel({
 
   const activePairs = new Set(getRunePairs(new Set(Object.values(hud.equipped).flatMap((i) => (i?.runeId ? [i.runeId] : [])))).map((p) => p.id));
   const unlockedDyes = new Set(hud.dyes.unlocked);
+  const song = getRuneSong(hud.equipped);
 
   return (
     <aside className="hb-drawer hb-drawer-right hb-orin-drawer" aria-label="Tinker-Smith Orin Forge">
@@ -327,6 +328,18 @@ export function OrinForgePanel({
                   <em>{p.text}</em>
                 </div>
               ))}
+            </div>
+            <div className="hb-pair-list">
+              <strong>Rune songs: three runes in the right order, weapon, chest, trinket</strong>
+              {RUNE_SONGS.map((s) => {
+                const isHeard = hud.powerBook.songs.includes(s.id);
+                return (
+                  <div key={s.id} className={song?.id === s.id ? 'is-lit' : ''}>
+                    <span>{isHeard ? `${s.icon} ${s.name}: ${s.runes.map((id) => HEARTH_RUNE_MAP[id].name.replace(/ Rune$/, '')).join(', ')}` : '🎵 A song nobody has heard'}</span>
+                    <em>{isHeard ? s.text : s.riddle}</em>
+                  </div>
+                );
+              })}
             </div>
             {selectedItem.runeId && HEARTH_RUNE_MAP[selectedItem.runeId] && (
               <div className="hb-rowan-hint">

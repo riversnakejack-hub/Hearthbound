@@ -7,8 +7,11 @@ import type {
   CodexState,
   MobEntity,
   MobKind,
+  ResidentId,
   WorldTier,
 } from './types';
+import { xpForLevel } from './combat';
+import { getJobCount, hasHardJobs } from './standing';
 
 export interface CampUpgradeDefinition {
   id: CampUpgradeId;
@@ -135,7 +138,12 @@ interface BountyTemplate {
   dustReward: number;
   xpReward: number;
   grantsLootCache: boolean;
+  /** Only once this one lives in camp. */
+  needs?: ResidentId;
 }
+
+/** What a job is worth at least, as a share of the hero's level. Deep into an act the numbers above are only small change. */
+const XP_SHARE = { job: 0.02, big: 0.05, hard: 0.06 } as const;
 
 const ACT1_BOUNTIES: readonly BountyTemplate[] = [
   {
@@ -172,7 +180,7 @@ const ACT1_BOUNTIES: readonly BountyTemplate[] = [
   },
   {
     kind: 'defeat_marcus',
-    title: 'Best ☠ Marcus De Rattlesnake',
+    title: 'Beat ☠ Marcus De Rattlesnake',
     goal: 1,
     dustReward: 35,
     xpReward: 120,
@@ -198,12 +206,23 @@ const ACT2_BOUNTIES: readonly BountyTemplate[] = [
   { kind: 'clear_run', title: '100% Clear an Expedition', goal: 1, dustReward: 60, xpReward: 1600, grantsLootCache: true },
 ];
 
-/** No final boss here until the lighthouse opens. */
 const ACT3_BOUNTIES: readonly BountyTemplate[] = [
   { kind: 'slay_mobs', title: 'Defeat 8 Foes', goal: 8, dustReward: 28, xpReward: 900, grantsLootCache: false },
   { kind: 'gather_herbs', title: 'Forage 3 Herbs', goal: 3, dustReward: 24, xpReward: 700, grantsLootCache: false },
   { kind: 'defeat_miniboss', title: 'Defeat 2 Mini-Bosses (★)', goal: 2, dustReward: 42, xpReward: 1700, grantsLootCache: true },
   { kind: 'open_chest', title: 'Pop Open 2 Chests', goal: 2, dustReward: 30, xpReward: 800, grantsLootCache: false },
+  { kind: 'defeat_king', title: 'Topple ☠ Old Barnacle King', goal: 1, dustReward: 75, xpReward: 2600, grantsLootCache: true },
+  { kind: 'clear_run', title: '100% Clear an Expedition', goal: 1, dustReward: 80, xpReward: 2800, grantsLootCache: true },
+];
+
+/** The same in every act. `dust` grows with it. */
+const ANYWHERE: ReadonlyArray<Omit<BountyTemplate, 'dustReward' | 'xpReward'> & { dust: number; hard?: boolean }> = [
+  { kind: 'help_travelers', title: 'Help 2 Travelers on the Road', goal: 2, dust: 18, grantsLootCache: false },
+  { kind: 'gather_piles', title: 'Gather 2 Piles of Timber or Sun-Amber', goal: 2, dust: 14, grantsLootCache: false },
+  { kind: 'catch_fish', title: 'Catch 3 Fish', goal: 3, dust: 16, grantsLootCache: false, needs: 'fisher' },
+  { kind: 'perfect_hops', title: 'Land 10 Perfect Hops', goal: 10, dust: 45, grantsLootCache: true, hard: true },
+  { kind: 'beat_named', title: 'Beat 3 Elites with a Name', goal: 3, dust: 50, grantsLootCache: true, hard: true },
+  { kind: 'dry_boss', title: 'Beat a Boss Without a Sip from Your Flask', goal: 1, dust: 45, grantsLootCache: true, hard: true },
 ];
 
 const BOUNTY_POOLS: Record<ActId, readonly BountyTemplate[]> = { 1: ACT1_BOUNTIES, 2: ACT2_BOUNTIES, 3: ACT3_BOUNTIES };
@@ -231,34 +250,87 @@ export function advanceBounties(
   });
 }
 
+/** Who is asking for a new job, and what for. */
+export interface JobSeeker {
+  act: ActId;
+  level: number;
+  residents: readonly ResidentId[];
+  standing: number;
+}
+const NEWCOMER: JobSeeker = { act: 1, level: 1, residents: [], standing: 0 };
+
+const isHardKind = (kind: BountyKind): boolean => ANYWHERE.some((t) => t.hard && t.kind === kind);
+
+/** The next job for this place on the board. Never one that is up already, and at most one hard one at a time. */
+function dealJob(others: readonly BountyEntry[], seq: number, { act, level, residents, standing }: JobSeeker): BountyEntry {
+  const taken = new Set(others.map((b) => b.kind));
+  const dustMult = { 1: 1, 2: 1.5, 3: 2 }[act];
+  const wide = ANYWHERE.filter((t) => !t.needs || residents.includes(t.needs)).map((t) => ({ ...t, dustReward: Math.round(t.dust * dustMult), xpReward: 0 }));
+  const isHardTurn = hasHardJobs(standing) && seq % 3 === 2 && !others.some((b) => b.hard ?? isHardKind(b.kind));
+  const pool: readonly BountyTemplate[] = isHardTurn ? wide.filter((t) => t.hard) : [...BOUNTY_POOLS[act], ...wide.filter((t) => !t.hard)];
+  const free = pool.filter((t) => !taken.has(t.kind));
+  // Every third turn is a hard one, so counting turns would always land on the same
+  const pick = isHardTurn ? Math.floor(seq / 3) : seq;
+  const { kind, title, goal, dustReward, xpReward, grantsLootCache } = free[pick % free.length] ?? pool[pick % pool.length];
+  const share = isHardTurn ? XP_SHARE.hard : grantsLootCache ? XP_SHARE.big : XP_SHARE.job;
+  return {
+    id: `bounty-${seq + 10}`,
+    kind,
+    title,
+    goal,
+    dustReward,
+    xpReward: Math.max(xpReward, Math.round(xpForLevel(level) * share)),
+    grantsLootCache,
+    progress: 0,
+    claimed: false,
+    ...(isHardTurn ? { hard: true } : {}),
+  };
+}
+
 export function replaceClaimedBounty(
   bounties: readonly BountyEntry[],
   bountyId: string,
   cycleSeq: number,
-  act: ActId = 1,
+  seeker: JobSeeker = NEWCOMER,
 ): { bounties: BountyEntry[]; nextSeq: number; claimed: BountyEntry | null } {
   const target = bounties.find((b) => b.id === bountyId);
-  if (!target || target.progress < target.goal) {
-    return { bounties: [...bounties], nextSeq: cycleSeq, claimed: null };
-  }
+  if (!target || target.progress < target.goal) return { bounties: [...bounties], nextSeq: cycleSeq, claimed: null };
+  const fresh = dealJob(bounties.filter((b) => b !== target), cycleSeq, seeker);
+  return { bounties: bounties.map((b) => (b === target ? fresh : b)), nextSeq: cycleSeq + 1, claimed: target };
+}
 
-  const activeKinds = new Set(bounties.filter((b) => b.id !== bountyId).map((b) => b.kind));
-  const pool = BOUNTY_POOLS[act];
-  const candidates = pool.filter((t) => !activeKinds.has(t.kind));
-  const nextTemplate = candidates[cycleSeq % candidates.length] ?? pool[cycleSeq % pool.length];
+/** Hands an unfinished job back for another one. Costs nothing but the work already done on it. */
+export function swapBounty(
+  bounties: readonly BountyEntry[],
+  bountyId: string,
+  cycleSeq: number,
+  seeker: JobSeeker,
+): { bounties: BountyEntry[]; nextSeq: number } {
+  const target = bounties.find((b) => b.id === bountyId);
+  if (!target || target.progress >= target.goal) return { bounties: [...bounties], nextSeq: cycleSeq };
+  // Counting the one handed back as still up, so it cannot come straight back
+  const fresh = dealJob(bounties, cycleSeq, seeker);
+  return { bounties: bounties.map((b) => (b === target ? fresh : b)), nextSeq: cycleSeq + 1 };
+}
 
-  const nextBounties = bounties.map((b) =>
-    b.id === bountyId
-      ? {
-          id: `bounty-${cycleSeq + 10}`,
-          ...nextTemplate,
-          progress: 0,
-          claimed: false,
-        }
-      : b,
+/** Somebody the camp trusts gets more to choose from. */
+export function fillBoard(bounties: readonly BountyEntry[], cycleSeq: number, seeker: JobSeeker): { bounties: BountyEntry[]; nextSeq: number } {
+  const full = [...bounties];
+  let seq = cycleSeq;
+  while (full.length < getJobCount(seeker.standing)) full.push(dealJob(full, seq++, seeker));
+  return { bounties: full, nextSeq: seq };
+}
+
+const KINDS: readonly string[] = [...Object.values(BOUNTY_POOLS).flat(), ...ANYWHERE].map((t) => t.kind);
+
+/** Drops anything a damaged save claims is a job. */
+export function cleanBounties(raw: unknown, fallback: BountyEntry[]): BountyEntry[] {
+  if (!Array.isArray(raw)) return fallback;
+  const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+  const clean = (raw as Array<Partial<BountyEntry> | null>).filter(
+    (b): b is BountyEntry => !!b && typeof b.id === 'string' && typeof b.title === 'string' && KINDS.includes(b.kind ?? '') && [b.goal, b.progress, b.dustReward, b.xpReward].every(isCount),
   );
-
-  return { bounties: nextBounties, nextSeq: cycleSeq + 1, claimed: target };
+  return clean.length > 0 ? clean.slice(0, 6) : fallback;
 }
 
 export function countClaimableBounties(bounties: readonly BountyEntry[]): number {

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Soil mound grounded firmly at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M56,180 Q64,160 100,158 Q136,160 144,180 Z" fill="#6F492D"/>
+    <path d="M68,174 Q80,164 100,162 Q110,162 118,166" fill="none" stroke="#8F6240" stroke-width="3.5"/>
+    <path d="M110,176 Q128,175 138,178" fill="none" stroke="#4F311C" stroke-width="3"/>
+    <ellipse cx="76" cy="174" rx="4.5" ry="2.4" fill="#4F311C" stroke="none"/>
+    <ellipse cx="124" cy="173" rx="4" ry="2.2" fill="#4F311C" stroke="none"/>
+  </g>
+
+  <!-- Half-grown leafy sea-teal kelp cluster -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Far left curling ribbon -->
+    <path d="M92,162 Q72,148 64,124 Q58,104 71,94 Q80,88 83,98 Q78,112 85,128 Q90,142 98,160 Z" fill="#236C68"/>
+    <path d="M68,116 Q67,104 74,98" fill="none" stroke="#4CA99E" stroke-width="2.5"/>
+
+    <!-- Far right waving ribbon -->
+    <path d="M108,162 Q128,146 135,122 Q140,100 128,92 Q120,87 118,97 Q122,112 114,130 Q108,144 102,160 Z" fill="#236C68"/>
+    <path d="M128,102 Q130,116 122,132" fill="none" stroke="#4CA99E" stroke-width="2.5"/>
+
+    <!-- Center-left tall wavy frond -->
+    <path d="M96,162 Q82,136 88,108 Q92,84 82,74 Q94,68 103,84 Q109,102 103,128 Q101,144 103,162 Z" fill="#34968C"/>
+    <path d="M91,126 Q88,104 91,84" fill="none" stroke="#7AD6C8" stroke-width="3"/>
+
+    <!-- Center-right bright overlapping frond -->
+    <path d="M103,162 Q116,138 112,112 Q110,92 120,82 Q108,78 101,94 Q97,114 100,140 Z" fill="#46B0A4"/>
+    <path d="M108,118 Q108,102 113,90" fill="none" stroke="#8CE2D4" stroke-width="2.8"/>
+
+    <!-- Small developing pale-gold air bladders -->
+    <circle cx="85" cy="112" r="5.5" fill="#D4B24C"/>
+    <circle cx="83.5" cy="110.5" r="2" fill="#F8E7A2" stroke="none"/>
+    <circle cx="115" cy="122" r="5.5" fill="#D4B24C"/>
+    <circle cx="113.5" cy="120.5" r="2" fill="#F8E7A2" stroke="none"/>
+  </g>
+</svg>

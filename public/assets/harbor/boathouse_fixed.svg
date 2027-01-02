@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Freshly repaired timber dock pilings & deck grounded firmly at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="32" y="168" width="14" height="12" rx="2" fill="#6E4526"/>
+    <rect x="154" y="168" width="14" height="12" rx="2" fill="#6E4526"/>
+    <rect x="28" y="164" width="144" height="10" rx="3" fill="#996436"/>
+    <line x1="34" y1="167" x2="166" y2="167" stroke="#C48A52" stroke-width="2.5"/>
+  </g>
+
+  <!-- Freshly painted coastal teal & ochre boathouse (exact footprint x=36..164, y=92..166) -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <polygon points="36,166 36,92 100,44 164,92 164,166" fill="#3A8E8C"/>
+    <!-- Highlight on left gable & shade on right -->
+    <polygon points="38,164 38,94 100,46 100,164" fill="#4BA8A3" stroke="none"/>
+    <!-- Crisp painted clapboard siding lines -->
+    <line x1="38" y1="112" x2="162" y2="112" stroke="#286B6B" stroke-width="2"/>
+    <line x1="38" y1="130" x2="162" y2="130" stroke="#286B6B" stroke-width="2"/>
+    <line x1="38" y1="148" x2="162" y2="148" stroke="#286B6B" stroke-width="2"/>
+    <!-- Warm ochre corner trim boards -->
+    <rect x="36" y="92" width="8" height="74" fill="#E3A842" stroke-width="3"/>
+    <rect x="156" y="92" width="8" height="74" fill="#CC9231" stroke-width="3"/>
+
+    <!-- Glowing golden round attic porthole -->
+    <circle cx="100" cy="74" r="11" fill="#FFE280" stroke-width="3.5"/>
+    <circle cx="100" cy="74" r="6" fill="#FFF7C8" stroke="none"/>
+    <line x1="89" y1="74" x2="111" y2="74" stroke="#7A4C2A" stroke-width="2.5"/>
+    <line x1="100" y1="63" x2="100" y2="85" stroke="#7A4C2A" stroke-width="2.5"/>
+
+    <!-- Arched boat-slip doorway (exact same opening x=50..118, y=104..166) -->
+    <path d="M50,166 L50,126 Q50,104 84,104 Q118,104 118,126 L118,166 Z" fill="#214E5C"/>
+    <!-- Calm rippling water inside slip -->
+    <path d="M52,154 L116,154 L116,164 L52,164 Z" fill="#3D8FA1" stroke="none"/>
+    <path d="M56,158 Q70,154 84,158 Q98,162 112,158" fill="none" stroke="#99E3EE" stroke-width="2.5"/>
+    <!-- Tidy wooden skiff prow peeking out of boat-slip -->
+    <path d="M62,156 Q84,132 106,156 Q84,164 62,156 Z" fill="#C47C3E" stroke-width="3.2"/>
+    <path d="M70,152 Q84,138 98,152" fill="none" stroke="#F0BE73" stroke-width="2.8"/>
+    <!-- Ochre trim around boat-slip arch -->
+    <path d="M50,166 L50,126 Q50,104 84,104 Q118,104 118,126 L118,166" fill="none" stroke="#E3A842" stroke-width="4.5"/>
+    <path d="M50,166 L50,126 Q50,104 84,104 Q118,104 118,126 L118,166" fill="none" stroke="#2A1A10" stroke-width="2.5"/>
+
+    <!-- Fresh red-and-cream harbor life-ring (center 142,136 r=14) -->
+    <circle cx="142" cy="136" r="14" fill="#FFF4DE" stroke-width="3.5"/>
+    <path d="M136,123 L148,123 M136,149 L148,149 M129,130 L129,142 M155,130 L155,142" fill="none" stroke="#D94B3D" stroke-width="5"/>
+    <circle cx="142" cy="136" r="14" fill="none" stroke="#2A1A10" stroke-width="3.5"/>
+    <circle cx="142" cy="136" r="6.5" fill="#3A8E8C" stroke-width="3"/>
+  </g>
+
+  <!-- Crisp slate-blue gable roof trim + hanging glowing lantern (exact silhouette eaves 24..176 y=96, apex 100,36) -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <polygon points="24,96 100,36 176,96 164,96 100,48 36,96" fill="#466885"/>
+    <polygon points="26,95 100,38 100,46 36,95" fill="#5D84A6" stroke="none"/>
+    <polygon points="24,96 100,36 176,96 164,96 100,48 36,96" fill="none" stroke="#2A1A10" stroke-width="4"/>
+
+    <!-- Glowing hanging harbor lantern over arch -->
+    <circle cx="84" cy="106" r="15" fill="#FFE073" opacity="0.28" stroke="none"/>
+    <line x1="84" y1="90" x2="84" y2="98" stroke="#2A1A10" stroke-width="3"/>
+    <rect x="78" y="98" width="12" height="14" rx="3" fill="#FFD452" stroke-width="3"/>
+    <rect x="81" y="101" width="6" height="8" rx="1" fill="#FFF7C8" stroke="none"/>
+  </g>
+</svg>

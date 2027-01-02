@@ -11,7 +11,7 @@ import type {
   TransmogMap,
 } from './types';
 
-export type LootFilterMode = 'off' | 'common' | 'uncommon';
+export type LootFilterMode = 'off' | 'common' | 'uncommon' | 'rare';
 
 export const MAX_BUILD_LOADOUTS = 3;
 
@@ -29,7 +29,7 @@ const SLOTS: readonly GearSlot[] = ['weapon', 'helm', 'chest', 'boots', 'trinket
 
 /**
  * Pure Cozy Loot Filter guard:
- * Only auto-salvages Common/Uncommon drops when the slot is already filled, the drop is NOT a
+ * Only auto-salvages plain drops of the chosen rarity or below, when the slot is already filled, the drop is NOT a
  * collectible (Set / Named Rare), NOT an Epic, and NOT a class-weighted upgrade.
  */
 export function shouldAutoSalvageDrop(
@@ -39,7 +39,7 @@ export function shouldAutoSalvageDrop(
   classId: ClassId,
 ): boolean {
   if (mode === 'off') return false;
-  if (item.rarity === 'epic' || item.rarity === 'rare') return false;
+  if (item.rarity === 'epic' || (item.rarity === 'rare' && mode !== 'rare')) return false;
   if (mode === 'common' && item.rarity !== 'common') return false;
   if (isCollectible(item)) return false;
   if (!equipped[item.slot]) return false;
@@ -49,7 +49,7 @@ export function shouldAutoSalvageDrop(
 }
 
 export function sanitizeLootFilterMode(raw: unknown): LootFilterMode {
-  return raw === 'common' || raw === 'uncommon' ? raw : 'off';
+  return raw === 'common' || raw === 'uncommon' || raw === 'rare' ? raw : 'off';
 }
 
 export function sanitizeBuildLoadouts(raw: unknown): BuildLoadout[] {

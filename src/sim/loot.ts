@@ -9,6 +9,7 @@ import {
   SLOT_ICONS,
   type ChaseEpicTemplate,
 } from '../data/items';
+import { BOSS_EPICS } from '../data/powerBook';
 import { rollSpecial } from './relics';
 import type { Rng } from './rng';
 import type {
@@ -95,7 +96,7 @@ function rollStatValue(key: StatKey, itemLevel: number, rarity: ItemRarity, slot
   }
 }
 
-function buildChaseEpic(chase: ChaseEpicTemplate, itemLevel: number, idSeed: string, sourceLabel?: string): GearItem {
+export function buildChaseEpic(chase: ChaseEpicTemplate, itemLevel: number, idSeed: string, sourceLabel?: string): GearItem {
   const levelScale = Math.max(1, itemLevel / chase.minLevel);
   const scaledStats: StatBlock = {};
   for (const [k, v] of Object.entries(chase.stats) as Array<[StatKey, number]>) {
@@ -157,25 +158,8 @@ export function generateSmartLootItem(params: {
 
   // If Epic rolled on a Mini-Boss/Act Boss (or lucky 50% chance on world epic), roll a Named Chase Epic!
   if (rarity === 'epic' && (tier !== 'normal' || rng() < 0.5)) {
-    const bossKeyMap: Partial<Record<MobKind, string>> = {
-      grumble_bear: 'grumblepaw_helm',
-      honey_badger: 'badger_burrow_boots',
-      hollow_stalker: 'eclipse_lantern_band',
-      elder_bramble_slime: 'bramblecrown_signet',
-      mouse_baron: 'crumb_baker_crown',
-      clockwork_mosskeeper: 'clockwork_gear_helm',
-      mire_lantern_frog: 'mirehopper_treads',
-      archivist_veyra: 'veyra_mirror_lantern',
-      gilded_dredge_crab: 'dredge_king_carapace',
-      prize_pumpkin: 'marrowby_vine_greaves',
-      admiral_pelican: 'admiral_brass_tricorne',
-      captain_clackclaw: 'clackclaw_reefbreaker',
-      lighthouse_wisp: 'lighthouse_prism_mantle',
-      tideglass_kraken: 'kraken_ink_greaves',
-      old_barnacle_king: 'barnacle_king_crown',
-    };
-    const specificKey = bossKind ? bossKeyMap[bossKind] : undefined;
-    const specificPool = specificKey ? ALL_CHASE_EPICS.filter((e) => e.key === specificKey && !e.soon) : [];
+    const ownKeys = bossKind ? (BOSS_EPICS[bossKind] ?? []) : [];
+    const specificPool = ALL_CHASE_EPICS.filter((e) => ownKeys.includes(e.key) && !e.soon);
     const coastEpics = ACT3_CHASE_EPICS.filter((e) => !e.soon);
     const baseActPool = actNumber === 3 ? coastEpics : actNumber === 2 ? ACT2_CHASE_EPICS : ACT1_CHASE_EPICS;
     const actBossPool =
@@ -200,7 +184,9 @@ export function generateSmartLootItem(params: {
   const statCount = RARITY_STAT_COUNT[rarity];
   const chosenStats: StatKey[] = [];
 
-  for (let i = 0; i < statCount; i++) {
+  // A weapon always hits harder. Without this, luck alone could halve a hero's damage
+  if (slot === 'weapon') chosenStats.push('power');
+  for (let i = chosenStats.length; i < statCount; i++) {
     // Smart Loot 2.0: 80% chance to pull from active class preferred pools, 20% wildcard
     const useSmart = rng() < 0.8;
     const pool = useSmart

@@ -62,7 +62,7 @@ export const QUEST_GIVERS: Record<ActId, { id: 'rowan' | 'orin'; name: string; h
 export const COMPANIONS: Record<CompanionId, { name: string; home: Vec2 & { area: AreaId }; idle: string; from: StoryQuestId }> = {
   pip: { name: 'Pip', home: { area: 'overworld', x: 310, y: 1180 }, idle: 'Pip', from: 'a1_pip' },
   wren: { name: 'Wren', home: { area: 'act2_overworld', x: 355, y: 1625 }, idle: 'Wren', from: 'a2_wren' },
-  maren: { name: 'Keeper Maren', home: { area: 'act3_overworld', x: 440, y: 1830 }, idle: 'Maren', from: 'a3_maren' },
+  maren: { name: 'Keeper Maren', home: { area: 'act3_overworld', x: 565, y: 1770 }, idle: 'Maren', from: 'a3_maren' },
 };
 
 /** In the order they are told: each one opens when the one before it is finished. */

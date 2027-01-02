@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Broad coral-amber tail fin on right -->
+    <path d="M138,102 C152,82 168,70 178,74 C174,90 172,96 168,102 C172,108 174,114 178,130 C166,134 152,120 138,102 Z" fill="#D95B38" stroke-width="4"/>
+    <path d="M145,98 C155,86 165,78 173,78 C168,89 162,95 152,99 Z" fill="#F2945B" stroke="none"/>
+    <path d="M145,107 C155,116 165,123 173,124 C166,115 158,110 150,106 Z" fill="#A63B24" stroke="none"/>
+
+    <!-- Spiny reef snapper dorsal crest -->
+    <path d="M62,68 L72,44 L84,58 L96,42 L108,58 L120,48 L128,66 L138,60 L138,80 L62,74 Z" fill="#F2A444" stroke-width="4"/>
+    <path d="M68,66 L74,51 L83,61 L96,48 L106,61 L118,54 L124,66 Z" fill="#FFD178" stroke="none"/>
+
+    <!-- Ventral & anal fins -->
+    <path d="M74,136 C78,154 96,158 106,138 Z" fill="#F2A444" stroke-width="4"/>
+    <path d="M114,130 L126,148 L140,122 Z" fill="#D95B38" stroke-width="4"/>
+
+    <!-- Stout, deep-bodied coral-amber reef snapper (swimming left) -->
+    <path d="M24,104 C34,68 72,54 114,66 C134,72 144,88 148,102 C144,116 134,132 114,138 C72,148 34,134 24,104 Z" fill="#E36D45" stroke-width="4.5"/>
+
+    <!-- Warm top-left coral-gold highlight -->
+    <path d="M36,88 C52,66 86,60 120,72 C102,71 74,76 50,92 Z" fill="#F7A06B" stroke="none"/>
+    <!-- Warm amber belly glow -->
+    <path d="M36,118 C62,136 104,138 134,122 C122,134 94,142 64,138 C48,136 40,128 36,118 Z" fill="#F4B859" stroke="none"/>
+    <!-- Subtle bottom-right shadow -->
+    <path d="M78,138 C106,140 132,128 144,108 C138,124 116,142 78,138 Z" fill="#B34328" stroke="none"/>
+
+    <!-- Golden cheek flash & warm flank bars -->
+    <path d="M48,108 C54,102 64,102 68,110 C64,120 52,120 48,108 Z" fill="#FFD36B" stroke="none"/>
+    <path d="M88,72 C84,88 86,108 92,124 M108,74 C104,90 106,108 112,122" fill="none" stroke="#C44B2B" stroke-width="4"/>
+
+    <!-- Re-ink outer body -->
+    <path d="M24,104 C34,68 72,54 114,66 C134,72 144,88 148,102 C144,116 134,132 114,138 C72,148 34,134 24,104 Z" fill="none" stroke-width="4.5"/>
+
+    <!-- Gill curve & sturdy pectoral fin -->
+    <path d="M68,80 C76,94 76,114 68,128" fill="none" stroke="#2A1A10" stroke-width="3.5"/>
+    <path d="M76,106 C92,100 106,108 102,124 C90,128 76,120 76,106 Z" fill="#F4B859" stroke-width="3.5"/>
+    <path d="M81,109 C90,106 97,110 96,116 C88,116 83,113 81,109 Z" fill="#FFE08A" stroke="none"/>
+
+    <!-- Bold golden-ringed eye looking left -->
+    <circle cx="50" cy="94" r="10" fill="#FFE38A" stroke-width="3.5"/>
+    <circle cx="47.5" cy="94" r="5.5" fill="#2A1A10" stroke="none"/>
+    <circle cx="45.5" cy="91.5" r="2.3" fill="#FFFFFF" stroke="none"/>
+
+    <!-- Plump snapper lips on left -->
+    <path d="M24,106 C32,110 40,109 46,105" fill="none" stroke="#2A1A10" stroke-width="4"/>
+  </g>
+</svg>

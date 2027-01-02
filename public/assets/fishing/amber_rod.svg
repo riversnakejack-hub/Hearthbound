@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Soft golden glow around starlight lure & amber crystal reel -->
+  <circle cx="150" cy="144" r="28" fill="#FFE066" opacity="0.28"/>
+  <circle cx="80" cy="146" r="26" fill="#FFB833" opacity="0.22"/>
+
+  <!-- Luminous curving fishing line & radiant starlight lure dangling on right -->
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M158,36 C174,56 172,82 158,100 C148,112 146,120 150,128" fill="none" stroke="#FFF6C4" stroke-width="3.8"/>
+    <path d="M158,36 C174,56 172,82 158,100 C148,112 146,120 150,128" fill="none" stroke="#2A1A10" stroke-width="1.8"/>
+
+    <!-- Silver starlight hook below lure -->
+    <path d="M150,160 L150,171 C150,178 140,178 140,170 M150,171 C150,178 160,178 160,170" fill="none" stroke="#2A1A10" stroke-width="5.5"/>
+    <path d="M150,160 L150,171 C150,178 140,178 140,170 M150,171 C150,178 160,178 160,170" fill="none" stroke="#E0F2FA" stroke-width="2.5"/>
+
+    <!-- Radiant 4-point starlight lure -->
+    <polygon points="150,124 156,138 170,144 156,150 150,164 144,150 130,144 144,138" fill="#F7B733" stroke-width="3.5"/>
+    <polygon points="150,130 153.5,140.5 164,144 153.5,147.5 150,158 146.5,147.5 136,144 146.5,140.5" fill="#FFF7C8" stroke="none"/>
+    <!-- Sea-glass gem core in starlight lure -->
+    <circle cx="150" cy="144" r="5" fill="#63DED1" stroke="#2A1A10" stroke-width="2.2"/>
+    <circle cx="148.5" cy="142.5" r="1.8" fill="#FFFFFF" stroke="none"/>
+
+    <!-- Twinkling starlight motes around lure -->
+    <circle cx="130" cy="126" r="3" fill="#FFF7C8" stroke="none"/>
+    <circle cx="172" cy="130" r="2.5" fill="#8CEEE4" stroke="none"/>
+    <circle cx="169" cy="160" r="2.5" fill="#FFF7C8" stroke="none"/>
+  </g>
+
+  <!-- Diagonal masterwork golden-amber & sea-glass coastal fishing rod -->
+  <g transform="rotate(-45 96 102)" stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Radiant golden-amber line guides -->
+    <circle cx="104" cy="109" r="4.5" fill="none" stroke="#F7C548" stroke-width="3.4"/>
+    <circle cx="144" cy="108" r="4" fill="none" stroke="#F7C548" stroke-width="3"/>
+    <circle cx="185" cy="106" r="4" fill="none" stroke="#F7C548" stroke-width="3"/>
+
+    <!-- Glowing faceted golden-amber crystal reel mounted below grip -->
+    <rect x="48" y="108" width="12" height="13" rx="2" fill="#D99621" stroke-width="3.2"/>
+    <!-- Octagonal faceted amber crystal housing -->
+    <polygon points="44,116 64,116 74,126 74,142 64,152 44,152 34,142 34,126" fill="#F2A424" stroke-width="4"/>
+    <!-- Top-left luminous amber crystal facet -->
+    <polygon points="45,118 62,118 54,134 36,134 36,127" fill="#FFE073" stroke="none"/>
+    <!-- Bottom-right deep honey crystal shadow -->
+    <polygon points="54,134 72,134 72,141 63,150 45,150" fill="#BD6D12" stroke="none"/>
+    <!-- Sea-glass inner core ring & bright crystal gleam -->
+    <circle cx="54" cy="134" r="9" fill="#4DC2B8" stroke="#2A1A10" stroke-width="2.8"/>
+    <circle cx="51.5" cy="131.5" r="4" fill="#A6F7EE" stroke="none"/>
+    <polygon points="44,116 64,116 74,126 74,142 64,152 44,152 34,142 34,126" fill="none" stroke-width="4"/>
+    <!-- Gold crank arm & crystal knob -->
+    <line x1="54" y1="134" x2="74" y2="146" stroke="#2A1A10" stroke-width="6.5"/>
+    <line x1="54" y1="134" x2="74" y2="146" stroke="#FFD966" stroke-width="3"/>
+    <circle cx="54" cy="134" r="4" fill="#FFF7C8" stroke="#2A1A10" stroke-width="2.4"/>
+    <circle cx="75" cy="147" r="5" fill="#63DED1" stroke="#2A1A10" stroke-width="3"/>
+
+    <!-- Tapered translucent sea-glass rod shaft -->
+    <path d="M46,94 L186,98 C189,98 189,105 186,105 L46,110 Z" fill="#3FA6A0" stroke-width="4"/>
+    <path d="M50,97 L184,100" fill="none" stroke="#96F5EC" stroke-width="3.8"/>
+    <path d="M50,106 L184,104" fill="none" stroke="#246E6B" stroke-width="3"/>
+    <path d="M46,94 L186,98 C189,98 189,105 186,105 L46,110 Z" fill="none" stroke-width="4"/>
+
+    <!-- Faceted golden-amber inlay bands along shaft -->
+    <polygon points="86,92 100,92 102,110 84,110" fill="#F2AE2E" stroke-width="3.2"/>
+    <line x1="89" y1="95" x2="97" y2="95" stroke="#FFF7C8" stroke-width="2.6"/>
+    <polygon points="130,94 142,94 143,108 129,108" fill="#F2AE2E" stroke-width="3"/>
+    <line x1="133" y1="97" x2="139" y2="97" stroke="#FFF7C8" stroke-width="2.2"/>
+    <rect x="167" y="96" width="9" height="11" rx="2.5" fill="#F2AE2E" stroke-width="2.8"/>
+
+    <!-- Sculpted golden-amber & sea-glass coastal handle -->
+    <rect x="6" y="91" width="46" height="22" rx="9" fill="#2F8782" stroke-width="4"/>
+    <rect x="12" y="94" width="34" height="6" rx="3" fill="#7BE3D9" stroke="none"/>
+    <!-- Decorative amber collar & gem pommel -->
+    <rect x="44" y="91" width="13" height="22" rx="3.5" fill="#F2AE2E" stroke-width="3.5"/>
+    <line x1="47" y1="95" x2="54" y2="95" stroke="#FFF7C8" stroke-width="2.5"/>
+    <polygon points="1,102 8,92 16,92 16,112 8,112" fill="#F2AE2E" stroke-width="3.5"/>
+    <polygon points="4,102 9,95 13,95 10,102" fill="#FFF7C8" stroke="none"/>
+  </g>
+</svg>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Subtle floor shadow at y=180 -->
+  <ellipse cx="100" cy="180" rx="64" ry="6" fill="#2A1A10" opacity="0.22"/>
+
+  <!-- Sturdy oak cabinet stand grounded at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Four short cabinet feet -->
+    <rect x="44" y="168" width="14" height="12" rx="3" fill="#5F3B22"/>
+    <rect x="142" y="168" width="14" height="12" rx="3" fill="#5F3B22"/>
+    <!-- Main oak cabinet body -->
+    <rect x="38" y="128" width="124" height="44" rx="5" fill="#7E4F29"/>
+    <line x1="44" y1="133" x2="156" y2="133" stroke="#A66D3C" stroke-width="3"/>
+    <!-- Two recessed cabinet doors with brass knobs -->
+    <rect x="48" y="138" width="46" height="26" rx="3" fill="#694020" stroke-width="3"/>
+    <rect x="106" y="138" width="46" height="26" rx="3" fill="#694020" stroke-width="3"/>
+    <circle cx="86" cy="151" r="3.5" fill="#E5B43F" stroke-width="2.5"/>
+    <circle cx="114" cy="151" r="3.5" fill="#E5B43F" stroke-width="2.5"/>
+    <!-- Top oak lip ledge -->
+    <rect x="34" y="122" width="132" height="10" rx="4" fill="#996436"/>
+    <line x1="40" y1="125" x2="160" y2="125" stroke="#C28851" stroke-width="2.5"/>
+  </g>
+
+  <!-- Glass tank water, sand, swaying kelp, bubbles & 2 bright fish -->
+  <g stroke="#2A1A10" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Clear teal-blue water interior -->
+    <rect x="42" y="54" width="116" height="68" fill="#5EC2CC"/>
+    <!-- Lighter sunlit top water band -->
+    <rect x="44" y="56" width="112" height="18" fill="#89DCE3" stroke="none"/>
+    <!-- Water surface wavy ripple -->
+    <path d="M44,64 Q66,59 88,64 Q110,69 132,64 Q146,61 156,64" fill="none" stroke="#C8F7FA" stroke-width="2.8"/>
+
+    <!-- Warm sandy bottom -->
+    <path d="M42,108 Q74,102 104,109 Q132,114 158,106 L158,122 L42,122 Z" fill="#E6C687" stroke-width="3"/>
+    <path d="M52,114 Q74,110 96,115" fill="none" stroke="#F7E3B5" stroke-width="2.5"/>
+    <!-- Little river pebbles -->
+    <ellipse cx="136" cy="116" rx="7" ry="4" fill="#8E867E" stroke-width="2.5"/>
+    <ellipse cx="64" cy="117" rx="5" ry="3" fill="#A69C91" stroke-width="2.5"/>
+
+    <!-- Swaying green kelp blades inside tank -->
+    <path d="M56,112 Q48,96 56,82 Q62,72 56,66 Q65,76 62,92 Q60,102 62,112 Z" fill="#3B9C6B" stroke-width="2.8"/>
+    <path d="M68,113 Q76,100 70,88 Q66,80 72,74 Q79,84 74,100 Q72,107 74,113 Z" fill="#52BA82" stroke-width="2.8"/>
+    <path d="M142,112 Q148,96 140,80 Q135,72 142,66 Q149,78 148,96 Z" fill="#3B9C6B" stroke-width="2.8"/>
+
+    <!-- Rising crisp bubbles -->
+    <circle cx="62" cy="70" r="3" fill="#E8FCFF" stroke="#2A7A87" stroke-width="1.8"/>
+    <circle cx="134" cy="72" r="3.5" fill="#E8FCFF" stroke="#2A7A87" stroke-width="1.8"/>
+    <circle cx="138" cy="84" r="2.2" fill="#E8FCFF" stroke="#2A7A87" stroke-width="1.5"/>
+
+    <!-- Diagonal glass reflection glare -->
+    <polygon points="48,58 64,58 50,90 46,90" fill="#FFFFFF" opacity="0.28" stroke="none"/>
+    <polygon points="68,58 74,58 58,94 54,94" fill="#FFFFFF" opacity="0.20" stroke="none"/>
+  </g>
+
+  <!-- Ornate brass frame & domed lid -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Left & right brass corner posts -->
+    <rect x="38" y="52" width="8" height="72" rx="2" fill="#D9A638"/>
+    <rect x="154" y="52" width="8" height="72" rx="2" fill="#B88625"/>
+    <!-- Brass hood canopy -->
+    <path d="M34,54 L44,42 L156,42 L166,54 Z" fill="#E5B43F"/>
+    <line x1="48" y1="46" x2="152" y2="46" stroke="#FCE08B" stroke-width="3"/>
+    <!-- Center finial knob -->
+    <circle cx="100" cy="38" r="6" fill="#F2C955"/>
+    <circle cx="98.5" cy="36.5" r="2" fill="#FFF4C2" stroke="none"/>
+  </g>
+</svg>

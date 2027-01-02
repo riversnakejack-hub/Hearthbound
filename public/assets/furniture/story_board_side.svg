@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Easel A-frame wooden legs standing on y=180 (facing right) -->
+  <g stroke="#2A1A10" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Far front easel leg (receding slightly up-right for 3/4 depth) -->
+    <polygon points="112,126 122,126 134,176 124,176" fill="#5F3B22"/>
+    <!-- Rear angled A-frame strut bracing back-left toward the wall -->
+    <polygon points="74,98 85,102 64,180 53,180" fill="#694022"/>
+    <line x1="76" y1="108" x2="60" y2="174" stroke="#8F5E36" stroke-width="2.2"/>
+    <!-- Horizontal side brace tying rear strut to near front leg -->
+    <polygon points="67,146 116,146 116,155 64,155" fill="#7A4C2A"/>
+
+    <!-- Near front easel leg facing viewer, grounded at y=180 -->
+    <polygon points="94,126 105,126 120,180 109,180" fill="#8B5A2B"/>
+    <line x1="99" y1="132" x2="112" y2="174" stroke="#B57E48" stroke-width="2.4"/>
+
+    <!-- Protruding chalk/note shelf ledge on the front-right bottom of board -->
+    <polygon points="96,136 134,132 138,140 100,145" fill="#9C683E"/>
+    <polygon points="100,145 138,140 138,147 100,152" fill="#694022"/>
+  </g>
+
+  <!-- Tilted wooden-framed cork expedition board in 3/4 side profile (top y=42 to shelf y=140) -->
+  <g stroke="#2A1A10" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Far top-right wood rim edge (slight top view from above) -->
+    <polygon points="74,44 86,42 122,46 110,49" fill="#B57E48"/>
+
+    <!-- Front-right 3/4 oak frame face angled toward the right -->
+    <polygon points="88,46 124,46 134,138 98,140" fill="#8B5A2B"/>
+    <!-- Brass corner brackets peeking on right front edge -->
+    <polygon points="114,46 124,46 125,58 115,58" fill="#D9A83B" stroke-width="3"/>
+    <polygon points="123,126 133,126 134,138 124,138" fill="#C4912A" stroke-width="3"/>
+
+    <!-- Cork board surface visible on the right-facing 3/4 plane -->
+    <polygon points="95,55 119,55 127,130 103,131" fill="#C49563" stroke-width="3"/>
+    <line x1="99" y1="60" x2="106" y2="126" stroke="#9C6F42" stroke-width="2.5"/>
+
+    <!-- Pinned notes peeking on the cork face -->
+    <!-- Parchment coastline map (upper-left of front slice) -->
+    <polygon points="97,64 115,63 118,90 100,91" fill="#F7E8C4" stroke-width="2.4"/>
+    <path d="M101,75 Q108,73 112,81 L115,87 L101,88 Z" fill="#6BB8B0" stroke="none"/>
+    <!-- Warm amber parchment note (lower-right of front slice) -->
+    <polygon points="106,96 123,95 125,118 108,119" fill="#FCE2A6" stroke-width="2.4"/>
+    <line x1="110" y1="103" x2="120" y2="102" stroke="#8A6132" stroke-width="2"/>
+    <line x1="111" y1="110" x2="119" y2="109" stroke="#8A6132" stroke-width="2"/>
+    <!-- Small sage note peeking near top-right -->
+    <polygon points="109,57 121,57 122,72 110,72" fill="#DDF0DF" stroke-width="2.2"/>
+
+    <!-- Dyeable expedition pennant banner & draped ribbon pinned across top-right -->
+    <!-- Ribbon drape tail (dark shade) -->
+    <path d="M102,70 Q116,84 128,80 L126,90 Q114,93 102,78 Z" fill="#7A302E" stroke-width="2.4"/>
+    <!-- Main pennant banner fluttering slightly right (main dye color) -->
+    <polygon points="98,58 134,54 128,64 135,73 100,72" fill="#C0504D" stroke-width="2.8"/>
+    <!-- Light ribbon highlight fold -->
+    <path d="M103,62 L127,60" fill="none" stroke="#DDA09B" stroke-width="3"/>
+    <!-- Brass pushpin holding banner -->
+    <circle cx="104" cy="64" r="3.5" fill="#F2C138" stroke-width="2.2"/>
+
+    <!-- Thick near-left oak side edge of the board facing viewer -->
+    <polygon points="74,44 88,46 98,140 84,138" fill="#7A4C2A"/>
+    <line x1="80" y1="52" x2="89" y2="132" stroke="#A66D3E" stroke-width="2.5"/>
+    <!-- Side brass corner plates -->
+    <polygon points="74,44 88,46 89,58 75,56" fill="#D9A83B" stroke-width="3"/>
+    <polygon points="83,126 97,128 98,140 84,138" fill="#C4912A" stroke-width="3"/>
+  </g>
+</svg>

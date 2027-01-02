@@ -97,18 +97,24 @@ export function selectNextTabTarget(
  * A boss is always worth more than a regular foe of its level, but not by much: one full clear of an act already
  * gives most of its levels.
  */
+const ACT2_LAST_LEVEL = 20;
+/** Extra for each level past the end of Act 2, so that the coast lifts a hero into its own levels. */
+const ACT3_KILL_XP = 75;
+
 /** Relative to a regular foe of the same level. */
 const WILD_XP: Record<WildRank, number> = { named: 1.6, helper: 0.35, champion: 1.15 };
 
 export function getKillXp(mob: Pick<MobEntity, 'tier' | 'isElite' | 'level' | 'wildRank'>): number {
-  const regular = mob.level * 18 + 10;
+  const regular = mob.level * 18 + 10 + Math.max(0, mob.level - ACT2_LAST_LEVEL) * ACT3_KILL_XP;
   if (mob.wildRank) return Math.round(regular * WILD_XP[mob.wildRank]);
   if (mob.tier === 'actboss') return Math.round(regular * 2.5);
   return mob.isElite ? Math.round(regular * 1.25) : regular;
 }
 
-/** Act 2 ends here. Past it, levels slow down sharply, so endless farming does not outgrow the game. */
-const LAST_STORY_LEVEL = 20;
+/** Act 3 ends here. Past it, levels slow down sharply, so endless farming does not outgrow the game. */
+const LAST_STORY_LEVEL = 30;
+/** A clear of Act 3 is worth about as much as the last ones of Act 2, so its levels hardly ask for more. */
+const ACT3_STEP = 0.03;
 /** Both acts grew a southern half, six quests and second floors, and their levels ask for more to match. */
 const ACT1_EXTRA_XP = 50;
 const ACT2_EXTRA_XP = 120;
@@ -117,10 +123,11 @@ function getLongActXp(level: number): number {
   return (level <= 10 ? ACT1_EXTRA_XP : ACT2_EXTRA_XP) * level * level;
 }
 
-/** On Cozy, one full Act 1 clear with its quests reaches level 9 and three reach 12. About five Act 2 clears go from there to 20. */
+/** On Cozy, one full Act 1 clear with its quests reaches level 9 and three reach 12. About five Act 2 clears go from there to 20, and six or so of Act 3 on to 30. */
 export function xpForLevel(level: number): number {
-  const storyLevel = Math.min(LAST_STORY_LEVEL, Math.max(1, level));
-  const needed = 34 + 34 * storyLevel * storyLevel + getLongActXp(storyLevel);
+  const early = Math.min(ACT2_LAST_LEVEL, Math.max(1, level));
+  const act3Levels = Math.min(LAST_STORY_LEVEL, Math.max(ACT2_LAST_LEVEL, level)) - ACT2_LAST_LEVEL;
+  const needed = (34 + 34 * early * early + getLongActXp(early)) * (1 + act3Levels * ACT3_STEP);
   return Math.round(needed * Math.pow(1.5, Math.max(0, level - LAST_STORY_LEVEL)));
 }
 

@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Subtle ground shadow at y=180 -->
+  <ellipse cx="100" cy="180" rx="68" ry="6" fill="#2A1A10" opacity="0.22"/>
+
+  <!-- Two sturdy timber posts grounded firmly at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Left oak post -->
+    <rect x="44" y="60" width="14" height="120" rx="2.5" fill="#8B5A2B"/>
+    <line x1="48.5" y1="64" x2="48.5" y2="176" stroke="#BA854C" stroke-width="2.5"/>
+    <!-- Right oak post -->
+    <rect x="142" y="60" width="14" height="120" rx="2.5" fill="#784C23"/>
+    <line x1="146.5" y1="64" x2="146.5" y2="176" stroke="#A16B38" stroke-width="2.5"/>
+
+    <!-- Small stone base footings on y=180 -->
+    <rect x="39" y="170" width="24" height="10" rx="3" fill="#999186"/>
+    <rect x="137" y="170" width="24" height="10" rx="3" fill="#857E74"/>
+
+    <!-- Lower wooden cross-brace -->
+    <rect x="52" y="148" width="96" height="9" rx="2.5" fill="#7A4C25"/>
+  </g>
+
+  <!-- Small hanging camp supper bell on right post -->
+  <g stroke="#2A1A10" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Curved wrought-iron hook -->
+    <path d="M156,88 L173,88 Q177,88 177,94 L177,99" fill="none" stroke="#4D5259" stroke-width="4"/>
+    <!-- Bell clapper -->
+    <circle cx="177" cy="121" r="4" fill="#F2C138"/>
+    <!-- Brass bell dome -->
+    <path d="M177,98 C168,98 167,112 164,119 L190,119 C187,112 186,98 177,98 Z" fill="#E5B035"/>
+    <path d="M173,102 C171,107 170,112 169,116" fill="none" stroke="#FFF2A8" stroke-width="3"/>
+    <ellipse cx="177" cy="119" rx="13" ry="3.5" fill="#B88323"/>
+  </g>
+
+  <!-- Rustic oak-framed cork bulletin board -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="38" y="64" width="124" height="84" rx="6" fill="#8B5A2B"/>
+    <line x1="44" y1="68" x2="156" y2="68" stroke="#BD8850" stroke-width="2.8"/>
+    <line x1="44" y1="144" x2="156" y2="144" stroke="#5E3A1B" stroke-width="2.8"/>
+    <!-- Warm cork board face -->
+    <rect x="47" y="73" width="106" height="66" rx="3" fill="#C99A67"/>
+    <line x1="51" y1="77" x2="149" y2="77" stroke="#DFB584" stroke-width="3"/>
+    <line x1="51" y1="135" x2="149" y2="135" stroke="#A17244" stroke-width="3"/>
+  </g>
+
+  <!-- 3 Colorful order slips with crisp crop/supper pictograms (NO text!) -->
+  <g stroke="#2A1A10" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Slip 1 (Left, warm cream): Carrot pictogram -->
+    <g transform="rotate(-4 67 104)">
+      <rect x="52" y="84" width="30" height="40" rx="2.5" fill="#FAF0D2"/>
+      <!-- Tiny carrot -->
+      <path d="M62,99 L72,99 L67,118 Z" fill="#F07D2B" stroke-width="2.2"/>
+      <path d="M67,99 L63,92 M67,99 L67,90 M67,99 L71,92" fill="none" stroke="#4D9E42" stroke-width="2.8"/>
+      <!-- Red pushpin -->
+      <circle cx="67" cy="86" r="4" fill="#E04A3F"/>
+    </g>
+
+    <!-- Slip 2 (Center, sage green): Crusty supper bread loaf pictogram -->
+    <g transform="rotate(2 100 107)">
+      <rect x="85" y="86" width="30" height="42" rx="2.5" fill="#DEF0E1"/>
+      <!-- Tiny golden bread loaf -->
+      <path d="M90,113 C90,103 95,99 100,99 C105,99 110,103 110,113 Z" fill="#D9913F" stroke-width="2.2"/>
+      <path d="M94,104 L97,108 M100,103 L103,107" fill="none" stroke="#FCE09B" stroke-width="2"/>
+      <!-- Gold pushpin -->
+      <circle cx="100" cy="88" r="4" fill="#F2C138"/>
+    </g>
+
+    <!-- Slip 3 (Right, butter-amber): River fish pictogram -->
+    <g transform="rotate(5 133 104)">
+      <rect x="118" y="84" width="30" height="40" rx="2.5" fill="#FCE2A2"/>
+      <!-- Tiny river fish -->
+      <ellipse cx="131" cy="106" rx="8.5" ry="5" fill="#4B96BA" stroke-width="2.2"/>
+      <polygon points="139,106 144,101 144,111" fill="#4B96BA" stroke-width="2"/>
+      <circle cx="127" cy="105" r="1.4" fill="#2A1A10" stroke="none"/>
+      <!-- Teal pushpin -->
+      <circle cx="133" cy="86" r="4" fill="#46A89D"/>
+    </g>
+  </g>
+
+  <!-- Tiny pitched shingled rain-roof overhanging the board -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Roof timber underside eaves -->
+    <rect x="28" y="56" width="144" height="10" rx="3" fill="#754922"/>
+    <!-- Pitched shingle roof silhouette -->
+    <polygon points="22,60 44,32 156,32 178,60" fill="#BA5438"/>
+    <!-- Top-left sunlit roof slope highlight -->
+    <polygon points="26,58 45,34 102,34 100,58" fill="#D96E4B" stroke="none"/>
+    <!-- Shingle row texture lines -->
+    <line x1="36" y1="45" x2="164" y2="45" stroke="#8C3A24" stroke-width="2.8"/>
+    <line x1="60" y1="34" x2="54" y2="45" stroke="#8C3A24" stroke-width="2.5"/>
+    <line x1="88" y1="34" x2="86" y2="45" stroke="#8C3A24" stroke-width="2.5"/>
+    <line x1="114" y1="34" x2="116" y2="45" stroke="#8C3A24" stroke-width="2.5"/>
+    <line x1="140" y1="34" x2="146" y2="45" stroke="#8C3A24" stroke-width="2.5"/>
+    <line x1="48" y1="45" x2="40" y2="58" stroke="#8C3A24" stroke-width="2.5"/>
+    <line x1="76" y1="45" x2="72" y2="58" stroke="#8C3A24" stroke-width="2.5"/>
+    <line x1="102" y1="45" x2="102" y2="58" stroke="#8C3A24" stroke-width="2.5"/>
+    <line x1="128" y1="45" x2="132" y2="58" stroke="#8C3A24" stroke-width="2.5"/>
+    <line x1="154" y1="45" x2="162" y2="58" stroke="#8C3A24" stroke-width="2.5"/>
+    <!-- Re-ink roof outline -->
+    <polygon points="22,60 44,32 156,32 178,60" fill="none" stroke-width="4"/>
+    <!-- Top timber ridge cap -->
+    <rect x="40" y="27" width="120" height="8" rx="3.5" fill="#9E6837"/>
+    <line x1="45" y1="30" x2="146" y2="30" stroke="#CC945C" stroke-width="2.5"/>
+  </g>
+</svg>

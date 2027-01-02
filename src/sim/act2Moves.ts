@@ -70,6 +70,8 @@ export function planInkTrails(from: Vec2, hero: Vec2, tier: WorldTier): GroundSp
 
 // ===== Archivist Wraith Veyra: Flying Pages =====
 export const PAGE_SPEED = 290;
+/** They come three at a time and every two seconds, so each one only stings. */
+export const PAGE_BITE = 0.5;
 /** Every this many casts, pages fly out all around her in place of the fan. */
 const PAGE_RING_EVERY = 3;
 const PAGES: Record<WorldTier, { lead: number; ring: number }> = {

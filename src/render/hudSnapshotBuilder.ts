@@ -1,3 +1,10 @@
+import { createVowState } from '../sim/vows';
+import { createStallState } from '../sim/stall';
+import { createFavorState } from '../sim/favors';
+import { createHarborState } from '../sim/harbor';
+import { createPetState } from '../sim/pets';
+import { createTripState } from '../sim/trips';
+import { createPowerBook } from '../sim/powerBook';
 import { CLASSES } from '../data/classes';
 import { FURNITURE_MAP } from '../data/housing';
 import { ACT1_CHASE_EPICS, ACT2_CHASE_EPICS, ACT3_CHASE_EPICS } from '../data/items';
@@ -122,8 +129,10 @@ export interface HudSnapshotContext {
   getJokeLevel: () => JokeLevelState;
   getHint: () => HeroHudSnapshot['hint'];
   getHuntHud: () => HeroHudSnapshot['hunt'];
-  getStall: () => HeroHudSnapshot['stall'];
+  getStall: () => HeroHudSnapshot['peddlerWares'];
   getStoryQuestNote: () => HeroHudSnapshot['storyQuestNote'];
+  getFavorNote: () => HeroHudSnapshot['favorNote'];
+  getFavorBlips: () => MinimapBlip[];
   isNearQuestGiver: () => boolean;
   isNightfallHere: () => boolean;
   getActiveNightLights: () => readonly NightLightSource[];
@@ -131,6 +140,7 @@ export interface HudSnapshotContext {
   bagMax: number;
   stashMax: number;
   flaskMaxCharges: number;
+  flaskShield: number;
   openedFloodgates: ReadonlySet<string>;
   placingFurnitureId: FurnitureId | null;
   askedDelete: { id: FurnitureId; uid: string | null } | null;
@@ -140,11 +150,15 @@ export interface HudSnapshotContext {
   act3ShrineState: 'idle' | 'wave1' | 'wave2' | 'done';
   tide: TideState;
   openLetter: HeroHudSnapshot['openLetter'];
+  awayNews: HeroHudSnapshot['awayNews'];
+  nearGoals: HeroHudSnapshot['nearGoals'];
   offBalanceHits: number;
   offBalanceTimer: number;
   ultimateState: HeroHudSnapshot['activeUltimate'];
   kettleFloor: number;
   kettleFloorCleared: boolean;
+  lanternsLit: number;
+  kettleSips: Pick<HeroHudSnapshot['deepKettle'], 'sipOffer' | 'sipsWaiting' | 'sips'>;
   kettleMutator: KettleMutator;
   classProc: ClassProcState;
   momentum: MomentumState;
@@ -153,6 +167,7 @@ export interface HudSnapshotContext {
   bossRushState: { mode: BossRushMode; stageIndex: number; elapsedSec: number } | null;
   pendingReforge: HeroHudSnapshot['pendingReforge'];
   finale: FinaleState | null;
+  lastActWin: NonNullable<HeroHudSnapshot['finale']>['win'];
   popQueuedFindBanner: (isBannerUp: boolean) => void;
 }
 
@@ -181,8 +196,12 @@ export function buildHudSnapshot(ctx: HudSnapshotContext): HeroHudSnapshot {
       ? heroState.recentLootBanner
       : null;
 
-  const isBannerUp = () =>
-    heroState.areaBanner !== null && now - heroState.areaBanner.timestamp < getReadSec(heroState.areaBanner.subtitle, 3.2, 8) * 1000;
+  const isBannerUp = () => {
+    const banner = heroState.areaBanner;
+    if (!banner) return false;
+    if (banner.until && distance(heroState, banner.until) < 40) return true;
+    return now - banner.timestamp < getReadSec(banner.subtitle, 3.2, 8) * 1000;
+  };
   ctx.popQueuedFindBanner(isBannerUp());
   const areaBanner = isBannerUp() ? heroState.areaBanner : null;
 
@@ -211,6 +230,7 @@ export function buildHudSnapshot(ctx: HudSnapshotContext): HeroHudSnapshot {
 
   const activeBossBar = bossCandidate
     ? {
+        mobId: bossCandidate.id,
         name: `${bossCandidate.tier === 'actboss' ? '☠ ' : '★ '}${bossCandidate.name}`,
         subtitle: bossCandidate.enraged
           ? '🔥 FURIOUS: faster, but takes more damage'
@@ -311,6 +331,7 @@ export function buildHudSnapshot(ctx: HudSnapshotContext): HeroHudSnapshot {
       .filter((e) => e.kind === 'merchant' && (e.stage === 'active' || (e.wares ?? 0) > 0))
       .map((e) => ({ x: e.x, y: e.y, kind: 'event' as const })),
     ...ctx.getQuestBlips(),
+    ...ctx.getFavorBlips(),
     ...ctx.getTreasureBlips(),
     ...ctx.getCampLifeBlips(),
     ...(ctx.fallingStar && isOverworldArea(currentArea)
@@ -362,6 +383,8 @@ export function buildHudSnapshot(ctx: HudSnapshotContext): HeroHudSnapshot {
     sunkenBrass: rpg.sunkenBrass,
     driftBottlesOpened: [...(rpg.driftBottlesOpened ?? [])],
     openLetter: ctx.openLetter,
+    awayNews: ctx.awayNews,
+    nearGoals: ctx.nearGoals,
     runesOwned: { ...rpg.runesOwned },
     floodgatesOpened: ctx.openedFloodgates.size,
     lanternGlowStacks: heroState.lanternGlowStacks,
@@ -395,8 +418,19 @@ export function buildHudSnapshot(ctx: HudSnapshotContext): HeroHudSnapshot {
     runsCleared: rpg.runsCleared,
     residents: getResidents(rpg.codex),
     camp: rpg.camp,
+    trips: rpg.trips ?? createTripState(),
+    harbor: rpg.harbor ?? createHarborState(),
+    vows: rpg.vows ?? createVowState(),
+    lanternsLit: ctx.lanternsLit,
+    stall: rpg.stall ?? createStallState(),
+    pets: rpg.pets ?? createPetState(),
+    sights: rpg.sights ?? [],
+    potRecipes: rpg.potRecipes ?? [],
+    favors: rpg.favors ?? createFavorState(),
+    sunAmber: rpg.sunAmber ?? 0,
+    rest: rpg.daily?.rest ?? 0,
     hunt: ctx.getHuntHud(),
-    stall: ctx.getStall(),
+    peddlerWares: ctx.getStall(),
     hintsSeen: rpg.hints.seen.length,
     chestKeys: { ...rpg.chestKeys },
     treasureHints: ACT_IDS.flatMap((act) => {
@@ -454,6 +488,7 @@ export function buildHudSnapshot(ctx: HudSnapshotContext): HeroHudSnapshot {
     storyQuests: rpg.storyQuests,
     classQuests: { ...(rpg.classQuests ?? {}) },
     storyQuestNote: ctx.getStoryQuestNote(),
+    favorNote: ctx.getFavorNote(),
     atQuestGiver: ctx.isNearQuestGiver(),
     stats: {
       power: stats.power,
@@ -494,6 +529,7 @@ export function buildHudSnapshot(ctx: HudSnapshotContext): HeroHudSnapshot {
       mutatorName: ctx.kettleMutator.name,
       mutatorIcon: ctx.kettleMutator.icon,
       mutatorText: ctx.kettleMutator.text,
+      ...ctx.kettleSips,
       foesLeft: currentArea === 'deep_kettle' ? activeArea.mobs.filter((m) => m.alive && !m.isDummy).length : 0,
     },
     nightfall: {
@@ -549,6 +585,9 @@ export function buildHudSnapshot(ctx: HudSnapshotContext): HeroHudSnapshot {
       elapsedSec: currentArea === 'steeped_pasture' ? Math.max(0, elapsed - jokeStartElapsed) : 0,
     },
     lootFilter: rpg.lootFilter ?? 'off',
+    powerBook: rpg.powerBook ?? createPowerBook(),
+    flask: rpg.flask ?? 'sips',
+    flaskShield: ctx.flaskShield,
     loadouts: rpg.loadouts ?? [],
     combatWarning: heroState.combatWarning,
     pendingReforge: ctx.pendingReforge,
@@ -557,6 +596,7 @@ export function buildHudSnapshot(ctx: HudSnapshotContext): HeroHudSnapshot {
           act: ctx.finale.act,
           beat: getFinaleBeat(ctx.finale).id,
           locked: isFinaleLocked(ctx.finale),
+          win: ctx.lastActWin,
           again: ctx.finale.again ?? false,
           totalKills: rpg.totalKills,
           epicsFound: rpg.codex.discoveredEpics.filter((name) => ACT_EPIC_NAMES[ctx.finale!.act].has(name)).length,

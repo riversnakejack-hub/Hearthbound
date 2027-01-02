@@ -98,10 +98,12 @@ function drawCellarDecor(g: Graphics, spec: InteriorAreaSpec, rng: () => number)
     const y = 150 + rng() * (spec.height - 300);
     g.ellipse(x, y, 16 + rng() * 42, 7 + rng() * 15).fill({ color: 0xf3e7cc, alpha: 0.05 + rng() * 0.08 });
   }
-  // Throne rug
-  g.roundRect(1470, 440, 270, 200, 18).fill({ color: 0x5e2233, alpha: 0.72 }).stroke({ color: 0xe0ad4b, width: 5, alpha: 0.7 });
-  g.roundRect(1490, 460, 230, 160, 12).stroke({ color: 0xe0ad4b, width: 2, alpha: 0.5 });
-  for (const x of [330, 600, 1050, 1420]) {
+  // The King's rug. The Keeper's own cellar is smaller and has no throne
+  if (spec.width > 1740) {
+    g.roundRect(1470, 440, 270, 200, 18).fill({ color: 0x5e2233, alpha: 0.72 }).stroke({ color: 0xe0ad4b, width: 5, alpha: 0.7 });
+    g.roundRect(1490, 460, 230, 160, 12).stroke({ color: 0xe0ad4b, width: 2, alpha: 0.5 });
+  }
+  for (const x of [330, 600, 1050, 1420].filter((left) => left + 150 < spec.width - 64)) {
     g.roundRect(x, 88, 150, 9, 3).fill({ color: 0x7a5432 }).stroke({ color: CELLAR_INK, width: 2.5 });
     for (let i = 0; i < 3; i++) {
       const cx = x + 27 + i * 48;

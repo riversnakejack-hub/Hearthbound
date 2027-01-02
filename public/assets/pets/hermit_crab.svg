@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Striped spiral cream-and-amber sea shell resting on crab's back (spire pointing right since crab looks left!) -->
+    <!-- Far right spiral tip -->
+    <path d="M142,102 C164,94 174,78 164,66 C154,56 136,60 128,72 Z" fill="#DEC8A2" stroke-width="4"/>
+    <path d="M134,74 C146,66 156,66 162,76" fill="none" stroke="#D98B38" stroke-width="4"/>
+
+    <!-- Middle spiral whorl -->
+    <path d="M150,124 C160,96 146,64 118,56 C92,50 74,64 68,86 L124,134 Z" fill="#F6E8CC" stroke-width="4"/>
+    <path d="M144,92 C132,72 110,64 88,68" fill="none" stroke="#D98B38" stroke-width="7"/>
+
+    <!-- Main round outer shell dome -->
+    <path d="M146,148 C154,116 138,78 104,68 C72,60 52,82 52,114 C52,142 74,162 106,164 C128,166 142,160 146,148 Z" fill="#F6E8CC" stroke-width="4.5"/>
+
+    <!-- Warm amber spiral stripe bands across shell -->
+    <path d="M140,122 C126,96 96,82 64,88 C60,90 57,92 55,96 C80,90 112,104 130,134 Z" fill="#E39A42" stroke="none"/>
+    <path d="M134,140 C116,116 88,104 58,110 C57,114 57,119 59,124 C84,116 108,128 124,148 Z" fill="#F2BE5C" stroke="none"/>
+    <!-- Soft top-left cream highlight & bottom-right warm shade -->
+    <path d="M68,82 C82,70 104,68 122,76 C106,76 88,80 74,90 Z" fill="#FFFDF7" stroke="none"/>
+    <path d="M140,146 C126,158 98,162 72,152 C88,164 124,166 140,146 Z" fill="#C9B08A" stroke="none"/>
+
+    <!-- Re-ink shell contour & spiral seams -->
+    <path d="M146,148 C154,116 138,78 104,68 C72,60 52,82 52,114 C52,142 74,162 106,164 C128,166 142,160 146,148 Z" fill="none" stroke-width="4.5"/>
+    <path d="M138,122 C122,94 94,82 60,90 M130,140 C114,116 88,106 58,112" fill="none" stroke="#2A1A10" stroke-width="3"/>
+
+    <!-- Dark cozy inner shell opening rim -->
+    <path d="M56,148 C54,124 72,110 98,110 C122,110 134,126 130,148 C124,160 106,164 86,164 C68,164 58,158 56,148 Z" fill="#5E3C24" stroke-width="4"/>
+
+    <!-- Four cute little coral-orange crab legs standing cleanly on y=180 -->
+    <path d="M66,156 L48,164 L40,179 L50,180 L58,169 L72,164 Z" fill="#E8734A" stroke-width="3.5"/>
+    <path d="M80,160 L66,170 L62,180 L72,180 L78,171 L88,166 Z" fill="#E8734A" stroke-width="3.5"/>
+    <path d="M108,160 L120,170 L124,180 L114,180 L108,171 L98,166 Z" fill="#C45332" stroke-width="3.5"/>
+    <path d="M122,156 L138,164 L144,179 L134,180 L128,169 L116,164 Z" fill="#C45332" stroke-width="3.5"/>
+
+    <!-- Plump coral-orange baby hermit crab body peeking happily left -->
+    <path d="M54,146 C54,124 70,114 92,114 C114,114 126,126 124,146 C122,160 108,168 88,168 C66,168 54,158 54,146 Z" fill="#E8734A" stroke-width="4.5"/>
+    <path d="M62,130 C68,120 82,117 98,119 C86,122 74,127 68,136 Z" fill="#FFA17A" stroke="none"/>
+    <ellipse cx="86" cy="154" rx="18" ry="9" fill="#FAD0B0" stroke="none"/>
+    <path d="M54,146 C54,124 70,114 92,114 C114,114 126,126 124,146 C122,160 108,168 88,168 C66,168 54,158 54,146 Z" fill="none" stroke-width="4.5"/>
+
+    <!-- Tiny cute round coral pincers held up happily on the left! -->
+    <!-- Far left raised pincer -->
+    <path d="M58,138 Q42,134 38,122" fill="none" stroke="#2A1A10" stroke-width="9"/>
+    <path d="M58,138 Q42,134 38,122" fill="none" stroke="#E8734A" stroke-width="4"/>
+    <path d="M36,124 C24,122 20,108 28,98 C34,90 46,92 48,104 L38,108 L46,112 C48,120 42,126 36,124 Z" fill="#E8734A" stroke-width="3.5"/>
+    <path d="M29,110 C29,102 34,97 41,97 C37,102 34,106 34,112 Z" fill="#FFA17A" stroke="none"/>
+
+    <!-- Near front raised pincer -->
+    <path d="M98,144 Q112,140 116,130" fill="none" stroke="#2A1A10" stroke-width="9"/>
+    <path d="M98,144 Q112,140 116,130" fill="none" stroke="#E8734A" stroke-width="4"/>
+    <path d="M114,132 C126,130 130,118 122,108 C116,102 106,104 106,114 L114,118 L106,122 C106,128 110,132 114,132 Z" fill="#E8734A" stroke-width="3.5"/>
+
+    <!-- Cute eye stalks & big joyful eyes looking left -->
+    <path d="M74,118 L70,102" fill="none" stroke="#2A1A10" stroke-width="8"/>
+    <path d="M74,118 L70,102" fill="none" stroke="#E8734A" stroke-width="3.5"/>
+    <path d="M96,118 L98,102" fill="none" stroke="#2A1A10" stroke-width="8"/>
+    <path d="M96,118 L98,102" fill="none" stroke="#E8734A" stroke-width="3.5"/>
+
+    <circle cx="69" cy="98" r="10" fill="#FFFDF5" stroke-width="3.5"/>
+    <circle cx="66" cy="98" r="5.5" fill="#2A1A10" stroke="none"/>
+    <circle cx="64" cy="95.5" r="2.2" fill="#FFFFFF" stroke="none"/>
+
+    <circle cx="99" cy="98" r="10" fill="#FFFDF5" stroke-width="3.5"/>
+    <circle cx="96" cy="98" r="5.5" fill="#2A1A10" stroke="none"/>
+    <circle cx="94" cy="95.5" r="2.2" fill="#FFFFFF" stroke="none"/>
+
+    <!-- Rosy cheeks & happy smile -->
+    <ellipse cx="66" cy="136" rx="5.5" ry="3.2" fill="#FFA17A" stroke="none"/>
+    <ellipse cx="102" cy="136" rx="5.5" ry="3.2" fill="#FFA17A" stroke="none"/>
+    <path d="M77,136 Q84,143 91,136" fill="none" stroke="#2A1A10" stroke-width="3.5"/>
+  </g>
+</svg>

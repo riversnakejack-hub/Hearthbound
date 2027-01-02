@@ -15,7 +15,7 @@ export interface HeroInputController {
 export interface HeroInputContext {
   canvas: HTMLCanvasElement;
   getScreenSize: () => { width: number; height: number };
-  getCamera: () => Vec2;
+  getCamera: () => Vec2 & { zoom: number };
   getCurrentArea: () => AreaId;
   getClassId: () => ClassId;
   isOnTitle: () => boolean;
@@ -44,7 +44,8 @@ export interface HeroInputContext {
   onInteract: () => void;
   onEatSupper: () => void;
   onToggleMount: () => void;
-  onToggleDrawer: (drawer: 'character' | 'talents' | 'acts' | 'camp' | 'rowan' | 'stash' | 'orin' | 'travel' | 'quests' | 'housing' | ResidentId | null) => void;
+  onFish: () => void;
+  onToggleDrawer: (drawer: 'character' | 'talents' | 'acts' | 'camp' | 'rowan' | 'stash' | 'orin' | 'travel' | 'quests' | 'housing' | 'map' | ResidentId | null) => void;
   onDismissHint: () => void;
   onHearthKey: () => void;
   onHopKey: () => void;
@@ -129,6 +130,10 @@ export function attachHeroInputController(ctx: HeroInputContext): HeroInputContr
       if (!e.repeat) ctx.onToggleMount();
       return;
     }
+    if (lower === 'x') {
+      if (!e.repeat) ctx.onFish();
+      return;
+    }
     const placingId = ctx.getPlacingFurnitureId();
     if ((e.key === 'Delete' || e.key === 'Backspace') && placingId) {
       e.preventDefault();
@@ -183,6 +188,10 @@ export function attachHeroInputController(ctx: HeroInputContext): HeroInputContr
     }
     if (lower === 't') {
       ctx.onToggleDrawer('travel');
+      return;
+    }
+    if (lower === 'l') {
+      ctx.onToggleDrawer('map');
       return;
     }
     if (lower === 'm') {
@@ -251,8 +260,8 @@ export function attachHeroInputController(ctx: HeroInputContext): HeroInputContr
       const { width, height } = ctx.getScreenSize();
       const cam = ctx.getCamera();
       ctx.setLastWorldMouse({
-        x: cam.x - width * 0.5 + (e.clientX - rect.left),
-        y: cam.y - height * 0.5 + (e.clientY - rect.top),
+        x: cam.x + (e.clientX - rect.left - width * 0.5) / cam.zoom,
+        y: cam.y + (e.clientY - rect.top - height * 0.5) / cam.zoom,
       });
     }
     if (rightMouseHeld) {

@@ -9,9 +9,9 @@ export const HELP: Record<HelpTopic, { title: string; lines: readonly string[] }
   fishing: {
     title: 'How fishing works',
     lines: [
-      'Walk to a stool by the water and press E. Small dips mean nothing. When the float goes right under, press E again.',
-      'Too early or too late costs you nothing, just cast again. Each spot gives three bites on every run.',
-      'Fish keep forever, and Hattie cooks them.',
+      'Press X at any water to cast. Small dips mean nothing. When the float goes right under, click it, or press E or X.',
+      'Too early or too late costs you nothing. Every fish can teach you something, and the better you are, the fewer slip off.',
+      'Barnaby’s stools and the wandering shoals hold the rare ones. Each act has one fish with a name of its own, and some only bite at night or at low tide.',
     ],
   },
   hunts: {
@@ -20,10 +20,11 @@ export const HELP: Record<HelpTopic, { title: string; lines: readonly string[] }
       'Pick one named elite per act on every run. It gets half again as much health, hits a little harder and learns one more trick.',
       'Beat it for extra Dust and a brass key, on top of what it always drops. An orange dot on the map shows where it is.',
       'A hunt cannot be swapped, but leaving it alone costs nothing.',
+      'Every third one makes you a better hunter: 15% more Dust each time, and from rank 3 a second poster on every run.',
     ],
   },
   stall: {
-    title: 'How the stall works',
+    title: 'How Pemberton’s stall works',
     lines: ['Three rare pieces for your class and one chest key. They change when you start a New Run in this act.', 'For a surprise instead, Rowan still sells mystery relics.'],
   },
   talents: {
@@ -31,7 +32,8 @@ export const HELP: Record<HelpTopic, { title: string; lines: readonly string[] }
     lines: [
       'You start with 1 point and get another every 2 levels, plus 1 for the first win over each act boss.',
       'Each branch opens from the top down. There are more talents than points, so a build is a choice.',
-      'Reset is free, so try things out.',
+      '★ marks a branch’s capstone (level 15), ✺ its mastery (level 21). By the end of Act 3 there is room for two masteries of the three.',
+      'Reset is free. Hit the training dummy and click the 🎯 meter to see what each spell really does.',
     ],
   },
   morphs: {
@@ -45,7 +47,7 @@ export const HELP: Record<HelpTopic, { title: string; lines: readonly string[] }
   quests: {
     title: 'How quests work',
     lines: [
-      'Rowan gives the quests in Act 1, Orin in Act 2. An ! means a new quest, a ? means your reward is ready.',
+      'Rowan gives the quests in Act 1, Orin in Acts 2 and 3. An ! means a new quest, a ? means your reward is ready.',
       'Gold diamonds on the map show where to go. A gold ring means: search somewhere in here.',
       'If you fall, only the fight you were in starts over. New runs never undo your quests.',
     ],
@@ -55,12 +57,12 @@ export const HELP: Record<HelpTopic, { title: string; lines: readonly string[] }
     lines: [
       'Forging makes the gear you are wearing stronger, up to +5. It costs Dust and Sunken Brass, and never fails.',
       'Each forge has a 15% chance of a bonus stat on top.',
-      'Brass comes from foes, chests and bosses in Act 2.',
+      'Brass comes from foes, chests and bosses in Acts 2 and 3.',
     ],
   },
   runes: {
     title: 'How runes work',
-    lines: ['A rune adds a special effect to a piece of gear. Runes drop in Act 2, from bosses, chests, shrines and, now and then, ordinary foes.', 'Some runes work together: wear both of a pair, in any two pieces, for an extra effect.'],
+    lines: ['A rune adds a special effect to a piece of gear. Runes drop in Acts 2 and 3, from bosses, chests, shrines and, now and then, ordinary foes.', 'Some runes work together: wear both of a pair, in any two pieces, for an extra effect.'],
   },
   relics: {
     title: 'How Mystery Relics work',
@@ -72,6 +74,8 @@ export const HELP: Record<HelpTopic, { title: string; lines: readonly string[] }
       'Cozy: foes keep their own level, and hits are softer while you are under level 8.',
       'Adventurer: foes match your level and hit harder, with better drops and more XP.',
       'Heroic: foes are 2 levels above you. Hop out of everything marked on the ground.',
+      'On both, getting hit leaves you off balance: the next hits hurt more and your own healing is weaker for a few seconds. Your flask always works in full.',
+      'Want it harder still? Once you have finished an act, the Vow Shrine at camp lets you choose how, and pays for it.',
       'Changing the tier starts a fresh run in every act.',
     ],
   },
@@ -88,7 +92,8 @@ export const HELP: Record<HelpTopic, { title: string; lines: readonly string[] }
   camp: {
     title: 'How the camp works',
     lines: [
-      'Bounties are small jobs that fill up as you play. Claim them here for Dust and XP.',
+      'Bounties are small jobs that fill up as you play. Claim them here for Dust and XP. Do not like one? Swap it, as often as you want.',
+      'Everything you do for others raises your standing with the camp: jobs, hunts, garden orders, favors, trips and gifts. It never goes down.',
       'Upgrades cost 🎗️ Keepsakes, which only bosses leave behind. They last for good, on every class.',
       'Every different epic you find adds 5% Magic Find, for good. Magic Find makes better drops more likely.',
       'Foes is your bestiary. Fill its pages by beating foes, and read there how to handle the ones that beat you.',
@@ -99,6 +104,8 @@ export const HELP: Record<HelpTopic, { title: string; lines: readonly string[] }
     lines: [
       'Foes you beat stay down until you start a New Run. That brings back this act’s foes, chests and elites in new places.',
       'You keep your level, gear, quests and Dust.',
+      'From level 6 a giant 🌋 walks one of your acts. It waits until you find it, and the next one sets out a day later.',
+      'Off the roads stand odd sights. The first visit to each gives a postcard 🖼️, Dust and XP. The Codex counts them for you.',
     ],
   },
 };

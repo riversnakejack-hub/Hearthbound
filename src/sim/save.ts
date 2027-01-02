@@ -1,3 +1,7 @@
+import { createGiantState } from './giants';
+import { createVowState } from './vows';
+import { createStallState } from './stall';
+import { createPowerBook } from './powerBook';
 import { createCampState } from './campLife';
 import { createDeedState } from './deeds';
 import { createDefaultDyeState } from './dyes';
@@ -10,6 +14,10 @@ import { createDefaultCampUpgrades, createDefaultCodex, createInitialBounties } 
 import { parseRpgSaveWithZod } from './saveSchema';
 import { createClassQuestState } from './classQuests';
 import { createStoryQuestState } from './storyQuests';
+import { createDailyState } from './daily';
+import { createHarborState } from './harbor';
+import { createPetState } from './pets';
+import { createTripState } from './trips';
 import type { PersistentRpgState } from './types';
 
 const STORAGE_KEY = 'hearthbound.save.v2';
@@ -49,6 +57,18 @@ export function createDefaultSaveState(): PersistentRpgState {
     jokeLevel: createDefaultJokeLevelState(),
     deepKettle: { bestFloor: 0, totalFloorsCleared: 0 },
     bossEpicPity: 0,
+    powerBook: createPowerBook(),
+    flask: 'sips',
+    favors: { helped: {} },
+    trips: createTripState(),
+    harbor: createHarborState(),
+    vows: createVowState(),
+    giants: createGiantState(),
+    sights: [],
+    potRecipes: [],
+    stall: createStallState(),
+    pets: createPetState(),
+    daily: createDailyState(),
     nightfallMode: false,
     nightfallKills: 0,
     starsCaught: 0,

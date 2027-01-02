@@ -1,24 +1,27 @@
-import { Container, Graphics, Sprite, Text, TextStyle, type Texture } from 'pixi.js';
+import { Container, Graphics, Rectangle, Sprite, Text, TextStyle, type Texture } from 'pixi.js';
 import {
   COTTAGE_EXIT_POS,
   COTTAGE_WORKBENCH_POS,
   FURNITURE_MAP,
   GARDEN_DOOR,
-  GARDEN_PLOT_SPOTS,
+  GARDEN_HOUSE,
   HOME_ROOMS,
-  SEED_MAP,
   ROOM_CATALOG,
   ROOM_MAP,
 } from '../data/housing';
 import { VISITOR_MAP, VISITOR_POS } from '../data/visitors';
 import { type BadSpot, fitInRoom, getBadSpot, getFacing, getRoomOf, getTilt, snapToGrid } from '../sim/cottageRoom';
 import { getCharmColors } from '../sim/holidays';
-import { getPlotProgress, hasRoom } from '../sim/housing';
+import { hasRoom } from '../sim/housing';
+import { GardenVisuals } from './gardenVisuals';
 import type { Rng } from '../sim/rng';
 import type { BuiltRoomId, DyeId, FurnitureId, HomeCompanionId, HomeRoomId, HousingState, PlacedFurniture, Vec2, VisitorId } from '../sim/types';
 import { createFurnitureArt, type FurnitureArt } from './furnitureArt';
 import { drawDoor, drawRoom } from './cottageRooms';
 import { HomeCompanions } from './homeCompanions';
+import { addGardenScenery, addWoods } from './gardenGround';
+import { makeLabel } from './labels';
+import { addTalkBubble } from './talkBubble';
 
 const INK = 0x20150e;
 const SHAKE_SEC = 0.9;
@@ -81,8 +84,10 @@ export interface HousingSceneCallbacks {
   onBadSpot: (why: BadSpot) => void;
   onClickPlacedFurniture: (piece: PlacedFurniture) => void;
   onClickGardenPlot: (plotIndex: number) => void;
+  onOpenOrders: () => void;
   onPet: (id: HomeCompanionId) => void;
   onDoor: (id: BuiltRoomId) => void;
+  onGardenDoor: (to: 'garden' | 'main') => void;
   onTalkToVisitor: () => void;
 }
 
@@ -96,21 +101,6 @@ export interface HeldFurniture {
   turn?: number;
   /** Lines up with a grid. */
   snap?: boolean;
-}
-
-const LABEL_STYLE = {
-  fontFamily: 'Georgia, serif',
-  fontSize: 11,
-  fontWeight: 'bold',
-  fill: '#ffe49e',
-  dropShadow: { alpha: 0.9, blur: 2, distance: 1, color: '#000' },
-} as const;
-
-function makeLabel(text: string, x: number, y: number, fill: string = LABEL_STYLE.fill): Text {
-  const label = new Text({ text, style: new TextStyle({ ...LABEL_STYLE, fill }) });
-  label.anchor.set(0.5, 1);
-  label.position.set(x, y);
-  return label;
 }
 
 export class HousingSceneController {
@@ -127,7 +117,8 @@ export class HousingSceneController {
   private standing: readonly PlacedFurniture[] = [];
   private markedUid: string | null = null;
   private readonly companions: HomeCompanions;
-  private readonly plotVisuals = new Map<number, { crop: Graphics; label: Text; sparkle: Graphics }>();
+  /** Only when this is the garden. */
+  private garden: GardenVisuals | null = null;
   private readonly pieces = new Map<string, { sig: string; art: FurnitureArt }>();
   private readonly doors: { id: BuiltRoomId; c: Container; art: Graphics; label: Text; isBuilt: boolean | null }[] = [];
   private readonly visitor: { c: Container; body: Container; label: Text };
@@ -135,6 +126,8 @@ export class HousingSceneController {
   /** Pieces that are being shaken: how long still, and how far their own clock runs ahead. */
   private readonly shaken = new Map<string, { left: number; ahead: number }>();
   private charms: readonly number[] = [];
+  /** What swims in the aquarium: one color for every kind caught. */
+  private catches: readonly number[] = [];
   private charmSig = '';
   private time = 0;
 
@@ -149,6 +142,7 @@ export class HousingSceneController {
   ) {
     this.buildRoom();
     if (room === 'main') this.buildMainFloor();
+    if (room === 'garden') this.buildGarden();
     this.buildDoors();
     this.visitor = this.buildVisitor();
     this.rugLayer.sortableChildren = true;
@@ -170,6 +164,12 @@ export class HousingSceneController {
       if (this.isInRoom(at)) this.putDown(at);
     });
     this.floorLayer.addChild(bg);
+    const { xMin, xMax, yMax } = HOME_ROOMS[this.room];
+    if (this.room === 'main') {
+      const woods = new Container({ sortableChildren: true });
+      addWoods(woods, xMin - 150, xMax + 130, yMax);
+      this.floorLayer.addChild(woods);
+    }
   }
 
   private isInRoom({ x, y }: Vec2): boolean {
@@ -212,20 +212,11 @@ export class HousingSceneController {
       g.rect(x, dTop, 24, dBottom - dTop).fill({ color: 0x6f6350 });
       for (const y of [dTop - 9, dBottom]) g.roundRect(x - 4, y, 32, 9, 3).fill({ color: 0x8a5f3c }).stroke({ color: INK, width: 2 });
     }
-    // Garden courtyard
-    g.roundRect(1105, 165, 360, 505, 14).fill({ color: 0x2f4d34 }).stroke({ color: 0x8f6b47, width: 4 });
-    for (let gx = 1125; gx <= 1445; gx += 40) for (const gy of [165, 670]) g.circle(gx, gy, 4.5).fill({ color: 0xb89066 }).stroke({ color: INK, width: 1.4 });
+    // Daylight and a bit of green show through the garden door
+    g.rect(GARDEN_DOOR.x - 12, dTop, 24, dBottom - dTop).fill({ color: 0x6d9a58 });
+    g.poly([GARDEN_DOOR.x - 12, dTop, GARDEN_DOOR.x - 12, dBottom, GARDEN_DOOR.x - 104, dBottom + 20, GARDEN_DOOR.x - 104, dTop - 20]).fill({ color: 0xe6f0a8, alpha: 0.13 });
     this.floorLayer.addChild(g);
-
-    // A signpost by the garden door, for finding it again
-    const sign = new Container();
-    sign.position.set(GARDEN_DOOR.x, dTop - 24);
-    sign.zIndex = dTop;
-    const sg = new Graphics();
-    sg.poly([-44, -15, 32, -15, 48, 0, 32, 15, -44, 15]).fill({ color: 0xa8733f }).stroke({ color: INK, width: 2.6, join: 'round' });
-    const words = makeLabel('🌱 Garden', -4, 8, '#fff1d0');
-    sign.addChild(sg, words);
-    this.entityLayer.addChild(sign);
+    this.addGardenSign();
 
     const wb = new Container();
     wb.position.copyFrom(COTTAGE_WORKBENCH_POS);
@@ -254,11 +245,40 @@ export class HousingSceneController {
     exG.roundRect(-22, -20, 44, 40, 8).fill({ color: 0x5c3d26 }).stroke({ color: 0x9cf5b8, width: 2.6 });
     exit.addChild(exG, makeLabel('🌲 Back to Camp [E]', 0, -26, '#b5ffd0'));
     this.entityLayer.addChild(exit);
-    this.buildGardenBeds();
+  }
+
+  private buildGarden(): void {
+    addGardenScenery(this.floorLayer, this.entityLayer);
+    const door = new Container();
+    door.position.set(GARDEN_HOUSE.doorX, GARDEN_HOUSE.y);
+    door.zIndex = GARDEN_HOUSE.y + 1;
+    door.eventMode = 'static';
+    door.cursor = 'pointer';
+    door.hitArea = new Rectangle(-38, -120, 76, 124);
+    door.on('pointerdown', (ev) => ev.button === 0 && this.callbacks.onGardenDoor('main'));
+    // On a plank of its own, or the roof tiles swallow the words
+    const plank = new Graphics().roundRect(-50, -152, 100, 24, 6).fill({ color: 0x5c3d26 }).stroke({ color: 0x2a1c12, width: 2.5 });
+    door.addChild(plank, makeLabel('🏡 Inside [E]', 0, -133, '#fff1d0'));
+    this.entityLayer.addChild(door);
+    this.garden = new GardenVisuals(this.gardenLayer, { onClickGardenPlot: this.callbacks.onClickGardenPlot, onOpenOrders: this.callbacks.onOpenOrders });
+  }
+
+  /** Points through the garden door, and can be clicked. */
+  private addGardenSign(): void {
+    const sign = new Container();
+    sign.position.set(GARDEN_DOOR.x - 52, GARDEN_DOOR.yMin - 32);
+    sign.zIndex = GARDEN_DOOR.yMin;
+    sign.eventMode = 'static';
+    sign.cursor = 'pointer';
+    sign.on('pointerdown', (ev) => ev.button === 0 && !this.held && this.callbacks.onGardenDoor('garden'));
+    const board = new Graphics().poly([-54, -15, 42, -15, 58, 0, 42, 15, -54, 15]).fill({ color: 0xa8733f }).stroke({ color: INK, width: 2.6, join: 'round' });
+    sign.addChild(board, makeLabel('🌱 Garden [E]', -4, 8, '#fff1d0'));
+    this.entityLayer.addChild(sign);
   }
 
   /** Every door in the main room, or the one that leads back to it. */
   private buildDoors(): void {
+    if (this.room === 'garden') return;
     const isInside = this.room !== 'main';
     for (const def of ROOM_CATALOG) {
       if (isInside && def.id !== this.room) continue;
@@ -272,6 +292,8 @@ export class HousingSceneController {
       });
       const art = new Graphics();
       const label = makeLabel('', 0, def.id === 'loft' ? (isInside ? -52 : 4) : isInside ? 4 : def.id === 'balcony' ? -60 : -24);
+      // Inside the wall it hangs on, not across it
+      if (!isInside && def.id === 'balcony') label.anchor.x = 1;
       c.addChild(art, label);
       this.entityLayer.addChild(c);
       this.doors.push({ id: def.id, c, art, label, isBuilt: null });
@@ -307,6 +329,7 @@ export class HousingSceneController {
     const body = new Container();
     const label = makeLabel('', 0, -104, '#ffe49e');
     c.addChild(new Graphics().ellipse(0, 2, 26, 9).fill({ color: 0x0b120e, alpha: 0.42 }), body, label);
+    addTalkBubble(c);
     this.entityLayer.addChild(c);
     return { c, body, label };
   }
@@ -334,56 +357,6 @@ export class HousingSceneController {
     label.y = -104 + Math.sin(this.time * 2.6) * 2;
   }
 
-  private buildGardenBeds(): void {
-    for (const spot of GARDEN_PLOT_SPOTS) {
-      const c = new Container();
-      c.x = spot.x;
-      c.y = spot.y;
-      c.zIndex = spot.y;
-      c.eventMode = 'static';
-      c.cursor = 'pointer';
-      c.on('pointerdown', (ev) => {
-        if (ev.button === 0) this.callbacks.onClickGardenPlot(spot.index);
-      });
-
-      const bed = new Graphics();
-      bed.roundRect(-54, -36, 108, 72, 10).fill({ color: 0x5a3e28 }).stroke({ color: 0x8f6b47, width: 3 });
-      bed.roundRect(-46, -28, 92, 56, 7).fill({ color: 0x3b2617 });
-      for (let ry = -16; ry <= 16; ry += 16) {
-        bed.moveTo(-38, ry).lineTo(38, ry).stroke({ color: 0x2a1a0f, width: 2.2 });
-      }
-
-      const crop = new Graphics();
-      const sparkle = new Graphics();
-      const label = new Text({
-        text: `Bed ${spot.index + 1} · Empty`,
-        style: new TextStyle({
-          fontFamily: 'system-ui, -apple-system, sans-serif',
-          fontSize: 10.5,
-          fontWeight: 'bold',
-          fill: '#e6dac4',
-          dropShadow: { alpha: 0.9, blur: 2, distance: 1, color: '#000' },
-        }),
-      });
-      label.anchor.set(0.5, 1);
-      label.y = -40;
-
-      c.addChild(bed, crop, sparkle, label);
-      this.gardenLayer.addChild(c);
-      this.plotVisuals.set(spot.index, { crop, label, sparkle });
-    }
-  }
-
-  private drawGiant(g: Graphics, seed: { color: number; accent: number }, progress: number, sway: number): void {
-    const s = 0.35 + Math.min(1, progress) * 0.65;
-    const x = -80 + sway * 0.6;
-    for (const [dx, dy] of [[-44, 10], [44, 10], [-24, 20], [24, 20]]) g.ellipse(-80 + dx * s, 8 + dy * s * 0.6, 26 * s, 12 * s).fill({ color: 0x3f9e59 }).stroke({ color: INK, width: 2 });
-    g.ellipse(x, -10 * s, 46 * s, 38 * s).fill({ color: progress < 0.5 ? 0x6fbf6a : seed.color }).stroke({ color: INK, width: 3 });
-    for (const dx of [-22, 0, 22]) g.ellipse(x + dx * s, -10 * s, 11 * s, 36 * s).stroke({ color: INK, width: 1.4, alpha: 0.35 });
-    g.ellipse(x - 20 * s, -26 * s, 9 * s, 6 * s).fill({ color: seed.accent, alpha: 0.85 });
-    g.moveTo(x, -46 * s).quadraticCurveTo(x + 4, -60 * s, x + 14 * s, -62 * s).stroke({ color: 0x2f7a45, width: 6 * s, cap: 'round' });
-  }
-
   updateGhost(held: HeldFurniture | null, worldMouse: Vec2 | null): void {
     this.held = held;
     this.ghost.visible = held !== null && worldMouse !== null && this.isInRoom(worldMouse);
@@ -400,12 +373,16 @@ export class HousingSceneController {
       else ring.ellipse(0, 4, r * 1.25, radius * 0.6);
       ring.stroke({ color: bad ? 0xff6a55 : 0x9cf5b8, width: bad ? 4 : 2, alpha: 0.9 });
       ring.rotation = getTilt(held.id, held.turn);
-      const { container } = createFurnitureArt(held.id, { ...held, charms: this.charms });
+      const { container } = createFurnitureArt(held.id, { ...held, charms: this.charms, catches: this.catches });
       container.alpha = bad ? 0.35 : 0.62;
       this.ghost.addChild(ring, container);
     }
     // Shown where it will really land, which near a wall is not under the mouse
     this.ghost.position.copyFrom(bad === 'needs_wall' || bad === 'needs_floor' ? worldMouse : this.land(worldMouse));
+  }
+
+  setCatches(colors: readonly number[]): void {
+    this.catches = colors;
   }
 
   /** Points out one piece, so the panel can say which of two chairs it means. */
@@ -417,11 +394,11 @@ export class HousingSceneController {
     const gone = new Set(this.pieces.keys());
     for (const piece of placed) {
       gone.delete(piece.uid);
-      const sig = `${piece.x},${piece.y}:${piece.dye ?? ''}:${piece.flip ?? ''}:${piece.turn ?? ''}:${piece.off ?? ''}:${piece.furnitureId === 'keepsake_string' ? this.charmSig : ''}`;
+      const sig = `${piece.x},${piece.y}:${piece.dye ?? ''}:${piece.flip ?? ''}:${piece.turn ?? ''}:${piece.off ?? ''}:${piece.furnitureId === 'keepsake_string' ? this.charmSig : piece.furnitureId === 'aquarium' ? this.catches.length : ''}`;
       const old = this.pieces.get(piece.uid);
       if (old?.sig === sig) continue;
       old?.art.container.destroy({ children: true });
-      const art = createFurnitureArt(piece.furnitureId, { ...piece, charms: this.charms });
+      const art = createFurnitureArt(piece.furnitureId, { ...piece, charms: this.charms, catches: this.catches });
       const c = art.container;
       const { flat, wall } = FURNITURE_MAP[piece.furnitureId];
       c.position.set(piece.x, piece.y);
@@ -512,68 +489,6 @@ export class HousingSceneController {
     // Nobody naps on a chair the hero is sitting in
     this.companions.step(home, hero, seatUid ? standing.filter((p) => p.uid !== seatUid) : standing, dt);
 
-    // Animate & update the 6 garden beds
-    for (const plot of housing.plots) {
-      const vis = this.plotVisuals.get(plot.index);
-      if (!vis) continue;
-      vis.crop.clear();
-      vis.sparkle.clear();
-      vis.label.visible = true;
-      vis.label.x = 0;
-      if (!plot.seedId) {
-        vis.label.text = `Bed ${plot.index + 1} · Empty [Click / E]`;
-        vis.label.style.fill = '#cbb996';
-        continue;
-      }
-      const seed = SEED_MAP[plot.seedId];
-      const prog = getPlotProgress(plot, nowMs);
-      const sway = Math.sin(this.time * 3 + plot.index) * 2;
-      // A giant is drawn once, across the gap between its two beds
-      if (plot.giant) {
-        if (plot.index % 2 === 1) this.drawGiant(vis.crop, seed, prog.progress, sway);
-        // Its glow belongs to the bed underneath, and its name to the one on top
-        const isUnder = plot.index % 2 === 0;
-        if (prog.ready && isUnder) vis.sparkle.roundRect(-52, -34, 264, 68, 10).stroke({ color: 0xffe484, width: 2.5, alpha: 0.5 + Math.sin(this.time * 5) * 0.4 });
-        vis.label.visible = !isUnder;
-        vis.label.x = -80;
-        vis.label.text = prog.ready ? `✨ GIANT ${seed.cropName}! [E]` : `GIANT ${seed.icon} · ${Math.ceil(prog.remainingSec)}s${plot.watered ? ' 💧' : ''}`;
-        vis.label.style.fill = prog.ready ? '#a8ffbc' : '#ffd98a';
-        continue;
-      }
-      const positions: ReadonlyArray<readonly [number, number]> = [
-        [-22, -10],
-        [0, -10],
-        [22, -10],
-        [-22, 12],
-        [0, 12],
-        [22, 12],
-      ];
-      for (const [ox, oy] of positions) {
-        if (prog.progress < 0.45) {
-          // Young green sprouts
-          vis.crop.ellipse(ox - 3, oy - 3, 4, 2.2).fill({ color: 0x62d97c });
-          vis.crop.ellipse(ox + 3, oy - 3, 4, 2.2).fill({ color: 0x4db865 });
-        } else if (!prog.ready) {
-          // Leafy growing bush + tiny bud
-          vis.crop.circle(ox, oy - 3, 7).fill({ color: 0x3f9e59 }).stroke({ color: INK, width: 1.2 });
-          vis.crop.circle(ox + sway * 0.4, oy - 6, 3.2).fill({ color: seed.color });
-        } else {
-          // Lush ripe blooming harvest!
-          vis.crop.circle(ox, oy - 2, 8.5).fill({ color: 0x3a9454 }).stroke({ color: INK, width: 1.3 });
-          vis.crop.circle(ox + sway * 0.5, oy - 6, 5.2).fill({ color: seed.color }).stroke({ color: INK, width: 1.2 });
-          vis.crop.circle(ox + sway * 0.5 - 1, oy - 7, 2.1).fill({ color: seed.accent });
-        }
-      }
-
-      if (prog.ready) {
-        const pulse = 0.5 + Math.sin(this.time * 5 + plot.index) * 0.4;
-        vis.sparkle.roundRect(-48, -30, 96, 60, 8).stroke({ color: 0xffe484, width: 2.5, alpha: pulse });
-        vis.label.text = `✨ ${seed.icon} ${seed.cropName} Ready! [E]`;
-        vis.label.style.fill = '#a8ffbc';
-      } else {
-        vis.label.text = `${seed.icon} ${seed.cropName} · ${Math.ceil(prog.remainingSec)}s${plot.watered ? ' 💧' : ''}`;
-        vis.label.style.fill = '#ffe299';
-      }
-    }
+    this.garden?.step(housing, nowMs, dt);
   }
 }

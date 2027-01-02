@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Radiant sea-teal & golden prism light aura -->
+  <circle cx="100" cy="88" r="54" fill="#9AF2E4" opacity="0.22"/>
+  <circle cx="100" cy="88" r="34" fill="#FFF0A6" opacity="0.26"/>
+
+  <!-- Subtle floor shadow at y=180 -->
+  <ellipse cx="100" cy="180" rx="50" ry="6" fill="#2A1A10" opacity="0.22"/>
+
+  <!-- Warm oak trophy pedestal grounded firmly at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="52" y="164" width="96" height="16" rx="4" fill="#633D22"/>
+    <line x1="58" y1="168" x2="142" y2="168" stroke="#8C5934" stroke-width="2.5"/>
+    <rect x="62" y="142" width="76" height="24" rx="3" fill="#7E4F2B"/>
+    <line x1="68" y1="147" x2="132" y2="147" stroke="#A66D3E" stroke-width="2.5"/>
+    <rect x="56" y="134" width="88" height="10" rx="3" fill="#966136"/>
+    <!-- Brass plaque -->
+    <rect x="80" y="149" width="40" height="11" rx="3" fill="#E5B43F" stroke-width="3"/>
+    <line x1="86" y1="154.5" x2="114" y2="154.5" stroke="#8A5E14" stroke-width="2"/>
+  </g>
+
+  <!-- Ornate antique brass birdcage lantern + radiant prism light crystal -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Top brass suspension ring & finial -->
+    <circle cx="100" cy="24" r="8" fill="none" stroke="#D9A83B" stroke-width="5"/>
+    <circle cx="100" cy="24" r="8" fill="none" stroke="#2A1A10" stroke-width="2.5"/>
+
+    <!-- Cage backdrop warm glass glow -->
+    <path d="M64,126 L64,76 Q64,42 100,42 Q136,42 136,76 L136,126 Z" fill="#E0FAF4" opacity="0.55" stroke="none"/>
+
+    <!-- Floating radiant faceted sea-teal & golden prism crystal inside cage -->
+    <polygon points="100,56 80,88 100,118 120,88" fill="#52D1C2" stroke-width="3.5"/>
+    <!-- Golden sunlit left facet & bright cream core -->
+    <polygon points="100,56 82,88 100,114" fill="#A6FAF0" stroke="none"/>
+    <polygon points="100,66 90,88 100,108 110,88" fill="#FFE885" stroke="#2A1A10" stroke-width="2.5"/>
+    <polygon points="100,72 95,88 100,102 103,88" fill="#FFFFFF" stroke="none"/>
+    <!-- Tiny floating prism sparkles -->
+    <circle cx="78" cy="72" r="3.2" fill="#FFF4B8" stroke="#2A1A10" stroke-width="1.8"/>
+    <circle cx="122" cy="102" r="3" fill="#FFF4B8" stroke="#2A1A10" stroke-width="1.8"/>
+
+    <!-- Ornate curved brass birdcage bars (front ribs) -->
+    <path d="M64,126 L64,76 Q64,42 100,42 Q136,42 136,76 L136,126" fill="none" stroke="#C9962E" stroke-width="5"/>
+    <path d="M80,126 L80,74 Q82,46 100,42" fill="none" stroke="#E5B43F" stroke-width="3.8"/>
+    <path d="M120,126 L120,74 Q118,46 100,42" fill="none" stroke="#B88323" stroke-width="3.8"/>
+    <!-- Dark ink outline over outer cage dome -->
+    <path d="M64,126 L64,76 Q64,42 100,42 Q136,42 136,76 L136,126" fill="none" stroke="#2A1A10" stroke-width="3.8"/>
+
+    <!-- Decorative horizontal brass cage belt & scalloped crown cap -->
+    <rect x="60" y="76" width="80" height="8" rx="3" fill="#E5B43F" stroke-width="3.2"/>
+    <path d="M82,46 Q100,28 118,46 Z" fill="#E5B43F" stroke-width="3.5"/>
+    <line x1="90" y1="40" x2="100" y2="33" stroke="#FFF2A8" stroke-width="2.5"/>
+
+    <!-- Brass lantern base collar resting on wooden pedestal -->
+    <rect x="58" y="124" width="84" height="12" rx="4" fill="#D9A638"/>
+    <line x1="64" y1="128" x2="136" y2="128" stroke="#FCE08B" stroke-width="2.5"/>
+  </g>
+</svg>

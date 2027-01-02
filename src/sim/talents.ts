@@ -6,6 +6,8 @@ export type TalentProgress = Pick<PersistentRpgState, 'level' | 'act1Completed' 
 
 const LEVELS_PER_TALENT_POINT = 2;
 export const CAPSTONE_MIN_LEVEL = 15;
+/** The fifth row waits for Act 3. */
+export const MASTERY_MIN_LEVEL = 21;
 /** Points already spent in a branch before its capstone opens, so a full Act 2 hero can reach two of the three. */
 export const CAPSTONE_BRANCH_POINTS = 5;
 
@@ -60,6 +62,7 @@ export function getTalentLockReason(
 ): string | null {
   const def = TALENT_MAP[talentId];
   if (def.tier === 4 && level < CAPSTONE_MIN_LEVEL) return `Opens at level ${CAPSTONE_MIN_LEVEL}`;
+  if (def.tier === 5 && level < MASTERY_MIN_LEVEL) return `Opens at level ${MASTERY_MIN_LEVEL}`;
   if (def.requires && (allocations[def.requires] ?? 0) <= 0) return `Needs ${TALENT_MAP[def.requires].name}`;
   if (def.tier === 4 && getBranchPoints(talentId, allocations) < CAPSTONE_BRANCH_POINTS) {
     return `Needs ${CAPSTONE_BRANCH_POINTS} points in this branch`;

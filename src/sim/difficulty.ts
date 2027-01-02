@@ -1,6 +1,6 @@
 import { generateSmartLootItem } from './loot';
 import type { Rng } from './rng';
-import type { ActId, ClassId, GearItem, GearSlot, MobEntity, WorldTier } from './types';
+import type { ActId, ClassId, GearItem, GearSlot, MobEntity, MobKind, WorldTier } from './types';
 
 export interface WorldTierConfig {
   id: WorldTier;
@@ -51,7 +51,7 @@ export const WORLD_TIERS: Record<WorldTier, WorldTierConfig> = {
     hpMult: 1.0,
     dmgMult: 1.0,
     bossHpMult: 1.0,
-    groundAttackMult: 0.8,
+    groundAttackMult: 1.0,
     volleyMult: 1,
     offBalanceStep: 0,
     bossTempo: 1.0,
@@ -75,9 +75,9 @@ export const WORLD_TIERS: Record<WorldTier, WorldTierConfig> = {
     hpMult: 1.35,
     dmgMult: 1.35,
     bossHpMult: 1.3,
-    groundAttackMult: 1.6,
-    volleyMult: 1.5,
-    offBalanceStep: 0.2,
+    groundAttackMult: 1.95,
+    volleyMult: 1.75,
+    offBalanceStep: 0.35,
     bossTempo: 0.85,
     chargeChain: 2,
     bossStaggerMult: 0.7,
@@ -121,6 +121,8 @@ export const WORLD_TIERS: Record<WorldTier, WorldTierConfig> = {
  */
 export const OFF_BALANCE_SEC = 7;
 const OFF_BALANCE_MAX_STACKS = 4;
+/** While off balance, a hero's own healing works less well: 30% less for each hit, 60% at most. The flask always helps in full. */
+export const getOffBalanceHealMult = (recentHits: number, tier: WorldTier): number => (tier === 'cozy' ? 1 : 1 - Math.min(2, Math.max(0, recentHits)) * 0.3);
 
 export function getOffBalanceMult(recentHits: number, tier: WorldTier): number {
   return 1 + Math.min(OFF_BALANCE_MAX_STACKS, recentHits) * WORLD_TIERS[tier].offBalanceStep;
@@ -173,6 +175,34 @@ export const ACT2_TOUGHNESS: Record<WorldTier, Act2Toughness> = {
 };
 /** Extra health for Act 1's mini-bosses. Without it they fell before their second move on the harder tiers. */
 export const ACT1_MINI_BOSS_HP: Record<WorldTier, number> = { cozy: 1, adventurer: 1.35, heroic: 1.2 };
+/**
+ * How long each boss holds out, on top of everything else. Measured with `tools/playtest`: a relaxed player on Cozy, an average one on
+ * Adventurer and a good one on Heroic, in ordinary rares, should need 20 to 45 seconds for a boss and 45 to 100 for an act's last one.
+ */
+const BOSS_STAMINA: Partial<Record<MobKind, Partial<Record<WorldTier, number>>>> = {
+  grumble_bear: { cozy: 2.4, adventurer: 1.3 },
+  elder_bramble_slime: { cozy: 2, adventurer: 1.2 },
+  thornback_matriarch: { cozy: 2.5, adventurer: 1.2 },
+  mouse_baron: { cozy: 3, adventurer: 1.3 },
+  marcus_rattlesnake: { cozy: 1.9, adventurer: 1.2, heroic: 0.78 },
+  mire_lantern_frog: { cozy: 1.25 },
+  archivist_veyra: { cozy: 1.4, heroic: 0.85 },
+  gilded_dredge_crab: { cozy: 1.3 },
+  bellkeeper_sentinel: { cozy: 1.9, adventurer: 1.1 },
+  captain_clackclaw: { cozy: 1.1 },
+  lighthouse_wisp: { cozy: 1.3 },
+  tideglass_kraken: { cozy: 1.2 },
+  old_barnacle_king: { cozy: 1.3 },
+};
+/** The same for whoever runs a second floor, by the end of their id. */
+const FLOOR_STAMINA: Record<string, Partial<Record<WorldTier, number>>> = {
+  mother_morel: { cozy: 3.2, adventurer: 2.1, heroic: 1.4 },
+  foreman_ticktock: { cozy: 3.2 },
+  sir_overdue: { cozy: 2.1, adventurer: 0.75 },
+};
+/** Nobody roaming the woods borrows a boss's stamina, and neither does a boss's mirror image. */
+export const getBossStamina = (mob: Pick<MobEntity, 'kind' | 'tier' | 'wildRank'> & { id?: string }, tier: WorldTier): number =>
+  mob.id?.startsWith('wild-deep-') ? (FLOOR_STAMINA[mob.id.slice('wild-deep-'.length)]?.[tier] ?? 1) : mob.tier === 'normal' || mob.wildRank ? 1 : (BOSS_STAMINA[mob.kind]?.[tier] ?? 1);
 const LAST_STAND_HP = 0.4;
 
 const isAct2Foe = (mob: Pick<MobEntity, 'level' | 'nativeLevel'>) => (mob.nativeLevel ?? mob.level) >= ACT2_FIRST_LEVEL;
@@ -185,7 +215,7 @@ export function getAct2BossPause(mob: Pick<MobEntity, 'hp' | 'maxHp'>, sec: numb
 
 /** HP per level above native. Bosses start with far more HP, so they grow slower to keep fight length steady. */
 const NORMAL_HP_GROWTH = 1.13;
-const ELITE_HP_GROWTH = 1.07;
+export const ELITE_HP_GROWTH = 1.07;
 
 export function scaleMobForWorldTier(
   mob: MobEntity,
@@ -205,7 +235,7 @@ export function scaleMobForWorldTier(
   const act2HpMult = mob.tier === 'actboss' ? toughness.actBossHp : mob.isElite ? toughness.bossHp : toughness.foeHp;
   // Roaming elites have their own numbers
   const act1HpMult = mob.tier === 'miniboss' && !mob.wildRank ? ACT1_MINI_BOSS_HP[tier] : 1;
-  const scaledHp = Math.round(mob.maxHp * levelHpMult * cfg.hpMult * (mob.isElite ? cfg.bossHpMult : 1) * (isAct2Foe(mob) ? act2HpMult : act1HpMult));
+  const scaledHp = Math.round(mob.maxHp * levelHpMult * cfg.hpMult * (mob.isElite ? cfg.bossHpMult : 1) * (isAct2Foe(mob) ? act2HpMult : act1HpMult) * getBossStamina(mob, tier));
 
   let heroicAffix = mob.heroicAffix;
   let affix = mob.affix;
@@ -287,6 +317,29 @@ export function getNewHeroMercy(heroLevel: number, tier: WorldTier): number {
 /** After one foe's plain hit or bolt, the others hold theirs this long, so a second pack cannot land everything at once. */
 export const PLAIN_HIT_GAP_SEC: Record<WorldTier, number> = { cozy: 0.7, adventurer: 0, heroic: 0 };
 
+/**
+ * The most one hit may take, as a share of full health. Foes can be ten levels above a hero on a first time through, and
+ * a single mistake should cost dearly without ending the fight.
+ */
+export const MAX_HIT_SHARE: Record<WorldTier, number> = { cozy: 0.4, adventurer: 0.5, heroic: 0.62 };
+export const capHit = (amount: number, maxHp: number, tier: WorldTier): number => Math.min(amount, Math.round(maxHp * MAX_HIT_SHARE[tier]));
+
+/**
+ * A ring of shots starts right inside a hero who fights up close, so all of it would land at once. From one volley, two
+ * shots count in full and the others only graze.
+ */
+export const VOLLEY_SEC = 0.25;
+export const getVolleyShare = (landedAlready: number): number => (landedAlready < 2 ? 1 : 0.15);
+
+/** A hit this big makes the hero reel, and for a moment nothing else gets through at full strength. */
+const REEL_FROM = 0.22;
+const REEL_SEC = 0.8;
+const REEL_SHARE = 0.06;
+export const isReeling = (bigHitSec: number, nowSec: number): boolean => nowSec - bigHitSec < REEL_SEC;
+export const isBigHit = (amount: number, maxHp: number): boolean => amount >= maxHp * REEL_FROM;
+/** Five wheels of cheese at once are one mistake, not five. */
+export const softenWhileReeling = (amount: number, maxHp: number): number => Math.min(amount, Math.round(maxHp * REEL_SHARE));
+
 /** Scaled-up bosses always out-hit a regular foe of their level by at least this much in melee. */
 export const BOSS_MELEE_EDGE = 1.15;
 
@@ -295,21 +348,33 @@ export function getStaggerSec(mob: Pick<MobEntity, 'isElite'>, sec: number, tier
   return mob.isElite ? sec * WORLD_TIERS[tier].bossStaggerMult : sec;
 }
 
+/** Spitting and throwing pages gets only a little quicker on Heroic, or there is no room left for the big moves. */
+export const SPIT_TEMPO: Record<WorldTier, number> = { cozy: 1, adventurer: 0.95, heroic: 0.9 };
+
+/** These two hit too often for their full strength to be fair. Measured with heroes on a first time through. */
+const BOSS_TEMPER: Partial<Record<MobKind, Partial<Record<WorldTier, number>>>> = {
+  marcus_rattlesnake: { heroic: 0.7 },
+  archivist_veyra: { adventurer: 0.85, heroic: 0.65 },
+  veyra_illusion: { heroic: 0.65 },
+};
+
 /**
  * Elite & boss damage is authored at the foe's native level, then grows at the same rate as regular foes.
  * At native level (all of Cozy) the authored number is used untouched.
  */
 export function computeBossDamage(
-  mob: Pick<MobEntity, 'level' | 'nativeLevel'>,
+  mob: Pick<MobEntity, 'level' | 'nativeLevel'> & { kind?: MobKind },
   authoredDamage: number,
   tier: WorldTier,
   opts?: { melee?: boolean },
 ): number {
   const native = mob.nativeLevel ?? mob.level;
-  let damage = authoredDamage;
+  const temper = (mob.kind && BOSS_TEMPER[mob.kind]?.[tier]) ?? 1;
+  let damage = authoredDamage * temper;
   if (mob.level > native) {
-    damage = (authoredDamage * getRegularMobHit(mob.level)) / getRegularMobHit(native);
-    if (opts?.melee) damage = Math.max(damage, getRegularMobHit(mob.level) * BOSS_MELEE_EDGE);
+    damage = (damage * getRegularMobHit(mob.level)) / getRegularMobHit(native);
+    // However gentle, never gentler than the small fry of that level
+    if (opts?.melee) damage = Math.max(damage, getRegularMobHit(mob.level) * Math.max(1.05, BOSS_MELEE_EDGE * temper));
   }
   return Math.round(damage * WORLD_TIERS[tier].dmgMult);
 }

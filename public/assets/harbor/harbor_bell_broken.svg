@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Weathered mossy stone footings grounded at y=180 (exact same footprint) -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="34" y="172" width="132" height="8" rx="2" fill="#6B665F"/>
+    <rect x="40" y="158" width="32" height="22" rx="3" fill="#7A746C"/>
+    <rect x="128" y="158" width="32" height="22" rx="3" fill="#6E6962"/>
+    <!-- Moss tufts on stones -->
+    <path d="M42,162 Q52,152 64,162 Z" fill="#577344" stroke-width="2.5"/>
+    <path d="M134,178 Q144,168 156,178 Z" fill="#577344" stroke-width="2.5"/>
+  </g>
+
+  <!-- Sturdy weathered timber bell-tower frame (exact same posts & beam) -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Left & right posts -->
+    <rect x="48" y="58" width="16" height="102" rx="2" fill="#756456"/>
+    <rect x="136" y="58" width="16" height="102" rx="2" fill="#635448"/>
+    <!-- Angled support braces -->
+    <polygon points="64,90 88,66 80,66 64,80" fill="#635448"/>
+    <polygon points="136,90 112,66 120,66 136,80" fill="#57493E"/>
+    <!-- Cracked crossbeam -->
+    <rect x="38" y="52" width="124" height="16" rx="3" fill="#7A6859"/>
+    <path d="M96,52 L102,60 L95,68" fill="none" stroke="#2A1A10" stroke-width="3.5"/>
+    <!-- Cobweb under left eave -->
+    <path d="M64,70 Q72,76 80,68 M64,78 Q76,82 86,68" fill="none" stroke="#CFC7BC" stroke-width="2"/>
+  </g>
+
+  <!-- Tilted tarnished green-patina bell & snapped frayed rope -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Bell yoke tilted askew -->
+    <g transform="rotate(14 100 84)">
+      <rect x="92" y="66" width="16" height="14" rx="3" fill="#4D5C54"/>
+      <path d="M100,76 C80,76 76,112 68,128 L132,128 C124,112 120,76 100,76 Z" fill="#628A7A"/>
+      <!-- Patina highlight & dark tarnish shade -->
+      <path d="M90,84 C84,96 82,110 78,122" fill="none" stroke="#92BCAE" stroke-width="4"/>
+      <path d="M112,88 C116,100 118,112 122,122" fill="none" stroke="#426155" stroke-width="4"/>
+      <!-- Bell rim (empty underside, missing clapper!) -->
+      <ellipse cx="100" cy="128" rx="32" ry="7" fill="#3B544A"/>
+    </g>
+    <!-- Snapped frayed rope dangling short -->
+    <path d="M118,114 Q126,132 120,148" fill="none" stroke="#A69376" stroke-width="4"/>
+    <path d="M120,148 L115,155 M120,148 L124,156" fill="none" stroke="#A69376" stroke-width="2.5"/>
+  </g>
+
+  <!-- Weathered cap roof (exact same silhouette eaves 32..168 y=54, peak 100,28) -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <polygon points="30,54 100,28 170,54" fill="#695950"/>
+    <polygon points="100,28 170,54 100,54" fill="#544740" stroke="none"/>
+    <!-- Broken crooked finial stub -->
+    <line x1="100" y1="28" x2="104" y2="18" stroke="#4D4842" stroke-width="4"/>
+    <polygon points="30,54 100,28 170,54" fill="none" stroke="#2A1A10" stroke-width="4"/>
+  </g>
+</svg>

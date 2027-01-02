@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Graceful curved fishing line & shiny silver hook hanging from rod tip -->
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M158,36 C172,56 170,84 156,104 C144,120 144,132 150,142" fill="none" stroke="#E3F2F7" stroke-width="3.5"/>
+    <path d="M158,36 C172,56 170,84 156,104 C144,120 144,132 150,142" fill="none" stroke="#2A1A10" stroke-width="2"/>
+
+    <!-- Shiny silver fishhook -->
+    <circle cx="150" cy="142" r="3.5" fill="#C7DCE8" stroke-width="2.6"/>
+    <path d="M150,145 L150,162 C150,174 132,174 132,160 L132,154 L138,159" fill="none" stroke="#2A1A10" stroke-width="7"/>
+    <path d="M150,145 L150,162 C150,174 132,174 132,160 L132,154 L138,159" fill="none" stroke="#D2E4F0" stroke-width="3.5"/>
+    <path d="M148,148 L148,162 C148,168 142,170 137,168" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
+    <!-- Hook gleam sparkle -->
+    <path d="M123,156 L125,161 L130,163 L125,165 L123,170 L121,165 L116,163 L121,161 Z" fill="#FFF9D6" stroke="none"/>
+  </g>
+
+  <!-- Diagonal warm bamboo starter fishing rod rotated around center -->
+  <g transform="rotate(-45 96 102)" stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Line guide brass eyelets along underside of shaft -->
+    <circle cx="102" cy="109" r="4" fill="none" stroke="#D9A12E" stroke-width="3"/>
+    <circle cx="144" cy="108" r="3.5" fill="none" stroke="#D9A12E" stroke-width="2.8"/>
+    <circle cx="184" cy="106" r="3.5" fill="none" stroke="#D9A12E" stroke-width="2.8"/>
+
+    <!-- Tapered warm bamboo pole shaft -->
+    <path d="M44,95 L186,98 C189,98 189,105 186,105 L44,109 Z" fill="#D9A85B" stroke-width="4"/>
+    <!-- Top-left sunlit bamboo sheen & lower shadow -->
+    <path d="M48,98 L184,100" fill="none" stroke="#F7D894" stroke-width="3.5"/>
+    <path d="M48,106 L184,104" fill="none" stroke="#A67432" stroke-width="3"/>
+    <!-- Re-ink bamboo shaft -->
+    <path d="M44,95 L186,98 C189,98 189,105 186,105 L44,109 Z" fill="none" stroke-width="4"/>
+
+    <!-- Characteristic bamboo node knuckles + dark twine wraps -->
+    <rect x="86" y="94" width="12" height="15" rx="2.5" fill="#633D22" stroke-width="3.2"/>
+    <line x1="90" y1="95" x2="90" y2="108" stroke="#8C5B38" stroke-width="2"/>
+    <line x1="94" y1="95" x2="94" y2="108" stroke="#452814" stroke-width="2"/>
+
+    <rect x="130" y="95" width="10" height="13" rx="2" fill="#633D22" stroke-width="3"/>
+    <line x1="134" y1="96" x2="134" y2="107" stroke="#8C5B38" stroke-width="2"/>
+
+    <rect x="166" y="96" width="8" height="11" rx="2" fill="#633D22" stroke-width="2.8"/>
+
+    <!-- Cozy speckled cork handle grip -->
+    <rect x="6" y="92" width="46" height="20" rx="8" fill="#C99660" stroke-width="4"/>
+    <rect x="10" y="95" width="38" height="6" rx="3" fill="#E6BC8A" stroke="none"/>
+    <rect x="10" y="106" width="38" height="4" rx="2" fill="#996A3B" stroke="none"/>
+    <!-- Cork speckles -->
+    <circle cx="18" cy="102" r="1.8" fill="#7A4F26" stroke="none"/>
+    <circle cx="30" cy="100" r="1.8" fill="#7A4F26" stroke="none"/>
+    <circle cx="40" cy="104" r="1.8" fill="#7A4F26" stroke="none"/>
+    <rect x="6" y="92" width="46" height="20" rx="8" fill="none" stroke-width="4"/>
+
+    <!-- Dark twine binding collar between cork grip & bamboo shaft -->
+    <rect x="46" y="92" width="11" height="20" rx="2.5" fill="#59361D" stroke-width="3.5"/>
+    <line x1="50" y1="94" x2="50" y2="110" stroke="#875632" stroke-width="2.2"/>
+    <rect x="2" y="93" width="9" height="18" rx="4" fill="#8C5A2E" stroke-width="3.5"/>
+  </g>
+</svg>

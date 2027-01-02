@@ -43,6 +43,7 @@ export type ChestSpoils = Pick<ChestPlan, 'dust' | 'brass' | 'rune' | 'key' | 'm
 
 const TOUCH_RANGE = 42;
 const CLICK_RANGE = 140;
+const PROMPT_RANGE = 86;
 const LID_SEC = 0.22;
 const BITE_WARN_SEC = 0.65;
 
@@ -87,6 +88,28 @@ export class ChestRuntime {
 
   private isBusy(chest: ChestNode): boolean {
     return chest.opened || this.shows.some((s) => s.chest === chest) || this.isAwake(chest);
+  }
+
+  /** The shut chest the hero stands at, for the E prompt. */
+  getPrompt(): { id: string; dist: number; title: string; subtitle: string } | null {
+    const { hero } = this.host;
+    let near: ChestNode | null = null;
+    let dist = PROMPT_RANGE;
+    for (const chest of this.host.getChests()) {
+      const d = Math.hypot(hero.x - chest.x, hero.y - chest.y);
+      if (d < dist && !this.isBusy(chest) && !this.host.isSunk(chest)) [near, dist] = [chest, d];
+    }
+    if (!near) return null;
+    const { name, key } = CHESTS[getChestKind(near)];
+    if (near.cursed) return { id: near.id, dist, title: 'Open the Cursed Chest', subtitle: 'Something good is inside, and its friends want it back' };
+    const keys = key ? this.host.getKeys()[key] : 0;
+    const needs = key === 'brass' ? 'a Brass Chest Key' : 'a Royal Chest Key';
+    return { id: near.id, dist, title: `Open the ${name}`, subtitle: !key ? 'Or walk into it' : keys > 0 ? `Uses ${needs} (you have ${keys})` : `🔒 Needs ${needs}` };
+  }
+
+  openById(id: string | undefined): void {
+    const chest = this.host.getChests().find((c) => c.id === id);
+    if (chest) this.touch(chest);
   }
 
   touch(chest: ChestNode): void {
@@ -203,7 +226,8 @@ export class ChestRuntime {
       if (!visual) continue;
       visual.container.visible = !this.isAwake(chest);
       visual.container.alpha = this.host.isSunk(chest) ? 0.35 : 1;
-      if (canTouch && !chest.opened && Math.hypot(hero.x - chest.x, hero.y - chest.y) < TOUCH_RANGE) this.touch(chest);
+      // A cursed one waits for a yes: its ambush should never come out of nowhere
+      if (canTouch && !chest.opened && !chest.cursed && Math.hypot(hero.x - chest.x, hero.y - chest.y) < TOUCH_RANGE) this.touch(chest);
     }
     if (this.refused) {
       this.refused.age += dt;

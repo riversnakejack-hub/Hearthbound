@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Act 1 river pine trout swimming LEFT (matching upgrade-art/fish/ style) -->
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Broad warm olive-rosewood fan tail fin on right -->
+    <path d="M142,102 C156,82 172,68 182,72 C177,88 175,96 172,102 C175,108 177,116 182,132 C170,136 156,120 142,102 Z" fill="#9E6E46" stroke-width="4"/>
+    <path d="M149,97 C160,85 169,77 177,77 C172,88 166,94 156,99 Z" fill="#CC9A66" stroke="none"/>
+    <path d="M149,107 C160,117 169,124 177,125 C170,116 162,110 154,106 Z" fill="#6E4A2E" stroke="none"/>
+    <!-- Tail fin rays -->
+    <line x1="154" y1="98" x2="174" y2="85" stroke="#593B22" stroke-width="2.2"/>
+    <line x1="154" y1="102" x2="170" y2="102" stroke="#593B22" stroke-width="2.2"/>
+    <line x1="154" y1="106" x2="174" y2="118" stroke="#593B22" stroke-width="2.2"/>
+    <path d="M142,102 C156,82 172,68 182,72 C177,88 175,96 172,102 C175,108 177,116 182,132 C170,136 156,120 142,102 Z" fill="none" stroke-width="4"/>
+
+    <!-- Dorsal fin & tiny trout adipose fin near tail -->
+    <path d="M74,69 C80,46 106,44 120,58 L116,74 Z" fill="#6F854E" stroke-width="4"/>
+    <path d="M79,66 C85,52 100,50 112,58 L108,68 Z" fill="#9CB374" stroke="none"/>
+    <circle cx="94" cy="60" r="2.5" fill="#46572E" stroke="none"/>
+    <circle cx="104" cy="62" r="2.2" fill="#46572E" stroke="none"/>
+    <path d="M126,76 C132,67 141,68 144,78 Z" fill="#82945D" stroke-width="3.2"/>
+
+    <!-- Ventral & anal brook-trout fins (coral-amber with cream front rim) -->
+    <path d="M78,134 C82,152 100,154 106,134 Z" fill="#D46B4C" stroke-width="3.8"/>
+    <path d="M81,136 C83,144 88,148 93,148" fill="none" stroke="#FFF4D9" stroke-width="3"/>
+    <path d="M116,128 C122,146 136,144 142,122 Z" fill="#C96044" stroke-width="3.8"/>
+    <path d="M119,129 C123,137 127,140 131,139" fill="none" stroke="#FFF4D9" stroke-width="2.6"/>
+
+    <!-- Sleek plump river brook trout body (swimming left) -->
+    <path d="M20,104 C32,72 72,58 116,68 C134,72 146,88 150,102 C146,116 134,132 114,136 C70,146 32,132 20,104 Z" fill="#6F854E" stroke-width="4.5"/>
+
+    <!-- Sunlit olive top-left dorsal highlight -->
+    <path d="M34,88 C52,70 86,64 120,73 C102,73 74,78 48,93 Z" fill="#A1B876" stroke="none"/>
+
+    <!-- Warm rosewood-coral lateral stripe along mid flank -->
+    <path d="M44,104 C70,96 106,96 142,102 C136,114 106,120 72,118 C54,117 44,112 44,104 Z" fill="#C96A57" stroke="none"/>
+
+    <!-- Soft cream-apricot belly & subtle underside shadow -->
+    <path d="M32,118 C58,136 104,138 136,122 C122,134 94,140 64,137 C46,135 36,128 32,118 Z" fill="#F2D8B3" stroke="none"/>
+    <path d="M84,136 C110,136 134,126 146,108 C140,124 118,138 84,136 Z" fill="#C79F73" stroke="none"/>
+
+    <!-- Speckled river trout markings: olive back mottles & coral belly spots -->
+    <circle cx="80" cy="79" r="3" fill="#46572E" stroke="none"/>
+    <circle cx="96" cy="77" r="3.4" fill="#46572E" stroke="none"/>
+    <circle cx="114" cy="81" r="3" fill="#46572E" stroke="none"/>
+    <circle cx="129" cy="88" r="2.6" fill="#46572E" stroke="none"/>
+    <!-- Warm coral-red trout spots with pale cream halos -->
+    <circle cx="82" cy="108" r="4.8" fill="#FCE6B8" stroke="none"/>
+    <circle cx="82" cy="108" r="3" fill="#E85E45" stroke="none"/>
+    <circle cx="102" cy="105" r="5" fill="#FCE6B8" stroke="none"/>
+    <circle cx="102" cy="105" r="3.2" fill="#E85E45" stroke="none"/>
+    <circle cx="120" cy="108" r="4.4" fill="#FCE6B8" stroke="none"/>
+    <circle cx="120" cy="108" r="2.7" fill="#E85E45" stroke="none"/>
+    <circle cx="92" cy="121" r="4" fill="#FCE6B8" stroke="none"/>
+    <circle cx="92" cy="121" r="2.4" fill="#E85E45" stroke="none"/>
+
+    <!-- Re-ink clean trout body outline -->
+    <path d="M20,104 C32,72 72,58 116,68 C134,72 146,88 150,102 C146,116 134,132 114,136 C70,146 32,132 20,104 Z" fill="none" stroke-width="4.5"/>
+
+    <!-- Gill arch & rosewood-coral pectoral fin -->
+    <path d="M64,82 C72,96 72,114 64,126" fill="none" stroke="#2A1A10" stroke-width="3.5"/>
+    <path d="M72,110 C88,104 102,112 98,126 C86,130 72,122 72,110 Z" fill="#D97254" stroke-width="3.5"/>
+    <path d="M76,114 C84,111 92,114 93,119" fill="none" stroke="#FFF4D9" stroke-width="2.6"/>
+
+    <!-- Bold warm amber-ringed eye looking left -->
+    <circle cx="46" cy="95" r="9.5" fill="#FCE08B" stroke-width="3.5"/>
+    <circle cx="43.5" cy="95" r="5.2" fill="#2A1A10" stroke="none"/>
+    <circle cx="41.5" cy="92.5" r="2.2" fill="#FFFFFF" stroke="none"/>
+
+    <!-- Trout mouth curve on left -->
+    <path d="M21,106 C30,111 38,110 45,106" fill="none" stroke="#2A1A10" stroke-width="4"/>
+  </g>
+</svg>

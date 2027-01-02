@@ -22,6 +22,7 @@ import {
   SOIL_RANKS,
   STARTER_FURNITURE_IDS,
   WATER_GROWTH_FRACTION,
+  FISH_PLAQUES,
 } from '../data/housing';
 import { COMFORT_LEVELS } from '../data/homeSets';
 import { DYE_MAP } from '../data/dyes';
@@ -29,6 +30,8 @@ import { KILLS_PER_VISIT } from '../data/visitors';
 import { DRY_PIER_POS } from './act2World';
 import { getMealDurationMult } from './comfort';
 import { canTurn, cleanTurn, findWallSpot, fitInRoom, getNextTurn, getRoomOf, hasRoomFor, isOnWall } from './cottageRoom';
+import { CROSS_SEEDS, GARDEN_TOOLS } from '../data/garden';
+import { addSeeds, cleanOrders, formatGrowTime, getCrossChance, getCrossFor, hasTool, isWildSeed } from './garden';
 import type { InteriorAreaSpec } from './dungeons';
 import { cleanKeepsakes } from './holidays';
 import type { Rng } from './rng';
@@ -37,6 +40,7 @@ import type {
   DyeId,
   FurnitureId,
   GardenBuffId,
+  FurnishedRoomId,
   GardenPlotState,
   HeroComputedStats,
   BuiltRoomId,
@@ -49,6 +53,8 @@ import type {
   SeedId,
   Vec2,
   WorldTier,
+  CampState,
+  FishId,
 } from './types';
 import { cleanVisitor } from './visitors';
 import { CAMPFIRE_POS } from './world';
@@ -66,7 +72,7 @@ export const PLAYER_COTTAGE_SPEC: InteriorAreaSpec = {
   floorColor: 0x3b2c20,
   wallColor: 0x1b1510,
   accentColor: 0xffd27a,
-  spawnPos: { x: 255, y: 420 },
+  spawnPos: { x: 310, y: 420 },
   portals: [],
   obstacles: [],
   sporeTraps: [],
@@ -110,7 +116,7 @@ export function getUnlockedTrophyFurniture(
 /** Everything about a piece apart from what and where it is. */
 export interface PlacedLook {
   dye?: DyeId;
-  room?: HomeRoomId;
+  room?: FurnishedRoomId;
   flip?: boolean;
   turn?: number;
   /** A lamp that has been put out. */
@@ -255,6 +261,7 @@ export function sanitizeHousingState(
 
   const count = (v: unknown, max: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
   const harvests = cleanCounts(obj.harvests);
+  const orders = cleanOrders(obj.orders);
   const golden = cleanCounts(obj.golden);
   for (const { id } of GARDEN_SEEDS) {
     const n = Math.min(golden[id] ?? 0, harvests[id] ?? 0);
@@ -279,6 +286,14 @@ export function sanitizeHousingState(
     visitorKills: count(obj.visitorKills, KILLS_PER_VISIT),
     visits: count(obj.visits, 9999),
     gardenShown: obj.gardenShown === true,
+    grown: cleanCounts(obj.grown),
+    crossTries: count(obj.crossTries, 20),
+    tools: GARDEN_TOOLS.map((t) => t.id).filter((id) => Array.isArray(obj.tools) && obj.tools.includes(id)),
+    ...(typeof obj.pickedSeed === 'string' && Object.hasOwn(SEED_MAP, obj.pickedSeed) ? { pickedSeed: obj.pickedSeed as SeedId } : {}),
+    ...(orders ? { orders } : {}),
+    orderSeq: Math.max(count(obj.orderSeq, 1e9), ...(orders ?? []).map((o) => o.id)),
+    nextOrderAtMs: count(obj.nextOrderAtMs, Number.MAX_SAFE_INTEGER),
+    ordersDone: count(obj.ordersDone, 99999),
   };
 }
 
@@ -490,6 +505,7 @@ export function buySeeds(
 ): { ok: boolean; housing: HousingState; dustSpent: number; message: string } {
   const seed = SEED_MAP[seedId];
   if (!seed) return { ok: false, housing, dustSpent: 0, message: 'Unknown seed.' };
+  if (isWildSeed(seedId)) return { ok: false, housing, dustSpent: 0, message: `${seed.name} are not for sale. ${seed.hint}.` };
   const totalCost = seed.dustCost * quantity;
   if (dust < totalCost) {
     return { ok: false, housing, dustSpent: 0, message: `Need ${totalCost} Dust for ${quantity}× ${seed.name}.` };
@@ -517,10 +533,11 @@ export function plantSeedInPlot(
   if (!plot || !seed) return { ok: false, housing, message: 'Invalid garden plot.' };
   if (plot.seedId) return { ok: false, housing, message: 'That garden bed already has a crop growing.' };
   const held = housing.seeds[seedId] ?? 0;
-  if (held <= 0) return { ok: false, housing, message: `No ${seed.name} left — buy more in the Garden tab.` };
+  if (held <= 0) return { ok: false, housing, message: `No ${seed.name} left. ${isWildSeed(seedId) ? seed.hint : 'Buy more in the Garden tab'}.` };
   const nextSeeds = { ...housing.seeds, [seedId]: held - 1 };
   if (nextSeeds[seedId]! <= 0) delete nextSeeds[seedId];
-  const planted: GardenPlotState = { index: plotIndex, seedId, plantedAtMs: nowMs, bonusSec: 0, watered: false };
+  const watered = hasTool(housing, 'sprinkler');
+  const planted: GardenPlotState = { index: plotIndex, seedId, plantedAtMs: nowMs, bonusSec: watered ? Math.ceil(seed.growSec * WATER_GROWTH_FRACTION) : 0, watered };
   // The bed beside it, in the same row
   const beside = housing.plots[plotIndex ^ 1];
   const giantChance = GIANT_CHANCE.base + GIANT_CHANCE.perSoilRank * (housing.soilRank ?? 0);
@@ -532,7 +549,7 @@ export function plantSeedInPlot(
   });
   return {
     ok: true,
-    housing: { ...housing, seeds: nextSeeds, plots: nextPlots },
+    housing: { ...housing, seeds: nextSeeds, plots: nextPlots, pickedSeed: seedId },
     giant,
     message: giant
       ? `✨ The two beds are growing together into a GIANT ${seed.icon} ${seed.cropName}!`
@@ -560,7 +577,7 @@ export function waterPlot(
   return {
     ok: true,
     housing: { ...housing, plots: nextPlots },
-    message: `💧 Watered ${SEED_MAP[plot.seedId].cropName} (-${boost}s grow time)!`,
+    message: `💧 Watered ${SEED_MAP[plot.seedId].cropName} (ripe ${formatGrowTime(boost)} sooner)!`,
   };
 }
 
@@ -569,12 +586,12 @@ export function harvestPlot(
   plotIndex: number,
   nowMs = Date.now(),
   rng?: Rng,
-): { ok: boolean; housing: HousingState; cropName?: string; count?: number; golden?: boolean; message: string } {
+): { ok: boolean; housing: HousingState; cropName?: string; count?: number; golden?: boolean; crossed?: SeedId; replanted?: boolean; message: string } {
   const plot = housing.plots[plotIndex];
   if (!plot || !plot.seedId) return { ok: false, housing, message: 'Garden bed is empty.' };
   const prog = getPlotProgress(plot, nowMs);
   if (!prog.ready) {
-    return { ok: false, housing, message: `${SEED_MAP[plot.seedId].cropName} needs ${Math.ceil(prog.remainingSec)}s more.` };
+    return { ok: false, housing, message: `${SEED_MAP[plot.seedId].cropName} needs ${formatGrowTime(prog.remainingSec)} more.` };
   }
   const seed = SEED_MAP[plot.seedId];
   const soilRank = housing.soilRank ?? 0;
@@ -586,18 +603,36 @@ export function harvestPlot(
   const nextPlots = housing.plots.map((p) =>
     isSamePlant(plot, p.index) ? { index: p.index, seedId: null, plantedAtMs: 0, bonusSec: 0, watered: false } : p,
   );
+  const cross = rng ? getCrossFor(housing.plots, plotIndex) : null;
+  const crossed = cross && rng!() < getCrossChance(housing.crossTries ?? 0) ? cross : undefined;
+  let next: HousingState = {
+    ...housing,
+    harvests: nextHarvests,
+    plots: nextPlots,
+    grown: { ...housing.grown, [seed.id]: (housing.grown?.[seed.id] ?? 0) + (plot.giant ? 2 : 1) },
+    ...(cross ? { crossTries: crossed ? 0 : (housing.crossTries ?? 0) + 1 } : {}),
+    ...(golden ? { golden: { ...housing.golden, [seed.id]: (housing.golden?.[seed.id] ?? 0) + 1 } } : {}),
+  };
+  if (crossed) next = addSeeds(next, crossed, CROSS_SEEDS);
+  let replanted = false;
+  if (hasTool(housing, 'scarecrow')) {
+    // His hands know this crop; the hero's choice for E stays as it was
+    const { pickedSeed } = next;
+    for (const i of plot.giant ? [plotIndex, plotIndex ^ 1] : [plotIndex]) {
+      const again = plantSeedInPlot(next, i, seed.id, nowMs, rng);
+      if (again.ok) next = { ...again.housing, pickedSeed };
+      replanted ||= again.ok;
+    }
+  }
   return {
     ok: true,
-    housing: {
-      ...housing,
-      harvests: nextHarvests,
-      plots: nextPlots,
-      ...(golden ? { golden: { ...housing.golden, [seed.id]: (housing.golden?.[seed.id] ?? 0) + 1 } } : {}),
-    },
+    housing: next,
+    crossed,
+    replanted,
     cropName: seed.cropName,
     count,
     golden,
-    message: `🧺 Harvested ${count}× ${seed.icon} ${seed.cropName}!${golden ? ' One of them is GOLDEN!' : ''}`,
+    message: `🧺 Harvested ${count}× ${seed.icon} ${seed.cropName}!${golden ? ' One of them is GOLDEN!' : ''}${crossed ? ` 🌱 And something new grew between the beds: ${CROSS_SEEDS} ${SEED_MAP[crossed].icon} ${SEED_MAP[crossed].name}!` : ''}`,
   };
 }
 
@@ -609,6 +644,7 @@ export function harvestAllReadyPlots(
   let current = housing;
   let totalPlots = 0;
   let goldenCount = 0;
+  const crossed = new Set<SeedId>();
   const gained: Partial<Record<SeedId, number>> = {};
   for (const plot of housing.plots) {
     if (!plot.seedId || !getPlotProgress(plot, nowMs).ready) continue;
@@ -618,6 +654,7 @@ export function harvestAllReadyPlots(
       current = res.housing;
       totalPlots += 1;
       if (res.golden) goldenCount += 1;
+      if (res.crossed) crossed.add(res.crossed);
       gained[seedId] = (gained[seedId] ?? 0) + (res.count ?? 0);
     }
   }
@@ -627,7 +664,7 @@ export function harvestAllReadyPlots(
   return {
     housing: current,
     harvestedCount: totalPlots,
-    summary: parts.length > 0 ? `🧺 Harvested ${parts.join(', ')}!${goldenCount > 0 ? ` ✨ ${goldenCount} golden!` : ''}` : 'No garden crops are ready yet.',
+    summary: parts.length > 0 ? `🧺 Harvested ${parts.join(', ')}!${goldenCount > 0 ? ` ✨ ${goldenCount} golden!` : ''}${[...crossed].map((id) => ` 🌱 New seeds: ${SEED_MAP[id].icon} ${SEED_MAP[id].name}!`).join('')}` : 'No garden crops are ready yet.',
   };
 }
 
@@ -643,6 +680,14 @@ export function advanceGardenOnKill(housing: HousingState, kills = 1): HousingSt
 
 export function countReadyGardenPlots(housing: HousingState, nowMs = Date.now()): number {
   return housing.plots.filter((p) => p.seedId && getPlotProgress(p, nowMs).ready).length;
+}
+
+/** What to say first when the game opens: whatever got ripe in the meantime. */
+export function getWelcomeBack(housing: HousingState, nowMs: number): string | null {
+  const ripe = housing.plots.filter((p) => p.seedId && getPlotProgress(p, nowMs).ready && !(p.giant && p.index % 2 === 1));
+  if (ripe.length === 0) return null;
+  const names = [...new Set(ripe.map((p) => `${SEED_MAP[p.seedId!].icon} ${SEED_MAP[p.seedId!].cropName}`))];
+  return `🌾 Your garden kept growing: ${names.slice(0, 3).join(', ')}${names.length > 3 ? ' and more' : ''} ${ripe.length === 1 ? 'is' : 'are'} ripe!`;
 }
 
 export function buySoil(housing: HousingState, dust: number): { ok: boolean; housing: HousingState; dustSpent: number; message: string } {
@@ -681,6 +726,10 @@ function useIngredients(recipeId: GardenBuffId, housing: HousingState): { housin
   }
   return { housing: { ...housing, harvests, golden: gold }, meal: { id: recipeId, ...(shiny ? { golden: true as const } : {}) } };
 }
+
+/** Plaques for named fish that were caught and do not hang in the house yet. */
+export const getNewPlaques = (housing: Pick<HousingState, 'ownedFurniture'>, bestCm: CampState['bestCm']): FurnitureId[] =>
+  (Object.entries(FISH_PLAQUES) as Array<[FishId, FurnitureId]>).filter(([fish, id]) => bestCm[fish] && !housing.ownedFurniture.includes(id)).map(([, id]) => id);
 
 export function getMealSec(housing: Pick<HousingState, 'placed'>, meal: PackedMeal): number {
   return Math.round(GARDEN_RECIPE_MAP[meal.id].durationSec * getMealDurationMult(housing) * (meal.golden ? 1 + GOLDEN_MEAL_BONUS : 1));
@@ -781,6 +830,12 @@ export function applyGardenBuff(stats: HeroComputedStats, buff: ActiveGardenBuff
         haste: Math.min(0.68, stats.haste + 0.14),
         magicFind: stats.magicFind + 0.35,
       };
+    case 'harvest_stew':
+      return { ...stats, power: Math.round(stats.power * 1.1), maxHp: Math.round(stats.maxHp * 1.1) };
+    case 'moonlight_tea':
+      return { ...stats, xpBonusPct: stats.xpBonusPct + 0.15, haste: Math.min(0.65, stats.haste + 0.1) };
+    case 'melon_cooler':
+      return { ...stats, magicFind: stats.magicFind + 0.2, moveSpeedBonus: stats.moveSpeedBonus + 0.1, damageTakenMult: stats.damageTakenMult * 0.94 };
     default:
       return stats;
   }

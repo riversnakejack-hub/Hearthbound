@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Tiny webbed orange harbor seagull chick feet standing cleanly on y=180 -->
+    <!-- Back-right leg & foot -->
+    <line x1="112" y1="158" x2="114" y2="176" stroke="#2A1A10" stroke-width="8"/>
+    <line x1="112" y1="158" x2="114" y2="176" stroke="#E88635" stroke-width="3.5"/>
+    <path d="M102,176 C108,173 122,174 128,178 C124,180 106,180 102,176 Z" fill="#E88635" stroke-width="3.5"/>
+
+    <!-- Front-left leg & foot -->
+    <line x1="88" y1="158" x2="86" y2="176" stroke="#2A1A10" stroke-width="8"/>
+    <line x1="88" y1="158" x2="86" y2="176" stroke="#F29842" stroke-width="3.5"/>
+    <path d="M72,177 C78,173 94,174 98,178 C94,180 76,180 72,177 Z" fill="#F29842" stroke-width="3.5"/>
+
+    <!-- Cute perky slate-blue tail feathers poking out right -->
+    <path d="M138,128 C154,120 166,118 168,128 C162,136 150,142 136,142 Z" fill="#6F8FA6" stroke-width="4"/>
+    <path d="M142,130 C152,124 160,123 163,127 C156,132 148,134 142,130 Z" fill="#9BB8CC" stroke="none"/>
+
+    <!-- Round puffy cream-white harbor seagull chick body & head -->
+    <path d="M54,116 C52,82 70,56 98,56 C124,56 138,76 138,98 C148,108 152,126 144,144 C136,158 116,164 94,164 C66,164 54,146 54,116 Z" fill="#F5EFE2" stroke-width="4.5"/>
+
+    <!-- Soft top-left sunlit cream highlight & warm grey-cream belly shade -->
+    <path d="M62,92 C66,70 82,61 104,61 C88,66 76,78 70,96 Z" fill="#FFFDF9" stroke="none"/>
+    <path d="M62,146 C76,160 112,162 136,148 C142,142 146,132 146,120 C138,144 114,154 88,154 C76,154 68,151 62,146 Z" fill="#D9CEBC" stroke="none"/>
+
+    <!-- Adorable little head fluff tuft on top -->
+    <path d="M88,57 C88,46 96,42 102,48 C106,44 114,48 110,58 Z" fill="#F5EFE2" stroke-width="3.5"/>
+
+    <!-- Re-ink puffy body silhouette -->
+    <path d="M54,116 C52,82 70,56 98,56 C124,56 138,76 138,98 C148,108 152,126 144,144 C136,158 116,164 94,164 C66,164 54,146 54,116 Z" fill="none" stroke-width="4.5"/>
+
+    <!-- Soft slate-blue folded harbor gull wing -->
+    <path d="M90,114 C106,104 132,108 140,126 C144,136 134,148 114,148 C96,148 86,134 90,114 Z" fill="#7798B0" stroke-width="4"/>
+    <path d="M96,118 C108,110 124,112 132,122 C120,118 106,119 96,126 Z" fill="#A5C2D6" stroke="none"/>
+    <path d="M96,138 C108,146 126,146 136,136 C128,148 108,150 96,138 Z" fill="#527087" stroke="none"/>
+    <path d="M90,114 C106,104 132,108 140,126 C144,136 134,148 114,148 C96,148 86,134 90,114 Z" fill="none" stroke-width="4"/>
+
+    <!-- Sunny yellow seagull beak pointing left -->
+    <path d="M58,92 C44,92 34,98 34,104 C34,110 46,114 60,112 Z" fill="#F5C242" stroke-width="4"/>
+    <path d="M54,95 C45,96 39,99 38,102 C44,101 50,101 56,100 Z" fill="#FFE68A" stroke="none"/>
+    <path d="M38,104 C44,106 52,106 59,105" fill="none" stroke="#2A1A10" stroke-width="3"/>
+    <!-- Classic little coral harbor gull dot near beak tip -->
+    <circle cx="43" cy="107" r="2.8" fill="#E06246" stroke="none"/>
+
+    <!-- Big expressive sweet gull chick eye looking left -->
+    <circle cx="78" cy="92" r="10.5" fill="#2A1A10" stroke="none"/>
+    <circle cx="74.5" cy="88.5" r="3.6" fill="#FFFFFF" stroke="none"/>
+    <circle cx="80.5" cy="96" r="1.8" fill="#FFFFFF" stroke="none"/>
+
+    <!-- Soft warm rosy cheek -->
+    <ellipse cx="70" cy="106" rx="6.5" ry="3.8" fill="#F29B8A" stroke="none"/>
+  </g>
+</svg>

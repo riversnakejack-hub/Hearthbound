@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Stout tapered warm-oak pine trunk grounded at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M84,136 L116,136 L122,176 Q110,182 100,180 Q90,182 78,176 Z" fill="#7E4F29"/>
+    <!-- Left sunlit bark strip & right shadow -->
+    <path d="M87,138 L95,138 L93,176 L83,174 Z" fill="#A66E3E" stroke="none"/>
+    <path d="M107,138 L114,138 L119,174 L109,176 Z" fill="#5E391D" stroke="none"/>
+    <path d="M84,136 L116,136 L122,176 Q110,182 100,180 Q90,182 78,176 Z" fill="none" stroke="#2A1A10" stroke-width="4"/>
+    <!-- Subtle bark grain lines -->
+    <path d="M98,146 L97,168" fill="none" stroke="#4D2E16" stroke-width="2.4"/>
+    <path d="M107,154 L108,170" fill="none" stroke="#4D2E16" stroke-width="2.2"/>
+  </g>
+
+  <!-- Bottom lush scalloped evergreen bough tier -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100,82 L32,144 Q46,154 62,146 Q78,158 100,150 Q122,158 138,146 Q154,154 168,144 Z" fill="#2E6B47"/>
+    <!-- Sunlit left pine foliage plane -->
+    <path d="M100,86 L39,142 Q52,149 65,142 Q81,152 100,145 Z" fill="#438B5C" stroke="none"/>
+    <!-- Deep right shadow plane -->
+    <path d="M100,86 L161,142 Q148,149 135,142 Q119,152 100,145 Z" fill="#255739" stroke="none"/>
+    <!-- Re-stroke crisp silhouette -->
+    <path d="M100,82 L32,144 Q46,154 62,146 Q78,158 100,150 Q122,158 138,146 Q154,154 168,144 Z" fill="none" stroke="#2A1A10" stroke-width="4"/>
+    <!-- Needle tuft highlight strokes -->
+    <path d="M56,136 Q66,130 74,136" fill="none" stroke="#71BD80" stroke-width="3"/>
+    <path d="M84,139 Q93,133 101,139" fill="none" stroke="#62B072" stroke-width="3"/>
+  </g>
+
+  <!-- Middle evergreen bough tier -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100,48 L44,108 Q58,118 74,110 Q88,120 100,113 Q112,120 126,110 Q142,118 156,108 Z" fill="#35784E"/>
+    <path d="M100,52 L50,105 Q62,113 76,106 Q89,115 100,109 Z" fill="#4E9B66" stroke="none"/>
+    <path d="M100,52 L150,105 Q138,113 124,106 Q111,115 100,109 Z" fill="#2A613F" stroke="none"/>
+    <path d="M100,48 L44,108 Q58,118 74,110 Q88,120 100,113 Q112,120 126,110 Q142,118 156,108 Z" fill="none" stroke="#2A1A10" stroke-width="4"/>
+    <path d="M66,99 Q75,92 84,99" fill="none" stroke="#7DCA8A" stroke-width="3"/>
+  </g>
+
+  <!-- Top sunlit pine crown tier -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100,18 L60,72 Q72,82 86,74 Q100,83 114,74 Q128,82 140,72 Z" fill="#3E8A58"/>
+    <path d="M100,22 L66,70 Q76,77 88,70 Q94,75 100,74 Z" fill="#5CB072" stroke="none"/>
+    <path d="M100,22 L134,70 Q124,77 112,70 Q106,75 100,74 Z" fill="#306E47" stroke="none"/>
+    <path d="M100,18 L60,72 Q72,82 86,74 Q100,83 114,74 Q128,82 140,72 Z" fill="none" stroke="#2A1A10" stroke-width="4"/>
+    <path d="M84,56 Q91,48 97,56" fill="none" stroke="#8FD996" stroke-width="3"/>
+  </g>
+
+  <!-- Cozy little brown pinecones hanging beneath boughs -->
+  <g stroke="#2A1A10" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="64" cy="116" rx="4.5" ry="6.5" fill="#9E6234"/>
+    <ellipse cx="134" cy="114" rx="4.5" ry="6.5" fill="#8C5329"/>
+    <ellipse cx="120" cy="78" rx="4" ry="5.5" fill="#9E6234"/>
+  </g>
+
+  <!-- Base grass tufts anchoring trunk at y=180 -->
+  <g stroke="#2A1A10" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M68,180 Q73,170 81,175 Q87,169 92,180 Z" fill="#4E9454"/>
+    <path d="M108,180 Q114,169 121,175 Q128,171 132,180 Z" fill="#438549"/>
+  </g>
+</svg>

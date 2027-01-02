@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Subtle ground shadow at y=180 -->
+  <ellipse cx="100" cy="180" rx="74" ry="6" fill="#2A1A10" opacity="0.22"/>
+
+  <!-- Back timber canopy posts -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="40" y="64" width="11" height="66" fill="#8B5A2B"/>
+    <line x1="44" y1="68" x2="44" y2="126" stroke="#BA854C" stroke-width="2.5"/>
+    <rect x="149" y="64" width="11" height="66" fill="#734821"/>
+    <line x1="153" y1="68" x2="153" y2="126" stroke="#9B6636" stroke-width="2.5"/>
+
+    <!-- Hanging corner bracket & wooden coin-sign on right post -->
+    <path d="M160,78 L184,78 L184,84" fill="none" stroke="#4A4E54" stroke-width="4"/>
+    <line x1="168" y1="78" x2="168" y2="88" stroke="#4A4E54" stroke-width="3"/>
+    <line x1="180" y1="78" x2="180" y2="88" stroke="#4A4E54" stroke-width="3"/>
+    <rect x="160" y="88" width="28" height="28" rx="6" fill="#9E6836" stroke-width="3.5"/>
+    <rect x="163" y="91" width="11" height="22" rx="3" fill="#B87E46" stroke="none"/>
+    <rect x="160" y="88" width="28" height="28" rx="6" fill="none" stroke-width="3.5"/>
+    <!-- Embossed gold coin emblem on hanging sign -->
+    <circle cx="174" cy="102" r="8.5" fill="#F2C138" stroke-width="2.8"/>
+    <circle cx="172" cy="100" r="4" fill="#FFF19E" stroke="none"/>
+    <circle cx="174" cy="102" r="8.5" fill="none" stroke-width="2.8"/>
+  </g>
+
+  <!-- Shop counter loot display: gleaming sword, ruby potion bottle, gold coin pouch -->
+  <g stroke="#2A1A10" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Left: Gleaming adventurer's sword resting diagonally on wooden cradle -->
+    <g transform="rotate(-26 70 110)">
+      <!-- Steel blade -->
+      <polygon points="65,86 70,74 75,86 74,112 66,112" fill="#C4D8E4"/>
+      <polygon points="66,86 70,77 70,111 67,111" fill="#EFF7FC" stroke="none"/>
+      <polygon points="65,86 70,74 75,86 74,112 66,112" fill="none" stroke="#2A1A10" stroke-width="3"/>
+      <!-- Brass crossguard & pommel -->
+      <rect x="59" y="110" width="22" height="6" rx="2.5" fill="#E5B035" stroke-width="3"/>
+      <rect x="67" y="116" width="6" height="10" rx="2" fill="#7A4426" stroke-width="2.8"/>
+      <circle cx="70" cy="127" r="4" fill="#E5B035" stroke-width="2.8"/>
+    </g>
+    <!-- Gleam sparkle by sword tip -->
+    <path d="M52,80 L55,86 L61,89 L55,92 L52,98 L49,92 L43,89 L49,86 Z" fill="#FFF7C8" stroke="none"/>
+
+    <!-- Center: Ruby health potion bottle -->
+    <rect x="95" y="92" width="10" height="7" rx="2" fill="#C99862" stroke-width="3"/>
+    <rect x="94" y="98" width="12" height="6" rx="2" fill="#D4ECEF" stroke-width="3"/>
+    <circle cx="100" cy="113" r="12" fill="#D93F3B"/>
+    <path d="M92,107 C94,104 99,103 102,105 C98,108 95,112 94,116 C91,113 91,109 92,107 Z" fill="#FF8C82" stroke="none"/>
+    <path d="M93,121 C99,124 107,122 110,116 C109,122 101,126 93,121 Z" fill="#9E2424" stroke="none"/>
+    <circle cx="100" cy="113" r="12" fill="none" stroke="#2A1A10" stroke-width="3.5"/>
+    <circle cx="95" cy="109" r="2.5" fill="#FFF6F0" stroke="none"/>
+
+    <!-- Right: Plump gold coin pouch & loose coins -->
+    <path d="M122,123 C119,112 123,103 130,101 L126,94 L138,94 L134,101 C141,103 145,112 142,123 Z" fill="#B5763B"/>
+    <path d="M124,119 C123,111 126,105 131,103 C128,108 128,115 129,120 Z" fill="#D6995C" stroke="none"/>
+    <path d="M122,123 C119,112 123,103 130,101 L126,94 L138,94 L134,101 C141,103 145,112 142,123 Z" fill="none" stroke="#2A1A10" stroke-width="3.5"/>
+    <line x1="126" y1="101" x2="138" y2="101" stroke="#E8C268" stroke-width="3.5"/>
+    <!-- Two bright gold coins beside pouch -->
+    <ellipse cx="144" cy="121" rx="6" ry="3.5" fill="#F2C138" stroke-width="2.5"/>
+    <ellipse cx="137" cy="123" rx="6" ry="3.5" fill="#FFD85E" stroke-width="2.5"/>
+  </g>
+
+  <!-- Warm oak shop counter grounded firmly on y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="34" y="130" width="132" height="50" rx="4" fill="#8B5A2B"/>
+    <!-- Left-side lit wood panel -->
+    <rect x="36" y="132" width="64" height="46" fill="#A16C39" stroke="none"/>
+    <!-- Bottom-right shadow -->
+    <rect x="36" y="168" width="128" height="10" fill="#633D1D" stroke="none"/>
+    <!-- Vertical timber plank lines -->
+    <line x1="60" y1="132" x2="60" y2="178" stroke="#633D1D" stroke-width="2.5"/>
+    <line x1="86" y1="132" x2="86" y2="178" stroke="#633D1D" stroke-width="2.5"/>
+    <line x1="114" y1="132" x2="114" y2="178" stroke="#633D1D" stroke-width="2.5"/>
+    <line x1="140" y1="132" x2="140" y2="178" stroke="#633D1D" stroke-width="2.5"/>
+    <!-- Re-ink counter body -->
+    <rect x="34" y="130" width="132" height="50" rx="4" fill="none" stroke-width="4"/>
+
+    <!-- Cozy emerald & gold runner cloth draped over center counter -->
+    <polygon points="82,130 118,130 118,162 100,172 82,162" fill="#2D7A56" stroke-width="3.5"/>
+    <polygon points="85,132 100,132 100,168 85,160" fill="#3E9B6F" stroke="none"/>
+    <polyline points="87,158 100,166 113,158" fill="none" stroke="#F2C138" stroke-width="3"/>
+    <polygon points="82,130 118,130 118,162 100,172 82,162" fill="none" stroke-width="3.5"/>
+
+    <!-- Countertop oak slab -->
+    <rect x="28" y="122" width="144" height="11" rx="3.5" fill="#B57B42"/>
+    <line x1="34" y1="125.5" x2="164" y2="125.5" stroke="#DEAA6E" stroke-width="2.8"/>
+  </g>
+
+  <!-- Striped emerald-and-cream scalloped canopy -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Top timber ridge finial -->
+    <rect x="44" y="34" width="112" height="9" rx="4" fill="#8B5A2B"/>
+    <line x1="49" y1="37" x2="148" y2="37" stroke="#BA854C" stroke-width="2.5"/>
+
+    <!-- Base emerald canopy silhouette -->
+    <path d="M24,72 L38,40 L162,40 L176,72 Q163,81 150,72 Q137,81 125,72 Q112,81 100,72 Q88,81 75,72 Q63,81 50,72 Q37,81 24,72 Z" fill="#2D7A56"/>
+    <!-- Left emerald highlight tint -->
+    <polygon points="38,42 56,42 50,72 26,72" fill="#3D996D" stroke="none"/>
+    <polygon points="78,42 100,42 100,72 75,72" fill="#3D996D" stroke="none"/>
+    <!-- Warm cream stripes -->
+    <polygon points="56,42 78,42 75,72 50,72" fill="#FFF6E2" stroke="none"/>
+    <polygon points="100,42 122,42 125,72 100,72" fill="#FFF6E2" stroke="none"/>
+    <polygon points="144,42 161,42 174,72 150,72" fill="#FFF6E2" stroke="none"/>
+    <!-- Crisp scalloped bottom highlights & stripe dividers -->
+    <line x1="56" y1="42" x2="50" y2="72" stroke="#2A1A10" stroke-width="2.5"/>
+    <line x1="78" y1="42" x2="75" y2="72" stroke="#2A1A10" stroke-width="2.5"/>
+    <line x1="100" y1="42" x2="100" y2="72" stroke="#2A1A10" stroke-width="2.5"/>
+    <line x1="122" y1="42" x2="125" y2="72" stroke="#2A1A10" stroke-width="2.5"/>
+    <line x1="144" y1="42" x2="150" y2="72" stroke="#2A1A10" stroke-width="2.5"/>
+    <!-- Re-ink outer canopy outline -->
+    <path d="M24,72 L38,40 L162,40 L176,72 Q163,81 150,72 Q137,81 125,72 Q112,81 100,72 Q88,81 75,72 Q63,81 50,72 Q37,81 24,72 Z" fill="none" stroke-width="4"/>
+  </g>
+</svg>

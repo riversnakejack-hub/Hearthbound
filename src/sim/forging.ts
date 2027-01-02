@@ -60,7 +60,7 @@ export const HEARTH_RUNES: readonly HearthRuneDefinition[] = [
     name: 'Cinderheart Rune',
     icon: '🔥',
     color: '#ff7847',
-    summary: '+8 Power · Casting your Slot 5 ultimate ignites a 3s ember ring beneath your hero.',
+    summary: '+8 Power · Casting spell 5 sets a ring of embers around you for 3 seconds.',
     stats: { power: 8 },
   },
   {
@@ -68,7 +68,7 @@ export const HEARTH_RUNES: readonly HearthRuneDefinition[] = [
     name: 'Sun-Amber Rune',
     icon: '☀️',
     color: '#f4b542',
-    summary: '+10 Power & +4% Crit · Spells bathed in golden-hour light scorch harder.',
+    summary: '+10 Power & +4% Crit · Your hits on a foe at full health do 40% more damage.',
     stats: { power: 10, critChance: 0.04 },
   },
   {
@@ -76,7 +76,7 @@ export const HEARTH_RUNES: readonly HearthRuneDefinition[] = [
     name: 'Saltglass Rune',
     icon: '💎',
     color: '#6bf0dd',
-    summary: '+6% Haste & +12 Vitality · Sea-glass wards refract glancing blows.',
+    summary: '+6% Haste & +12 Vitality · Small hits, under 6% of your health, hurt a third less.',
     stats: { haste: 0.06, vitality: 12 },
   },
   {

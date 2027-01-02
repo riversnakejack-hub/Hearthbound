@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Ground shadow at y=180 -->
+  <ellipse cx="100" cy="180" rx="76" ry="7" fill="#2A1A10" opacity="0.22"/>
+
+  <!-- Back-angled bleached coastal driftwood branch -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M52,130 L158,100 C166,98 172,106 168,116 L154,126 L166,134 C168,140 160,146 152,144 L66,158 Z" fill="#B5AB9A"/>
+    <path d="M62,131 L154,106" fill="none" stroke="#D9D1C3" stroke-width="3"/>
+  </g>
+
+  <!-- Bottom-right sun-bleached driftwood timber grounded at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M74,136 L164,138 C174,139 178,150 176,162 C174,174 166,180 156,180 L76,178 Z" fill="#BFB5A4"/>
+    <path d="M84,144 L156,145" fill="none" stroke="#E3DCCE" stroke-width="3.5"/>
+    <path d="M82,171 L154,172" fill="none" stroke="#8C8374" stroke-width="3.5"/>
+    <!-- Weathered split grain end -->
+    <ellipse cx="162" cy="159" rx="13" ry="20" fill="#E6DEC8"/>
+    <ellipse cx="162" cy="159" rx="7" ry="11" fill="none" stroke="#ABA190" stroke-width="2.4"/>
+  </g>
+
+  <!-- Bottom-left sun-bleached coastal driftwood timber grounded at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M32,140 L124,136 C134,136 140,146 140,158 C140,170 132,180 122,180 L34,180 C22,180 20,142 32,140 Z" fill="#CFC6B4"/>
+    <path d="M34,147 L116,144" fill="none" stroke="#EFEAE0" stroke-width="4"/>
+    <path d="M36,172 L116,172" fill="none" stroke="#968C7C" stroke-width="4"/>
+    <!-- Sun-bleached wood cracks -->
+    <line x1="42" y1="158" x2="76" y2="157" stroke="#8C8273" stroke-width="2.6"/>
+    <line x1="60" y1="166" x2="90" y2="166" stroke="#8C8273" stroke-width="2.6"/>
+    <ellipse cx="124" cy="158" rx="15" ry="22" fill="#EAE2D0"/>
+    <ellipse cx="124" cy="158" rx="8.5" ry="13" fill="none" stroke="#AFA593" stroke-width="2.5"/>
+    <ellipse cx="124" cy="158" rx="3" ry="5" fill="#8C8273" stroke="none"/>
+  </g>
+
+  <!-- Top curved silver-tan driftwood log -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M40,104 C68,94 114,96 144,108 C152,112 154,122 150,132 C146,140 136,144 126,142 C96,136 68,136 42,142 C30,144 26,110 40,104 Z" fill="#D4CBB9"/>
+    <path d="M44,111 C74,102 108,104 136,113" fill="none" stroke="#F4F0E6" stroke-width="4"/>
+    <path d="M44,134 C76,129 108,130 134,136" fill="none" stroke="#9C9282" stroke-width="4"/>
+    <!-- Split driftwood knot -->
+    <ellipse cx="64" cy="122" rx="7" ry="4" fill="#9E9484" stroke-width="2.5"/>
+    <!-- Cut weathered face -->
+    <ellipse cx="138" cy="125" rx="13" ry="17" fill="#EDE6D6"/>
+    <ellipse cx="138" cy="125" rx="7" ry="9.5" fill="none" stroke="#B3A996" stroke-width="2.4"/>
+  </g>
+
+  <!-- Thick coil of golden hemp rope lashing the driftwood bundle -->
+  <g stroke="#2A1A10" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Three overlapping rope wraps around the pile -->
+    <path d="M84,96 C78,120 78,154 84,180 L94,180 C88,154 88,120 94,96 Z" fill="#D6AD66"/>
+    <path d="M94,96 C88,120 88,154 94,180 L104,180 C98,154 98,120 104,96 Z" fill="#E6BE77"/>
+    <path d="M104,96 C98,120 98,154 104,180 L114,180 C108,154 108,120 114,96 Z" fill="#C49A52"/>
+    <!-- Rope highlight & diagonal twist ticks -->
+    <path d="M97,104 C93,124 93,150 97,172" fill="none" stroke="#FCE2A4" stroke-width="2.8"/>
+    <line x1="84" y1="116" x2="92" y2="122" stroke="#8C6830" stroke-width="2.2"/>
+    <line x1="83" y1="142" x2="91" y2="148" stroke="#8C6830" stroke-width="2.2"/>
+    <line x1="94" y1="126" x2="102" y2="132" stroke="#8C6830" stroke-width="2.2"/>
+    <line x1="94" y1="154" x2="102" y2="160" stroke="#8C6830" stroke-width="2.2"/>
+    <!-- Coiled rope knot loop resting on front -->
+    <ellipse cx="98" cy="144" rx="14" ry="8" fill="#E6BE77"/>
+    <line x1="90" y1="144" x2="106" y2="144" stroke="#9C7436" stroke-width="2.5"/>
+  </g>
+
+  <!-- Coastal sea-kelp ribbon draped over top-left & tiny cream barnacles -->
+  <g stroke="#2A1A10" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Draping sea-kelp frond -->
+    <path d="M56,100 C46,84 62,74 72,84 C76,90 70,104 62,114 C56,122 50,134 56,144 C46,144 40,132 46,120 C52,108 58,106 56,100 Z" fill="#3D947E"/>
+    <path d="M54,96 C54,88 60,84 66,87" fill="none" stroke="#75D4BA" stroke-width="2.8"/>
+    <path d="M54,116 C50,124 49,130 51,136" fill="none" stroke="#75D4BA" stroke-width="2.5"/>
+
+    <!-- Tiny cream barnacles dotted on driftwood -->
+    <polygon points="34,154 40,144 47,154" fill="#F7EED8"/>
+    <ellipse cx="40.5" cy="145" rx="3" ry="1.5" fill="#9C8F7A" stroke="none"/>
+    <polygon points="44,159 49,151 54,159" fill="#EFE4C8"/>
+    <polygon points="116,112 121,103 127,112" fill="#F7EED8"/>
+    <polygon points="146,169 152,160 158,169" fill="#F7EED8"/>
+  </g>
+</svg>

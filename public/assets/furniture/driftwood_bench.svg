@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Subtle floor shadow at y=180 -->
+  <ellipse cx="100" cy="180" rx="74" ry="6.5" fill="#2A1A10" opacity="0.22"/>
+
+  <!-- Pale driftwood bench backrest & rear legs -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Rear vertical driftwood posts -->
+    <path d="M40,74 Q42,102 41,176 L53,176 Q54,102 52,74 Q46,68 40,74 Z" fill="#9E8D7B"/>
+    <path d="M148,74 Q146,102 147,176 L159,176 Q158,102 160,74 Q154,68 148,74 Z" fill="#8C7B69"/>
+
+    <!-- Upper weathered driftwood backrest plank -->
+    <path d="M36,80 Q76,74 100,77 Q132,74 164,80 L162,98 Q128,94 100,96 Q68,94 38,98 Z" fill="#C7B8A5"/>
+    <path d="M44,85 Q82,81 124,84 Q142,83 156,85" fill="none" stroke="#E0D4C3" stroke-width="3"/>
+    <path d="M52,92 Q86,90 118,92" fill="none" stroke="#968572" stroke-width="2.2"/>
+
+    <!-- Lower backrest driftwood slat -->
+    <path d="M42,105 Q100,101 158,105 L156,119 Q100,116 44,119 Z" fill="#B5A491"/>
+    <path d="M50,110 Q100,107 150,110" fill="none" stroke="#D4C6B4" stroke-width="2.5"/>
+  </g>
+
+  <!-- Plump seafoam-and-amber striped seat cushion -->
+  <g stroke="#2A1A10" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Main plush cushion body (seafoam base) -->
+    <path d="M46,126 Q50,114 68,114 L132,114 Q150,114 154,126 Q156,138 142,140 L58,140 Q44,138 46,126 Z" fill="#6EC2B4"/>
+    <!-- Warm amber & cream vertical coastal stripes clipped cleanly inside cushion -->
+    <path d="M66,115 L78,115 L76,139 L64,139 Z" fill="#F0B95B" stroke="none"/>
+    <path d="M94,115 L106,115 L106,139 L94,139 Z" fill="#F0B95B" stroke="none"/>
+    <path d="M122,115 L134,115 L136,139 L124,139 Z" fill="#F0B95B" stroke="none"/>
+    <!-- Subtle cream pinstripe accents -->
+    <path d="M84,116 L84,138 M116,116 L116,138" fill="none" stroke="#FAF0D7" stroke-width="3"/>
+    <!-- Cushion top sunlit highlight & bottom shadow -->
+    <path d="M56,120 L144,120" fill="none" stroke="#B3EAE0" stroke-width="3.5" opacity="0.65"/>
+    <path d="M52,135 Q100,139 148,135" fill="none" stroke="#3F8278" stroke-width="3"/>
+    <!-- Crisp cushion outline -->
+    <path d="M46,126 Q50,114 68,114 L132,114 Q150,114 154,126 Q156,138 142,140 L58,140 Q44,138 46,126 Z" fill="none" stroke="#2A1A10" stroke-width="4"/>
+  </g>
+
+  <!-- Driftwood bench seat frame, front legs & rope-lashed armrests -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Front horizontal driftwood apron rail -->
+    <path d="M32,137 Q100,141 168,137 L166,152 Q100,155 34,152 Z" fill="#BFAEA0"/>
+    <path d="M40,142 Q100,145 160,142" fill="none" stroke="#DED2C4" stroke-width="2.5"/>
+    <!-- Lower stretcher beam -->
+    <rect x="44" y="160" width="112" height="9" rx="3" fill="#998876"/>
+
+    <!-- Front sturdy driftwood legs grounded firmly at y=180 -->
+    <path d="M34,138 L48,138 L46,180 L34,180 Z" fill="#B5A491"/>
+    <line x1="39" y1="144" x2="38" y2="174" stroke="#D9CBB8" stroke-width="2.5"/>
+    <path d="M152,138 L166,138 L166,180 L154,180 Z" fill="#A3927F"/>
+    <line x1="158" y1="144" x2="159" y2="174" stroke="#C9B9A6" stroke-width="2.5"/>
+
+    <!-- Left smooth driftwood armrest & support -->
+    <path d="M26,115 Q38,110 54,115 L52,126 Q38,123 26,126 Z" fill="#CFC1AE"/>
+    <line x1="31" y1="118" x2="48" y2="117" stroke="#EAE0D2" stroke-width="2.5"/>
+    <rect x="33" y="124" width="11" height="16" rx="3" fill="#A89784"/>
+
+    <!-- Right smooth driftwood armrest & support -->
+    <path d="M146,115 Q162,110 174,115 L174,126 Q162,123 148,126 Z" fill="#BFAEA0"/>
+    <line x1="152" y1="117" x2="169" y2="118" stroke="#E0D4C3" stroke-width="2.5"/>
+    <rect x="156" y="124" width="11" height="16" rx="3" fill="#998876"/>
+
+    <!-- Coiled hemp rope lashings wrapping both armrest joints -->
+    <g stroke="#2A1A10" stroke-width="2.6">
+      <!-- Left rope wrap -->
+      <rect x="31" y="114" width="15" height="13" rx="4" fill="#D9B46C"/>
+      <line x1="33" y1="118" x2="44" y2="120" stroke="#9E7B3B" stroke-width="2"/>
+      <line x1="33" y1="123" x2="44" y2="125" stroke="#9E7B3B" stroke-width="2"/>
+      <!-- Right rope wrap -->
+      <rect x="154" y="114" width="15" height="13" rx="4" fill="#C9A35B"/>
+      <line x1="156" y1="118" x2="167" y2="120" stroke="#8C6B2E" stroke-width="2"/>
+      <line x1="156" y1="123" x2="167" y2="125" stroke="#8C6B2E" stroke-width="2"/>
+    </g>
+  </g>
+</svg>

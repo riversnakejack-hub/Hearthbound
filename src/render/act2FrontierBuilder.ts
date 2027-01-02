@@ -1,3 +1,5 @@
+import { spoilsSight } from '../sim/sights';
+import { buildSights } from './sightArt';
 import { Container, Graphics } from 'pixi.js';
 import {
   createFrontierChests,
@@ -94,6 +96,7 @@ function scatterSouth(groundLayer: Container, entityLayer: Container, rng: Rng):
   }
   groundLayer.addChild(flora);
 
+  buildSights(2, groundLayer, entityLayer);
   const foes = createFrontierMobs();
   for (let i = 0; i < 120; i++) {
     const at = { x: 90 + rng() * (ACT2_WIDTH - 180), y: NORTH_HEIGHT + 60 + rng() * (FRONTIER_HEIGHT - 120 - NORTH_HEIGHT) };
@@ -101,7 +104,7 @@ function scatterSouth(groundLayer: Container, entityLayer: Container, rng: Rng):
     const arch = rng() < 0.28;
     if (isOnFrontierRoad(at, 74) || isOnFrontierRoad({ x: at.x, y: at.y - 60 * s }, 62)) continue;
     if (FRONTIER_CLEARINGS.some((z) => gap(at, z) < z.radius - 6)) continue;
-    if (Math.abs(at.x - WALL_X) < 90 || KEEP_OPEN.some((p) => gap(at, p) < 105) || foes.some((m) => gap(at, m) < 90)) continue;
+    if (spoilsSight(2, at, 50) || Math.abs(at.x - WALL_X) < 90 || KEEP_OPEN.some((p) => gap(at, p) < 105) || foes.some((m) => gap(at, m) < 90)) continue;
     place(entityLayer, arch ? createBrokenArch(s) : createCypress(s), at);
   }
 

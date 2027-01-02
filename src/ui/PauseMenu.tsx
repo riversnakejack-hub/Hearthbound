@@ -1,8 +1,10 @@
+import { askBrowserToKeepSaves, describeBackup, noteBackup, readLastBackup } from './keepSaves';
 import { useEffect, useRef, useState } from 'react';
 import { CLASSES } from '../data/classes';
 import { WORLD_TIERS } from '../sim/difficulty';
 import { formatSavedAgo, getActiveSaveSlot, type SaveSettings, type SaveVault } from '../sim/saveSlots';
 import { HintSwitch } from './HintSwitch';
+import { ScreenControls } from './ScreenControls';
 import { SoundControls, type SoundControlsProps } from './SoundControls';
 
 interface PauseMenuProps extends SoundControlsProps {
@@ -30,9 +32,11 @@ const CONTROLS: ReadonlyArray<readonly [string, string]> = [
   ['Tab', 'Next target'],
   ['Q', 'Hearth Flask'],
   ['E', 'Interact / Fish / Dig'],
+  ['X', 'Cast a line at any water'],
   ['H · T', 'Camp Hearthstone · Waystone Travel'],
   ['C · V · O', 'Gear · Vault · Orin’s Forge'],
   ['N · J · M', 'Talents · Quests · Acts'],
+  ['L', 'The big map'],
   ['B · R · G', 'Camp Hub · Rowan · Dismiss Hint'],
 ];
 
@@ -84,6 +88,8 @@ export function PauseMenu({
     }
   };
 
+  const backup = describeBackup(readLastBackup(), Date.now(), activeSlot?.level ?? 1);
+
   const handleDownloadBackup = () => {
     const json = onExportSave();
     if (!json) return;
@@ -94,6 +100,8 @@ export function PauseMenu({
     a.download = `hearthbound-save-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
+    noteBackup();
+    askBrowserToKeepSaves(true);
     setBackupNote('✓ Save backup downloaded.');
   };
 
@@ -136,7 +144,7 @@ export function PauseMenu({
           className={`hb-tab-btn ${tab === 'audio' ? 'is-active' : ''}`}
           onClick={() => setTab('audio')}
         >
-          🔊 Audio &amp; Hints
+          🔊 Sound &amp; Screen
         </button>
         <button
           type="button"
@@ -301,6 +309,7 @@ export function PauseMenu({
               }}
             />
           </div>
+          <p className={`hb-backup-age ${backup.isDue ? 'is-due' : ''}`}>{backup.text}</p>
           {backupNote && <p className="hb-backup-note">{backupNote}</p>}
         </section>
       )}
@@ -310,6 +319,10 @@ export function PauseMenu({
           <section aria-label="Sound">
             <h3>Sound</h3>
             <SoundControls {...sound} />
+          </section>
+          <section aria-label="Screen">
+            <h3>Screen</h3>
+            <ScreenControls />
           </section>
           <section aria-label="Hints">
             <h3>Hints</h3>

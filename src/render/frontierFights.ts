@@ -42,7 +42,7 @@ import { drawMothBolt, drawShield, drawSwell, drawVineRound } from './act2Fronti
 import type { SouthFightsHost } from './southFights';
 
 export interface FrontierFightsHost
-  extends Pick<SouthFightsHost, 'hero' | 'getTier' | 'warnGround' | 'strikeGround' | 'hitHero' | 'ring' | 'text' | 'dust' | 'status'> {
+  extends Pick<SouthFightsHost, 'hero' | 'getTier' | 'warnGround' | 'strikeGround' | 'hitHero' | 'ring' | 'text' | 'dust' | 'status' | 'dodged'> {
   hitByBolt: (bolt: MothBolt) => void;
   sound: (name: 'warn' | 'pour' | 'glass' | 'clang' | 'pop') => void;
 }
@@ -274,5 +274,6 @@ export class FrontierFights {
 
   private sayHopped(): void {
     this.host.text(this.host.hero.x, this.host.hero.y - 96, 'Hopped it!', '#85f2a6', false);
+    this.host.dodged();
   }
 }

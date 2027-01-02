@@ -131,6 +131,15 @@ export function createSlamWaves(mobId: string, at: Vec2, tier: WorldTier, damage
 }
 
 /** Rolls a ring outward. `touchesHero` is true on the step where its edge sweeps over the hero. */
+/** A ring this close counts as hopped. A hop away from it is faster than the ring, which would otherwise catch the hero on landing. */
+const HOP_CLEARS_PX = 75;
+
+export function isHoppingOver(wave: Shockwave, hero: Vec2, hopSec: number): boolean {
+  if (wave.spent || wave.delaySec > 0 || hopSec <= 0.05) return false;
+  const ahead = Math.hypot(hero.x - wave.x, hero.y - wave.y) - wave.radius;
+  return ahead > 0 && ahead <= HOP_CLEARS_PX;
+}
+
 export function stepShockwave(
   wave: Shockwave,
   hero: Vec2,

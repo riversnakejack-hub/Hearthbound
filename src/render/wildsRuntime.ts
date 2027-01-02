@@ -1,3 +1,5 @@
+import { isGiant, stepGiant } from '../sim/giants';
+import { GIANTS } from '../data/giants';
 import { Container, Graphics, Sprite, Text, TextStyle, type Texture } from 'pixi.js';
 import { cozyAudio } from '../audio/sfx';
 import { BLESSINGS, DEEP_ELITES, ELITE_TRAITS, NAMED_ELITES, WANDERERS } from '../data/wilds';
@@ -39,6 +41,7 @@ export interface WildsHost {
   warnGround: (mob: MobEntity, at: Vec2, radius: number, sec: number, damage: number, label: string, color: number) => void;
   dropLoot: (source: WildLootSource, at: Vec2, level: number, label: string) => void;
   giveDust: (amount: number, at: Vec2) => void;
+  onGiantDown: (mob: MobEntity) => void;
   bless: (id: BlessingId) => void;
   /** Sells one mystery relic; false when the hero cannot pay. */
   sellRelic: (price: number) => boolean;
@@ -50,6 +53,7 @@ export interface WildsHost {
   persist: () => void;
 }
 
+const GIANT_COLOR = 0xd9a066;
 const MERCHANT_CALLS_AT = 540;
 const BURROW_SPRINGS_AT = 120;
 const SHRINE_TOUCH = 74;
@@ -230,9 +234,10 @@ export class WildsRuntime {
     const quip =
       NAMED_ELITES.find((e) => `wild-${e.act}-${e.id}` === mob.id)?.quip ??
       Object.values(DEEP_ELITES).find((e) => `wild-deep-${e.id}` === mob.id)?.quip ??
-      WANDERERS.find((w) => w.name === mob.name)?.quip ?? getHuntedQuip(mob.name) ?? '';
+      WANDERERS.find((w) => w.name === mob.name)?.quip ?? GIANTS.find((g) => g.name === mob.name)?.quip ?? getHuntedQuip(mob.name) ?? '';
     this.host.banner(`★ ${mob.name}`, quip);
-    this.host.status(`★ ${(mob.traits ?? []).map((t) => `${ELITE_TRAITS[t].label}: ${ELITE_TRAITS[t].hint}`).join(' · ')}`);
+    if (isGiant(mob)) this.host.status('🌋 The ground shakes. It stamps up close, and comes walking when you stay far away.');
+    else this.host.status(`★ ${(mob.traits ?? []).map((t) => `${ELITE_TRAITS[t].label}: ${ELITE_TRAITS[t].hint}`).join(' · ')}`);
     this.host.ring(mob.x, mob.y - 18, 96, ELITE_TRAITS[mob.traits?.[0] ?? 'swift'].color, 0.5);
     cozyAudio.playBearHuff();
   }
@@ -248,6 +253,13 @@ export class WildsRuntime {
           mob.homeY = leader.homeY + mob.homeOffset.y;
         }
       }
+      return;
+    }
+    if (isGiant(mob) && (mob.staggerTimer ?? 0) <= 0) {
+      const move = stepGiant(mob, this.host.hero, dt, this.host.rng);
+      if (!move) return;
+      cozyAudio.playBearHuff();
+      for (const s of move.spots) this.host.warnGround(mob, s, move.radius, s.warnSec, move.damage, move.name, GIANT_COLOR);
       return;
     }
     if (!mob.traits || mob.charge || (mob.staggerTimer ?? 0) > 0) return;
@@ -343,6 +355,10 @@ export class WildsRuntime {
     }
     if (!mob.wildRank) return false;
     if (mob.wildRank === 'helper') return mob.eventId !== undefined;
+    if (isGiant(mob)) {
+      host.onGiantDown(mob);
+      return true;
+    }
     const source: WildLootSource = mob.wildRank === 'champion' ? 'champion' : mob.eventId ? 'wanderer' : 'named';
     host.dropLoot(source, mob, mob.level, `${source === 'champion' ? '✦ Champion' : '★'} ${mob.name}`);
     if (source === 'named' || source === 'wanderer') {

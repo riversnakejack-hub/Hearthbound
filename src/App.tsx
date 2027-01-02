@@ -1,7 +1,17 @@
+import type { VowRanks } from './data/vows';
+import { createVowState, isShrineAwake } from './sim/vows';
+import { createStallState } from './sim/stall';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { loadAudioSettings, saveAudioSettings, type AudioSettings } from './audio/audioSettings';
 import { cozyAudio } from './audio/sfx';
 import { createStarterWeapon } from './data/items';
+import { createPowerBook } from './sim/powerBook';
+import type { GardenAction } from './sim/gardenActions';
+import type { CampAction } from './sim/campActions';
+import { createFavorState } from './sim/favors';
+import { createHarborState } from './sim/harbor';
+import { createPetState } from './sim/pets';
+import { createTripState } from './sim/trips';
 import type { BestiaryChapterId } from './data/bestiary';
 import type { DeedId } from './data/deeds';
 import { createDeedState } from './sim/deeds';
@@ -22,8 +32,12 @@ import type {
   HeroHudSnapshot,
   HomeRoomId,
   LookId,
+  ChasePassiveId,
+  FlaskId,
   LootFilterMode,
+  MobKind,
   MealId,
+  RodId,
   RuneId,
   SeedId,
   SpellId,
@@ -33,6 +47,9 @@ import type {
   TalentId,
   TeaId,
   WorldTier,
+  AreaId,
+  BagDeed,
+  Vec2,
 } from './sim/types';
 import type { BossRushMode } from './sim/bossRush';
 import { GATE_REQUIRED_KILLS } from './sim/quest';
@@ -56,6 +73,9 @@ import { HearthboundCanvas, type GameBridge } from './render/HearthboundCanvas';
 import { ActionBar } from './ui/ActionBar';
 import { FinaleOverlay } from './ui/FinaleOverlay';
 import { HintCard } from './ui/HintCard';
+import { AwayCard } from './ui/AwayCard';
+import type { SipId } from './sim/kettleSips';
+import { SipCard } from './ui/SipCard';
 import { LetterCard } from './ui/LetterCard';
 import { TitleScreen } from './ui/TitleScreen';
 import { UnitFrames, type ActiveDrawer } from './ui/UnitFrames';
@@ -67,6 +87,9 @@ const CampfireHubPanel = lazy(() => import('./ui/CampfireHubPanel').then((m) => 
 const CharacterPanel = lazy(() => import('./ui/CharacterPanel').then((m) => ({ default: m.CharacterPanel })));
 const HousingPanel = lazy(() => import('./ui/HousingPanel').then((m) => ({ default: m.HousingPanel })));
 const DeleteFurnitureModal = lazy(() => import('./ui/DeleteFurnitureModal').then((m) => ({ default: m.DeleteFurnitureModal })));
+const VowModal = lazy(() => import('./ui/VowModal').then((m) => ({ default: m.VowModal })));
+const StallModal = lazy(() => import('./ui/StallModal').then((m) => ({ default: m.StallModal })));
+const FlaskWellModal = lazy(() => import('./ui/FlaskWellModal').then((m) => ({ default: m.FlaskWellModal })));
 const KettleModal = lazy(() => import('./ui/KettleModal').then((m) => ({ default: m.KettleModal })));
 const OrinForgePanel = lazy(() => import('./ui/OrinForgePanel').then((m) => ({ default: m.OrinForgePanel })));
 const PauseMenu = lazy(() => import('./ui/PauseMenu').then((m) => ({ default: m.PauseMenu })));
@@ -76,6 +99,7 @@ const RowanDialog = lazy(() => import('./ui/RowanDialog').then((m) => ({ default
 const SoundPanel = lazy(() => import('./ui/SoundPanel').then((m) => ({ default: m.SoundPanel })));
 const StashPanel = lazy(() => import('./ui/StashPanel').then((m) => ({ default: m.StashPanel })));
 const TalentPanel = lazy(() => import('./ui/TalentPanel').then((m) => ({ default: m.TalentPanel })));
+const MapPanel = lazy(() => import('./ui/MapPanel').then((m) => ({ default: m.MapPanel })));
 const TravelPanel = lazy(() => import('./ui/TravelPanel').then((m) => ({ default: m.TravelPanel })));
 
 const INITIAL_HUD: HeroHudSnapshot = {
@@ -102,6 +126,8 @@ const INITIAL_HUD: HeroHudSnapshot = {
   sunkenBrass: 0,
   driftBottlesOpened: [],
   openLetter: null,
+  awayNews: [],
+  nearGoals: [],
   runesOwned: {},
   floodgatesOpened: 0,
   lanternGlowStacks: 0,
@@ -123,8 +149,19 @@ const INITIAL_HUD: HeroHudSnapshot = {
   cottageRoom: 'main',
   residents: [],
   camp: createCampState(),
-  hunt: { offers: [], wanted: null, done: false },
-  stall: [],
+  trips: createTripState(),
+  harbor: createHarborState(),
+  vows: createVowState(),
+  lanternsLit: 0,
+  stall: createStallState(),
+  sights: [],
+  potRecipes: [],
+  pets: createPetState(),
+  favors: createFavorState(),
+  sunAmber: 0,
+  rest: 0,
+  hunt: { offers: [], wanted: null, done: false, dust: 0 },
+  peddlerWares: [],
   chestKeys: { brass: 0, royal: 0 },
   treasureHints: [],
   bagCount: 0,
@@ -166,6 +203,7 @@ const INITIAL_HUD: HeroHudSnapshot = {
   storyQuests: createStoryQuestState(),
   classQuests: {},
   storyQuestNote: null,
+  favorNote: null,
   atQuestGiver: false,
   shrineActive: null,
   act1Completed: false,
@@ -214,6 +252,9 @@ const INITIAL_HUD: HeroHudSnapshot = {
     mutatorName: 'Boiling Steam',
     mutatorIcon: '♨️',
     mutatorText: '',
+    sipOffer: [],
+    sipsWaiting: 0,
+    sips: [],
     foesLeft: 0,
   },
   nightfall: {
@@ -267,6 +308,9 @@ const INITIAL_HUD: HeroHudSnapshot = {
     elapsedSec: 0,
   },
   lootFilter: 'off',
+  powerBook: createPowerBook(),
+  flask: 'sips',
+  flaskShield: 0,
   loadouts: [],
   combatWarning: null,
   pendingReforge: null,
@@ -276,6 +320,11 @@ const INITIAL_HUD: HeroHudSnapshot = {
 
 export function App() {
   const [hud, setHud] = useState<HeroHudSnapshot>(INITIAL_HUD);
+  const [pinned, setPinned] = useState<(Vec2 & { area: AreaId }) | null>(null);
+  const mapPin = pinned?.area === hud.currentArea ? pinned : null;
+  // Reached: the pin has done its work
+  const hero = mapPin && hud.minimapBlips.find((b) => b.kind === 'hero');
+  if (mapPin && hero && Math.hypot(hero.x - mapPin.x, hero.y - mapPin.y) < 110) setPinned(null);
   const [sound, setSound] = useState(loadAudioSettings);
   const [vault, setVault] = useState<SaveVault>(loadSaveVault);
   const [sessionKey, setSessionKey] = useState(0);
@@ -283,11 +332,21 @@ export function App() {
   const [showTitle, setShowTitle] = useState(true);
   const [pauseOpen, setPauseOpen] = useState(false);
   const [kettleModalOpen, setKettleModalOpen] = useState(false);
+  const [flaskWellOpen, setFlaskWellOpen] = useState(false);
+  const [campWindow, setCampWindow] = useState<'vows' | 'stall' | null>(null);
+  const handleLightVows = useCallback((ranks: VowRanks) => {
+    setCampWindow(null);
+    bridgeRef.current?.lightVows(ranks);
+  }, []);
   const [bossRushModalOpen, setBossRushModalOpen] = useState(false);
   const canPause = !showTitle && !hud.finale?.locked;
   const paused = pauseOpen && canPause;
   const bridgeRef = useRef<GameBridge | null>(null);
   const refreshVault = useCallback(() => setVault(loadSaveVault()), []);
+
+  useEffect(() => {
+    if (drawer) cozyAudio.playPage();
+  }, [drawer]);
 
   const handleToggleDrawer = useCallback((next: ActiveDrawer) => {
     setDrawer((prev) => (next === null ? null : prev === next ? null : next));
@@ -310,6 +369,8 @@ export function App() {
   }, []);
   const handleNewRun = useCallback(() => bridgeRef.current?.resetRun(), []);
   const handleClaimBounty = useCallback((id: string) => bridgeRef.current?.claimBounty(id), []);
+  const handleClaimCollection = useCallback(() => bridgeRef.current?.campAction({ kind: 'collection' }), []);
+  const handleSwapBounty = useCallback((id: string) => bridgeRef.current?.swapBounty(id), []);
   const handleAcceptQuest = useCallback(() => bridgeRef.current?.acceptStoryQuest(), []);
   const handleFinishQuest = useCallback((reward: number, giftId?: string) => bridgeRef.current?.finishStoryQuest(reward, giftId), []);
   const handleAcceptClassQuest = useCallback(() => bridgeRef.current?.acceptClassQuest(), []);
@@ -319,9 +380,13 @@ export function App() {
   const handleBuyUpgrade = useCallback((id: CampUpgradeId) => bridgeRef.current?.buyCampUpgrade(id), []);
   const handleCook = useCallback((id: MealId) => bridgeRef.current?.cookMeal(id), []);
   const handleTakeHunt = useCallback((id: string) => bridgeRef.current?.takeHunt(id), []);
+  const handleBuyRod = useCallback((id: RodId) => bridgeRef.current?.buyRod(id), []);
+  const handleHoldRod = useCallback((id: RodId) => bridgeRef.current?.holdRod(id), []);
+  const handleBuyBait = useCallback(() => bridgeRef.current?.buyBait(), []);
   const handleBuyFromStall = useCallback((pick: number | 'key') => bridgeRef.current?.buyFromStall(pick), []);
   const handleEquip = useCallback((id: string) => bridgeRef.current?.equipFromBag(id), []);
   const handleSalvage = useCallback((id: string) => bridgeRef.current?.salvageItem(id), []);
+  const handleMany = useCallback((what: BagDeed, ids: readonly string[]) => bridgeRef.current?.handleMany(what, ids), []);
   const handleSalvageJunk = useCallback(() => bridgeRef.current?.salvageJunk(), []);
   const handleSalvageDowngrades = useCallback(() => bridgeRef.current?.salvageDowngrades(), []);
   const handleToggleLock = useCallback((id: string) => bridgeRef.current?.toggleLock(id), []);
@@ -371,6 +436,9 @@ export function App() {
     bridgeRef.current?.exitCottage();
     setDrawer(null);
   }, []);
+  const handleSetFlask = useCallback((id: FlaskId) => bridgeRef.current?.setFlask(id), []);
+  const handleWearPower = useCallback((id: ChasePassiveId | null) => bridgeRef.current?.wearPower(id), []);
+  const handleClaimEpic = useCallback((boss: MobKind, key: string) => bridgeRef.current?.claimEpic(boss, key), []);
   const handleSetLootFilter = useCallback((mode: LootFilterMode) => bridgeRef.current?.setLootFilter(mode), []);
   const handleSaveLoadout = useCallback((slotIndex: number, name: string) => bridgeRef.current?.saveLoadout(slotIndex, name), []);
   const handleApplyLoadout = useCallback((loadoutId: string) => bridgeRef.current?.applyLoadout(loadoutId), []);
@@ -394,11 +462,15 @@ export function App() {
   const handleAnswerDelete = useCallback((yes: boolean) => bridgeRef.current?.answerDeleteFurniture(yes), []);
   const handleBuildRoom = useCallback((id: BuiltRoomId) => bridgeRef.current?.buildRoom(id), []);
   const handleVisitRoom = useCallback((id: HomeRoomId) => bridgeRef.current?.visitRoom(id), []);
+  const handleGardenAction = useCallback((action: GardenAction) => bridgeRef.current?.gardenAction(action), []);
+  const handleCampAction = useCallback((action: CampAction) => bridgeRef.current?.campAction(action), []);
   const handleBuySoil = useCallback(() => bridgeRef.current?.buySoil(), []);
   const handlePackGardenBuff = useCallback((buffId: GardenBuffId) => bridgeRef.current?.packGardenBuff(buffId), []);
   const handleEatPackedMeal = useCallback((index?: number) => bridgeRef.current?.eatPackedMeal(index), []);
   const handleSetHints = useCallback((on: boolean) => bridgeRef.current?.setHints(on), []);
   const handleRestartHints = useCallback(() => bridgeRef.current?.restartHints(), []);
+  const handleTakeSip = useCallback((id: SipId) => bridgeRef.current?.takeSip(id), []);
+  const handleCloseNews = useCallback(() => bridgeRef.current?.closeNews(), []);
   const handleCloseLetter = useCallback(() => bridgeRef.current?.closeLetter(), []);
   const handleDismissHint = useCallback(() => bridgeRef.current?.dismissHint(), []);
 
@@ -499,6 +571,8 @@ export function App() {
   const handleResume = useCallback(() => setPauseOpen(false), []);
   const handleEscape = () => {
     if (bossRushModalOpen) setBossRushModalOpen(false);
+    else if (flaskWellOpen) setFlaskWellOpen(false);
+    else if (campWindow) setCampWindow(null);
     else if (kettleModalOpen) setKettleModalOpen(false);
     else if (paused) handleResume();
     else if (drawer) setDrawer(null);
@@ -558,6 +632,8 @@ export function App() {
         onEscape={handleEscape}
         onToggleDrawer={handleToggleDrawer}
         onOpenKettleModal={() => setKettleModalOpen(true)}
+        onOpenFlaskWell={() => setFlaskWellOpen(true)}
+        onOpenCampWindow={setCampWindow}
         onOpenBossRushModal={() => setBossRushModalOpen(true)}
       />
 
@@ -566,6 +642,7 @@ export function App() {
       {!showTitle && !hud.finale?.locked && (
         <>
           <UnitFrames
+            mapPin={mapPin}
             hud={hud}
             activeSaveName={activeSaveName}
             muted={sound.muted}
@@ -593,6 +670,7 @@ export function App() {
                 onClose={() => setDrawer(null)}
                 onEquipFromBag={handleEquip}
                 onSalvageItem={handleSalvage}
+                onHandleMany={handleMany}
                 onSalvageJunk={handleSalvageJunk}
                 onSalvageDowngrades={handleSalvageDowngrades}
                 onToggleLock={handleToggleLock}
@@ -600,6 +678,8 @@ export function App() {
                 onSetTransmog={handleSetTransmog}
                 onClearTransmog={handleClearTransmog}
                 onSetLootFilter={handleSetLootFilter}
+                onWearPower={handleWearPower}
+                onClaimEpic={handleClaimEpic}
                 onSaveLoadout={handleSaveLoadout}
                 onApplyLoadout={handleApplyLoadout}
                 onDeleteLoadout={handleDeleteLoadout}
@@ -634,6 +714,8 @@ export function App() {
                 hud={hud}
                 onClose={() => setDrawer(null)}
                 onClaimBounty={handleClaimBounty}
+                onSwapBounty={handleSwapBounty}
+                onClaimCollection={handleClaimCollection}
                 onBuyUpgrade={handleBuyUpgrade}
                 onClaimChapter={handleClaimChapter}
                 onWearTitle={handleWearTitle}
@@ -685,6 +767,8 @@ export function App() {
                 onAskDelete={handleAskDelete}
                 onBuildRoom={handleBuildRoom}
                 onVisitRoom={handleVisitRoom}
+                onGardenAction={handleGardenAction}
+                onCampAction={handleCampAction}
                 onBuySoil={handleBuySoil}
                 onPackGardenBuff={handlePackGardenBuff}
                 onEatPackedMeal={handleEatPackedMeal}
@@ -709,6 +793,10 @@ export function App() {
                 onPackGardenBuff={handlePackGardenBuff}
                 onTakeHunt={handleTakeHunt}
                 onBuyFromStall={handleBuyFromStall}
+                onBuyRod={handleBuyRod}
+                onHoldRod={handleHoldRod}
+                onBuyBait={handleBuyBait}
+                onCampAction={handleCampAction}
               />
             )}
 
@@ -723,6 +811,8 @@ export function App() {
 
             {drawer === 'travel' && <TravelPanel hud={hud} onClose={() => setDrawer(null)} onTravel={handleTravelTo} />}
 
+            {drawer === 'map' && <MapPanel hud={hud} pin={mapPin} onPin={(at) => setPinned(at && { ...at, area: hud.currentArea })} onClose={() => setDrawer(null)} />}
+
             {drawer === 'acts' && (
               <ActsPanel
                 hud={hud}
@@ -734,6 +824,19 @@ export function App() {
             )}
 
             {hud.deletingFurniture && <DeleteFurnitureModal asking={hud.deletingFurniture} onAnswer={handleAnswerDelete} />}
+
+            {campWindow === 'vows' && (
+              <VowModal
+                act={hud.actNumber}
+                isAwake={isShrineAwake(hud, hud.actNumber)}
+                vows={hud.vows}
+                onLight={handleLightVows}
+                onPutOut={() => handleLightVows({})}
+                onClose={() => setCampWindow(null)}
+              />
+            )}
+            {campWindow === 'stall' && <StallModal stall={hud.stall} bag={hud.bag} lockedIds={hud.lockedItemIds} onAct={handleCampAction} onClose={() => setCampWindow(null)} />}
+            {flaskWellOpen && <FlaskWellModal flask={hud.flask} onChoose={handleSetFlask} onClose={() => setFlaskWellOpen(false)} />}
 
             {kettleModalOpen && (
               <KettleModal
@@ -758,8 +861,10 @@ export function App() {
             )}
           </Suspense>
 
+          {hud.deepKettle.active && hud.deepKettle.sipOffer.length > 0 && !drawer && <SipCard kettle={hud.deepKettle} onTake={handleTakeSip} />}
           {hud.openLetter && !drawer && <LetterCard letter={hud.openLetter} onClose={handleCloseLetter} />}
-          {hud.hint && !drawer && <HintCard hint={hud.hint} onDismiss={handleDismissHint} onTurnOff={() => handleSetHints(false)} />}
+          {hud.awayNews.length > 0 && !hud.openLetter && !drawer && <AwayCard news={hud.awayNews} onClose={handleCloseNews} />}
+          {hud.hint && hud.awayNews.length === 0 && !drawer && <HintCard hint={hud.hint} onDismiss={handleDismissHint} onTurnOff={() => handleSetHints(false)} />}
 
           <ActionBar
             hud={hud}

@@ -199,6 +199,18 @@ export class QuestRuntime {
       c.addChild(drawProp('post', true, LIT[quest.act]));
       this.extras.push(c);
     }
+    // Lights that a finished story put there stay lit for good
+    for (const quest of STORY_QUESTS) {
+      if (!state.done.includes(quest.id)) continue;
+      for (const step of quest.steps) {
+        if (step.area !== area || (step.kind !== 'light' && step.kind !== 'defend')) continue;
+        for (const spot of step.kind === 'light' ? step.spots : [step.at]) {
+          const c = this.add(spot);
+          c.addChild(drawProp(step.kind === 'light' ? step.prop : 'post', true, LIT[quest.act]));
+          this.extras.push(c);
+        }
+      }
+    }
     if (area === 'overworld' && isCellarOpen(state)) {
       const c = this.add(HATCH_SPOT, -40);
       c.addChild(drawProp('hatch', true, LIT[1]), label('The Keeper’s Cellar [E]', '#ffe49e', -46));
@@ -228,6 +240,12 @@ export class QuestRuntime {
         }
         const flame = step.kind === 'recover' ? new Graphics().circle(0, -18, 46).fill({ color: LIT[act], alpha: 0.2 }) : undefined;
         if (flame) c.addChild(flame);
+        // There are other posts along the road. The ones that wait for a light have a ring around their foot
+        if (step.kind === 'light' && !marks.includes(i)) {
+          const ring = new Graphics().ellipse(0, 3, 36, 15).stroke({ color: 0xffd94a, width: 3.5 }).ellipse(0, 3, 46, 20).stroke({ color: 0xffd94a, width: 1.5, alpha: 0.6 });
+          ring.onRender = () => (ring.alpha = 0.55 + Math.sin(performance.now() / 260) * 0.4);
+          c.addChild(ring, label('Needs a light', '#ffe49e', -112));
+        }
         c.addChild(drawProp(step.prop, step.kind !== 'light' || marks.includes(i), LIT[act]));
         if (step.kind === 'recover') c.addChild(label(step.item, '#ffe49e', -62));
         // A hidden thing only shows itself to somebody standing nearly on top of it

@@ -153,14 +153,7 @@ More ideas, to take in this order once everything above is done ("anything else 
 ### Phase 3 — `v2.0` Act 3: Amber Tidecoast *(Lv 21–30 Expansion)*
 Built one playable piece at a time. The player tries each before the next starts. How it works: `HANDOFF.md` §5.
 - [x] (built 2027-01-01) **Harbor and coast:** Lanternkeep Harbor, four zones, five new foes with a move each, the tide with its sandbar and coves, wind lanes for Mossback, letters in bottles, the foghorn shrine, three coast runes.
-- [ ] **Ideas from similar games:** a short list for the player to pick from, before the first boss.
-- [ ] **Dungeon 1:** the Sea-Glass Grotto and Captain Clackclaw. Borrow boss mechanics from World of Warcraft dungeons and raids, several at once on Heroic.
-- [ ] **Dungeon 2:** the Old Signal Tower and the Lighthouse Wisp.
-- [ ] **Dungeon 3:** the Barnacle Drydock and the Tideglass Kraken.
-- [ ] **The Great Lighthouse:** the Old Barnacle King and the ending.
-- [ ] **Quests, then balance** for all three heroes on all three tiers. Also the parts marked `soon`: epics, ultimate forms, the balcony, three deeds.
-- [ ] **Content & Progression:** 3 Coastal Zones + 3 Dungeons + 1 Second-Floor Lighthouse Vault, 6 Act 3 Story Quests, Bestiary chapter, Gate Ambush, **Act 3 Final Boss** atop the Great Amber Lighthouse (+ original coastal & boss music scores + ending scene).
-- [ ] **Lv 21–30 Progression & Cozy Tie-Ins:** Spell Rank V (Lv 24), **Ultimate Morphs** (Lv 25 — 2 choices per class Ultimate), 8 Act 3 Chase Epics + 2 Coastal Gear Sets, 3 coastal garden seeds (*Sea-Kelp*, *Sun-Fig*, *Amber Lotus*) + 3 buff dishes, Coastal Sun-Balcony cottage room, and Lighthouse Trophies.
+- [x] Everything else of Act 3 is done: see section 6, A.
 
 ### Phase 4 — `v2.1` Forever Endgame & Release Prep
 - [ ] **Deep Kettle Mythic Keystones** (F15–F30 scaling + cosmetic lantern auras & titles) & **Grand 3-Act Boss Rush**.
@@ -175,13 +168,13 @@ No Act 4 until this is done. Worked from top to bottom. Every line is tested bef
 A browser game competes with bigger games by being open in seconds and always having something nearly finished.
 No lost streaks and no "play today or miss it": nobody should return out of worry.
 
-- [ ] **Playing within seconds:** Continue puts you right where you were, with one clear thing to do next
-- [ ] **While you were away:** a short card on return says what grew, who visited and what sold
-- [ ] **Always nearly there:** the three closest goals on one list (a level, a deed, a recipe, a set piece, a harvest)
-- [ ] **A good ten minutes:** every short visit can finish something, and a long evening has a bigger goal
-- [ ] **One small surprise a day:** it waits for you, and a missed day costs nothing
-- [ ] **A home that answers:** what you do out there shows up at camp and at home
-- [ ] **Loot worth stopping for:** pieces that change how you play, and a way to work toward the one you want
+- [x] **Playing within seconds:** Continue puts you right where you were, with one clear thing to do next
+- [x] **While you were away:** a short card on return says what grew, who visited and what sold
+- [x] **Always nearly there:** the three closest goals on one list (a level, a deed, a recipe, a set piece, a harvest) It stands at the top of the quest log
+- [x] **A good ten minutes:** every short visit can finish something, and a long evening has a bigger goal
+- [x] **One small surprise a day** (a parcel by the fire): it waits for you, and a missed day costs nothing
+- [x] **A home that answers:** what you do out there shows up at camp and at home
+- [x] **Loot worth stopping for:** pieces that change how you play, and a way to work toward the one you want (section I)
 
 What the research says (2027-01-01; rankings and sizes are judgment, and why single hits keep players is thinly documented):
 - People come back when the next step is clear, something is nearly done, and what they earned keeps its worth
@@ -205,38 +198,38 @@ Order after Act 3 (asked for 2027-01-01): garden, loot, quests, difficulty, then
 - [x] Act 3 bosses in the Boss Rush
 
 ### B. New things to do (ideas from games people love)
-- [ ] Repair the harbor: bring materials, and the bakery, pier, boathouse, bell and lamp come back to life, each with a visible change and a lasting perk (Stardew Valley)
-- [ ] Lantern vows: choose your own extra rules for better rewards, with a best score to beat (Hades)
-- [ ] Market stall: put spare gear out for sale at your price, and see who buys it while you adventure (Moonlighter)
-- [ ] Rested bonus: time by the fire or at home stores bonus XP for the road (World of Warcraft)
-- [ ] The day's challenge: one seeded run rule a day, with a small reward (Spelunky, Slay the Spire)
+- [x] Repair the harbor: bring materials, and the bakery, pier, boathouse, bell and lamp come back to life, each with a visible change and a lasting perk (Stardew Valley)
+- [x] Lantern vows: choose your own extra rules for better rewards, with a best score to beat (Hades): eight vows, 17 lanterns, a shrine in every camp once that act is finished
+- [x] Market stall: put spare gear out for sale at your price, and see who buys it while you adventure (Moonlighter): never for epics, sets or named rares
+- [x] Rested bonus: time by the fire or at home stores bonus XP for the road (World of Warcraft)
+- [x] The day's challenge: one seeded run rule a day, with a small reward (Spelunky, Slay the Spire): became the challenge shelf at the vow shrine, which never runs out
 
-### B2. The story board: send rescued friends on trips (after garden and loot)
+### B2. The story board: send rescued friends on trips (done 2027-01-02)
 Like the mission tables in World of Warcraft, but small and cozy.
-- [ ] A board in the cottage. Send Barnaby, Hattie, Pemberton and others you have rescued. Trips run in real time, from ten minutes to overnight
-- [ ] Their own loot table: seeds, bait, fish, harbor materials, dyes, furniture, now and then a rare piece, and keepsakes found nowhere else. Boss epics only ever drop from bosses, so trips add to playing and never replace it
-- [ ] Lengths of about 20 minutes, 2 hours and 8 hours. Longer trips pay less per hour but bring nicer things, and one hour of playing always beats a day of trips
-- [ ] The result is settled when they set out, so reloading cannot change it, and the likely rewards are shown first
-- [ ] Two trips at once at first, more as the camp grows. They wait for you to collect, and nothing is ever lost
-- [ ] Twists: everybody is good at something, and everybody comes home with a short story. A trip that goes wrong brings back something funny, or asks you to come and help
+- [x] A board in the cottage. Send Barnaby, Hattie, Pemberton and others you have rescued.
+- [x] Their own loot table: seeds, bait, fish, harbor materials, dyes, furniture, now and then a rare piece, and keepsakes found nowhere else. Boss epics only ever drop from bosses, so trips add to playing and never replace it
+- [x] Lengths of about 20 minutes, 2 hours and 8 hours. Longer trips pay less per hour but bring nicer things, and one hour of playing always beats a day of trips
+- [x] The result is settled when they set out, so reloading cannot change it, and the likely rewards are shown first
+- [x] Two trips at once at first, more as the camp grows. They wait for you to collect, and nothing is ever lost
+- [x] Twists: everybody is good at something, and everybody comes home with a short story. A trip that goes wrong brings back something funny
 - [ ] Rarely, a trip finds a secret spot and marks it on your map
-- [ ] What you do out there decides which trips appear: beat a boss, and its lair can be picked over
+- [x] What you do out there decides which trips appear: beat a boss, and its lair can be picked over
 
 ### B3. Borrowed from games people love
-- [ ] **Pets (Pokemon):** befriend a few of the foes you beat. They live at camp, follow you, and can join a trip from the story board
+- [x] **Pets (Pokemon):** eight small foes get curious, and three treats make a friend. One follows you and digs things up, the others live in the garden
 - [ ] **Map scrolls (Path of Exile 2):** a scroll opens a dungeon you know, remixed, with its own rule and its own reward
-- [ ] **Secret recipes (Diablo 2):** put the right things in the kettle together and something new comes out. Hints are hidden in letters and books
-- [ ] **A roaming giant (World of Warcraft):** one big foe somewhere in the acts each day. It waits until you find it
-- [ ] **A book of looks (World of Warcraft):** every weapon and helm you ever found, to wear over your gear
-- [ ] **Gathering (New World):** wood, ore and herbs with a skill of their own, for cooking, bait, harbor repairs and crafting
+- [x] **Secret recipes (Diablo 2):** the Old Pot at home (Cook). Ten recipes of three things each, a riddle for every one, and a wrong try costs nothing (`src/data/potRecipes.ts`)
+- [x] **A roaming giant (World of Warcraft):** one big foe somewhere in the acts each day. It waits until you find it (six giants, two per act)
+- [x] **A book of looks (World of Warcraft):** the wardrobe at Orin's does this already: every epic ever found, and looks earned on the way
+- [x] **Gathering (New World):** six piles of timber and Sun-Amber per act and run, for the harbor (no skill of its own, on purpose)
 
 ### B4. From the research
-- [ ] **Second Journey (Kingdom of Loathing):** replay an act under a chosen vow for a lasting keepsake. Always optional, never wipes the hero
-- [ ] **Boons in the Deep Kettle (Hades, Vampire Survivors):** pick one of three every few floors, for that run only
+- [x] **Second Journey (Kingdom of Loathing):** replay an act under a chosen vow for a lasting keepsake. Always optional, never wipes the hero (this is what the lantern vows do)
+- [x] **Boons in the Deep Kettle (Hades, Vampire Survivors):** pick one of three every few floors, for that run only (kettle sips, among them one for each class)
 - [ ] **Trophy hall (Animal Crossing's museum):** fish, relics and bosses fill one room at home
-- [ ] **Supper before the road (Dave the Diver):** a dish gives one chosen perk for the next outing, pleasant and never needed
-- [ ] **Challenge shelf instead of a daily:** seeded challenges that stay playable, so there is no missed day
-- [ ] **Keep saves safe:** ask the browser to keep them, and now and then remind the player to export one
+- [x] **Supper before the road (Dave the Diver):** already there as dishes and the lunchbox
+- [x] **Challenge shelf instead of a daily:** seeded challenges that stay playable, so there is no missed day (six at the vow shrine)
+- [x] **Keep saves safe:** ask the browser to keep them, and now and then remind the player to export one
 
 ### B5. Raid mechanics that work for one hero
 Named by the player: Barrow Deeps, Hyjal Summit, Onyxia, Molten Core, and the Season of Discovery Blackfathom, Sunken Temple and
@@ -244,106 +237,136 @@ Naxxramas. Anything that needs a tank swap, a healer or a second player is left 
 - [ ] **Breath across the room (Onyxia):** takes off, then sweeps one marked lane; small foes hatch meanwhile. Later the floor cracks open
 - [ ] **Walk into the wind (Tracker Stillwind):** a gale pushes toward a bad edge, with traps that arm after three seconds
 - [ ] **Turn with the crystals (Amethrax):** ticking crystals grow one after another, always the same way round
-- [ ] **Do not feed him (Wild King, Gloomlurker):** pools or fog that heal the boss while you, or his helpers, stand in them
+- [x] **Do not feed him (Wild King, Gloomlurker; the Mire-Lantern Frog's fireflies, Heroic):** pools or fog that heal the boss while you, or his helpers, stand in them
 - [ ] **Four totems (Elder Tangleclaw):** each does one thing, so which one falls first is your choice; all four return near the end
 - [ ] **Two with one life (Ravus and Darlissa):** a pair sharing one health bar, each with half of the moves
-- [ ] **Leave it by the wall (Ancient of Decay, Grobbulus):** a marked hero drops a lasting patch, so put it somewhere harmless
-- [ ] **Hands off (Bandalar):** thorns for a few seconds, when hitting hurts you
+- [x] **Leave it by the wall (Ancient of Decay, Grobbulus; Marcus, Heroic):** a marked hero drops a lasting patch, so put it somewhere harmless
+- [x] **Hands off (Bandalar; the Mosskeeper's wound spring, Heroic):** thorns for a few seconds, when hitting hurts you
 - [ ] **Survive the dream (Nythus, Kelris):** a hard half minute, after which the boss lies stunned and takes double
-- [ ] **Two colours (Thaddius):** you and the floor are charged; stand on your own colour when it goes off
+- [x] **Two colours (Thaddius; the Bellkeeper's sun and moon, Heroic):** you and the floor are charged; stand on your own colour when it goes off
 - [ ] **Under the lava (Ragnaros):** he sinks away and sends helpers; beat them in time and he comes back weaker
 - [ ] **The right order (Atal'alarion):** statues lit in a shown order open a secret boss
 
-### C. Fishing as a profession
-- [ ] Throw a line anywhere at the water's edge, not just at marked spots
-- [ ] The float bobs and splashes: click the float itself to catch the fish, like in World of Warcraft. E still works
-- [ ] Fishing skill from 1 to 300, with ranks, and no-catch "got away" below the water's level
-- [ ] Shoals that move around the map, richer and worth a detour
-- [ ] Better rods and bait, and a fishing hat
-- [ ] More fish: a full set for every act, at night, at high and low tide, and one legendary fish per act
-- [ ] Junk, treasure and the odd surprise on the hook
-- [ ] Fish dishes for Act 3, and an aquarium at home that shows what you caught
+### C. Fishing as a profession (done 2027-01-02)
+- [x] `X` throws a line anywhere at the water's edge, not just at marked spots
+- [x] The float bobs and splashes: click the float itself to catch the fish, like in World of Warcraft. `E` and `X` still work
+- [x] Fishing skill from 1 to 300 with six ranks. Below the water's level a fish may get away, and still teaches something
+- [x] A shoal that wanders from place to place in every act, with more rare fish, keys and tiny chests
+- [x] Two better rods, bait, and Barnaby's second-best hat at skill 100
+- [x] 16 fish: five or six for each act, some only at night, at low or at high tide, and one with a name of its own per act (three pulls)
+- [x] Old boots, wet purses, notes in bottles, rusty keys and tiny chests on the hook
+- [x] Three dishes from Act 3 fish, and an aquarium (skill 75) where one of every kind you caught swims about
+- [x] A plaque for the wall for each fish with a name
+- [ ] Ideas left: a fishing contest with Barnaby, a boat
 
 ### D. Boards
-- [ ] Bounty board: harder jobs to choose from, for each act, with Act 3 jobs
-- [ ] Hunt Board: Act 3 elites, and a wanted streak that pays more
-- [ ] A reputation with the camp that grows with each job done and opens rewards
+- [x] Bounty board: harder jobs to choose from, for each act, with Act 3 jobs (see E2)
+- [x] Hunt Board: Act 3 elites, and a wanted streak that pays more (see E2)
+- [x] A reputation with the camp that grows with each job done and opens rewards (see E2)
 
 ### E. Talents and spells
-- [ ] Check all 60 talents: every one works, says what it does in plain numbers, and none is a must or a waste
-- [ ] A fifth row of talents for Lv 20 to 30, so levels in Act 3 give something to look forward to
-- [ ] Check every spell and form, with a look that grows at Rank V
-- [ ] Free practice: try a talent or form on the dummy before you keep it
-- [ ] Combat readout at the dummy: damage by spell
+- [x] Check all 60 talents: every one works, says what it does in plain numbers, and none is a must or a waste. Now 69: each class got three masteries
+- [x] A fifth row of talents for Lv 20 to 30, so levels in Act 3 give something to look forward to: one mastery at the end of each branch, from Lv 21. Two of three fit, so there is a choice
+- [x] Check every spell and form, with a look that grows at Rank V. Found: the three mending forms gave a flat 7 health, worth nothing at Lv 20. Now 1.5% of full health per foe. Rank V leaves splinters of sun-amber
+- [x] Free practice: try a talent or form on the dummy before you keep it. Already possible: every change is free, at any time, and the dummy stands in camp
+- [x] Combat readout at the dummy: damage by spell: a click on the 🎯 DPS number opens it
+
+### E2. The boards (done 2027-01-02)
+- [x] **Jobs:** swap any unfinished job for free; ★ hard jobs (10 Perfect Hops, 3 named elites, a boss without a sip) for somebody the camp knows; travelers, piles and fish count as jobs; the XP grows with the hero
+- [x] **Standing with the camp:** jobs, hunts, garden orders, favors, trips and gifts add up. Eight steps: hard jobs, a fourth job, better pay, keys, a Camp Banner, a title. It never goes down
+- [x] **Hunter rank:** every third Wanted elite pays 15% more Dust from then on, and from rank 3 a run has two posters
+- [x] **Level curve:** levels 21 to 30 asked for up to fifty clears of Act 3. Now a first trip ends at about 20 to 22, and a few more reach 30
 
 ### F. Codex
-- [ ] One collection page with a percentage for each part: foes, bosses, epics, sets, fish, dishes, furniture, letters
-- [ ] Fish book with places, best size and hints for the ones still missing
-- [ ] Boss pages that list every move and how to dodge it, and your best time
-- [ ] Act 3 pages complete
+- [x] One collection page with a percentage for each part: foes, bosses, epics, sets, fish, dishes, furniture, letters
+- [x] Fish book with places, best size and hints for the ones still missing
+- [x] Boss pages that list every move and how to dodge it, and your best time (`src/data/bossMoves.ts`), and three medals
+- [x] Act 3 pages complete
 
 ### G. Screens and controls
-- [ ] Go through every window at small and large screen sizes and fix what overlaps or is hard to read
-- [ ] Text size and less-motion settings, colour-safe warnings
-- [ ] Gear compare that says what you gain and lose in one line
-- [ ] Sort and mark several pieces in the backpack at once
-- [ ] The map: bigger view, pins, and what is left to find in each zone
+- [x] From the newcomer run: Gear and Forge show their buttons, the sound window leaves the map free, the last quest in the log is whole. Left: camp names can still hide under the top-left panels
+- [x] Go through every window at small and large screen sizes and fix what overlaps or is hard to read (`tools/playtest/windows.mjs` finds them)
+- [x] Text size and less-motion settings, colour-safe warnings
+- [x] Gear compare that says what you gain and lose in one line
+- [x] Sort and mark several pieces in the backpack at once
+- [x] The map: bigger view, pins, and what is left to find in each zone (`L`)
 
 ### H. Garden and housing
 Already there: real-time growth, watering, golden and giant crops, visitors with wishes.
-- [ ] Crops for every act, and night or tide plants with seeds found out in the world
-- [ ] Crossing two neighbours for a new plant, with a page in the codex to fill
-- [ ] Crops used in more places: dishes, bait, potions, harbor repairs and orders from camp
-- [ ] Orders board: camp folk ask for a few crops or dishes and pay in things Dust cannot buy
-- [ ] A sprinkler and a scarecrow, so a grown garden is less work, not more
-- [ ] See every growth stage on the bed itself
-- [ ] An aquarium, trophies for the Act 3 bosses, and a coastal furniture set with a title
+- [x] Crops for every act, and night or tide plants with seeds found out in the world
+- [x] Crossing two neighbours for a new plant, with a page in the codex to fill
+- [x] Crops used in more places: dishes, orders, treats for pets and gifts for camp folk
+- [x] Orders board: camp folk ask for a few crops or dishes and pay in things Dust cannot buy
+- [x] A sprinkler and a scarecrow, so a grown garden is less work, not more
+- [x] See every growth stage on the bed itself
+- [x] Favorite crops: camp folk each love one crop. Gift it to them, and they remember (Stardew Valley). No dying crops, no energy limit
+- [x] Trophies for the Act 3 bosses, and a coastal furniture set with a title
+- [x] The garden is a place of its own behind the cottage door, and every room fills the screen between the panels
+- [x] An aquarium (skill 75)
 
-### I. Loot
-- [ ] Go through every epic, set and rune: each must change what you press or where you stand
-- [ ] Bad-luck help: every boss win without its epic fills a visible bar toward it
-- [ ] Say which boss drops what, before the fight
-- [ ] **Power book (Diablo 4):** salvaging a named epic keeps its power for good. One kept power can be worn at a time
-- [ ] **Boss tokens:** every win pays one, and a few buy the piece you are after
-- [ ] **Rune recipes (Diablo 2):** a handful of rune orders that wake something special
-- [ ] **A shown reforge budget (Last Epoch):** a reforge never ruins a piece, and you see how many are left
-- [ ] New rare effects that work with a class's own spells
-- [ ] Fewer pieces nobody wants: smarter junk handling and one-press salvage
+### I. Loot (done 2027-01-01, except what is still open below)
+- [x] **The Flask Well:** in every camp. Three Good Sips, One Big Gulp, or Liquid Amber (a shield that works before the hit)
+- [x] **Power book:** salvaging a named epic keeps its power for good, and one kept power is worn on top of the gear
+- [x] **Boss bars (bad-luck help and boss tokens in one):** 8, 6 or 4 wins without a boss's own epic (Cozy, Adventurer, Heroic), then you choose one
+- [x] Which boss drops what stands in Gear (C), under Epics, before the fight
+- [x] **Rune songs:** four orders of three runes, with riddles at Orin's bench until they were heard once
+- [x] Six named rares for Act 3, two per class, each changing one of the class's own spells
+- [x] Three epics that only changed numbers now change what you press: Boarhide, Sunken Stoneguard, Lantern-Heart (which never worked for the Knight)
+- [x] Auto-Dust can take plain rares that are worse; sets, named rares and epics are never touched
+- [x] **Reforge budget:** not needed, because a reforge can always be turned down with Keep Old
+- [x] Went through the sets and runes: all sets did something already. Lucky Chime, Solar Prism and Trade Winds now do, too
+- [x] Let the bots fight with each song and new rare, to see that none is far ahead (goes with the difficulty step): sets and songs all within reach of each other. Of pairs and rares a sample: Kindling was ahead and got trimmed; the pyro's and knight's named rares are still to do
 
 ### J. Quests
-- [ ] Check all twelve quests of Acts 1 and 2: no "beat ten of these" without a twist
-- [ ] Act 3's six quests follow one story, each with a different kind of job
-- [ ] Small wandering quests that differ on every run
-- [ ] Quests that change the world you walk through afterwards
+- [x] Checked all eighteen story quests: seven kinds of job, none of them "beat ten of these". Left alone
+- [x] Small wandering quests that differ on every run: **small favors** (`src/data/favors.ts`, `src/sim/favors.ts`, `src/render/favorRuntime.ts`).
+  Three travelers per act and run, out of seven with a little game each: a kite, an egg, a riddle, fireflies, a robin, pinecones, a quarrel
+- [x] The gate no longer asks for foes alone: each favor counts as five of them
+- [x] A world that remembers: lights from finished stories stay lit for good, and travelers helped three times visit the camp with a present
+- [ ] Later: more quarrels and riddles of other kinds, and a favor that needs two visits
 
 ### K. Difficulty
-- [ ] Cozy: relaxed but never asleep. Adventurer: mistakes hurt, and a fight can be turned around. Heroic: bosses gain moves, not just health
-- [ ] Measure it: fight length, damage taken and falls for each hero on each tier, with a target for each
-- [ ] Test tools: a bot that fights every boss (made for Act 3), one that plays a whole act as a new hero, a loot simulator that rolls
-  thousands of drops, and one table of fight times and falls for every hero on every tier
-- [ ] More for the same tool: load old saves and check nothing is lost, pictures of every window at small and large sizes, the speed of busy
-  fights on a slow computer, and a fast-forward for garden and trip timers
-- [ ] Starting points for play by hand (`?preset=act2-entry-heroic`, dev only): an act's start or a boss door, with the gear and talents a hero
+- [x] Cozy: relaxed but never asleep. Adventurer: mistakes hurt, and a fight can be turned around. Heroic: bosses gain moves, not just health
+- [x] Measure it: fight length, damage taken and falls for each hero on each tier, with a target for each (section 1 and the testing skill)
+- [x] Test tools: a bot that fights every boss, a loot simulator, one table for every hero on every tier, and `journey.mjs`, which plays the
+  whole story on paper to find out what level and gear a hero really has at each boss
+- [x] Old saves (from three older versions) load with nothing lost. `speed.mjs` measures busy fights on a slow computer: with a processor four times
+  slower than this one, 40 to 62 frames per second in a fight. The coast drew its whole shoreline anew every frame; now only what is on screen
+- [x] Starting points for play by hand (`?preset=act2-entry-heroic`, dev only): an act's start or a boss door, with the gear and talents a hero
   usually has there, in a save of its own
 - [ ] Targets: a relaxed player gets through Cozy, an average one manages Adventurer with some falls, and Heroic pushes an expert
-- [ ] Measured on Heroic: plain boss bites cost far more health than the big moves. Turn them around: give each bite a short wind-up that can
-  be stepped out of, so health is lost to mistakes and not to standing next to a boss
-- [ ] Cozy: small foes and the first five levels stay gentle, but the big boss warnings bite a little more (`groundAttackMult` 0.8 → 1.0, still
-  never one-shot). Try it with the relaxed test player first
-- [ ] After Act 1 on Cozy, a friendly nudge: “Ready for a real fight?” with what Adventurer gives (+25% XP, +40% Magic Find). Once, never again
-- [ ] After a fall, say what hit you and how to dodge it
+- [x] Measured on Heroic: plain boss bites cost far more health than the big moves. Now bosses and elites draw back before they bite
+  (`bite.ts`). Step aside and they miss, and stand open for 1.8 s, when they take 25% more
+- [x] A whole volley counts as one mistake: after a hit of 22% or more, whatever lands in the next half second only grazes
+- [x] Marcus’ middle spit followed the hero on the harder tiers, and up close he bit without warning. Both can be dodged now
+- [x] No single hit takes more than 40, 50 or 62% of full health (Cozy, Adventurer, Heroic), so one mistake never ends a fight
+- [x] Cozy: small foes and the first five levels stay gentle, but the big boss warnings bite a little more (`groundAttackMult` 0.8 → 1.0),
+  and Act 1 bosses have up to three times the health (`BOSS_STAMINA`), so they are fights and not a formality
+- [x] After Act 1 on Cozy, a friendly nudge: “Ready for a real fight?” with what Adventurer gives (+25% XP, +40% Magic Find). Once, never again
+- [x] After a fall, say what hit you and how to dodge it. It stays up until the hero walks off
+- [x] From Antigravity's run: late Act 1 mini-bosses melt after an early epic. Measured: they melted without one, too. Solved by `BOSS_STAMINA`
 
 ### L. A careful walk through each act
-- [ ] Act 1: play it start to end as a new hero and fix what is slow, unclear or plain
-- [ ] Act 2: the same
-- [ ] Act 3: the same
-- [ ] Second floors on Adventurer and Heroic with all three heroes (a known gap)
-- [ ] The Knight can no longer scrape past bosses standing still (a known gap)
-- [ ] Last balance pass over everything new, and the speed of the game on a slow computer
+- [x] Act 1: play it start to end as a new hero and fix what is slow, unclear or plain
+- [x] Act 2: the same
+- [x] Act 3: the same
+- [x] **Sights and postcards:** 21 odd places far from the roads (`src/data/sights.ts`). The first visit to each gives a postcard. The coast got nine regions with ground of their own
+- [x] Second floors on Adventurer and Heroic with all three heroes (a known gap): their elites fell in seconds, so they got more stamina
+- [x] The Knight can no longer scrape past bosses standing still (a known gap): standing still on Heroic he wins 2 of 8
+- [x] Last balance pass: the four new Heroic moves against the same fights without them. Found on the way: waiting rings could not be seen, and the
+  frog pulled a hero right into one. A hop away from a ring did not count, and chained rushes hit twice in a row. The pyro had 290 health where
+  the others have 500. All fixed: every boss against every hero on Heroic, a good player won 75 of 84 fights (pyro 25 of 28)
+
+### L2. Tools and sounds from outside (looked up 2027-01-01, nothing downloaded yet)
+- **Sound packs:** the Sonniss game audio bundles may be used in a game that is sold, without credit; the raw files must not be passed on, so they must not go into a public repository, and they may not train an AI (license v2.0 read at the source). Kenney is said to be CC0, not confirmed at the source (the site turns automated readers away)
+- **Made by ourselves:** ZzFX (MIT, tiny) fits our habit of making every sound in code
+- **Animation:** OpenBone (MIT, with a PixiJS 8 player) is two months old. Try it on one boss before trusting it with more. Our own rigs in code stay the standard
+- **Art:** keep making our own. Mixed packs would break the storybook look
+- [x] A sound pass: list every sound that is weak or missing, and improve those in code first: places have birds, frogs, drips and gulls, steps differ by ground, hits have weight. Only loudness was measured, so a pair of ears has to judge
 
 ### M. Ready for Steam one day (long-term)
 The game is web technology, so it can be wrapped as a desktop program later without a rewrite. Until then it has to stay
 quick to load and smooth in a browser.
-- [ ] Keep every save exportable, so a browser hero can move to a desktop version
+- [x] Keep every save exportable, so a browser hero can move to a desktop version
 - [ ] Controller support (moved here from above), full screen and remappable keys
 - [ ] Deeds named and described so that they can become Steam achievements

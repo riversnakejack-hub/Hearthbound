@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Subtle ground shadow at y=180 -->
+  <ellipse cx="100" cy="180" rx="58" ry="6" fill="#2A1A10" opacity="0.24"/>
+
+  <!-- Warm atmospheric glow behind vow flame -->
+  <circle cx="100" cy="54" r="34" fill="#FFAE38" opacity="0.24"/>
+  <circle cx="100" cy="52" r="22" fill="#FFE073" opacity="0.28"/>
+
+  <!-- Stepped carved stone shrine plinth grounded firmly at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Bottom broad stone step -->
+    <rect x="44" y="166" width="112" height="14" rx="3" fill="#7D766D"/>
+    <rect x="46" y="168" width="54" height="5" fill="#A69F95" stroke="none"/>
+    <rect x="114" y="168" width="40" height="10" fill="#5D564E" stroke="none"/>
+    <rect x="44" y="166" width="112" height="14" rx="3" fill="none" stroke-width="4"/>
+
+    <!-- Main carved stone pedestal body -->
+    <polygon points="56,166 62,102 138,102 144,166" fill="#8C857B"/>
+    <!-- Top-left sunlit stone facet -->
+    <polygon points="62,104 98,104 94,164 58,164" fill="#A69E92" stroke="none"/>
+    <!-- Right shaded stone facet -->
+    <polygon points="118,104 136,104 142,164 122,164" fill="#686159" stroke="none"/>
+    <!-- Subtle carved stone cracks & moss corner tuft -->
+    <polyline points="64,122 72,126 69,134" fill="none" stroke="#575049" stroke-width="2.5"/>
+    <path d="M52,166 C50,158 58,154 63,160 C67,156 72,160 70,166 Z" fill="#5B8C4A" stroke-width="3"/>
+    <!-- Re-ink main pedestal silhouette -->
+    <polygon points="56,166 62,102 138,102 144,166" fill="none" stroke-width="4"/>
+
+    <!-- Upper carved stone altar cap ledge -->
+    <rect x="52" y="92" width="96" height="13" rx="3.5" fill="#999186"/>
+    <line x1="57" y1="95.5" x2="136" y2="95.5" stroke="#C4BCB0" stroke-width="3"/>
+    <line x1="112" y1="101.5" x2="144" y2="101.5" stroke="#686159" stroke-width="2.8"/>
+
+    <!-- Brass base trim ring above plinth -->
+    <rect x="66" y="84" width="68" height="10" rx="3" fill="#C9922A" stroke-width="3.5"/>
+    <line x1="71" y1="87.5" x2="112" y2="87.5" stroke="#F5D06B" stroke-width="2.5"/>
+  </g>
+
+  <!-- 3 Glowing amber vow runes carved into the stone plinth -->
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <!-- Subtle amber rune glows -->
+    <circle cx="77" cy="134" r="10" fill="#FFAA2B" opacity="0.28"/>
+    <circle cx="100" cy="134" r="12" fill="#FFAA2B" opacity="0.34"/>
+    <circle cx="123" cy="134" r="10" fill="#FFAA2B" opacity="0.28"/>
+
+    <!-- Left rune: lantern diamond chevron -->
+    <path d="M77,124 L82,132 L77,144 L72,132 Z" fill="#FFBC38" stroke="#2A1A10" stroke-width="2.4"/>
+    <circle cx="77" cy="133" r="2.2" fill="#FFF7C8"/>
+
+    <!-- Center rune: grand vow emblem -->
+    <polygon points="100,120 109,134 100,148 91,134" fill="#FFC947" stroke="#2A1A10" stroke-width="2.6"/>
+    <polygon points="100,126 104.5,134 100,142 95.5,134" fill="#FFF6C4"/>
+    <line x1="100" y1="115" x2="100" y2="119" stroke="#FFC947" stroke-width="2.8"/>
+    <line x1="100" y1="149" x2="100" y2="153" stroke="#FFC947" stroke-width="2.8"/>
+
+    <!-- Right rune: lantern diamond chevron -->
+    <path d="M123,124 L128,132 L123,144 L118,132 Z" fill="#FFBC38" stroke="#2A1A10" stroke-width="2.4"/>
+    <circle cx="123" cy="133" r="2.2" fill="#FFF7C8"/>
+  </g>
+
+  <!-- Flickering crimson-and-gold vow flame rising from brazier -->
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Floating ember sparks -->
+    <circle cx="80" cy="36" r="3" fill="#FFD147" stroke-width="2"/>
+    <circle cx="122" cy="32" r="2.5" fill="#FF9233" stroke-width="2"/>
+    <circle cx="106" cy="20" r="2.5" fill="#FFF0A0" stroke-width="2"/>
+
+    <!-- Outer crimson flame body -->
+    <path d="M78,66 C70,54 78,38 88,42 C88,28 100,18 104,22 C110,28 108,38 114,42 C122,36 130,50 122,66 Z" fill="#D93B2B" stroke-width="4"/>
+    <!-- Mid glowing amber-orange flame -->
+    <path d="M85,66 C81,55 88,45 94,48 C95,36 102,30 105,34 C109,40 107,48 112,50 C117,52 117,60 114,66 Z" fill="#F78E28" stroke="none"/>
+    <!-- Luminous inner gold-cream core -->
+    <path d="M93,66 C91,58 96,49 101,44 C105,49 108,58 106,66 Z" fill="#FFF2A6" stroke="none"/>
+    <!-- Re-ink outer flame -->
+    <path d="M78,66 C70,54 78,38 88,42 C88,28 100,18 104,22 C110,28 108,38 114,42 C122,36 130,50 122,66 Z" fill="none" stroke-width="4"/>
+  </g>
+
+  <!-- Ornate carved brass brazier bowl -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Left & right curled brass handles -->
+    <path d="M68,66 C56,64 55,78 68,78" fill="none" stroke="#C9922A" stroke-width="6"/>
+    <path d="M68,66 C56,64 55,78 68,78" fill="none" stroke="#2A1A10" stroke-width="3.5"/>
+    <path d="M132,66 C144,64 145,78 132,78" fill="none" stroke="#9C6A16" stroke-width="6"/>
+    <path d="M132,66 C144,64 145,78 132,78" fill="none" stroke="#2A1A10" stroke-width="3.5"/>
+
+    <!-- Brass bowl basin -->
+    <path d="M62,62 L138,62 C135,78 122,86 100,86 C78,86 65,78 62,62 Z" fill="#D9A12E"/>
+    <!-- Left warm brass highlight & right shadow -->
+    <path d="M67,65 L96,65 L94,82 C79,82 70,75 67,65 Z" fill="#F5CE5D" stroke="none"/>
+    <path d="M114,65 L134,65 C131,76 122,82 110,83 Z" fill="#9E6B16" stroke="none"/>
+    <!-- Carved ribs on brazier -->
+    <line x1="84" y1="64" x2="88" y2="83" stroke="#8C5D12" stroke-width="2.5"/>
+    <line x1="100" y1="64" x2="100" y2="85" stroke="#8C5D12" stroke-width="2.5"/>
+    <line x1="116" y1="64" x2="112" y2="83" stroke="#8C5D12" stroke-width="2.5"/>
+    <!-- Re-ink bowl silhouette -->
+    <path d="M62,62 L138,62 C135,78 122,86 100,86 C78,86 65,78 62,62 Z" fill="none" stroke-width="4"/>
+
+    <!-- Ornate top lip of brazier -->
+    <rect x="58" y="56" width="84" height="8" rx="3.5" fill="#EBB93F"/>
+    <line x1="63" y1="59" x2="118" y2="59" stroke="#FFF0A0" stroke-width="2.5"/>
+  </g>
+</svg>

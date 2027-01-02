@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Weathered waterfront dock pilings & deck grounded firmly at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="32" y="168" width="14" height="12" rx="2" fill="#594C42"/>
+    <rect x="154" y="168" width="14" height="12" rx="2" fill="#594C42"/>
+    <rect x="28" y="164" width="144" height="10" rx="3" fill="#6E5F52"/>
+    <!-- Moss on dock pilings -->
+    <path d="M32,174 Q38,168 46,174 Z" fill="#536E42" stroke-width="2"/>
+    <path d="M154,174 Q162,168 168,174 Z" fill="#536E42" stroke-width="2"/>
+  </g>
+
+  <!-- Gabled weathered boathouse walls (exact footprint x=36..164, y=92..166) -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <polygon points="36,166 36,92 100,44 164,92 164,166" fill="#8C8073"/>
+    <!-- Horizontal weathered clapboard lines -->
+    <line x1="38" y1="112" x2="162" y2="112" stroke="#6E6358" stroke-width="2"/>
+    <line x1="38" y1="130" x2="162" y2="130" stroke="#6E6358" stroke-width="2"/>
+    <line x1="38" y1="148" x2="162" y2="148" stroke="#6E6358" stroke-width="2"/>
+
+    <!-- Cracked dark gable porthole -->
+    <circle cx="100" cy="74" r="11" fill="#3B3A40" stroke-width="3.5"/>
+    <path d="M94,68 L104,78 M104,68 L98,74" fill="none" stroke="#7A7A85" stroke-width="2"/>
+
+    <!-- Arched boat-slip doorway (exact same opening x=50..118, y=104..166) -->
+    <path d="M50,166 L50,126 Q50,104 84,104 Q118,104 118,126 L118,166 Z" fill="#2F2D30"/>
+    <!-- Cobwebs in arch top -->
+    <path d="M56,118 Q68,122 76,108 M112,118 Q100,122 92,108" fill="none" stroke="#C4BDB3" stroke-width="2"/>
+    <!-- Crooked broken hanging timber door panel -->
+    <polygon points="52,126 84,122 78,166 48,166" fill="#6B594B" stroke-width="3.5"/>
+    <line x1="56" y1="144" x2="78" y2="142" stroke="#4A3D33" stroke-width="3"/>
+
+    <!-- Faded weathered life-ring on right wall (center 142,136 r=14) -->
+    <circle cx="142" cy="136" r="14" fill="#9E8B7E" stroke-width="3.5"/>
+    <circle cx="142" cy="136" r="6.5" fill="#8C8073" stroke-width="3"/>
+    <path d="M137,123 L147,123 M137,149 L147,149" fill="none" stroke="#7D524E" stroke-width="4"/>
+  </g>
+
+  <!-- Steep nautical gable roof with shingle holes (exact silhouette eaves 26..174 y=96, apex 100,38) -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <polygon points="24,96 100,36 176,96 164,96 100,48 36,96" fill="#615A56"/>
+    <!-- Shingle damage notches & exposed rafter gap -->
+    <polygon points="54,70 68,58 74,66 60,78" fill="#332A26" stroke-width="2.5"/>
+    <polygon points="128,58 144,70 136,78 122,66" fill="#332A26" stroke-width="2.5"/>
+    <!-- Empty unlit lantern hook over boat-slip -->
+    <path d="M84,96 L84,104" fill="none" stroke="#3D3835" stroke-width="3.5"/>
+  </g>
+</svg>

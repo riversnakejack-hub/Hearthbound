@@ -1,7 +1,7 @@
 import { getSalvageDustValue } from './loot';
 import { isCollectible } from './relics';
 import { computeItemDpsScore, evaluateItemUpgrade } from './stats';
-import type { ClassId, EquipmentMap, GearItem, GearSlot, ItemRarity } from './types';
+import type { ClassId, EquipmentMap, GearItem, GearSlot, ItemRarity, SpellId } from './types';
 
 export const BAG_MAX_SLOTS = 30;
 export const STASH_MAX_SLOTS = 48;
@@ -101,13 +101,22 @@ export function sortGearItems(items: readonly GearItem[], classId: ClassId): Gea
 export interface DamageEvent {
   timestampMs: number;
   amount: number;
+  /** The spell behind it. Talents, gear and everything else have none. */
+  spellId?: SpellId;
+}
+
+/** One line of the meter: a spell, or everything that is no spell. */
+export interface DamageShare {
+  spellId: SpellId | null;
+  damage: number;
+  pct: number;
 }
 
 export function computeDpsMeterSnapshot(
   events: readonly DamageEvent[],
   nowMs: number,
   idleResetMs = 6000,
-): { dps: number; totalDamage: number; peakHit: number; elapsedSec: number } | null {
+): { dps: number; totalDamage: number; peakHit: number; elapsedSec: number; bySpell: DamageShare[] } | null {
   if (events.length === 0) return null;
   const last = events[events.length - 1];
   if (nowMs - last.timestampMs > idleResetMs) return null;
@@ -115,8 +124,10 @@ export function computeDpsMeterSnapshot(
   const first = events[0];
   let totalDamage = 0;
   let peakHit = 0;
+  const sums = new Map<SpellId | null, number>();
   for (const ev of events) {
     totalDamage += ev.amount;
+    sums.set(ev.spellId ?? null, (sums.get(ev.spellId ?? null) ?? 0) + ev.amount);
     if (ev.amount > peakHit) peakHit = ev.amount;
   }
 
@@ -127,5 +138,19 @@ export function computeDpsMeterSnapshot(
     totalDamage: Math.round(totalDamage),
     peakHit: Math.round(peakHit),
     elapsedSec: Number(elapsedSec.toFixed(1)),
+    bySpell: [...sums]
+      .sort((a, b) => b[1] - a[1])
+      .map(([spellId, damage]) => ({ spellId, damage: Math.round(damage), pct: Math.round((damage / Math.max(1, totalDamage)) * 100) })),
   };
+}
+
+export type BagOrder = 'found' | 'best' | 'slot' | 'rarity';
+
+/** The same pieces in another order, for looking at only. `gain` is how much better than the worn piece it is. */
+export function orderBag(bag: readonly GearItem[], order: BagOrder, gain: (item: GearItem) => number): GearItem[] {
+  if (order === 'found') return [...bag];
+  const byGain = (a: GearItem, b: GearItem) => gain(b) - gain(a) || b.itemLevel - a.itemLevel;
+  const bySlot = (a: GearItem, b: GearItem) => SLOT_ORDER[a.slot] - SLOT_ORDER[b.slot];
+  const byRarity = (a: GearItem, b: GearItem) => RARITY_ORDER[b.rarity] - RARITY_ORDER[a.rarity];
+  return [...bag].sort((a, b) => (order === 'slot' ? bySlot(a, b) : order === 'rarity' ? byRarity(a, b) : 0) || byGain(a, b));
 }

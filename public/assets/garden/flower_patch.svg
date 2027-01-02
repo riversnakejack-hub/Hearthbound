@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Lush flat-3/4 cottage flowerbed leaf base grounded gently around y=110..168 -->
+  <g stroke="#2A1A10" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Outer deep leafy ground mound -->
+    <path d="M26,144 C20,126 38,112 58,114 C68,98 96,94 114,104 C132,96 158,104 166,120 C180,128 178,150 160,158 C144,168 118,168 100,164 C80,170 50,166 36,156 C28,152 26,148 26,144 Z" fill="#3B7D49"/>
+    <!-- Mid warm-green leaf pads -->
+    <ellipse cx="66" cy="134" rx="28" ry="18" fill="#529C58" stroke-width="3"/>
+    <ellipse cx="132" cy="136" rx="28" ry="17" fill="#4A9150" stroke-width="3"/>
+    <ellipse cx="100" cy="144" rx="34" ry="18" fill="#5DA860" stroke-width="3"/>
+    <!-- Sunlit pointed leaves poking out -->
+    <path d="M36,138 Q26,128 38,120 Q48,126 44,138 Z" fill="#6BB867" stroke-width="2.6"/>
+    <path d="M164,142 Q175,132 166,122 Q156,128 158,140 Z" fill="#5CA85D" stroke-width="2.6"/>
+    <path d="M88,136 Q102,130 116,136" fill="none" stroke="#8CD482" stroke-width="3"/>
+  </g>
+
+  <!-- Leafy upright lavender sprigs on left & right flanks -->
+  <g stroke="#2A1A10" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M46,128 Q42,110 46,92" fill="none" stroke="#367542" stroke-width="3.2"/>
+    <ellipse cx="45" cy="94" rx="4.5" ry="5.5" fill="#B98CE3"/>
+    <ellipse cx="49" cy="103" rx="4.8" ry="5.2" fill="#9E6FC9"/>
+    <ellipse cx="43" cy="111" rx="4.5" ry="5" fill="#B98CE3"/>
+
+    <path d="M154,128 Q158,110 152,94" fill="none" stroke="#367542" stroke-width="3.2"/>
+    <ellipse cx="152" cy="96" rx="4.5" ry="5.5" fill="#B98CE3"/>
+    <ellipse cx="156" cy="105" rx="4.8" ry="5.2" fill="#9E6FC9"/>
+    <ellipse cx="151" cy="113" rx="4.5" ry="5" fill="#B98CE3"/>
+  </g>
+
+  <!-- Scalloped multi-petal storybook garden blooms -->
+  <g stroke="#2A1A10" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Hero Sunny Marigold (center-top, 6-petal rosette) -->
+    <g>
+      <circle cx="100" cy="97" r="6.5" fill="#FFD15C"/>
+      <circle cx="110" cy="103" r="6.5" fill="#F2B134"/>
+      <circle cx="108" cy="114" r="6.5" fill="#E39B24"/>
+      <circle cx="92" cy="114" r="6.5" fill="#F2B134"/>
+      <circle cx="90" cy="103" r="6.5" fill="#FFD15C"/>
+      <circle cx="100" cy="106" r="6" fill="#C96428"/>
+      <circle cx="98.5" cy="104.5" r="2" fill="#FFE899" stroke="none"/>
+    </g>
+
+    <!-- Coral Poppy 1 (left-center, 5-petal cup) -->
+    <g>
+      <circle cx="67" cy="113" r="6" fill="#FF897B"/>
+      <circle cx="76" cy="120" r="6" fill="#E36254"/>
+      <circle cx="72" cy="130" r="6" fill="#CF4F42"/>
+      <circle cx="61" cy="129" r="6" fill="#E36254"/>
+      <circle cx="58" cy="119" r="6" fill="#FF897B"/>
+      <circle cx="67" cy="122" r="5" fill="#FFE07D"/>
+    </g>
+
+    <!-- Coral Poppy 2 (right-center, 5-petal cup) -->
+    <g>
+      <circle cx="136" cy="126" r="5.5" fill="#FF897B"/>
+      <circle cx="144" cy="133" r="5.5" fill="#D9584A"/>
+      <circle cx="140" cy="142" r="5.5" fill="#C7493C"/>
+      <circle cx="130" cy="141" r="5.5" fill="#D9584A"/>
+      <circle cx="128" cy="132" r="5.5" fill="#FF897B"/>
+      <circle cx="136" cy="135" r="4.6" fill="#FFE07D"/>
+    </g>
+
+    <!-- Warm Cream Daisy (center-bottom, 5 petals) -->
+    <g>
+      <circle cx="98" cy="133" r="5.5" fill="#FFF8E6"/>
+      <circle cx="106" cy="139" r="5.5" fill="#F2E4C4"/>
+      <circle cx="103" cy="148" r="5.5" fill="#E8D6B0"/>
+      <circle cx="93" cy="148" r="5.5" fill="#F2E4C4"/>
+      <circle cx="90" cy="139" r="5.5" fill="#FFF8E6"/>
+      <circle cx="98" cy="141" r="4.8" fill="#F2B134"/>
+    </g>
+
+    <!-- Sky-blue Forget-me-nots (top-right & bottom-left, 4-petal clusters) -->
+    <g>
+      <circle cx="128" cy="103" r="4.4" fill="#82C4F2"/>
+      <circle cx="134" cy="109" r="4.4" fill="#6BB1E3"/>
+      <circle cx="128" cy="115" r="4.4" fill="#6BB1E3"/>
+      <circle cx="122" cy="109" r="4.4" fill="#82C4F2"/>
+      <circle cx="128" cy="109" r="3.4" fill="#FFF3B0"/>
+
+      <circle cx="52" cy="141" r="4.2" fill="#82C4F2"/>
+      <circle cx="58" cy="146" r="4.2" fill="#6BB1E3"/>
+      <circle cx="52" cy="151" r="4.2" fill="#6BB1E3"/>
+      <circle cx="46" cy="146" r="4.2" fill="#82C4F2"/>
+      <circle cx="52" cy="146" r="3.2" fill="#FFF3B0"/>
+    </g>
+
+    <!-- Cheerful buttercup & daisy accent buds -->
+    <circle cx="76" cy="152" r="5.5" fill="#FFD15C"/>
+    <circle cx="76" cy="152" r="2.2" fill="#C96428" stroke="none"/>
+    <circle cx="119" cy="152" r="5" fill="#FFF8E6"/>
+    <circle cx="119" cy="152" r="2" fill="#F2B134" stroke="none"/>
+    <circle cx="160" cy="134" r="5.2" fill="#FFD15C"/>
+    <circle cx="160" cy="134" r="2.1" fill="#C96428" stroke="none"/>
+  </g>
+</svg>

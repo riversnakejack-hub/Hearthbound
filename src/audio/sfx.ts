@@ -2,6 +2,7 @@
 import type { ItemRarity, SpellId, TeaId } from '../sim/types';
 import { loadAudioSettings, toGain, type AudioSettings } from './audioSettings';
 import { MusicPlayer } from './music';
+import { CALL_GAP_SEC, pickCall, STEPS, type Ground, type Place } from './placeSounds';
 import { pickMusic, type MusicScene } from './score';
 
 // Warm D-major pentatonic scale frequencies
@@ -106,7 +107,7 @@ class CozyAudioEngine {
   }
 
   /** Lazily initializes subtle procedural campfire crackle + soft forest wind/rain ambient beds. */
-  public updateAmbient(distToCampfire: number, activeTea: TeaId, inDungeon = false): void {
+  public updateAmbient(distToCampfire: number, activeTea: TeaId, inDungeon = false, place?: Place): void {
     if (this.settings.muted || !this.ctx || this.ctx.state !== 'running') return;
     if (!this.ambientReady) {
       this.ambientReady = true;
@@ -181,14 +182,57 @@ class CozyAudioEngine {
     if (!this.windGain || !this.windFilter || !this.fireGain) return;
     const now = this.ctx.currentTime;
     const isRain = !inDungeon && activeTea === 'misty_mint';
-    const targetWindGain = inDungeon ? 0.024 : isRain ? 0.052 : 0.018;
-    const targetWindFreq = inDungeon ? 240 : isRain ? 1450 : 480;
+    // On the coast the wind comes and goes as waves do
+    const swell = place?.act === 3 && !place.isInside && !place.isHome && !isRain ? 0.5 + 0.5 * Math.sin((now * Math.PI * 2) / 8.5) : null;
+    const targetWindGain = inDungeon ? 0.024 : isRain ? 0.052 : swell !== null ? 0.016 + swell * 0.04 : 0.018;
+    const targetWindFreq = inDungeon ? 240 : isRain ? 1450 : swell !== null ? 420 + swell * 760 : 480;
     const campFactor = inDungeon ? 0 : Math.max(0, 1 - distToCampfire / 520);
     const targetFireGain = inDungeon ? 0.001 : 0.002 + campFactor * 0.055;
 
     this.windGain.gain.setTargetAtTime(targetWindGain, now, 0.35);
     this.windFilter.frequency.setTargetAtTime(targetWindFreq, now, 0.35);
     this.fireGain.gain.setTargetAtTime(targetFireGain, now, 0.25);
+
+    if (!place || now < this.nextCallAt) return;
+    if (this.nextCallAt > 0) {
+      for (const n of pickCall(place, Math.random)) this.playNote(n.freq, n.sec, n.wave, n.volume, n.endFreq, now + n.at);
+    }
+    this.nextCallAt = now + CALL_GAP_SEC[0] + Math.random() * (CALL_GAP_SEC[1] - CALL_GAP_SEC[0]);
+  }
+
+  private nextCallAt = 0;
+
+  public playStep(ground: Ground): void {
+    const { freq, endFreq, sec, volume } = STEPS[ground];
+    this.playNoise(freq * (0.85 + Math.random() * 0.3), sec, volume, { endFreq, q: 0.8 });
+  }
+
+  /** A spell landing on somebody. Soft, for it happens all the time. */
+  public playHit(isCrit: boolean): void {
+    this.playNoise(isCrit ? 1300 : 800, isCrit ? 0.11 : 0.07, isCrit ? 0.11 : 0.065, { endFreq: 190, q: 0.6 });
+    if (isCrit) this.playTone(175, 0.1, 'triangle', 0.06, 82);
+  }
+
+  /** A puff, and something small is gone. Bigger foes go with a thump. */
+  public playFoeFall(isBig: boolean): void {
+    this.playNoise(isBig ? 620 : 980, isBig ? 0.5 : 0.24, isBig ? 0.16 : 0.07, { endFreq: 130, q: 0.5 });
+    this.playTone(isBig ? 130 : 260, isBig ? 0.4 : 0.14, 'triangle', isBig ? 0.13 : 0.05, isBig ? 48 : 105);
+  }
+
+  public playWatering(): void {
+    for (let i = 0; i < 5; i += 1) this.playNoise(2100 + Math.random() * 1400, 0.1, 0.022, { q: 1.6, delay: i * 0.07 });
+    this.playTone(700, 0.09, 'sine', 0.025, 1150);
+  }
+
+  public playPlanting(): void {
+    this.playNoise(520, 0.12, 0.08, { endFreq: 200, q: 0.7 });
+    this.playNoise(700, 0.1, 0.05, { endFreq: 260, q: 0.7, delay: 0.13 });
+  }
+
+  /** A page turning, for books, maps and windows. */
+  public playPage(): void {
+    this.playNoise(2600, 0.13, 0.02, { endFreq: 4300, q: 0.7 });
+    this.playNoise(3600, 0.08, 0.014, { endFreq: 1900, q: 0.7, delay: 0.1 });
   }
 
   public playLanternIgnite(): void {
@@ -384,6 +428,7 @@ class CozyAudioEngine {
   }
 
   public playRattleSlamImpact(): void {
+    this.playNoise(480, 0.34, 0.15, { endFreq: 80, q: 0.5 });
     this.playTone(130, 0.34, 'sawtooth', 0.24, 42);
     this.playTone(88, 0.4, 'triangle', 0.22, 34);
   }
@@ -576,6 +621,7 @@ class CozyAudioEngine {
   }
 
   public playHop(): void {
+    this.playNoise(600, 0.16, 0.05, { endFreq: 1700, q: 0.9 });
     this.playTone(220, 0.1, 'sine', 0.06, 350);
   }
 
@@ -597,6 +643,7 @@ class CozyAudioEngine {
   }
 
   public playHeroHurt(): void {
+    this.playNoise(420, 0.13, 0.1, { endFreq: 150, q: 0.6 });
     this.playTone(150, 0.14, 'triangle', 0.07, 92);
   }
 
@@ -625,32 +672,39 @@ class CozyAudioEngine {
     switch (spellId) {
       case 'ember_strike':
       case 'oak_cleave':
-        this.playTone(isCrit ? 440 : 329.63, 0.12, 'sawtooth', 0.05, 196);
+        this.playNoise(2100, 0.13, 0.055, { endFreq: 620, q: 1.1 });
+        this.playTone(isCrit ? 440 : 329.63, 0.12, 'sawtooth', 0.035, 196);
         if (isCrit) this.playTone(659.25, 0.16, 'triangle', 0.06, 880);
         break;
       case 'shield_bash':
-        this.playTone(180, 0.16, 'square', 0.075, 92);
+        this.playNoise(2500, 0.12, 0.07, { endFreq: 1700, q: 7 });
+        this.playTone(180, 0.16, 'square', 0.05, 92);
         this.playTone(392, 0.12, 'triangle', 0.055, 293);
         break;
       case 'cinder_dart':
-        this.playTone(isCrit ? 620 : 510, 0.09, 'triangle', 0.055, 740);
+        this.playNoise(900, 0.12, 0.045, { endFreq: 2300, q: 0.9 });
+        this.playTone(isCrit ? 620 : 510, 0.09, 'triangle', 0.05, 740);
         break;
       case 'hearthbolt':
-        this.playTone(369.99, 0.16, 'triangle', 0.068, isCrit ? 739.99 : 587.33);
+        this.playNoise(520, 0.26, 0.065, { endFreq: 1500, q: 0.7 });
+        this.playTone(369.99, 0.16, 'triangle', 0.06, isCrit ? 739.99 : 587.33);
         break;
       case 'briar_nova':
       case 'kindle_ring':
       case 'thorn_whirlwind':
+        this.playNoise(spellId === 'kindle_ring' ? 620 : 1500, 0.3, 0.055, { endFreq: spellId === 'kindle_ring' ? 1700 : 700, q: 0.7 });
         this.playTone(293.66, 0.22, 'sine', 0.075, 440);
         this.playTone(440, 0.22, 'triangle', 0.05, 587.33);
         break;
       case 'starlight_lance':
+        this.playNoise(3800, 0.26, 0.035, { endFreq: 6200, q: 1.4 });
         this.playTone(587.33, 0.22, 'triangle', 0.08, 1174.66);
         this.playTone(440, 0.25, 'sine', 0.06, 880);
         break;
       case 'phoenix_mortar':
       case 'bastion_slam':
-        this.playTone(240, 0.26, 'sawtooth', 0.065, 520);
+        this.playNoise(380, 0.42, 0.12, { endFreq: 110, q: 0.5 });
+        this.playTone(240, 0.26, 'sawtooth', 0.045, 520);
         this.playChimeArpeggio([2, 5, 7], 0.06, 0.065);
         break;
       case 'warmth_mend':
@@ -757,6 +811,46 @@ class CozyAudioEngine {
     const sound = `${type}${startFreq}`;
     if (now - (this.lastToneAt.get(sound) ?? -1) < SAME_TONE_GAP_SEC) return;
     this.lastToneAt.set(sound, now);
+    this.playNote(startFreq, durationSec, type, volume, endFreq, now);
+  }
+
+  private noise: AudioBuffer | null = null;
+
+  /** A breath of noise through a filter: wind, cloth, earth or a blow, by where the filter sits. */
+  private playNoise(freq: number, sec: number, volume: number, { endFreq, q = 1, delay = 0 }: { endFreq?: number; q?: number; delay?: number } = {}): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime + delay;
+    const sound = `noise${Math.round(sec * 1000)}-${volume}-${delay}`;
+    if (now - (this.lastToneAt.get(sound) ?? -1) < SAME_TONE_GAP_SEC) return;
+    this.lastToneAt.set(sound, now);
+    if (!this.noise || this.noise.sampleRate !== ctx.sampleRate) {
+      this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const data = this.noise.getChannelData(0);
+      for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = this.noise;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = q;
+    filter.frequency.setValueAtTime(freq, now);
+    if (endFreq !== undefined) filter.frequency.exponentialRampToValueAtTime(endFreq, now + sec);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    // A narrow band lets less through
+    gain.gain.exponentialRampToValueAtTime(volume * (1.6 + q * 0.5), now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + sec);
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.effectsOut);
+    src.start(now, Math.random() * 0.4);
+    src.stop(now + sec + 0.02);
+  }
+
+  private playNote(startFreq: number, durationSec: number, type: OscillatorType, volume: number, endFreq: number | undefined, now: number): void {
+    const ctx = this.ctx;
+    if (!ctx) return;
     // Thuds and snarls come out a little different each time. Sine tones carry tunes and stay true.
     const drift = type === 'sine' ? 1 : 0.95 + Math.random() * 0.1;
     const osc = ctx.createOscillator();

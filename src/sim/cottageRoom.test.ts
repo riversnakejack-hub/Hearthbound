@@ -1,8 +1,9 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { COTTAGE_EXIT_POS, FURNITURE_CATALOG, GARDEN_PLOT_SPOTS, HOME_ROOMS, MAX_PLACED_FLOOR, MAX_PLACED_WALL, ROOM_CATALOG } from '../data/housing';
-import { countPlaced, findFloorSpot, findWallSpot, fitInRoom, getBadSpot, getFacing, getNearestDoor, getTilt, getNextTurn, getCottageStep, walkInCottage } from './cottageRoom';
-import { buildRoom, hasRoom, clearAllPlacedFurniture, createDefaultHousingState, deleteFurniture, getDeleteLoss, flipFurniture, placeFurniture, sanitizeHousingState, turnFurniture } from './housing';
+import { COTTAGE_EXIT_POS, FURNITURE_CATALOG, GARDEN_HOUSE, GARDEN_PLOT_SPOTS, GARDEN_STEPS, HOME_ROOMS, MAX_PLACED_FLOOR, MAX_PLACED_WALL, ROOM_CATALOG } from '../data/housing';
+import { countPlaced, findFloorSpot, findWallSpot, fitInRoom, getBadSpot, getFacing, getNearestDoor, getTilt, getGardenStep, getNextTurn, isAtGardenDoor, walkInCottage } from './cottageRoom';
+import { ORDERS_BOARD_POS } from '../data/garden';
+import { PLAYER_COTTAGE_SPEC, buildRoom, hasRoom, clearAllPlacedFurniture, createDefaultHousingState, deleteFurniture, getDeleteLoss, flipFurniture, placeFurniture, sanitizeHousingState, turnFurniture } from './housing';
 import type { HousingState, Vec2 } from './types';
 
 const rich = (): HousingState => ({ ...createDefaultHousingState(), ownedFurniture: FURNITURE_CATALOG.map((f) => f.id), placed: [] });
@@ -94,7 +95,7 @@ describe('Rooms and walls', () => {
 
   it('shows standing pieces from the front and both sides, never tipped over', () => {
     const sided = FURNITURE_CATALOG.filter((f) => f.side !== undefined);
-    expect(sided).toHaveLength(17);
+    expect(sided).toHaveLength(22);
     for (const { id, radius, side } of sided) {
       expect(existsSync(`public/assets/furniture/${id}_side.svg`), id).toBe(true);
       expect([getNextTurn(id, 0, 1), getNextTurn(id, 3, 1), getNextTurn(id, 9, 1)]).toEqual([3, 9, 0]);
@@ -205,11 +206,11 @@ describe('Rooms and walls', () => {
   });
 
   it('has doors that can be reached, one at a time, and lead to solid ground', () => {
-    const isStanding = (pos: { x: number; y: number }, room: (typeof ROOM_IDS)[number]) => expect(walkInCottage(pos, pos, room)).toEqual(pos);
+    const isStanding = (pos: { x: number; y: number }, room: (typeof ROOM_IDS)[number]) => expect(walkInCottage(pos, room)).toEqual(pos);
     for (const r of ROOM_CATALOG) {
       isStanding(r.returnAt, 'main');
       isStanding(r.enterAt, r.id);
-      expect(getNearestDoor(walkInCottage(r.returnAt, r.door, 'main'), 'main')?.id).toBe(r.id);
+      expect(getNearestDoor(walkInCottage(r.door, 'main'), 'main')?.id).toBe(r.id);
       expect(getNearestDoor(r.returnAt, 'main')?.id).toBe(r.id);
       expect(getNearestDoor(r.enterAt, r.id)?.id).toBe(r.id);
       for (const other of ROOM_CATALOG) if (other !== r) expect(Math.hypot(r.door.x - other.door.x, r.door.y - other.door.y)).toBeGreaterThan(184);
@@ -219,30 +220,44 @@ describe('Rooms and walls', () => {
 });
 
 describe('Walking through the cottage', () => {
-  const walk = (from: Vec2, to: Vec2) => {
+  /** Straight on, the way a click on the floor walks. */
+  const walk = (from: Vec2, to: Vec2, room: (typeof ROOM_IDS)[number] | 'garden') => {
     let at = from;
-    for (let i = 0; i < 2000 && Math.hypot(at.x - to.x, at.y - to.y) > 8; i++) {
-      const step = getCottageStep(at, to, 'main');
-      const d = Math.hypot(step.x - at.x, step.y - at.y) || 1;
-      at = walkInCottage(at, { x: at.x + ((step.x - at.x) / d) * 4, y: at.y + ((step.y - at.y) / d) * 4 }, 'main');
+    for (let i = 0; i < 500 && Math.hypot(at.x - to.x, at.y - to.y) > 4; i++) {
+      const d = Math.hypot(to.x - at.x, to.y - at.y);
+      at = walkInCottage({ x: at.x + ((to.x - at.x) / d) * 4, y: at.y + ((to.y - at.y) / d) * 4 }, room);
     }
     return at;
   };
-  it('reaches every garden bed and the way out from every corner of the room, and back', () => {
-    const corners = [{ x: 220, y: 240 }, { x: 1020, y: 240 }, { x: 220, y: 690 }, { x: 1020, y: 690 }];
-    for (const corner of corners) {
-      for (const goal of [...GARDEN_PLOT_SPOTS.map(({ x, y }) => ({ x, y })), COTTAGE_EXIT_POS]) {
-        for (const [a, b] of [[corner, goal], [goal, corner]]) {
-          const end = walk(a, b);
-          expect(Math.hypot(end.x - b.x, end.y - b.y), JSON.stringify([a, b, end])).toBeLessThan(12);
-        }
-      }
+
+  it('leads out of the garden door and back in, without bouncing', () => {
+    expect(getGardenStep(walk(GARDEN_STEPS.back, { x: 1100, y: 420 }, 'main'), 'main')).toBe('garden');
+    expect(getGardenStep(walk(GARDEN_STEPS.out, { x: GARDEN_HOUSE.doorX, y: 200 }, 'garden'), 'garden')).toBe('main');
+    expect(getGardenStep(GARDEN_STEPS.out, 'garden')).toBeNull();
+    expect(getGardenStep(GARDEN_STEPS.back, 'main')).toBeNull();
+    expect(isAtGardenDoor(GARDEN_STEPS.back, 'main') && isAtGardenDoor(GARDEN_STEPS.out, 'garden')).toBe(true);
+    expect(isAtGardenDoor({ x: 1040, y: 420 }, 'hall')).toBe(false);
+  });
+  it('reaches every garden bed and the orders board, and nothing stands in the door', () => {
+    for (const spot of [...GARDEN_PLOT_SPOTS.map(({ x, y }) => ({ x, y })), ORDERS_BOARD_POS]) {
+      const end = walk(GARDEN_STEPS.out, spot, 'garden');
+      expect(Math.hypot(end.x - spot.x, end.y - spot.y)).toBeLessThan(5);
+      expect(Math.hypot(spot.x - GARDEN_STEPS.out.x, spot.y - GARDEN_STEPS.out.y)).toBeGreaterThan(150);
     }
   });
+  it('can reach the way out to camp, which is not offered on arrival', () => {
+    const end = walk(GARDEN_STEPS.back, COTTAGE_EXIT_POS, 'main');
+    expect(Math.hypot(end.x - COTTAGE_EXIT_POS.x, end.y - COTTAGE_EXIT_POS.y)).toBeLessThan(40);
+    expect(PLAYER_COTTAGE_SPEC.spawnPos.x - COTTAGE_EXIT_POS.x).toBeGreaterThan(96);
+  });
   it('does not let anybody through a wall', () => {
-    expect(walkInCottage({ x: 1050, y: 600 }, { x: 1056, y: 600 }, 'main').x).toBeLessThan(1052);
-    expect(walkInCottage({ x: 1050, y: 420 }, { x: 1056, y: 420 }, 'main').x).toBe(1056);
-    expect(walkInCottage({ x: 600, y: 240 }, { x: 600, y: 100 }, 'main').y).toBeGreaterThan(220);
-    expect(walkInCottage({ x: 600, y: 590 }, { x: 600, y: 700 }, 'loft').y).toBeLessThan(600);
+    expect(walkInCottage({ x: 1056, y: 600 }, 'main').x).toBeLessThan(1040);
+    expect(getGardenStep(walkInCottage({ x: 1056, y: 600 }, 'main'), 'main')).toBeNull();
+    expect(walkInCottage({ x: 600, y: 100 }, 'main').y).toBeGreaterThan(220);
+    expect(walkInCottage({ x: 600, y: 700 }, 'loft').y).toBeLessThan(600);
+    expect(walkInCottage({ x: 1300, y: 20 }, 'garden')).toEqual({ x: 1022, y: 170 });
+    // Along the house and around its corner, never into it
+    expect(walkInCottage({ x: 380, y: 300 }, 'garden')).toEqual({ x: 380, y: GARDEN_HOUSE.y });
+    expect(walkInCottage({ x: 420, y: 200 }, 'garden')).toEqual({ x: GARDEN_HOUSE.right, y: 200 });
   });
 });

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Sea-green glass bottle at a charming diagonal tilt centered around (100, 100) -->
+  <g transform="rotate(28 100 100)" stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Worn cork stopper plugging the bottle neck -->
+    <path d="M89,30 L111,30 L108,50 L92,50 Z" fill="#C99862" stroke-width="4"/>
+    <path d="M92,33 L99,33 L98,47 L93,47 Z" fill="#E3BC88" stroke="none"/>
+    <path d="M104,33 L109,33 L107,47 L103,47 Z" fill="#996B3D" stroke="none"/>
+    <circle cx="97" cy="39" r="1.8" fill="#7A522B" stroke="none"/>
+    <circle cx="104" cy="43" r="1.6" fill="#7A522B" stroke="none"/>
+
+    <!-- Outer sea-green glass bottle silhouette -->
+    <path d="M88,48 L112,48 L112,72 C126,80 134,94 134,112 L134,152 C134,166 122,172 100,172 C78,172 66,166 66,152 L66,112 C66,94 74,80 88,72 Z" fill="#6BB5A6" stroke-width="4.5"/>
+
+    <!-- Lighter inner glass cavity -->
+    <path d="M74,114 C74,98 81,86 93,78 L93,56 L107,56 L107,78 C119,86 126,98 126,114 L126,148 C126,158 117,164 100,164 C83,164 74,158 74,148 Z" fill="#A6DDD0" stroke="none"/>
+
+    <!-- Thick glass base & bottom-right sea-green shadow -->
+    <path d="M68,148 C68,162 80,170 100,170 C120,170 132,162 132,148 C126,158 114,162 100,162 C86,162 74,158 68,148 Z" fill="#41857A" stroke="none"/>
+    <path d="M122,94 C130,104 132,118 132,148 C126,156 120,160 112,162 C122,150 124,124 122,94 Z" fill="#4E9689" stroke="none"/>
+
+    <!-- Rolled cream parchment scroll resting inside bottle -->
+    <g transform="rotate(-8 100 122)">
+      <path d="M84,92 L116,92 L116,150 L84,150 Z" fill="#F6E8C8" stroke-width="3.5"/>
+      <!-- Top & bottom rolled scroll curl ends -->
+      <ellipse cx="100" cy="92" rx="16" ry="5.5" fill="#DEC79B" stroke-width="3.5"/>
+      <ellipse cx="100" cy="92" rx="7" ry="2.2" fill="#8C6D46" stroke="none"/>
+      <path d="M84,150 C84,155 116,155 116,150" fill="#F6E8C8" stroke-width="3.5"/>
+      <!-- Parchment highlight & shadow -->
+      <rect x="88" y="99" width="8" height="46" rx="2" fill="#FFFDF5" stroke="none"/>
+      <rect x="106" y="99" width="7" height="46" rx="2" fill="#DEC79B" stroke="none"/>
+      <!-- Red twine ribbon & bow tied neatly around scroll middle -->
+      <rect x="82" y="116" width="36" height="9" rx="3" fill="#C9453B" stroke-width="3.5"/>
+      <circle cx="100" cy="120.5" r="5" fill="#E36256" stroke-width="3"/>
+      <path d="M97,125 L90,136 M103,125 L110,135" fill="none" stroke="#C9453B" stroke-width="4"/>
+    </g>
+
+    <!-- Bottle neck lip ring -->
+    <rect x="83" y="45" width="34" height="10" rx="4" fill="#6BB5A6" stroke-width="4"/>
+    <line x1="88" y1="49" x2="104" y2="49" stroke="#C6EDE4" stroke-width="3"/>
+
+    <!-- Re-ink clean outer glass bottle silhouette -->
+    <path d="M88,55 L112,55 L112,72 C126,80 134,94 134,112 L134,152 C134,166 122,172 100,172 C78,172 66,166 66,152 L66,112 C66,94 74,80 88,72 Z" fill="none" stroke-width="4.5"/>
+
+    <!-- Crisp top-left painted glass specular highlights -->
+    <path d="M76,104 C76,94 82,86 90,82" fill="none" stroke="#E8FAF5" stroke-width="5"/>
+    <path d="M75,118 L75,144" fill="none" stroke="#E8FAF5" stroke-width="5"/>
+    <circle cx="75" cy="153" r="3" fill="#E8FAF5" stroke="none"/>
+  </g>
+</svg>

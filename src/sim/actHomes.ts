@@ -29,7 +29,11 @@ export interface ActHome {
   orin: Vec2 | null;
   skiff: Vec2 | null;
   kettleHatch: Vec2;
+  /** Where the Hearth Flask can be filled with something else. */
+  flaskWell: Vec2;
   cottageGate: Vec2;
+  vowShrine: Vec2;
+  marketStall: Vec2;
   /** Lowest item level of gear from each source. */
   gearFrom: { chest: number; cursed: number; star: number; clear: number };
 }
@@ -47,7 +51,10 @@ export const ACT_HOMES: Record<ActId, ActHome> = {
     orin: null,
     skiff: null,
     kettleHatch: KETTLE_HATCH_ACT1_POS,
+    flaskWell: { x: CAMPFIRE_POS.x + 125, y: CAMPFIRE_POS.y + 325 },
     cottageGate: COTTAGE_GATE_ACT1_POS,
+    vowShrine: { x: CAMPFIRE_POS.x - 300, y: CAMPFIRE_POS.y + 150 },
+    marketStall: { x: CAMPFIRE_POS.x + 342, y: CAMPFIRE_POS.y + 105 },
     gearFrom: { chest: 2, cursed: 5, star: 4, clear: 4 },
   },
   2: {
@@ -62,7 +69,10 @@ export const ACT_HOMES: Record<ActId, ActHome> = {
     orin: ORIN_NPC_POS,
     skiff: ACT2_SKIFF_POS,
     kettleHatch: KETTLE_HATCH_ACT2_POS,
+    flaskWell: { x: DRY_PIER_POS.x - 4, y: DRY_PIER_POS.y - 172 },
     cottageGate: COTTAGE_GATE_ACT2_POS,
+    vowShrine: { x: DRY_PIER_POS.x - 90, y: DRY_PIER_POS.y + 285 },
+    marketStall: { x: DRY_PIER_POS.x + 240, y: DRY_PIER_POS.y - 195 },
     gearFrom: { chest: 12, cursed: 14, star: 13, clear: 18 },
   },
   3: {
@@ -77,7 +87,10 @@ export const ACT_HOMES: Record<ActId, ActHome> = {
     orin: ACT3_ORIN_POS,
     skiff: ACT3_SKIFF_POS,
     kettleHatch: ACT3_KETTLE_HATCH_POS,
+    flaskWell: { x: HARBOR_POS.x - 4, y: HARBOR_POS.y - 178 },
     cottageGate: ACT3_COTTAGE_GATE_POS,
+    vowShrine: { x: HARBOR_POS.x + 105, y: HARBOR_POS.y - 300 },
+    marketStall: { x: HARBOR_POS.x + 345, y: HARBOR_POS.y + 45 },
     gearFrom: { chest: 21, cursed: 23, star: 22, clear: 25 },
   },
 };

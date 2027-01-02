@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Warm glowing golden lantern light halo -->
+  <circle cx="100" cy="64" r="52" fill="#FFE282" opacity="0.24"/>
+  <circle cx="100" cy="64" r="32" fill="#FFF4B8" opacity="0.34"/>
+
+  <!-- Subtle floor shadow at y=180 -->
+  <ellipse cx="100" cy="180" rx="46" ry="6" fill="#2A1A10" opacity="0.22"/>
+
+  <!-- Wooden octagonal/stepped base plinth grounded firmly on y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="58" y="168" width="84" height="12" rx="4" fill="#6E4425"/>
+    <line x1="64" y1="172" x2="136" y2="172" stroke="#99643A" stroke-width="2.5"/>
+    <rect x="66" y="158" width="68" height="12" rx="3" fill="#8C5934"/>
+    <line x1="72" y1="162" x2="128" y2="162" stroke="#B57E4E" stroke-width="2.5"/>
+  </g>
+
+  <!-- Striped red-and-cream tapered wooden lighthouse tower -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Base tower shape (warm cream white) -->
+    <polygon points="72,158 82,82 118,82 128,158" fill="#F7ECD5"/>
+
+    <!-- Bold crimson-red horizontal coastal stripes -->
+    <polygon points="79,102 121,102 123,118 77,118" fill="#CC4B3E" stroke-width="3"/>
+    <polygon points="74,136 126,136 128,158 72,158" fill="#CC4B3E" stroke-width="3"/>
+
+    <!-- Cylindrical warm left highlight & right shadow shading -->
+    <polygon points="77,156 85,84 94,84 88,156" fill="#FFFFFF" opacity="0.32" stroke="none"/>
+    <polygon points="110,84 118,84 126,156 116,156" fill="#2A1A10" opacity="0.16" stroke="none"/>
+
+    <!-- Re-stroke crisp outer tower walls -->
+    <polygon points="72,158 82,82 118,82 128,158" fill="none" stroke="#2A1A10" stroke-width="4"/>
+
+    <!-- Charming arched wooden lighthouse door & tiny brass porthole window -->
+    <path d="M92,158 L92,140 Q100,132 108,140 L108,158 Z" fill="#6E4425" stroke-width="3.2"/>
+    <circle cx="104" cy="149" r="1.8" fill="#F2C85B" stroke="none"/>
+    <!-- Little upper round window -->
+    <circle cx="100" cy="110" r="6" fill="#43768C" stroke="#E5B43F" stroke-width="3"/>
+    <circle cx="100" cy="110" r="7.5" fill="none" stroke="#2A1A10" stroke-width="2.5"/>
+    <circle cx="98" cy="108" r="1.8" fill="#C8F2FA" stroke="none"/>
+  </g>
+
+  <!-- Lantern gallery deck, glowing golden glass room & domed red cap -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Gallery deck rim & miniature iron/brass railing -->
+    <rect x="72" y="76" width="56" height="9" rx="3" fill="#B88323"/>
+    <line x1="78" y1="79.5" x2="122" y2="79.5" stroke="#FCE08B" stroke-width="2.5"/>
+    <!-- Railing posts & top bar -->
+    <line x1="76" y1="68" x2="124" y2="68" stroke="#5E432C" stroke-width="3"/>
+    <line x1="78" y1="68" x2="78" y2="76" stroke="#2A1A10" stroke-width="2.8"/>
+    <line x1="122" y1="68" x2="122" y2="76" stroke="#2A1A10" stroke-width="2.8"/>
+
+    <!-- Glowing golden lantern room glass -->
+    <rect x="82" y="48" width="36" height="28" rx="2" fill="#FFD966"/>
+    <!-- Bright luminous inner flame/bulb core -->
+    <ellipse cx="100" cy="62" rx="11" ry="11" fill="#FFF7C8" stroke="none"/>
+    <ellipse cx="100" cy="62" rx="5.5" ry="6.5" fill="#FFFFFF" stroke="none"/>
+    <!-- Lantern glass mullions -->
+    <line x1="93" y1="48" x2="93" y2="76" stroke="#2A1A10" stroke-width="3"/>
+    <line x1="107" y1="48" x2="107" y2="76" stroke="#2A1A10" stroke-width="3"/>
+    <!-- Crisp lantern box outline -->
+    <rect x="82" y="48" width="36" height="28" rx="2" fill="none" stroke="#2A1A10" stroke-width="3.8"/>
+
+    <!-- Domed crimson-red lighthouse roof cap & brass finial -->
+    <path d="M76,48 Q84,30 100,28 Q116,30 124,48 Z" fill="#CC4B3E"/>
+    <path d="M84,44 Q90,34 100,32" fill="none" stroke="#EB786A" stroke-width="3"/>
+    <!-- Brass cupola finial ball & spire -->
+    <circle cx="100" cy="24" r="5" fill="#F2C85B" stroke-width="3"/>
+    <line x1="100" y1="15" x2="100" y2="19" stroke="#2A1A10" stroke-width="3.2"/>
+  </g>
+</svg>

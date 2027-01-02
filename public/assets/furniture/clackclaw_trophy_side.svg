@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Dark oak trophy plinth in 3/4 view facing right (y=132..180, exact front height) -->
+  <g stroke="#2A1A10" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Bottom step: front-right slice + broad left side -->
+    <polygon points="104,164 138,162 138,177 104,180" fill="#4D2F1B"/>
+    <rect x="62" y="164" width="44" height="16" rx="3" fill="#633D22"/>
+    <line x1="66" y1="168" x2="102" y2="168" stroke="#8C5934" stroke-width="2.4"/>
+
+    <!-- Main plinth block: front-right slice + left side -->
+    <polygon points="104,140 132,138 132,163 104,166" fill="#633D22"/>
+    <rect x="68" y="140" width="38" height="26" rx="2.5" fill="#7E4F2B"/>
+    <line x1="72" y1="145" x2="102" y2="145" stroke="#A66D3E" stroke-width="2.4"/>
+
+    <!-- Brass nameplate peeking on right front face -->
+    <polygon points="110,147 128,146 128,157 110,158" fill="#E5B43F" stroke-width="2.6"/>
+    <line x1="113" y1="152.5" x2="125" y2="152" stroke="#8A5E14" stroke-width="2"/>
+
+    <!-- Top cap molding seen slightly from above -->
+    <polygon points="64,132 106,132 135,130 135,139 106,142 64,142" fill="#966136"/>
+    <line x1="68" y1="135" x2="104" y2="135" stroke="#BA8250" stroke-width="2.4"/>
+  </g>
+
+  <!-- Glowing faceted sea-glass crystal cluster in 3/4 side view -->
+  <g stroke="#2A1A10" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Rear-left crystal shard -->
+    <polygon points="84,134 68,98 80,82 96,134" fill="#46B8AA"/>
+    <polygon points="73,98 80,87 86,129" fill="#91EFE2" stroke="none"/>
+
+    <!-- Front-right leaning crystal shard -->
+    <polygon points="112,134 132,96 120,82 102,134" fill="#2D8C84"/>
+    <polygon points="119,87 126,98 112,128" fill="#5ED1C3" stroke="none"/>
+
+    <!-- Center tall faceted crystal spire -->
+    <polygon points="84,134 82,88 100,62 118,88 114,134" fill="#5CD6C6"/>
+    <polygon points="86,130 85,90 100,67 100,130" fill="#A6FAF0" stroke="none"/>
+    <line x1="100" y1="64" x2="100" y2="132" stroke="#2B7A73" stroke-width="2.4"/>
+    <line x1="84" y1="88" x2="100" y2="96" stroke="#2B7A73" stroke-width="2.4"/>
+    <line x1="116" y1="88" x2="100" y2="96" stroke="#2B7A73" stroke-width="2.4"/>
+  </g>
+
+  <!-- Captain Clackclaw's tricorne captain's hat in profile facing RIGHT (top y=34) -->
+  <g stroke="#2A1A10" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Dyeable sweeping plume feather arching backward-left & up from hat crown -->
+    <path d="M90,54 Q70,32 54,40 Q62,56 80,62 Q86,63 90,54 Z" fill="#C0504D"/>
+    <path d="M84,52 Q70,41 59,44" fill="none" stroke="#DDA09B" stroke-width="3"/>
+    <path d="M62,52 Q74,58 86,58" fill="none" stroke="#7A302E" stroke-width="2.6"/>
+
+    <!-- Rounded navy hat crown -->
+    <path d="M74,64 Q78,36 100,34 Q120,36 122,64 Z" fill="#1F3654"/>
+    <path d="M82,48 Q92,40 104,40" fill="none" stroke="#3B5D8A" stroke-width="3"/>
+
+    <!-- Dyeable hat band hugging base of crown -->
+    <path d="M74,56 Q98,62 122,56 L122,65 Q98,71 74,65 Z" fill="#C0504D" stroke-width="2.8"/>
+    <path d="M78,59 Q98,64 118,59" fill="none" stroke="#DDA09B" stroke-width="2.2"/>
+    <path d="M76,63 Q98,69 120,63" fill="none" stroke="#7A302E" stroke-width="2.2"/>
+
+    <!-- Sweeping tricorne upturned navy brim protruding forward to the RIGHT -->
+    <path d="M64,66 Q84,52 110,54 Q134,56 146,66 Q126,84 96,82 Q72,80 64,66 Z" fill="#2A466B"/>
+    <path d="M72,72 Q104,80 138,68" fill="none" stroke="#162840" stroke-width="3.5"/>
+
+    <!-- Bold gold trim ribbon along upturned brim edge -->
+    <path d="M66,65 Q86,54 110,56 Q132,58 144,66" fill="none" stroke="#F0BE42" stroke-width="5"/>
+    <path d="M72,63 Q90,55 112,57" fill="none" stroke="#FFF0A8" stroke-width="2"/>
+
+    <!-- Brass cockade button on the right-facing front side -->
+    <circle cx="116" cy="64" r="5.5" fill="#F2C138" stroke-width="2.8"/>
+    <circle cx="115" cy="62.5" r="1.8" fill="#FFF4B8" stroke="none"/>
+  </g>
+</svg>

@@ -73,7 +73,7 @@ const CLAW_PACE: Record<WorldTier, ClawPace> = {
   heroic: { moves: ['drag', 'bubbles', 'spin'], cooldownSec: 3.8, drags: 2, dazedSec: 3, spinSec: 2.8, spinWarnSec: 1.05, shellMarks: [0.7, 0.3], shellSec: 14, shards: 5, crew: 2 },
 };
 export const getClawPace = (tier: WorldTier): ClawPace => CLAW_PACE[tier];
-export const CLAW_SPIN = { radius: 116, tickSec: 0.6, hitShare: 0.45 } as const;
+export const CLAW_SPIN = { radius: 116, tickSec: 1, hitShare: 0.45 } as const;
 /** On Heroic the crew climbs out of the walls once, at half health. */
 export const CREW_MARK = 0.5;
 

@@ -1,3 +1,4 @@
+import { FAVOR_GATE_FOES } from '../data/favors';
 import { isPartOfRun } from './quest';
 import { ADMIRAL_ID } from './admiral';
 import type { Act1QuestState, MobEntity } from './types';
@@ -15,13 +16,15 @@ export function computeAct2QuestState(params: {
   waystoneLit: boolean;
   mobs: readonly MobEntity[];
   act2AlreadyCompleted: boolean;
+  /** Small favors done on this run. Each is worth a few foes. */
+  favorsDone?: number;
   floodgatesOpened: number;
 }): Act1QuestState {
   const { waystoneLit, mobs, act2AlreadyCompleted, floodgatesOpened } = params;
   const sealsClaimed = ACT2_SEAL_BOSS_IDS.filter((id) => mobs.find((entry) => entry.id === id)?.alive === false).length;
   const bellkeeperDefeated = mobs.find((m) => m.id === 'bellkeeper-sentinel')?.alive === false;
   const slain = mobs.filter((m) => m.tier === 'normal' && !m.isDummy && isPartOfRun(m) && !m.alive).length;
-  const gateKills = Math.min(slain, BELFRY_REQUIRED_KILLS);
+  const gateKills = Math.min(slain + (params.favorsDone ?? 0) * FAVOR_GATE_FOES, BELFRY_REQUIRED_KILLS);
   const admiral = mobs.find((m) => m.id === ADMIRAL_ID);
   // He only wakes for a hero who has earned passage, so a beaten Admiral means the gate was already won
   const gateReady = admiral?.alive === false || (sealsClaimed >= ACT2_SEAL_BOSS_IDS.length && gateKills >= BELFRY_REQUIRED_KILLS);

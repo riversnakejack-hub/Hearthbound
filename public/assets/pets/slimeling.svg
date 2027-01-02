@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g stroke="#2A1A10" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Tiny cute leaf sprout on top of slime's head -->
+    <path d="M102,76 C100,62 104,50 112,44" fill="none" stroke="#2A1A10" stroke-width="7"/>
+    <path d="M102,76 C100,62 104,50 112,44" fill="none" stroke="#4D8C46" stroke-width="3.5"/>
+    <!-- Left leaf -->
+    <path d="M102,60 C84,56 74,42 84,34 C96,34 106,44 104,58 Z" fill="#6BB856" stroke-width="3.5"/>
+    <path d="M84,42 C88,38 94,39 98,46 C92,46 88,44 84,42 Z" fill="#A5E07C" stroke="none"/>
+    <!-- Right baby leaf -->
+    <path d="M106,52 C116,38 130,36 134,46 C128,56 116,58 106,52 Z" fill="#5CA64B" stroke-width="3.5"/>
+
+    <!-- Bouncy plump emerald-lime moss slime body standing cleanly on y=180 -->
+    <path d="M36,162 C34,116 58,72 100,72 C142,72 166,114 164,162 C164,174 148,180 100,180 C52,180 36,174 36,162 Z" fill="#63BA59" stroke-width="4.5"/>
+
+    <!-- Translucent-looking glowing inner lime core & soft bubbles -->
+    <path d="M46,154 C46,118 66,86 100,86 C134,86 154,118 154,154 C154,166 138,172 100,172 C62,172 46,166 46,154 Z" fill="#8EDB6E" stroke="none"/>
+    <circle cx="126" cy="112" r="8" fill="#B9F08E" stroke="none"/>
+    <circle cx="136" cy="128" r="5" fill="#B9F08E" stroke="none"/>
+    <circle cx="62" cy="150" r="6" fill="#B9F08E" stroke="none"/>
+
+    <!-- Crisp glossy top-left highlight jelly crescent -->
+    <path d="M52,118 C56,94 74,80 96,79 C80,86 68,100 62,122 Z" fill="#DCF7BE" stroke="none"/>
+    <circle cx="60" cy="130" r="4.5" fill="#DCF7BE" stroke="none"/>
+
+    <!-- Bottom-right cozy emerald grounding shadow inside body -->
+    <path d="M42,164 C56,174 88,178 130,174 C148,172 160,164 162,150 C152,164 134,168 100,168 C68,168 50,166 42,164 Z" fill="#3D8742" stroke="none"/>
+
+    <!-- Re-ink bold outer slime silhouette -->
+    <path d="M36,162 C34,116 58,72 100,72 C142,72 166,114 164,162 C164,174 148,180 100,180 C52,180 36,174 36,162 Z" fill="none" stroke-width="4.5"/>
+
+    <!-- Big expressive happy eyes looking left -->
+    <ellipse cx="70" cy="130" rx="9" ry="11" fill="#2A1A10" stroke="none"/>
+    <circle cx="66.5" cy="126" r="3.4" fill="#FFFFFF" stroke="none"/>
+    <circle cx="72" cy="134" r="1.8" fill="#FFFFFF" stroke="none"/>
+
+    <ellipse cx="104" cy="130" rx="9" ry="11" fill="#2A1A10" stroke="none"/>
+    <circle cx="100.5" cy="126" r="3.4" fill="#FFFFFF" stroke="none"/>
+    <circle cx="106" cy="134" r="1.8" fill="#FFFFFF" stroke="none"/>
+
+    <!-- Soft warm peach cheeks & cheerful little smile -->
+    <ellipse cx="56" cy="143" rx="7" ry="4" fill="#F29B7E" stroke="none"/>
+    <ellipse cx="116" cy="143" rx="7" ry="4" fill="#F29B7E" stroke="none"/>
+    <path d="M80,141 Q87,149 94,141" fill="none" stroke="#2A1A10" stroke-width="3.5"/>
+  </g>
+</svg>

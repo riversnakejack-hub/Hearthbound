@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Short fence rail stubs at y=114 and y=150 to align seamlessly with fence_piece.svg -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="2" y="114" width="36" height="14" rx="2.5" fill="#8B5A2B"/>
+    <rect x="2" y="150" width="36" height="14" rx="2.5" fill="#7E4F27"/>
+    <rect x="162" y="114" width="36" height="14" rx="2.5" fill="#8B5A2B"/>
+    <rect x="162" y="150" width="36" height="14" rx="2.5" fill="#7E4F27"/>
+  </g>
+
+  <!-- Overhead wooden garden arbor arch framing the gate -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Arch timber curve -->
+    <path d="M36,78 Q36,24 100,24 Q164,24 164,78 L150,78 Q150,38 100,38 Q50,38 50,78 Z" fill="#8B5A2B"/>
+    <!-- Warm sunlit inner rim highlight -->
+    <path d="M44,72 Q46,32 100,31 Q154,32 156,72" fill="none" stroke="#BA844C" stroke-width="3.2"/>
+    <!-- Decorative wooden arch rungs -->
+    <rect x="88" y="20" width="24" height="10" rx="3" fill="#9E6837"/>
+    <line x1="66" y1="30" x2="72" y2="41" stroke="#633D22" stroke-width="3.2"/>
+    <line x1="134" y1="30" x2="128" y2="41" stroke="#633D22" stroke-width="3.2"/>
+  </g>
+
+  <!-- Sturdy tall left & right timber gateposts grounded at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Left gatepost -->
+    <rect x="28" y="72" width="24" height="108" rx="4" fill="#7E4F29"/>
+    <rect x="32" y="76" width="7" height="100" fill="#A87241" stroke="none"/>
+    <rect x="24" y="66" width="32" height="11" rx="3" fill="#996436"/>
+    <line x1="28" y1="70" x2="50" y2="70" stroke="#CC965E" stroke-width="2.4"/>
+
+    <!-- Right gatepost -->
+    <rect x="148" y="72" width="24" height="108" rx="4" fill="#7E4F29"/>
+    <rect x="152" y="76" width="7" height="100" fill="#A87241" stroke="none"/>
+    <rect x="144" y="66" width="32" height="11" rx="3" fill="#996436"/>
+    <line x1="148" y1="70" x2="170" y2="70" stroke="#CC965E" stroke-width="2.4"/>
+  </g>
+
+  <!-- Double-leaf arched picket garden gate doors -->
+  <g stroke="#2A1A10" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Horizontal backing bars behind gate pickets -->
+    <rect x="52" y="116" width="46" height="11" rx="2" fill="#6E4322"/>
+    <rect x="52" y="152" width="46" height="11" rx="2" fill="#6E4322"/>
+    <rect x="102" y="116" width="46" height="11" rx="2" fill="#6E4322"/>
+    <rect x="102" y="152" width="46" height="11" rx="2" fill="#6E4322"/>
+
+    <!-- Left gate pickets (curving gently upward toward center) -->
+    <path d="M56,106 L64,98 L72,106 L72,175 L56,175 Z" fill="#A8713F"/>
+    <line x1="61" y1="106" x2="61" y2="170" stroke="#D19A62" stroke-width="2.4"/>
+    <path d="M77,100 L86,90 L95,100 L95,175 L77,175 Z" fill="#9C6536"/>
+    <line x1="82" y1="100" x2="82" y2="170" stroke="#C79058" stroke-width="2.4"/>
+
+    <!-- Right gate pickets (mirroring gentle arch) -->
+    <path d="M105,100 L114,90 L123,100 L123,175 L105,175 Z" fill="#A8713F"/>
+    <line x1="110" y1="100" x2="110" y2="170" stroke="#D19A62" stroke-width="2.4"/>
+    <path d="M128,106 L136,98 L144,106 L144,175 L128,175 Z" fill="#966032"/>
+    <line x1="133" y1="106" x2="133" y2="170" stroke="#C08852" stroke-width="2.4"/>
+
+    <!-- Wrought-iron strap hinges -->
+    <rect x="46" y="117" width="22" height="8" rx="2.5" fill="#4D4A47" stroke-width="3"/>
+    <rect x="46" y="153" width="22" height="8" rx="2.5" fill="#4D4A47" stroke-width="3"/>
+    <rect x="132" y="117" width="22" height="8" rx="2.5" fill="#4D4A47" stroke-width="3"/>
+    <rect x="132" y="153" width="22" height="8" rx="2.5" fill="#4D4A47" stroke-width="3"/>
+
+    <!-- Warm brass center ring latch -->
+    <rect x="92" y="128" width="16" height="10" rx="2.5" fill="#4D4A47" stroke-width="2.8"/>
+    <circle cx="100" cy="138" r="6" fill="none" stroke="#E8B843" stroke-width="4"/>
+    <circle cx="100" cy="138" r="6" fill="none" stroke="#2A1A10" stroke-width="2.2"/>
+  </g>
+
+  <!-- Hanging warm brass lantern tucked beneath center arch -->
+  <g stroke="#2A1A10" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+    <line x1="100" y1="38" x2="100" y2="49" stroke="#4D4A47" stroke-width="3"/>
+    <polygon points="92,50 108,50 105,66 95,66" fill="#FFE07D"/>
+    <polygon points="95,53 105,53 103,63 97,63" fill="#FFF7C8" stroke="none"/>
+    <path d="M90,50 Q100,43 110,50 Z" fill="#C9962E"/>
+    <rect x="94" y="65" width="12" height="4" rx="1.5" fill="#B58222"/>
+  </g>
+
+  <!-- Trailing climbing vines & cottage blossoms draping over the arbor arch -->
+  <g stroke="#2A1A10" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Left climbing leaf cluster -->
+    <path d="M34,68 Q26,48 44,34 Q60,20 82,24 Q70,38 56,46 Q46,56 44,72 Z" fill="#3F8052"/>
+    <circle cx="48" cy="40" r="8" fill="#59A362"/>
+    <circle cx="66" cy="30" r="7" fill="#6CB870"/>
+    <circle cx="38" cy="56" r="7" fill="#4E9454"/>
+
+    <!-- Right climbing leaf cluster -->
+    <path d="M166,68 Q174,46 154,32 Q138,20 118,24 Q130,38 144,46 Q154,56 156,70 Z" fill="#3B7A4D"/>
+    <circle cx="152" cy="40" r="8" fill="#559E5D"/>
+    <circle cx="134" cy="30" r="7" fill="#6CB870"/>
+    <circle cx="162" cy="56" r="6.5" fill="#4A8E50"/>
+
+    <!-- Cottage rose & buttercup blossoms on the arch -->
+    <circle cx="52" cy="37" r="5" fill="#E3685B" stroke-width="2.4"/>
+    <circle cx="52" cy="37" r="1.8" fill="#FFE07D" stroke="none"/>
+    <circle cx="71" cy="27" r="4.5" fill="#FFF3D1" stroke-width="2.4"/>
+    <circle cx="71" cy="27" r="1.6" fill="#F2B438" stroke="none"/>
+    <circle cx="148" cy="38" r="5" fill="#E3685B" stroke-width="2.4"/>
+    <circle cx="148" cy="38" r="1.8" fill="#FFE07D" stroke="none"/>
+    <circle cx="132" cy="28" r="4.2" fill="#F2B83B" stroke-width="2.4"/>
+    <circle cx="160" cy="54" r="4" fill="#FFF3D1" stroke-width="2.2"/>
+  </g>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Soil mound grounded firmly at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M62,180 Q68,162 100,160 Q132,162 138,180 Z" fill="#6F492D"/>
+    <path d="M72,175 Q82,165 100,164 Q108,164 114,167" fill="none" stroke="#8F6240" stroke-width="3.5"/>
+    <path d="M108,176 Q124,175 133,178" fill="none" stroke="#4F311C" stroke-width="3"/>
+    <ellipse cx="79" cy="175" rx="4" ry="2.2" fill="#4F311C" stroke="none"/>
+    <ellipse cx="121" cy="174" rx="3.5" ry="2" fill="#4F311C" stroke="none"/>
+  </g>
+
+  <!-- Dark indigo-green twin blades -->
+  <g transform="translate(100,164) scale(1.22) translate(-100,-164)" stroke="#2A1A10" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Left curving indigo-green blade -->
+    <path d="M98,164 Q80,148 76,120 Q88,126 96,144 L101,163 Z" fill="#2A5B5F"/>
+    <path d="M82,130 Q87,140 93,152" fill="none" stroke="#53979A" stroke-width="2.5"/>
+
+    <!-- Right taller indigo-green blade -->
+    <path d="M101,164 Q118,144 122,114 Q108,122 102,142 L98,163 Z" fill="#204952"/>
+    <path d="M116,124 Q111,136 105,150" fill="none" stroke="#44828A" stroke-width="2.5"/>
+  </g>
+</svg>

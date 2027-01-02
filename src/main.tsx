@@ -2,6 +2,8 @@ import { Component, StrictMode, type ErrorInfo, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import './index.css';
+import { askBrowserToKeepSaves } from './ui/keepSaves';
+import { applyScreenSettings } from './render/screenSettings';
 
 // Conditionally load modern tooltip/popover polyfills only when native browser support is missing
 async function initProgressivePolyfills() {
@@ -58,10 +60,18 @@ class RootErrorBoundary extends Component<{ children: ReactNode }, { error: stri
   }
 }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <RootErrorBoundary>
-      <App />
-    </RootErrorBoundary>
-  </StrictMode>,
-);
+async function start() {
+  applyScreenSettings();
+  askBrowserToKeepSaves();
+  // Ready-made heroes for tests. Has to be in place before the game looks for a save
+  if (import.meta.env.DEV && window.location.search.includes('preset=')) (await import('./dev/presetStart')).installPreset();
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <RootErrorBoundary>
+        <App />
+      </RootErrorBoundary>
+    </StrictMode>,
+  );
+}
+
+void start();

@@ -5,6 +5,7 @@ import { createRng, type Rng } from '../sim/rng';
 import { createSouthlandChests, createSouthlandHerbs, MILL_POS, MILL_WHEEL_POS, SCARECROW_POS } from '../sim/southlands';
 import type { CollisionCircle, Vec2 } from '../sim/types';
 import { LASTING_WAYSTONES, type WaystoneDef } from '../sim/waystones';
+import { spoilsSight } from '../sim/sights';
 import { WILD_SPOTS } from '../sim/wilds';
 import { ACT1_CLEARINGS, ACT1_OBSTACLES, CREEK_CENTER_X, WORLD_HEIGHT, WORLD_WIDTH } from '../sim/world';
 
@@ -72,7 +73,7 @@ function scatterWoods(groundLayer: Container, entityLayer: Container, rng: Rng, 
     const sc = 0.82 + rng() * 0.48;
     if (Math.abs(at.x - CREEK_CENTER_X) < 110 || isOnTrail(at, 62) || isOnTrail({ x: at.x, y: at.y - 58 * sc }, 58)) continue;
     if ([MOONMOSS, OLD_MILL].some((z) => gap(at, z) < z.radius - 18)) continue;
-    if (keepOpen.some((p) => gap(at, p) < 92)) continue;
+    if (spoilsSight(1, at, 50) || keepOpen.some((p) => gap(at, p) < 92)) continue;
     const tree = new Graphics();
     drawPine(tree, sc);
     tree.position.set(at.x, at.y);

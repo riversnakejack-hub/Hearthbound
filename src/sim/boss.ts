@@ -3,7 +3,7 @@ import type { PoisonDebuff, Vec2, WorldTier } from './types';
 
 export const MARCUS_RATTLE_DURATION_SEC = 3.0;
 /** The warning lasts 3 seconds on every tier; a wider rattle eats more of it on the way out. */
-const MARCUS_RATTLE_RADIUS: Record<WorldTier, number> = { cozy: 200, adventurer: 245, heroic: 290 };
+const MARCUS_RATTLE_RADIUS: Record<WorldTier, number> = { cozy: 200, adventurer: 245, heroic: 265 };
 
 export function getMarcusRattleRadius(tier: WorldTier): number {
   return MARCUS_RATTLE_RADIUS[tier];
@@ -137,13 +137,17 @@ export function getVenomRainSpots(aim: Vec2, angle: number): Vec2[] {
   ];
 }
 
+/** However many lunges the World Tier would chain. */
+export const MARCUS_MOST_LUNGES = 2;
+
 export const MARCUS_LUNGE: ChargeSpec = {
   range: 560,
   windupSec: 0.8,
   dashSec: 0.35,
-  slowSec: 1.2,
+  // Over before the next lunge lands, or one mistake would decide the fight
+  slowSec: 0.6,
   radius: 92,
-  damage: 42,
+  damage: 36,
   cooldownSec: MARCUS_PHASES[3].moveCooldownSec,
   label: "Marcus's Shedding Lunge",
   color: 0xffb13d,

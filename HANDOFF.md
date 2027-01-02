@@ -13,6 +13,12 @@
   - **Four bosses** with moves reshaped from World of Warcraft fights: Captain Clackclaw, the Lighthouse Wisp, the Tide-Glass Kraken and the three-phase Old Barnacle King. Rules in `act3Bosses.ts` + `act3Moves.ts`, fights in `act3Fights.ts` and one file per boss. More moves at once on Adventurer and Heroic.
   - **Six story quests** from Orin (Keeper Maren's story), with two new kinds of step: `race` (touch spots in order before time runs out) and `search` with `lowTide`.
   - **Six epics** with powers of their own (`EPIC_POWER` in `relics.ts`, `gearPowers.ts`), **ultimate forms** at Lv 25 (`getUltimateForm`), the **Sun-Balcony** (500 Dust after Act 3), three deeds, and a **Tidecoast Gauntlet** of its own in the Boss Rush.
+- **The big upgrade (`ROADMAP.md` section 6), in the working tree until the player says to commit:**
+  - **Garden:** finished, see "Player Housing & Garden". It is a place of its own behind the cottage door, painted by Antigravity, and every room now fills the screen between the panels.
+  - **First steps of a new player:** a fall stays announced until the hero walks off, one health bar per boss, targets let go when far away, a moment of calm on entering a dungeon, chests open with `E` (a cursed one only with `E` or a click), posts that want a light have a gold ring, and everybody who talks has a speech bubble (`talkBubble.ts`).
+  - **Starting points for tests:** `?preset=act1-boss-adventurer&hero=knight&speed=2` on any dev server. Saves live in memory only while it is on. See the game-testing skill.
+  - **Loot, quests, difficulty, fishing, trips, harbor, pets, boards, talents:** done, each with a part of its own below.
+  - **The last stretch (2027-01-02):** lantern vows, a market stall, roaming giants, kettle sips, sights with postcards, a collection page, boss medals and moves in the Codex, a big map (`L`), screen settings, an away card, sounds of places. See "Vows, the Stall, Giants and Postcards" and "Codex, Map and Screen".
 - **Art waiting to be used:** `assets-raw/upgrade-art/` has 77 checked SVGs from Antigravity (fish, crops, pets, harbor repairs, home pieces, rods, camp). Their file names are the ids to use.
 
 - **Done (Phase 2 Pre-Act 3 Architecture Refactor):**
@@ -30,7 +36,7 @@
     - Live **Cottage Floorplan Minimap** in `src/ui/Minimap.tsx` showing the active room (`HOME_ROOMS`), garden courtyard, all 6 garden beds (glowing green when harvest-ready), and active visitor dot (`VISITOR_POS`).
     - Auto-closes the `Home` drawer when clicking `Step Back Outside to Camp` (`App.tsx`), lifted `🪑 Decorate & Cook [E]` cleanly above the hearth flame (`housingRenderer.ts`, `y: -24`), and nudged right-side drawers to `top: 102px` under `<= 1560px` (`index.css`) so they clear the 2-row top nav bar.
   - **1C. Cozy Loot Filter & 3 Saved Build Loadouts (`src/sim/loadouts.ts`):**
-    - **Auto-Dust Loot Filter** (`off` | `common` | `uncommon`, persisted in `rpg.lootFilter`): automatically salvages non-upgrade, non-collectible, non-epic drops on pickup only when the slot is already filled (`CharacterPanel.tsx` Bag actions).
+    - **Auto-Dust Loot Filter** (`off` | `common` | `uncommon` | `rare`, persisted in `rpg.lootFilter`): automatically salvages non-upgrade, non-collectible, non-epic drops on pickup only when the slot is already filled (`CharacterPanel.tsx` Bag actions).
     - **3 Saved Build Loadouts per Class** (`rpg.loadouts`, `CharacterPanel.tsx` → `⚡ Loadouts` tab): save & 1-click swap equipped Gear (swapping cleanly with Bag, never touching Stash), Talents, Spell Morphs, and Wardrobe Transmog.
   - **1D (Partial). Steeped Pasture Speed-Clear Teacup Medals (`getJokeLevelMedal` in `src/sim/jokeLevel.ts`):** Gold (`<= 45s`), Silver (`<= 75s`), Bronze (`any clear`) displayed on both the camp Strange Portal label (`jokeLevelBuilder.ts`) and Steeped Pasture HUD pill (`UnitFrames.tsx`).
 - **Done (Committed at `76ee2b2` — `v1.0` Acts 1 & 2 Complete):**
@@ -38,19 +44,19 @@
   - **M. Hidden Joke Level — *The Steeped Pasture*** (`src/data/jokeLevel.ts`, `src/sim/jokeLevel.ts`, `src/render/jokeLevelBuilder.ts`, 4 hand-authored mob/boss SVGs + `sovereign_kettle_trophy_side.svg`): Unlocked via the **Suspicious Kettle Stone → The Strange Portal** in southern Campfire Sanctuary (`425, 1480`; requires Act 1 clear or Lv 7 + 25 Dust, or free with Act 1 clear + tea/cheese cottage decor). Standalone `steeped_pasture` arena (excluded from Act clear counts & cold-resume) with checkered picnic blankets, porcelain teacup pillars, whimsical `'joke'` music & teapot whistle SFX, 9 comedic foes (**Marching Teapot**, **Sir Turnip-at-Arms**, **Bouncing Wheel of Cheddar**), and **★ The Sovereign of Steeped Tea** (3 dodgeable telegraphed moves: *Rolling Boil Ring*, *Shortbread Squall*, *Royal Steep Slam*). Rewards **Sovereign’s Tea-Cosy Trophy** (Cottage trophy with front & side view + shake interaction), **Royal Tea-Cosy Crown** (Wardrobe helm), 4 Bestiary pages, and the `Guest of Honor` deed.
   - **K. Dyes at Orin’s Forge** & **N. Player Housing & Garden** + stages 0–9 + P1–P3 + A–I + L — all complete.
 - **Next Up (`ROADMAP.md` §5):**
-  1. **1D remainder:** 2nd-floor (`Rootway Below`, `Engine Deeps`, `Sunken Stacks`) balance verification across all 3 classes on Adventurer & Heroic.
-  2. The upgrade list in `ROADMAP.md` section 6, in its order: garden, loot, quests, difficulty, then fishing and the rest.
-  3. **Phase 4 — `v2.1` Forever Endgame & Release Prep:** Deep Kettle Mythic Keystones (F15–F30), Grand 3-Act Boss Rush, and Gamepad/Controller support.
+  1. What is still open in `ROADMAP.md` section 6: map scrolls, a book of looks, a trophy hall, raid mechanics for Acts 1 and 2 (B5).
+  2. **Phase 4:** Deep Kettle F15 to F30, then controller support.
 - **Git:** `feat/living-wilds` is merged into **`main`**. New work is committed straight on `main`, which can be ahead of `origin` (`https://github.com/riversnakejack-hub/Hearthbound`): check with `git status -sb`. Commit or push only when the player says so.
 - **Working order:** the player likes work to go straight down the list. Finish a stage, run full verification (`typecheck`, Vitest, `build`, Playwright E2E, live check on `localhost:5173`), bring `AGENTS.md` / `HANDOFF.md` / `ROADMAP.md` up to date, then start the next.
 - **How the player works:** simple words, and they play live on `http://localhost:5173` (currently Lv 21 `"Main Expedition"` Ironbark Knight + `"aurelius"` Lv 1 Pyromancer saved in browser `localStorage` — **NEVER corrupt or delete `"Main Expedition"` or `"aurelius"` during QA; always clone into a temporary `"QA ..."` slot via `Save As` and delete only that temporary slot afterward!**).
 - **What the player wants:** Diablo 2 mixed with a cozy solo MMO. Both acts should feel extensive. Cozy is chill, Adventurer a clear step up, Heroic very hard but fair with dodging. Levels, talents and drops should come slowly.
 
 ### Known gaps
-- **Second floors:** not every class has been tried on every floor on Adventurer and Heroic.
-- **Knight:** can still scrape past some bosses standing still, using flasks and Shield Bash.
-- **Marcus on Heroic:** the newest bot loses because it never runs from his Enrage Rattle. Earlier bots that did run won.
-- **By hand:** balance was tuned with bots, so play it yourself before trusting a number. Nobody has played the bestiary and the deeds by hand yet.
+- **Ears needed:** the new sounds were measured for loudness, but nobody has listened to them yet.
+- **Not tried by the bots yet:** the named rares of the pyro and the knight, and half of the rune pairs. Sets, songs, the warden's rares and seven pairs were.
+- **Heroic, last full round:** a good bot won 75 of 84 fights, every boss against every hero. The closest ones are the Matriarch and the crab for the warden and the Baron for the pyro. Cozy was not played again after the last fairness changes, which only make fights easier.
+- **By hand:** balance was tuned with bots, so play it yourself before trusting a number.
+- **Small screens:** camp names can hide under the top-left panels.
 
 ### Setting up on another machine
 1. Node 24 was used here. Run `npm install`, then `npx playwright install chromium` for the browser tests.
@@ -70,7 +76,7 @@
 ## 1. Current Project Status
 - **Location:** `C:\Users\marco\OneDrive\Desktop\Hearthbound`
 - **Dev Server:** `npm run dev -- --port 5173 --strictPort` → `http://localhost:5173/`
-- **Checks (Last Verified Green):** `npm run typecheck` (`0` errors) · `npm test` (**545/545 Vitest tests across 71 suites**) · `npm run test:e2e` (**6/6 Playwright E2E tests** covering Act 1 + Act 2 Orin Forging/Wardrobe + Named Lv 1 Multi-Slot Save/Reload/Switch + Orin Dye Vat & Hearthside Cottage/Garden + Mossback Snail Mount, Steeped Pasture, Cozy Loot Filter & Build Loadouts, `0` console errors) · `npm run build` (clean `React.lazy` code-split `dist/` bundle).
+- **Checks (Last Verified Green):** `npm run typecheck` (`0` errors) · `npm test` (**730 Vitest tests across 94 files**) · `npm run test:e2e` (**6/6 Playwright E2E tests** covering Act 1 + Act 2 Orin Forging/Wardrobe + Named Lv 1 Multi-Slot Save/Reload/Switch + Orin Dye Vat & Hearthside Cottage/Garden + Mossback Snail Mount, Steeped Pasture, Cozy Loot Filter & Build Loadouts, `0` console errors) · `npm run build` (clean `React.lazy` code-split `dist/` bundle).
 - **Act 1 (*Misty Pinewood*, Lv 1–10):** **COMPLETE.** Camp and 6 zones on a `3400 × 3200` map, 5 dungeons (the Mossy Burrow, its second floor the Rootway Below, Thornback Hollow, the Miller's Cellar, the Keeper's Cellar) and Marcus's Sunken Sanctum, the Honey Badger gate ambush, 3-phase Marcus De Rattlesnake, and the ending scene.
 - **Act 2 (*Sunken Lantern Ruins*, Lv 11–20):** **COMPLETE!** `4600 × 4200` flooded overworld with GPU `GodrayFilter`, 7 zones, *The Dry Pier* hub, **Tinker-Smith Orin (`O`)** with 100% cozy guaranteed **Hearth-Forging (`+0→+5`) + 15% Masterwork Crits**, **Mystic Stat Reforge**, **6 swappable Hearth Runes**, and **🎨 Dye Vat (12 chest dyes)**, **Spell Rank IV (Lv 12)**, **Tier 4 Capstone Talents (Lv 15)**, **8 Act 2 Chase Epics**, 2 Floodgate Wheels, Shallow Water + Aqueduct Tidal Surge Lanes, 3-Bell Resonance Shrine, **7 Dungeons** (the Clockwork Cistern, Mire-Lantern Grotto, Drowned Scriptorium, Barnacle Vault, Tangled Conservatory, and the second floors Engine Deeps and Sunken Stacks) **+ The Sunken Belfry**, Admiral Billowbeak's gate ambush (bosses include 3-Phase **☠ Bellkeeper Sentinel** with GPU `ShockwaveFilter` + cathedral-bell boss score + the Act 2 ending scene teasing Act 3: *Amber Tidecoast*).
 - **Personal Hub (*Hearthside Cottage & Garden*):** **COMPLETE!** Walkable `player_cottage` area off both Act 1 Campfire Sanctuary and Act 2 The Dry Pier (and `🏡 Home` button), with craftable, boss-dropped and holiday furniture for floor and walls, four rooms to buy, chairs to sit in, lamps to put out, comfort, sets with titles, visitors, packed suppers, furniture dyes, Pip and the Lantern Owl living there, 6 sunlit garden beds, and 6 stackable temporary combat/XP buff dishes cookable at both the cottage hearth and Hattie Crumb’s kitchen.
@@ -163,13 +169,13 @@
 - **Who Lives There (`src/sim/cottageLife.ts`, `src/render/homeCompanions.ts`):** Pip moves in after his quest, the owl with the Lantern Owl camp upgrade. They greet the hero, pick a favorite piece to rest on (`rest` in the furniture data: how high, how loved), fall asleep, and can be petted with `E` or a click.
 - **Free Furniture Placement (`🪑 Decorate` tab):** 14 hand-drawn PixiJS furniture pieces to craft or earn (3 free starters, 9 Dust-craftable cozy/craft items, plus Act 1 Marcus Rattle & Act 2 Bellkeeper Chime trophies). Up to 40 pieces on the floor and 16 on the wall, for each floor of the house. Click existing pieces to pick them up and move them, or store them anytime. The mouse wheel turns a rug or wall piece in hand by 30° (`PlacedFurniture.turn`, steps 1 to 11; `getNextTurn` skips steps that do not fit on the wall), as does **⟳ Turn** in the Arrange tab. Standing pieces never tip over: 15 of them have a side view and go front, left, right (`turn` 3 and 9, `getFacing`). Such a piece has `side` in the furniture data (half its width from the side, so it fits close to a side wall) and `public/assets/furniture/<id>_side.svg`, drawn facing right, where `#C0504D`, `#DDA09B` and `#7A302E` stand for the dyed part. The rest look the same from every side. `R` flips any piece, `Shift` lines it up with a 20 px grid, `Esc` puts it back. The ghost shows exactly where it lands, and turns red where it cannot go: a floor piece on the wall, a wall piece on the floor, or a copy right on top of its twin (`getBadSpot`). **+ Place** looks for a free bit of floor near the hero (`findFloorSpot`). Changing tabs puts the piece in hand back. While the panel is open the camera moves over, so it covers less of the house (`getHomePanelWidth` in the canvas has to match `.hb-housing-drawer` in the CSS). Saved in `rpg.housing.placed`.
 - **Deleting:** `Delete` (or Backspace) with a piece in hand asks "Delete item?" (`DeleteFurnitureModal.tsx`, Y/N). No Dust comes back. Owning a piece lets you place any number of copies, so the piece itself is only lost with its last copy (`getDeleteLoss`); starters and trophies are never lost.
-- **Rooms and walls (`src/sim/cottageRoom.ts`):** the main room is 840 × 480 with a back wall; pieces with `wall` in the furniture data always land on it. Walls are solid, so walking goes through the two doors (`walkInCottage`, `getCottageStep`). Rooms may only ever grow, because saves hold positions. The garden is out the right door, by a signpost, and the first visit says so (`gardenShown`).
+- **Rooms and walls (`src/sim/cottageRoom.ts`):** the main room is 840 × 480 with a back wall; pieces with `wall` in the furniture data always land on it. Walls are solid, so walking goes through the two doors (`walkInCottage`, `getGardenStep`). Rooms may only ever grow, because saves hold positions. The garden is out the right door, by a signpost, and the first visit says so (`gardenShown`). It is a room of its own (`HOME_ROOMS.garden`), where the cottage stands with its front door (`GARDEN_HOUSE`); `getHomeView` (`src/sim/homeView.ts`) picks zoom and place so that no panel covers a room.
 - **Rooms to buy:** `ROOM_CATALOG` in `src/data/housing.ts` holds price, act and doors of each: Loft (120 Dust), Sunroom (160), Root Cellar (200), all after Act 1, and the Great Hall (400, after Act 2). `housing.rooms` lists what is built (older saves with `loft: true` carry over), `room` on a placed piece says where it stands. Doors ask before they charge; the **🚪 Rooms** tab builds and visits too. Looks are in `src/render/cottageRooms.ts`. A new room needs its bounds in `HOME_ROOMS`, a catalog row, and a look.
 - **Holidays (`src/data/holidays.ts`, `src/sim/holidays.ts`):** Christmas (1 Dec to 6 Jan), Easter (two weeks before to one after, worked out for any year) and Halloween (15 Oct to 2 Nov) by the computer's own date. Foes drop gifts on top of ordinary loot (4% / 50% / 100% by foe size): a piece not owned yet, or 6 Dust once the set is complete. They come back every year. The Keepsake String gets a charm for each holiday played.
 - **Comfort and sets (`src/sim/comfort.ts`, `src/data/homeSets.ts`):** every different piece standing in the house counts once; comfort makes garden dishes last up to 80% longer, never stronger. Six sets earn deeds with titles.
 - **Visitors (`src/sim/visitors.ts`):** after 40 foes somebody waits at home with a wish (a crop, or a piece to see). It pays 30 Dust and 3 seeds, never runs out, and the third brings the Guest Book.
 - **Golden and giant crops, soil, lunchbox:** golden crops make a dish last 50% longer, two neighbouring beds of one crop can become a giant, three soil ranks raise both chances, and up to 3 dishes can be packed and eaten anywhere with `F`.
-- **6-Bed Sunlit Garden (`🌱 Garden` tab):** 6 soil beds on the east courtyard growing 6 crops (`Sunpetal`, `Ember Pepper`, `Moon-Mint`, `Ironbark Root`, `Starlight Berry`, `Hearth Truffle`) with live visual growth stages (Empty → Sprouts → Buds → Glowing Ready Harvest). Crops grow passively in real time AND accelerate `-25%` on watering (`💧`) and `-8s` per wild foe defeated out in the world (`advanceGardenOnKill`).
+- **The garden (`src/data/garden.ts`, `src/sim/garden.ts`, `src/sim/gardenActions.ts`, `gardenVisuals.ts`, `gardenGround.ts`, `GardenPages.tsx`):** 6 beds. Crops grow in real time, also while the game is closed, faster when watered and with every foe beaten, and nothing ever dies. Crops for all three acts plus night and tide plants whose seeds are found outside; two different neighbours can cross into a new plant; a journal to fill; a sprinkler and a scarecrow; and an orders board where camp folk ask for crops and pay in seeds and Dust.
 - **Stackable Garden Buff Cooking (`🍲 Cook Buffs` tab & Hattie Crumb in `ResidentPanel.tsx`):** Harvested crops cook into 6 temporary **15–20m combat & XP buffs** (`Sunpetal Study Broth` +25% XP, `Blazing Pepper Chili` +12% Power/+6% Crit, `Moon-Mint Tart` +12% Haste/+10% Speed, `Ironroot Shepherd’s Pie` +15% Max HP/-8% Dmg Taken, `Starberry Glaze` +35% MF/+5% Crit, `Grand Hearthbound Feast` +20% XP/+10% Power/+10% Haste/+25% MF). Stacks cleanly with Hattie’s fish Run-Meals and shrine blessings; active buff displays in the Player Frame HUD and applies in `getStats()` via `applyGardenBuff`.
 
 ### The Deep Kettle & Loot Table Closure (item D)
@@ -229,10 +235,21 @@
 - **Epic texts:** several said something the code never did. They now match, and are looked up by passive (`PASSIVE_TEXTS`) so old items read right. Mirehopper's hop splash and Tideglass's faster spell 5 were missing and are now real.
 - **Camera:** in dungeons the view slides 250 px past the right wall, so nothing hides under the map panel.
 
+### The Book of Powers, Boss Bars, Rune Songs and the Flask Well
+- **Book of Powers (`src/sim/powerBook.ts`, `rpg.powerBook`):** every way of salvaging goes through `salvage()` in the canvas, which writes an epic's power into the book. `computeHeroStats` takes the worn power as its last argument and adds it to `passives`, so a power already on the gear counts once.
+- **Boss bars:** `BOSS_EPICS` (`src/data/powerBook.ts`) says who drops what, and the drop, the bar and the page all read it. A new boss epic needs a line there. The bar stops only for the boss's own epic (`isOwnEpic`) and does not fill in the Boss Rush.
+- **Rune songs (`RUNE_SONGS` in `src/data/relics.ts`):** weapon, chest, trinket, in that order. Heard songs are kept in `powerBook.songs`.
+- **Flask Well (`src/data/flasks.ts`, `src/sim/flask.ts`, `src/render/flaskWell.ts`):** `rpg.flask` decides charges, healing, shield and refills. Never write 3 charges anywhere: ask `getFlask(rpg.flask)`. The place of the well is in `ACT_HOMES`.
+- **Checks:** `node tools/playtest/loot.mjs` rolls thousands of drops. Last numbers, wins until a mini-boss's first epic on Cozy: half of all heroes 5, the unluckiest 8 (30 without the bar). `lootPowers.test.ts` tests each new power by its effect.
+
 ### Camp Life
-- **Where things live:** people, fish, spots and meals in `src/data/camp.ts`; rules in `src/sim/campLife.ts`; drawing and fishing in `src/render/campLife.ts`; the drawer in `src/ui/ResidentPanel.tsx`; who is still missing in the Camp Hub's Folk tab.
+- **Where things live:** people, fish, spots and meals in `src/data/camp.ts`; rules in `src/sim/campLife.ts`; drawing in `src/render/campLife.ts`; the drawer in `src/ui/ResidentPanel.tsx`; who is still missing in the Camp Hub's Folk tab.
 - **Who moves in** is read from the Codex (`getResidents`), so older heroes find everybody home: Hattie the cook (Elder Bramble Slime), Barnaby the fisher (Thornback Matriarch), Pemberton (Mouse Baron) and the Hunt Board (any named elite). Only the announcement is saved (`camp.met`).
-- **Fishing:** three spots per act, three bites each per run. `E` casts, and `E` again within 1.15 s of the float going under. A miss costs nothing.
+- **Fishing (`src/data/fishing.ts`, `src/sim/fishing.ts`, `src/render/fishingRuntime.ts`, `src/ui/FisherPage.tsx`):** a trade with a skill from 1 to 300 (`camp.angler`), once Barnaby is home. `X` casts at any water in reach (`findFloatSpot`), `E` at his stools and at the shoal. When the float goes under, click it or press either key. What is on the hook is decided at the cast.
+  - **Stools** hold three good catches per run (plus the tackle box), **the shoal** four before it moves on. Both make rare fish, keys and tiny chests likelier. Anywhere else fishing never runs out.
+  - **Water has a level** (`WATER_LEVEL`): below it a fish may get away, and it always teaches. Above `WATER_TEACHES_UNTIL` only something new teaches.
+  - **Fish that keep hours** have `when` (night, low tide, high tide). **The three with a name** (`LEGENDS`) need a skill, come for sure after 60 catches and take three pulls.
+  - **Rods, bait, hat and the aquarium** (skill 75, `catches` in `furnitureArt.ts`) come from Barnaby. Pictures are in `public/assets/fishing/`, named by `art`.
 - **Meals:** six, one at a time, until the next New Run. Each is worth about half a talent.
 - **Hunts:** one per act per run. `markWanted` gives a named elite 1.5x health, 1.15x hits and one more trait, for 25 or 35 Dust and a brass key. Foes are rebuilt from the seed, so it is called again after a reload.
 - **The stall:** three rares dealt from the run's seed and one brass key for 60 Dust. Only what was sold is saved.
@@ -240,12 +257,60 @@
 - **New upgrades:** Flask Rack, Beeswax Candles (longer blessings), Glow Jar (keep some Glow after a fall), Tackle Box (more bites) and Pemberton's Second Shelf. None of them adds damage. Every bought upgrade stands in both camps (`src/render/campProps.ts`) and grows with its rank.
 - **No new pet:** the Lantern Owl camp upgrade already flies along and fetches loot.
 
+### Trips, the Harbor, Small Friends and a New Day
+- **One door for all of it:** `runCampAction` (`src/sim/campActions.ts`) takes the hero's state and a button press, and gives back only what changed. Both the window (🏡 Home, tabs Trips and Friends, `src/ui/TripPages.tsx`) and the world use it.
+- **Story board (`src/data/trips.ts`, `src/sim/trips.ts`):** camp folk and befriended travelers go on trips of 20 minutes, 2 or 8 hours. Everything is settled when they leave (`haul`), so a reload changes nothing. The offers follow from `seq` and change only when somebody sets off. Clock-safe: nobody stays away longer than their trip. 12 souvenirs come from trips alone.
+- **Harbor (`src/data/harbor.ts`, `src/sim/harbor.ts`, `src/render/harborRuntime.ts`):** five ruins in Act 3, mended with timber, Sun-Amber (`sunAmber`) and Dust. Perks hold in every act. Six piles per act and run come from dice of their own (`dealPiles`) and are remembered by the run's seed.
+- **Small friends (`src/data/pets.ts`, `src/sim/pets.ts`, `src/render/petRuntime.ts`):** after enough foes of a kind a shy one sits by the fire. Three treats, and it stays.
+- **A new day (`src/data/daily.ts`, `src/sim/daily.ts`):** one parcel a day, up to three waiting, from level 2. Hours away become rest (`rest`, in levels): foes give half again as much XP until it is used up.
+- **Hearts (`src/data/hearts.ts`):** Hattie, Barnaby and Pemberton each love one crop, one gift a run. Five hearts make their trips go well every time.
+- **Where things stand:** `campExtras.test.ts` checks that nothing at any camp stands on top of something else that answers to `E`.
+
+### Vows, the Stall, Giants and Postcards
+- **Lantern vows (`src/data/vows.ts`, `src/sim/vows.ts`, `src/ui/VowModal.tsx`):** a shrine in every camp wakes once that act's story is over. Eight vows make the act harder, worth up to 17 lanterns; each lantern pays Magic Find, XP and Dust. `applyVows` changes the hero's stats, `getVowHpMult` the foes. Best score per act, and a shelf of six ready-made challenges that never run out.
+- **Market stall (`src/data/stall.ts`, `src/sim/stall.ts`, `src/ui/StallModal.tsx`):** four places, three prices (10 minutes to 6 hours), and every foe beaten brings a buyer 30 seconds closer. Somebody always looks for one thing and pays most. Epics, sets and named rares cannot be sold (`canSell`).
+- **Roaming giants (`src/data/giants.ts`, `src/sim/giants.ts`):** from level 6, one at a time, two kinds per act. It stands on open ground between the other surprises and waits for days if need be. Has an `eventId`, so it never counts toward clearing. Gives up a chase only at 900 pixels, or it could be shot from afar and heal.
+- **Kettle sips (`src/data/kettleSips.ts`, `src/sim/kettleSips.ts`, `src/ui/SipCard.tsx`):** in the Deep Kettle, pick one of three every few floors, for that climb only.
+- **Postcards (`src/data/sights.ts`, `src/sim/sights.ts`, `src/render/sightArt.ts`):** 21 sights, six in Act 1, six in Act 2, nine in Act 3. First visit: 12 Dust, a little XP, a postcard. `half: 0` marks a place that was there before and needs no drawing. Tests check that each can be reached and nothing stands in front of it.
+
+- **The Old Pot (`src/data/potRecipes.ts`, `src/sim/potRecipes.ts`, `src/ui/PotPage.tsx`):** under Home, Cook. Three different things out of crops, fish, timber and sun-amber. A wrong try gives everything back and says whether two of them belong together. Every answer has to follow from its riddle, and its things have to be in reach by that act.
+
+- **Raid moves (`src/sim/raidMoves.ts`, `src/render/raidMoves.ts`):** one each for Marcus, the Frog, the Mosskeeper and the Bellkeeper, Heroic only. They go by the boss's health and run beside its own moves, so those fights are unchanged on the other tiers.
+- **Runes:** Cinderheart, Sun-Amber and Saltglass do what their texts say (`RUNE_POWER` in `relics.ts`), and every rune pair does something you can see.
+- **Fish plaques:** `FISH_PLAQUES` (`data/housing.ts`) hands one over for each named fish in `camp.bestCm`, also for fish caught long ago.
+
+### Codex, Map and Screen
+- **Collection (`src/sim/collection.ts`, `src/ui/CollectionCard.tsx`):** one percentage over fourteen parts, each weighing the same, with a thank-you every ten percent. Holiday pieces stay out.
+- **Bosses:** best time, three medals (`codex.bossBook`), and a list of every move (`src/data/bossMoves.ts`), shown once the boss was beaten or has beaten the hero.
+- **Map (`L`, `src/ui/MapPanel.tsx`, drawing shared with the small map in `MapDrawing.tsx`):** names, foes and chests left in each zone, and a pin.
+- **Coming back (`src/sim/returning.ts`, `src/ui/AwayCard.tsx`):** after an hour or more, what grew, sold and came home. The quest log lists the three goals nearest to done.
+- **Screen settings (`src/render/screenSettings.ts`, `hearthbound.screen.v1`):** text size, calm screen, bright edges around warnings. In the pause menu.
+- **Saves:** the browser is asked to keep them, and after 14 days without a backup the pause menu suggests one (`src/ui/keepSaves.ts`).
+
+### Jobs, Standing, Hunters and Masteries
+- **Job board (`src/sim/bounties.ts`):** `dealJob` picks the next job from the act's own pool plus `ANYWHERE`. Never two of a kind, at most one ★ hard job, `needs` keeps fish off the board until Barnaby is home. XP is a share of the hero's level with the written number as the least. `swapBounty` is free. Count something for a job with `countJob(kind)` in the canvas.
+- **Standing (`src/data/standing.ts`, `src/sim/standing.ts`, `camp.standing`):** call `gainStanding(kindness)` in the canvas when the hero does something for somebody. It pays out every step that was reached and fills the board.
+- **Hunter rank (`camp.hunted`):** `canTakeHunt` and `takeHunt` in `campLife.ts`; `hunts[act].count` is how many posters a run has used.
+- **Masteries (`src/data/twists.ts`, `MASTERY_TIER`, `src/render/spellTwists.ts`):** the fifth talent row, from level 21, each behind its branch's ★ talent. One reward for a Perfect Hop: `hopSavedHero()` in the canvas. Everything a hop can dodge calls it.
+- **Damage by spell:** `applyDamageToMob` gets a `spellId`; `inventory.ts` keeps the shares; a click on 🎯 DPS opens the list.
+- **Levels 21 to 30:** `xpForLevel` and `getKillXp` (`combat.ts`) and `ACT3_XP_SHARE` (`storyQuests.ts`) belong together. After a change run `tools/playtest/journey.mjs`: every boss number assumes the levels it prints.
+
 ### Story Quests (six per act)
 - **Where things live:** the twelve quests, their words and spots in `src/data/storyQuests.ts`; the rules in `src/sim/storyQuests.ts`; scenes, markers and timing in `src/render/questRuntime.ts`; screens in `QuestLogPanel.tsx`, `StoryQuestCard.tsx` and the tracker under the map (`storyQuestTrack.ts`).
 - **Flow:** Rowan (Act 1) and Orin (Act 2) offer one quest at a time, from two levels below it. Each ends with one of three rewards: two rare items for the hero's class, or a pouch. The last quest of each act also asks who gets the lantern, which gives a small lasting perk (`getGiftPerks`).
 - **Step kinds:** light, recover (guarded), search (warmer and colder), hunt, escort, defend. Only finished spots and ambushes are saved (`storyQuests` in the save), so a fall or a reload starts just the current scene over. New Run keeps quests.
 - **Quest foes** have an `eventId` starting with `quest-`, never count toward clearing, and leave with the scene.
 - **The Keeper's Cellar (`keepers_cellar`)** opens for good once its hatch behind the Old Mill is found.
+
+### Small Favors (travelers on the road)
+- Three travelers per act and run (`dealFavors`), dealt with dice of their own, one always near home. Foes do not pick a fight in their
+  light (`CALM_RADIUS`), and they keep away from that run's named elites. `E` starts a favor; a miss costs nothing and can be tried again at once.
+- The seven games are pure rules in `src/sim/favors.ts` (`stepFavor`, `pickThing`); `favorRuntime.ts` draws them and `favorArt.ts` holds the
+  animals. The tests play each game as a careful, a clumsy and an idle hero in all acts. Change a number there and run them.
+- Pays 15 to 32 Dust by act and stars, a little XP, a seed for three stars, sometimes gear. A favor counts as five foes toward the gate
+  (`FAVOR_GATE_FOES`). Done favors are saved with the run's `doneEventIds` (`favor-…`, `guest-…`), helped counts in `save.favors`.
+- After three favors a traveler is a friend: one friend per run sits by the fire with a present. Deeds: Friend of the Road, Somebody to Count On.
+- Lights from finished `light` and `defend` quest steps stay lit for good (`QuestRuntime.draw`).
 
 ### A Gentler Start on Cozy
 - `getNewHeroMercy` softens every hit from 58% at level 1 to full at level 8. `PLAIN_HIT_GAP_SEC` makes foes take turns with plain hits. Cozy bolts aim once (`trackLockSec: null`), so a sidestep beats them. Champions wait for level 5 ground and come two to a pack (`CHAMPION_MIN_LEVEL`, `CHAMPIONS_PER_PACK`).
@@ -310,8 +375,9 @@
 - **Second moves (`src/sim/act2Moves.ts`):** Mosskeeper's Cogwheel Burst (step out, then back in), Frog's Belly Flop (lands where the hero is heading), Veyra's Spilled Ink (trails from her feet; never while her mirrors are up, or it would give her away) and the Crab's Tidal Scuttle (bait him into a pillar and he flips over). Mosskeeper, Frog and Crab alternate them with their first move through `takeSecondMove`.
 - **Act endings:** both acts' closing cards go through `chooseEnding` (travel, farm a fresh run, or stay). Leaving picks up the boss's drops first.
 - **Sprites that face left** (boar, Matriarch, badgers, bear) must be listed in `LEFT_FACING_ART` in `HearthboundCanvas.tsx`, or they walk backwards.
+- **How long and how hard a boss is:** `BOSS_STAMINA` (`difficulty.ts`) stretches a boss's health per tier, `capHit` keeps any one hit under a share of full health, and `bite.ts` gives every elite and boss a wind-up before a plain bite. Tune with heroes of a first playthrough (`tools/playtest/journey.mjs`, `gearLevel` in `startingPoints.ts`), not with full rares.
 - **Boss damage goes through `computeBossDamage` (`src/sim/difficulty.ts`):** author numbers at the boss's native level; World Tiers scale them.
-- **Keep `HearthboundCanvas.tsx` Clean:** it is very large (about 7,300 lines). Put new fights, scenery and timing in modules of their own, the way `southFights.ts`, `frontierFights.ts`, `deepFloors.ts` and `gearPowers.ts` do, and only call them from the canvas.
+- **Keep `HearthboundCanvas.tsx` Clean:** it is very large (about 9,900 lines). Put new fights, scenery and timing in modules of their own, the way `southFights.ts`, `frontierFights.ts`, `deepFloors.ts` and `gearPowers.ts` do, and only call them from the canvas.
 - **WebGL Browser QA Note:** If a long-lived automated browser session stops mounting `#root`, start a fresh browser session; `src/main.tsx` includes `RootErrorBoundary` to surface any real runtime error visibly.
 - **Edits reload open games:** any change to `HearthboundCanvas.tsx` or what it imports forces a full page reload in every open dev-server tab, ending the fight in progress. Work in a separate copy while someone is playing.
 

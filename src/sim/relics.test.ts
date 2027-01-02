@@ -23,8 +23,8 @@ describe('sets, named rares and rune pairs', () => {
   it('has two sets of four per act and four named rares per class, on fitting slots', () => {
     for (const act of ACT_IDS) expect(GEAR_SETS.filter((s) => s.act === act)).toHaveLength(2);
     for (const set of GEAR_SETS) expect(Object.keys(set.pieces)).toHaveLength(4);
-    expect(NAMED_RARES).toHaveLength(12);
-    for (const c of CLASS_IDS) for (const act of [1, 2]) expect(NAMED_RARES.filter((n) => n.classId === c && n.act === act)).toHaveLength(2);
+    expect(NAMED_RARES).toHaveLength(18);
+    for (const c of CLASS_IDS) for (const act of ACT_IDS) expect(NAMED_RARES.filter((n) => n.classId === c && n.act === act)).toHaveLength(2);
     const names = [...NAMED_RARES.map((n) => n.name), ...GEAR_SETS.flatMap((s) => Object.values(s.pieces))];
     expect(new Set(names).size).toBe(names.length);
     const ids: readonly RuneId[] = ['bellstrike', 'tideglass', 'mossguard', 'amberfang', 'lantern_eye', 'cinderheart'];

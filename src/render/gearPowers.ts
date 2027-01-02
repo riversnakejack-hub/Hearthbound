@@ -1,6 +1,6 @@
 import type { Graphics } from 'pixi.js';
 import { pointToSegmentDistance } from '../sim/combat';
-import { EPIC_POWER, PAIR_POWER, SET_POWER, SPELL_POWER } from '../sim/relics';
+import { EPIC_POWER, PAIR_POWER, RUNE_POWER, SET_POWER, SONG_POWER, SPELL_POWER } from '../sim/relics';
 import type { HeroComputedStats, MobEntity, SpellDefinition, Vec2 } from '../sim/types';
 
 /** What a spell did, as far as gear cares. */
@@ -17,6 +17,7 @@ export interface CastReport {
 
 export interface GearPowersHost {
   hero: Vec2 & { hopCooldown: number; cooldowns: Partial<Record<string, number>> };
+  getHp: () => number;
   getStats: () => HeroComputedStats;
   /** Living foes the hero could hit right now. */
   getFoes: () => MobEntity[];
@@ -24,6 +25,8 @@ export interface GearPowersHost {
   heal: (amount: number, label?: string) => void;
   burn: (at: Vec2, radius: number, sec: number, tickDamage: number, look: 'fire' | 'thorns') => void;
   isUltimate: (spellId: string) => boolean;
+  /** Ironbark Ward on the hero. */
+  ward: (sec: number) => void;
   isFifthSpell: (spellId: string) => boolean;
   beam: (from: Vec2, to: Vec2) => void;
   ring: (x: number, y: number, radius: number, color: number, sec?: number) => void;
@@ -54,8 +57,22 @@ export class GearPowers {
   private burnBackSec = 0;
   private glassCrits = 0;
   private glideSec = 0;
+  private sailsSec = 0;
+  private chimes = 0;
   private prismRestSec = 0;
   private inkRestSec = 0;
+  private chargeSec = 0;
+  private stoneRestSec = 0;
+  private anchorSec = 0;
+  private coalsSec = 0;
+  private cleaves = 0;
+  /** High Water: how long the hero has kept moving, and where they were. */
+  private movingSec = 0;
+  private stillSec = 0;
+  private last: Vec2 | null = null;
+  private lastPrint: Vec2 | null = null;
+  /** Lanterns about to burst: left on the ground, or hanging on a foe. */
+  private lamps: Array<Vec2 & { leftSec: number; radius: number; on?: MobEntity }> = [];
   /** Foes being cracked open, and how long they stay so. */
   private cracks = new Map<string, { hits: number; openSec: number }>();
   private beacon: (Vec2 & { leftSec: number }) | null = null;
@@ -69,6 +86,9 @@ export class GearPowers {
     this.sparks = [];
     this.cracks.clear();
     this.beacon = null;
+    this.lamps = [];
+    this.coalsSec = 0;
+    this.last = null;
   }
 
   private later(inSec: number, run: () => void): void {
@@ -109,6 +129,51 @@ export class GearPowers {
       this.beacon = { ...here, leftSec: EPIC_POWER.kingsBeacon.sec };
       host.ring(here.x, here.y, EPIC_POWER.kingsBeacon.radius, 0xffe27a, 0.6);
       host.text(here.x, here.y - 160, '🗼 Stand in the light!', '#ffe9a8', true);
+    }
+
+    const foe = cast.targetId ? host.getFoes().find((m) => m.id === cast.targetId) : undefined;
+    if ((spell.hotkey === '1' || spell.hotkey === '2') && foe && cast.amount > 0 && this.chargeSec > 0 && stats.passives.has('boarhide_ward')) {
+      this.chargeSec = 0;
+      const p = EPIC_POWER.boarCharge;
+      if (!foe.isElite && !foe.isDummy) foe.staggerTimer = Math.max(foe.staggerTimer ?? 0, p.staggerSec);
+      host.text(foe.x, foe.y - 112, '🐗 Charge!', '#ffcf9a', true);
+      host.hit(foe, Math.round(cast.amount * p.share));
+    }
+    if (stats.runeSongs.has('high_water') && this.movingSec >= SONG_POWER.highWater.moveSec && cast.amount > 0) {
+      const p = SONG_POWER.highWater;
+      this.movingSec = 0;
+      host.text(here.x, here.y - 124, '🌊 High Water!', '#9be8ff', true);
+      this.later(0.12, () => {
+        if (foe?.alive) host.hit(foe, Math.round(cast.amount * p.share));
+        else this.pulse(at, Math.max(p.radius, cast.radius), Math.round(cast.amount * p.share), 0x6fc8ff);
+      });
+    }
+    if (spell.id === 'hearthbolt' && foe && has('warden_last_lamp')) {
+      const p = SPELL_POWER.warden_last_lamp;
+      this.lamps.push({ x: foe.x, y: foe.y, leftSec: p.delaySec, radius: p.radius, on: foe });
+      this.later(p.delaySec, () => this.pulse({ x: foe.x, y: foe.y }, p.radius, Math.round(cast.amount * p.share), 0xffc857));
+    }
+    if (spell.id === 'starlight_lance' && cast.line && has('warden_star_chart')) {
+      const p = SPELL_POWER.warden_star_chart;
+      const { from, to, reach } = cast.line;
+      const n = host.getFoes().filter((m) => !m.isDummy && pointToSegmentDistance(m.x, m.y - 26, from.x, from.y, to.x, to.y) <= reach).length;
+      this.shave(Math.min(p.maxSec, n * p.secPerFoe), true);
+      if (n > 1) host.text(here.x, here.y - 124, `✨ ${n} stars`, '#ffe9a8');
+    }
+    if (spell.id === 'hearthbolt' && foe && has('pyro_far_harbor')) {
+      const p = SPELL_POWER.pyro_far_harbor;
+      const far = Math.max(0, Math.min(1, (gap(here, foe) - p.near) / (p.far - p.near)));
+      if (far > 0.1) host.hit(foe, Math.round(cast.amount * p.share * far));
+    }
+    if (spell.id === 'kindle_ring' && has('pyro_hot_coals')) this.coalsSec = SPELL_POWER.pyro_hot_coals.sec;
+    if (spell.id === 'oak_cleave' && has('knight_ebb_cleaver') && ++this.cleaves % SPELL_POWER.knight_ebb_cleaver.everyCasts === 0) {
+      const p = SPELL_POWER.knight_ebb_cleaver;
+      this.pulse(here, p.radius, Math.round(Math.max(cast.amount, stats.power * 0.6) * p.share), 0x6fc8ff);
+      host.heal(Math.round(stats.maxHp * p.healPct), '🌊 ');
+    }
+    if (spell.id === 'shield_bash' && has('knight_dropped_anchor')) {
+      this.anchorSec = SPELL_POWER.knight_dropped_anchor.sec;
+      host.ring(here.x, here.y - 20, 56, 0xb9c8d8, 0.4);
     }
 
     if (spell.id === 'ember_strike' && has('warden_twice_told')) {
@@ -189,6 +254,30 @@ export class GearPowers {
     }
   }
 
+  /** Takes seconds off the Ultimate, or off everything else. */
+  private shave(sec: number, ultimate: boolean): void {
+    const { cooldowns } = this.host.hero;
+    for (const id of Object.keys(cooldowns)) if (this.host.isUltimate(id) === ultimate) cooldowns[id] = Math.max(0, (cooldowns[id] ?? 0) - sec);
+  }
+
+  /** A foe the hero has just beaten. */
+  onKill(): void {
+    const stats = this.host.getStats();
+    if (!stats.runeSongs.has('long_night')) return;
+    this.shave(SONG_POWER.longNight.shaveSec, false);
+    this.host.heal(Math.max(1, Math.round(stats.maxHp * SONG_POWER.longNight.healPct)), '🌙 ');
+  }
+
+  /** Critical hit with spell 1 or 2, for the Lantern-Heart Shortblade. */
+  onSiphon(mob: MobEntity, amount: number): void {
+    const { host } = this;
+    const stats = host.getStats();
+    if (!stats.passives.has('lantern_siphon')) return;
+    const p = EPIC_POWER.lanternSiphon;
+    if (host.getHp() < stats.maxHp) host.heal(Math.max(1, Math.round(stats.maxHp * p.healPct)));
+    else this.throwSparks(mob, this.nearest(mob, p.range, 1, mob.id), Math.round(amount * p.share), 0xffd27a);
+  }
+
   private crack(mobId: string, at: Vec2): void {
     const p = EPIC_POWER.clackclawSnare;
     const now = this.cracks.get(mobId) ?? { hits: 0, openSec: 0 };
@@ -208,13 +297,16 @@ export class GearPowers {
   onDodged(): void {
     const { host } = this;
     const stats = host.getStats();
+    if (stats.runeSongs.has('hold_the_door')) {
+      host.ward(SONG_POWER.holdTheDoor.sec);
+      host.text(host.hero.x, host.hero.y - 148, '🚪 Hold the door!', '#b8ffcf');
+    }
     if (this.inkRestSec > 0 || !stats.passives.has('kraken_undertow')) return;
     const p = EPIC_POWER.krakenUndertow;
     this.inkRestSec = p.everySec;
     host.text(host.hero.x, host.hero.y - 136, '🐙 Ink tide!', '#b9c8ff', true);
     this.pulse(host.hero, p.radius, Math.round(stats.power * p.mult), 0x8a7cff);
-    const { cooldowns } = host.hero;
-    for (const id of Object.keys(cooldowns)) if (host.isUltimate(id)) cooldowns[id] = Math.max(0, (cooldowns[id] ?? 0) - p.ultimateSec);
+    this.shave(p.ultimateSec, true);
   }
 
   getMoveSpeed(): number {
@@ -244,6 +336,12 @@ export class GearPowers {
         });
       }
     }
+    if (stats.runePairs.has('solar_prism')) this.throwSparks(mob, this.nearest(mob, PAIR_POWER.solarPrism.range, 1, mob.id), Math.round(amount * PAIR_POWER.solarPrism.share), 0xffe27a);
+    if (stats.runePairs.has('lucky_chime') && ++this.chimes % PAIR_POWER.luckyChime.everyCrits === 0) {
+      this.shave(PAIR_POWER.luckyChime.shaveSec, false);
+      host.text(host.hero.x, host.hero.y - 130, '🍀 Ding!', '#ffe9a8');
+      host.sound('bell');
+    }
     if (!stats.setPowers.has('drowned_choir')) return;
     const p = SET_POWER.drownedChoir;
     this.crits += 1;
@@ -258,6 +356,13 @@ export class GearPowers {
 
   onHop(): void {
     const stats = this.host.getStats();
+    if (stats.passives.has('boarhide_ward')) this.chargeSec = EPIC_POWER.boarCharge.windowSec;
+    if (stats.runeSongs.has('lamplighters_round')) {
+      const p = SONG_POWER.lamplightersRound;
+      const lamp = { x: this.host.hero.x, y: this.host.hero.y, leftSec: p.delaySec, radius: p.radius };
+      this.lamps.push(lamp);
+      this.later(p.delaySec, () => this.pulse(lamp, p.radius, Math.round(this.host.getStats().power * p.mult), 0xffc857));
+    }
     if (stats.passives.has('harborlight_glide')) {
       this.glideSec = EPIC_POWER.harborlightGlide.sec;
       this.host.ring(this.host.hero.x, this.host.hero.y - 6, 60, 0xffd27a, 0.35);
@@ -267,14 +372,33 @@ export class GearPowers {
       this.wardSec = SET_POWER.harborWatch.sec;
       this.host.ring(this.host.hero.x, this.host.hero.y - 20, 52, 0x6bf0dd, 0.4);
     }
+    if (stats.runePairs.has('trade_winds')) this.sailsSec = PAIR_POWER.tradeWinds.sec;
     if (!stats.runePairs.has('tidal_chime')) return;
     this.pulse(this.host.hero, PAIR_POWER.tidalChime.radius, Math.round(stats.power * PAIR_POWER.tidalChime.mult), 0x6ff5dd);
     this.host.sound('bell');
   }
 
-  /** Share of a hit that gets through. Spends the Harbor Watch's ward, if one is up. */
-  takeWardedHit(): number {
-    const prism = this.host.getStats().passives.has('lighthouse_prism') ? EPIC_POWER.lighthousePrism.takenMult : 1;
+  /** Share of a hit that gets through. Spends whatever ward is up. */
+  takeWardedHit(rawAmount: number): number {
+    const { host } = this;
+    const stats = host.getStats();
+    let prism = (stats.passives.has('lighthouse_prism') ? EPIC_POWER.lighthousePrism.takenMult : 1) * (stats.passives.has('boarhide_ward') ? EPIC_POWER.boarCharge.takenMult : 1);
+    if (stats.runes.has('saltglass') && rawAmount < stats.maxHp * RUNE_POWER.saltglass.smallHit) prism *= RUNE_POWER.saltglass.takenMult;
+    const stone = EPIC_POWER.stoneSkin;
+    if (stats.passives.has('sunken_ward') && this.stoneRestSec <= 0 && rawAmount >= stats.maxHp * stone.smallHit) {
+      this.stoneRestSec = stone.everySec;
+      prism *= stone.takenMult;
+      host.text(host.hero.x, host.hero.y - 130, '🪨 Shattered!', '#d8e2e0', true);
+      host.sound('bell');
+      this.pulse(host.hero, stone.radius, Math.round(stats.power * stone.mult), 0xb9c8c4);
+    }
+    if (this.anchorSec > 0) {
+      const p = SPELL_POWER.knight_dropped_anchor;
+      this.anchorSec = 0;
+      prism *= p.takenMult;
+      host.text(host.hero.x, host.hero.y - 112, '⚓ Held fast!', '#d3e2f2');
+      this.throwSparks(host.hero, this.nearest(host.hero, 320, 20).filter((m) => m.aggroTimer > 0).slice(0, 1), Math.round(stats.power * p.mult), 0xb9c8d8);
+    }
     if (this.wardSec <= 0) return prism;
     const p = SET_POWER.harborWatch;
     this.wardSec = 0;
@@ -319,8 +443,10 @@ export class GearPowers {
 
   /** Share on top of every hit, before armor. */
   getDamageMult(mob: MobEntity): number {
+    const { runes } = this.host.getStats();
     const big = mob.isElite || mob.wildRank === 'champion' || mob.wildRank === 'named';
     return (
+      (runes.has('sun_amber') && mob.hp >= mob.maxHp ? RUNE_POWER.sunAmberFirstHit : 1) *
       (big && this.host.getStats().runePairs.has('hunters_eye') ? PAIR_POWER.huntersEyeMult : 1) *
       ((this.cracks.get(mob.id)?.openSec ?? 0) > 0 ? EPIC_POWER.clackclawSnare.mult : 1) *
       (this.isInBeacon ? EPIC_POWER.kingsBeacon.mult : 1)
@@ -341,6 +467,53 @@ export class GearPowers {
       for (let i = 0; i < c.hits; i++) g.circle(mob.x - 12 + i * 24, mob.y + 20, 5).fill({ color: 0xffb37a }).stroke({ color: 0x2a1a10, width: 2 });
       if (c.openSec > 0) for (let i = 0; i < 4; i++) g.moveTo(mob.x + Math.cos(i * 1.57) * 40, mob.y + 4 + Math.sin(i * 1.57) * 17).arc(mob.x, mob.y + 4, 40, i * 1.57, i * 1.57 + 0.9).stroke({ color: 0xffb37a, width: 4, alpha: Math.min(0.9, c.openSec) });
     }
+  }
+
+  /** Everything that depends on how the hero moves, and what shows on them. */
+  private stepFeet(dt: number, g: Graphics): void {
+    const { host } = this;
+    const { hero } = host;
+    const stats = host.getStats();
+    const moved = this.last ? gap(this.last, hero) : 0;
+    this.last = { x: hero.x, y: hero.y };
+    this.stillSec = moved > 0.3 ? 0 : this.stillSec + dt;
+    if (stats.runeSongs.has('high_water')) {
+      // A step to cast is fine, standing about is not
+      this.movingSec = this.stillSec > 0.5 ? 0 : Math.min(SONG_POWER.highWater.moveSec, this.movingSec + (moved > 0.3 ? dt : 0));
+      const share = this.movingSec / SONG_POWER.highWater.moveSec;
+      if (share > 0.05) g.arc(hero.x, hero.y + 4, 30, -Math.PI / 2, -Math.PI / 2 + share * Math.PI * 2).stroke({ color: 0x6fc8ff, width: share >= 1 ? 5 : 3, alpha: share >= 1 ? 0.9 : 0.5 });
+    } else this.movingSec = 0;
+
+    if (this.coalsSec > 0) {
+      const p = SPELL_POWER.pyro_hot_coals;
+      this.coalsSec -= dt;
+      if (!this.lastPrint || gap(this.lastPrint, hero) >= p.everyPx) {
+        this.lastPrint = { x: hero.x, y: hero.y };
+        host.burn(this.lastPrint, p.radius, p.burnSec, Math.round(stats.power * p.mult), 'fire');
+      }
+    }
+    if (this.sailsSec > 0) {
+      this.sailsSec -= dt;
+      for (const id of Object.keys(hero.cooldowns)) if (!host.isUltimate(id)) hero.cooldowns[id] = Math.max(0, (hero.cooldowns[id] ?? 0) - dt * PAIR_POWER.tradeWinds.extraRecharge);
+      for (const side of [-1, 1]) g.moveTo(hero.x + side * 24, hero.y - 4).quadraticCurveTo(hero.x + side * 40, hero.y - 22, hero.x + side * 24, hero.y - 42).stroke({ color: 0xbfe9f5, width: 3, alpha: Math.min(0.8, this.sailsSec) });
+    }
+    if (this.chargeSec > 0) g.ellipse(hero.x, hero.y + 2, 30, 12).stroke({ color: 0xffb37a, width: 3, alpha: 0.8 });
+    if (this.anchorSec > 0) g.ellipse(hero.x, hero.y - 30, 32, 44).stroke({ color: 0xb9c8d8, width: 3.5, alpha: 0.85 });
+    if (this.stoneRestSec <= 0 && stats.passives.has('sunken_ward')) g.ellipse(hero.x, hero.y - 30, 30, 43).stroke({ color: 0xa9b8b2, width: 2.5, alpha: 0.55 });
+
+    for (const lamp of this.lamps) {
+      lamp.leftSec -= dt;
+      const swell = 1 + Math.max(0, 0.4 - lamp.leftSec);
+      if (lamp.on) {
+        lamp.x = lamp.on.x;
+        lamp.y = lamp.on.y;
+      }
+      const top = lamp.y - (lamp.on ? 66 : 10);
+      g.circle(lamp.x, lamp.y, lamp.radius).stroke({ color: 0xffd57a, width: 2, alpha: 0.3 });
+      g.circle(lamp.x, top, 15 * swell).fill({ color: 0xffc857, alpha: 0.35 });
+      g.roundRect(lamp.x - 6, top - 8, 12, 16, 3).fill({ color: 0xffe9a8 }).stroke({ color: 0x2a1a10, width: 2 });
+    }
+    this.lamps = this.lamps.filter((l) => l.leftSec > 0);
   }
 
   private stepBeacon(dt: number, g: Graphics): void {
@@ -370,6 +543,10 @@ export class GearPowers {
     this.glideSec = Math.max(0, this.glideSec - dt);
     this.prismRestSec = Math.max(0, this.prismRestSec - dt);
     this.inkRestSec = Math.max(0, this.inkRestSec - dt);
+    this.chargeSec = Math.max(0, this.chargeSec - dt);
+    this.stoneRestSec = Math.max(0, this.stoneRestSec - dt);
+    this.anchorSec = Math.max(0, this.anchorSec - dt);
+    this.stepFeet(dt, g);
     this.stepCracks(dt, g);
     this.stepBeacon(dt, g);
     if (this.wardSec > 0) g.ellipse(host.hero.x, host.hero.y - 30, 34, 46).stroke({ color: 0x6bf0dd, width: 3, alpha: Math.min(0.8, this.wardSec) });

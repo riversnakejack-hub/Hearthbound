@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Cozy cream smoke puffs curling from stone chimney -->
+  <g stroke="#2A1A10" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="144" cy="22" r="8" fill="#FFF7E6"/>
+    <circle cx="154" cy="15" r="10" fill="#FFF7E6"/>
+    <circle cx="164" cy="10" r="6" fill="#FFF7E6"/>
+    <circle cx="152" cy="14" r="6" fill="#FFFFFF" stroke="none"/>
+  </g>
+
+  <!-- Stone chimney (exact same footprint x=126..150, y=34..92) -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="126" y="34" width="24" height="58" rx="2" fill="#9E9386"/>
+    <rect x="122" y="30" width="32" height="9" rx="2" fill="#7D7368"/>
+    <line x1="128" y1="48" x2="148" y2="48" stroke="#6E645A" stroke-width="2.2"/>
+    <line x1="128" y1="62" x2="148" y2="62" stroke="#6E645A" stroke-width="2.2"/>
+    <line x1="138" y1="48" x2="138" y2="62" stroke="#6E645A" stroke-width="2.2"/>
+  </g>
+
+  <!-- Stone foundation grounded firmly at y=180 -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="32" y="168" width="136" height="12" rx="3" fill="#8C8378"/>
+    <line x1="38" y1="171" x2="162" y2="171" stroke="#B5ACA0" stroke-width="2.5"/>
+    <line x1="62" y1="168" x2="62" y2="180" stroke="#635C54" stroke-width="2.5"/>
+    <line x1="104" y1="168" x2="104" y2="180" stroke="#635C54" stroke-width="2.5"/>
+    <line x1="142" y1="168" x2="142" y2="180" stroke="#635C54" stroke-width="2.5"/>
+  </g>
+
+  <!-- Warm painted bakery cottage walls (exact same footprint x=38..162, y=96..170) -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="38" y="96" width="124" height="74" fill="#F5E6C8"/>
+    <rect x="40" y="156" width="120" height="12" fill="#DFC99F" stroke="none"/>
+    <!-- Rich oak corner timbers -->
+    <rect x="38" y="96" width="10" height="74" fill="#8B5A2B"/>
+    <rect x="152" y="96" width="10" height="74" fill="#734720"/>
+
+    <!-- Cheerful hanging golden bread-loaf sign on left -->
+    <line x1="20" y1="108" x2="38" y2="108" stroke="#5F3B22" stroke-width="4"/>
+    <rect x="18" y="112" width="20" height="22" rx="4" fill="#8B5A2B" stroke-width="3"/>
+    <ellipse cx="28" cy="123" rx="7" ry="4.5" fill="#F2B844" stroke-width="2"/>
+
+    <!-- Cozy painted oak door with brass handle & tiny wreath -->
+    <rect x="52" y="118" width="28" height="52" rx="4" fill="#9E5E30"/>
+    <line x1="58" y1="122" x2="58" y2="166" stroke="#C47D47" stroke-width="2.5"/>
+    <rect x="58" y="126" width="16" height="14" rx="2" fill="#FFE082" stroke-width="2.5"/>
+    <circle cx="74" cy="148" r="3" fill="#F2C138" stroke-width="2"/>
+
+    <!-- Warm golden-glowing bakery display window -->
+    <rect x="92" y="114" width="54" height="38" rx="3" fill="#FFD966"/>
+    <!-- Bright inner golden bakery glow -->
+    <rect x="96" y="118" width="46" height="30" fill="#FFF1A8" stroke="none"/>
+    <!-- Two warm golden bread loaves on display shelf -->
+    <ellipse cx="109" cy="142" rx="10" ry="6.5" fill="#D9822B" stroke-width="2.5"/>
+    <ellipse cx="131" cy="142" rx="10" ry="6.5" fill="#E39234" stroke-width="2.5"/>
+    <!-- Window mullions -->
+    <line x1="119" y1="114" x2="119" y2="152" stroke="#7A4C2A" stroke-width="3"/>
+    <line x1="92" y1="134" x2="146" y2="134" stroke="#7A4C2A" stroke-width="3"/>
+    <!-- Wooden window sill -->
+    <rect x="88" y="150" width="62" height="7" rx="2" fill="#8B5A2B" stroke-width="3"/>
+
+    <!-- Crisp red-and-cream striped scalloped awning (same span x=88..152) -->
+    <path d="M88,104 L152,104 L152,118 Q144,124 136,118 Q128,124 120,118 Q112,124 104,118 Q96,124 88,118 Z" fill="#C94A3F" stroke-width="3.5"/>
+    <rect x="104" y="104" width="16" height="14" fill="#FFF4DE" stroke="none"/>
+    <rect x="136" y="104" width="16" height="14" fill="#FFF4DE" stroke="none"/>
+    <path d="M88,104 L152,104 L152,118 Q144,124 136,118 Q128,124 120,118 Q112,124 104,118 Q96,124 88,118 Z" fill="none" stroke="#2A1A10" stroke-width="3.5"/>
+  </g>
+
+  <!-- Vibrant terracotta shingle roof (exact same silhouette: eaves 26..174 y=98, apex 100,46) -->
+  <g stroke="#2A1A10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <polygon points="26,98 100,46 174,98" fill="#C9593B"/>
+    <!-- Highlight on left slope & deeper shade on right slope -->
+    <polygon points="32,96 100,50 100,96" fill="#DE6E4B" stroke="none"/>
+    <polygon points="100,50 168,96 100,96" fill="#B0482E" stroke="none"/>
+    <!-- Neat terracotta tile courses -->
+    <path d="M44,86 L156,86 M64,72 L136,72 M82,59 L118,59" fill="none" stroke="#8C3622" stroke-width="2.5"/>
+    <polygon points="26,98 100,46 174,98" fill="none" stroke="#2A1A10" stroke-width="4.2"/>
+    <!-- Warm oak roof fascia beam -->
+    <rect x="30" y="94" width="140" height="7" rx="2" fill="#8B5A2B"/>
+    <line x1="34" y1="97" x2="166" y2="97" stroke="#BA854C" stroke-width="2"/>
+  </g>
+</svg>

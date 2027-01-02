@@ -1,7 +1,14 @@
+import type { PotRecipeId } from '../data/potRecipes';
+import type { GiantState } from './giants';
+import type { VowState } from './vows';
+import type { StallState } from './stall';
+import type { SipInfo } from './kettleSips';
+import type { PowerBookState } from './powerBook';
 import type { DeedId } from '../data/deeds';
 import type { TwistId } from '../data/twists';
 import type { JokeLevelState } from './jokeLevel';
 import type { BuildLoadout, LootFilterMode } from './loadouts';
+import type { DamageShare } from './inventory';
 import type { SnailMountState } from './mount';
 export type { BuildLoadout, JokeLevelState, LootFilterMode, SnailMountState };
 export interface Vec2 {
@@ -138,6 +145,19 @@ export type FurnitureId =
   | 'serpent_crest'
   | 'bell_crest'
   | 'keepsake_string'
+  | 'clackclaw_trophy'
+  | 'wisp_trophy'
+  | 'kraken_trophy'
+  | 'seashell_rug'
+  | 'driftwood_bench'
+  | 'porthole_window'
+  | 'little_lighthouse'
+  | 'aquarium'
+  | 'story_board'
+  | 'camp_banner'
+  | 'whiskers_plaque'
+  | 'bell_fish_plaque'
+  | 'regret_plaque'
   | 'xmas_tree'
   | 'xmas_presents'
   | 'xmas_snowglobe'
@@ -162,7 +182,9 @@ export type HolidayId = 'christmas' | 'easter' | 'halloween';
 
 /** Rooms that have to be built first. The main room is always there. */
 export type BuiltRoomId = 'loft' | 'sunroom' | 'cellar' | 'hall' | 'balcony';
-export type HomeRoomId = 'main' | BuiltRoomId;
+/** The garden is a view of its own, but nothing can be put down in it. */
+export type HomeRoomId = 'main' | 'garden' | BuiltRoomId;
+export type FurnishedRoomId = Exclude<HomeRoomId, 'garden'>;
 
 export type VisitorId = 'hattie' | 'barnaby' | 'pemberton' | 'rowan' | 'orin' | 'wren';
 
@@ -178,7 +200,12 @@ export type SeedId =
   | 'golden_truffle'
   | 'sea_kelp'
   | 'sun_fig'
-  | 'amber_lotus';
+  | 'amber_lotus'
+  | 'amber_corn'
+  | 'lantern_gourd'
+  | 'night_lily'
+  | 'tide_kelp'
+  | 'salt_melon';
 
 export type GardenBuffId =
   | 'sunpetal_broth'
@@ -189,7 +216,10 @@ export type GardenBuffId =
   | 'hearth_feast'
   | 'tidecoast_chowder'
   | 'amber_fig_tart'
-  | 'lighthouse_elixir';
+  | 'lighthouse_elixir'
+  | 'harvest_stew'
+  | 'moonlight_tea'
+  | 'melon_cooler';
 
 export interface PlacedFurniture {
   uid: string;
@@ -262,6 +292,31 @@ export interface HousingState {
   visits?: number;
   /** Has been told where the garden is. */
   gardenShown?: boolean;
+  /** How many beds of each crop were ever harvested. */
+  grown?: Partial<Record<SeedId, number>>;
+  /** Harvests beside the right neighbour that left no new seed. */
+  crossTries?: number;
+  tools?: ('sprinkler' | 'scarecrow')[];
+  /** What E plants. */
+  pickedSeed?: SeedId;
+  /** What camp folk have asked for on the garden board. */
+  orders?: GardenOrder[];
+  orderSeq?: number;
+  /** When the next one arrives, while there is room for it. */
+  nextOrderAtMs?: number;
+  ordersDone?: number;
+}
+
+export interface GardenOrder {
+  id: number;
+  who: VisitorId;
+  seedId: SeedId;
+  count: number;
+  dust: number;
+  /** Comes with two of these as well. */
+  seed?: SeedId;
+  /** Which of their lines is on the note. */
+  line: number;
 }
 
 export type TeaId = 'pine_classic' | 'misty_mint' | 'spiced_cider' | 'starlight_chamomile';
@@ -285,7 +340,7 @@ export type RuneId =
 /** Four pieces each. Two worn give stats, four give a power. */
 export type SetId = 'night_watch' | 'honey_thief' | 'sunday_best' | 'drowned_choir' | 'harbor_watch' | 'amber_tidecaller';
 
-/** The twelve named rares, each changing one spell of one class. */
+/** The named rares, each changing one spell of one class. */
 export type SpellPowerId =
   | 'warden_twice_told'
   | 'warden_thorn_garden'
@@ -298,7 +353,100 @@ export type SpellPowerId =
   | 'knight_skillet'
   | 'knight_spinning_top'
   | 'knight_welcome_mat'
-  | 'knight_breadbasket';
+  | 'knight_breadbasket'
+  | 'warden_last_lamp'
+  | 'warden_star_chart'
+  | 'pyro_far_harbor'
+  | 'pyro_hot_coals'
+  | 'knight_ebb_cleaver'
+  | 'knight_dropped_anchor';
+
+/** Three runes in the right order: weapon, chest, trinket. */
+export type RuneSongId = 'lamplighters_round' | 'hold_the_door' | 'long_night' | 'high_water';
+
+/** People met on the road, each with one small problem. */
+export type FavorId = 'kite' | 'egg' | 'riddle' | 'fireflies' | 'bird' | 'pinecones' | 'quarrel';
+
+export interface FavorState {
+  /** How often each of them was helped. */
+  helped: Partial<Record<FavorId, number>>;
+}
+
+export type HarborId = 'fish_stall' | 'bakery' | 'boathouse' | 'pier_lamp' | 'harbor_bell';
+export type MaterialId = 'timber' | 'amber';
+/** Lanternkeep Harbor after the storm. Amber is kept as `sunAmber`. */
+export interface HarborState {
+  fixed: HarborId[];
+  timber: number;
+  /** Piles already taken on this run of an act. */
+  gathered: Partial<Record<ActId, { seed: number; taken: number[] }>>;
+}
+
+export type PetId = 'slimeling' | 'lantern_wisp' | 'badger_kit' | 'hatchling' | 'mill_mouse' | 'tidepool_jelly' | 'hermit_crab' | 'saltglass_gull';
+export interface PetState {
+  friends: PetId[];
+  /** Treats given to the ones still making up their mind. */
+  fed: Partial<Record<PetId, number>>;
+  /** Who comes along. */
+  with: PetId | null;
+  /** Foes beaten together since it last found something. */
+  kills: number;
+}
+
+export interface DailyState {
+  /** The last day a parcel was counted for. */
+  day: number;
+  parcels: number;
+  opened: number;
+  /** Stored rest, in levels. */
+  rest: number;
+  seenMs: number;
+}
+
+export type TripSkill = 'forage' | 'water' | 'trade' | 'climb' | 'night' | 'brave';
+export type TripFolkId = 'cook' | 'fisher' | 'peddler' | FavorId;
+export type TripId =
+  | 'mushroom_round' | 'creek_stones' | 'owl_post' | 'fallen_pines' | 'marcus_attic' | 'baron_cellar'
+  | 'roof_tiles' | 'lily_market' | 'lamp_rounds' | 'clock_parts' | 'library_fines' | 'bell_dive'
+  | 'beachcombing' | 'night_boat' | 'cliff_nests' | 'dredge_wreck' | 'lighthouse_stairs';
+export type SouvenirId =
+  | 'left_sock' | 'very_flat_stone' | 'rattle_rattle' | 'owl_reply'
+  | 'frog_coin' | 'late_ticket' | 'gear_of_nothing' | 'tiny_umbrella'
+  | 'gull_medal' | 'ship_in_cork' | 'kings_spoon' | 'warm_shell';
+
+export interface TripHaul {
+  went: 'splendid' | 'well' | 'odd';
+  dust: number;
+  seeds?: { id: SeedId; count: number };
+  fish?: { id: FishId; count: number };
+  timber?: number;
+  amber?: number;
+  bait?: number;
+  key?: true;
+  souvenir?: SouvenirId;
+}
+
+export interface TripRun {
+  id: number;
+  tripId: TripId;
+  who: TripFolkId;
+  startedMs: number;
+  endsMs: number;
+  /** Settled when they set off. */
+  haul: TripHaul;
+}
+
+/** The story board: who is out, and what came of it so far. */
+export interface TripState {
+  away: TripRun[];
+  done: number;
+  /** Counts departures. The offers on the board follow from it. */
+  seq: number;
+  souvenirs: SouvenirId[];
+}
+
+/** What the well at camp put in the Hearth Flask. */
+export type FlaskId = 'sips' | 'gulp' | 'amber';
 
 export type RunePairId =
   | 'tidal_chime'
@@ -533,7 +681,7 @@ export interface TalentDefinition {
   id: TalentId;
   classId: ClassId;
   branch: TalentBranch;
-  tier: 1 | 2 | 3 | 4;
+  tier: 1 | 2 | 3 | 4 | 5;
   name: string;
   maxRank: number;
   requires?: TalentId;
@@ -556,7 +704,14 @@ export type BountyKind =
   | 'defeat_miniboss'
   | 'defeat_marcus'
   | 'defeat_bellkeeper'
-  | 'clear_run';
+  | 'defeat_king'
+  | 'clear_run'
+  | 'help_travelers'
+  | 'gather_piles'
+  | 'catch_fish'
+  | 'beat_named'
+  | 'perfect_hops'
+  | 'dry_boss';
 
 export interface BountyEntry {
   id: string;
@@ -568,6 +723,8 @@ export interface BountyEntry {
   xpReward: number;
   grantsLootCache: boolean;
   claimed: boolean;
+  /** ★ More work, and worth it. */
+  hard?: boolean;
 }
 
 export interface CodexState {
@@ -583,6 +740,16 @@ export interface CodexState {
   lessons?: string[];
   /** Bestiary chapters already paid out. */
   chaptersClaimed?: string[];
+  /** Best time and medals for every boss beaten. */
+  bossBook?: Partial<Record<MobKind, BossRecord>>;
+}
+
+export type BossMedal = 'heroic' | 'dry' | 'untouched';
+export interface BossRecord {
+  sec: number;
+  /** The hardest tier it was beaten on, which the time belongs to. */
+  tier: WorldTier;
+  medals: BossMedal[];
 }
 
 export interface HeroComputedStats {
@@ -611,6 +778,7 @@ export interface HeroComputedStats {
   /** Learned talents that change how a spell plays. */
   twists: Set<TwistId>;
   runePairs: Set<RunePairId>;
+  runeSongs: Set<RuneSongId>;
 }
 
 export type MobKind =
@@ -744,6 +912,10 @@ export interface MobEntity {
   /** Cooldown for the signature move of Marcus's current phase. */
   phaseMoveCooldown?: number;
   charge?: MobCharge;
+  /** Drawing back for a bite. */
+  bite?: MobBite;
+  /** Just bit at nothing: takes more damage for this long. */
+  openTimer?: number;
   /** Charges still to follow the current one without a pause. */
   chainedCharges?: number;
   /** Waiting underground: hidden and untouchable until something wakes it. */
@@ -786,6 +958,8 @@ export interface MobEntity {
   homeOffset?: Vec2;
   /** Strolls between these points while nobody bothers it. */
   patrol?: { points: Vec2[]; next: number };
+  /** Moves a giant has made, so that they come in order. */
+  giantMoves?: number;
   /** Belongs to a surprise event: never counts toward clearing the act. */
   eventId?: string;
   lanternMarkTimer?: number;
@@ -924,6 +1098,15 @@ export interface TravelStop {
   name: string;
   levelLabel: string;
   lit: boolean;
+}
+
+/** A bite on its way, aimed when the boss drew back. */
+export interface MobBite {
+  angle: number;
+  reach: number;
+  /** Until it lands. */
+  sec: number;
+  ofSec: number;
 }
 
 export interface MinimapBlip {
@@ -1097,6 +1280,22 @@ export interface PersistentRpgState {
   };
   /** Soft bad-luck protection: boss kills without an Epic add +4% Epic chance (resets on Epic drop). */
   bossEpicPity?: number;
+  /** Powers kept from salvaged epics, and the bars that fill with boss wins. */
+  powerBook?: PowerBookState;
+  /** What the well at camp put in the flask. */
+  flask?: FlaskId;
+  favors?: FavorState;
+  trips?: TripState;
+  harbor?: HarborState;
+  pets?: PetState;
+  daily?: DailyState;
+  vows?: VowState;
+  stall?: StallState;
+  giants?: GiantState;
+  /** Postcards: sights the hero has been to. */
+  sights?: string[];
+  /** Secrets of the Old Pot that were worked out. */
+  potRecipes?: PotRecipeId[];
   /** Roadmap Item G: Nightfall twilight/night expedition mode. */
   nightfallMode?: boolean;
   /** Total foes slain while Nightfall mode is active (tracks Nightfall deeds). */
@@ -1137,19 +1336,64 @@ export interface PersistentRpgState {
 }
 
 export type ResidentId = 'cook' | 'fisher' | 'peddler' | 'board';
-export type FishId = 'puddle_minnow' | 'speckled_trout' | 'moonback_carp' | 'lantern_perch' | 'clockwork_bream' | 'glass_eel';
-export type MealId = 'minnow_soup' | 'trout_supper' | 'moonback_pie' | 'perch_skewers' | 'bream_stew' | 'eel_noodles';
+export type FishId =
+  | 'puddle_minnow'
+  | 'speckled_trout'
+  | 'moonback_carp'
+  | 'pine_trout'
+  | 'old_whiskers'
+  | 'lantern_perch'
+  | 'clockwork_bream'
+  | 'glass_eel'
+  | 'lantern_carp'
+  | 'the_drowned_bell'
+  | 'sunny_sardine'
+  | 'harbor_mackerel'
+  | 'amber_snapper'
+  | 'tide_ray'
+  | 'lamp_angler'
+  | 'captains_regret';
+export type RodId = 'bamboo' | 'brass' | 'amber';
+
+/** Fishing as a trade of its own: it grows by fishing and by nothing else. */
+export interface AnglerState {
+  skill: number;
+  rod: RodId;
+  rods: RodId[];
+  /** Casts left with bait on the hook. */
+  bait: number;
+  /** Catches since the fish with a name last showed itself, per act. */
+  sinceLegend: Partial<Record<ActId, number>>;
+  /** Notes in bottles read so far. */
+  notes: number;
+}
+export type MealId = 'minnow_soup' | 'trout_supper' | 'moonback_pie' | 'perch_skewers' | 'bream_stew' | 'eel_noodles' | 'sardine_toast' | 'snapper_grill' | 'ray_chowder';
+
+/** The camp folk who love something from the garden. */
+export type HeartId = 'cook' | 'fisher' | 'peddler';
 
 export interface CampState {
+  /** How many gifts each of them took to heart. */
+  hearts: Partial<Record<HeartId, number>>;
+  /** Who already had one since the last New Run. */
+  treated: HeartId[];
   /** Residents whose arrival was already announced. */
   met: ResidentId[];
   fish: Partial<Record<FishId, number>>;
   bestCm: Partial<Record<FishId, number>>;
+  angler: AnglerState;
   /** Lasts until the next New Run. */
   meal: MealId | null;
   /** Bites used up at each fishing spot on this run. */
   fished: Record<string, number>;
-  hunts: Partial<Record<ActId, { mobId: string; done: boolean }>>;
+  /** `count` is how many posters this run has used up. */
+  hunts: Partial<Record<ActId, { mobId: string; done: boolean; count?: number }>>;
+  /** What the camp thinks of the hero, in kindnesses. */
+  standing: number;
+  /** Wanted elites beaten, ever. */
+  hunted: number;
+  /** Thank-yous already taken for the collection. */
+  collected?: number;
   /** What was already bought at the stall on this run. */
   bought: string[];
 }
@@ -1167,7 +1411,22 @@ export interface HintState {
   seen: string[];
 }
 
+/** What can be done with several marked pieces at once. */
+export type BagDeed = 'salvage' | 'lock' | 'vault';
+
+/** Something the hero has almost finished. */
+export interface NearGoal {
+  icon: string;
+  name: string;
+  how: string;
+  have: number;
+  need: number;
+}
+
 export interface HeroHudSnapshot {
+  /** What happened while nobody was playing, until it is read. */
+  awayNews: readonly string[];
+  nearGoals: readonly NearGoal[];
   /** How far and how wide each spell reaches right now. */
   spellReach: Partial<Record<SpellId, { range: number; radius: number }>>;
   /** The first-time hint on screen, if any. */
@@ -1187,9 +1446,22 @@ export interface HeroHudSnapshot {
   cottageRoom: HomeRoomId;
   residents: ResidentId[];
   camp: CampState;
-  hunt: { offers: HuntOffer[]; wanted: HuntOffer | null; done: boolean };
+  trips: TripState;
+  harbor: HarborState;
+  vows: VowState;
+  /** Lanterns burning where the hero stands. None inside the Kettle or at home. */
+  lanternsLit: number;
+  stall: StallState;
+  pets: PetState;
+  sights: string[];
+  potRecipes: PotRecipeId[];
+  favors: FavorState;
+  sunAmber: number;
+  /** Share of a level that foes still pay half again for. */
+  rest: number;
+  hunt: { offers: HuntOffer[]; wanted: HuntOffer | null; done: boolean; dust: number };
   /** Empty until Pemberton has his stall. */
-  stall: GearItem[];
+  peddlerWares: GearItem[];
   hintsSeen: number;
   name: string;
   classId: ClassId;
@@ -1237,6 +1509,7 @@ export interface HeroHudSnapshot {
     totalDamage: number;
     peakHit: number;
     elapsedSec: number;
+    bySpell: DamageShare[];
   } | null;
   talents: TalentAllocations;
   spellMorphs: SpellMorphSelections;
@@ -1261,6 +1534,8 @@ export interface HeroHudSnapshot {
   classQuests: ClassQuestState;
   /** How the current step is going, such as the wave and the light left. */
   storyQuestNote: string | null;
+  /** The small favor being done right now. */
+  favorNote: { title: string; line: string } | null;
   /** Standing close enough to this act's quest giver to take or hand in a quest. */
   atQuestGiver: boolean;
   act2FinaleSeen: boolean;
@@ -1278,7 +1553,7 @@ export interface HeroHudSnapshot {
     keyLabel: string;
     title: string;
     subtitle: string;
-    kind: 'rowan' | 'portal' | 'stash' | 'gate' | 'orin' | 'floodgate' | 'skiff' | 'bell_shrine' | 'merchant' | 'waystone' | 'hatch' | 'dig' | 'fish' | 'resident' | 'kettle_hatch' | 'kettle_descend' | 'kettle_exit' | 'cottage_gate' | 'cottage_exit' | 'cottage_workbench' | 'garden_plot' | 'home_companion' | 'cottage_door' | 'visitor' | 'furniture' | 'snail_npc' | 'strange_portal' | 'joke_exit' | 'drift_bottle' | 'harbor_skiff' | 'foghorn_shrine';
+    kind: 'rowan' | 'portal' | 'stash' | 'gate' | 'orin' | 'floodgate' | 'skiff' | 'bell_shrine' | 'merchant' | 'waystone' | 'hatch' | 'dig' | 'fish' | 'resident' | 'kettle_hatch' | 'kettle_descend' | 'kettle_exit' | 'cottage_gate' | 'cottage_exit' | 'cottage_workbench' | 'garden_plot' | 'orders_board' | 'garden_door' | 'home_companion' | 'cottage_door' | 'visitor' | 'furniture' | 'snail_npc' | 'strange_portal' | 'chest' | 'flask_well' | 'vow_shrine' | 'market_stall' | 'favor' | 'pile' | 'harbor' | 'parcel' | 'pet' | 'story_board' | 'joke_exit' | 'drift_bottle' | 'harbor_skiff' | 'foghorn_shrine';
     portalId?: string;
     targetId?: string;
   } | null;
@@ -1287,8 +1562,11 @@ export interface HeroHudSnapshot {
     subtitle: string;
     timestamp: number;
     slam?: boolean;
+    /** Stays up until the hero walks away from here. For news nobody should miss. */
+    until?: Vec2;
   } | null;
   activeBossBar: {
+    mobId: string;
     name: string;
     subtitle: string;
     hp: number;
@@ -1358,6 +1636,8 @@ export interface HeroHudSnapshot {
     beat: FinaleBeatId;
     /** True once the scene takes over the screen and the normal HUD hides. */
     locked: boolean;
+    /** How the boss fell, when that was on this visit. */
+    win: { sec: number; isBest: boolean; medals: readonly BossMedal[] } | null;
     /** A later win, which shows the closing card alone. */
     again: boolean;
     totalKills: number;
@@ -1374,6 +1654,10 @@ export interface HeroHudSnapshot {
     mutatorName: string;
     mutatorIcon: string;
     mutatorText: string;
+    /** Three to choose from, or none. */
+    sipOffer: readonly SipInfo[];
+    sipsWaiting: number;
+    sips: ReadonlyArray<SipInfo & { count: number }>;
     foesLeft: number;
   };
   nightfall: {
@@ -1435,6 +1719,10 @@ export interface HeroHudSnapshot {
     elapsedSec: number;
   };
   lootFilter: LootFilterMode;
+  powerBook: PowerBookState;
+  flask: FlaskId;
+  /** What is left of the amber shield, in health. */
+  flaskShield: number;
   loadouts: BuildLoadout[];
   combatWarning: string | null;
   statusMessage: string | null;

@@ -1,6 +1,7 @@
 import { ART_MANIFEST } from '../data/art-manifest';
 import { FINALE_SCRIPTS, type FinaleLine } from '../data/finale';
 import { BELL_TOLL_TIMES, LIGHT_SWEEP_TIMES } from '../sim/finale';
+import { BOSS_MEDALS, formatFightTime } from '../sim/collection';
 import type { ActEnding, HeroHudSnapshot } from '../sim/types';
 
 interface FinaleOverlayProps {
@@ -84,7 +85,14 @@ export function FinaleOverlay({ hud, onContinue, onSkip, onChoose }: FinaleOverl
       )}
 
       {beat === 'card' && (
-        <div className="hb-finale-card-wrap">
+        <div
+          className="hb-finale-card-wrap"
+          onKeyDown={(e) => {
+            if (e.key !== 'Escape' || e.repeat || !card.choices.some((c) => c.id === 'stay')) return;
+            e.stopPropagation();
+            onChoose('stay');
+          }}
+        >
           <div className="hb-title-panel hb-finale-card">
             <div className="hb-title-crest">{card.crest}</div>
             <h1 className="hb-title-logo">{card.title}</h1>
@@ -103,7 +111,26 @@ export function FinaleOverlay({ hud, onContinue, onSkip, onChoose }: FinaleOverl
                   {finale.epicsFound} of {finale.epicsTotal}
                 </dd>
               </div>
+              {finale.win && (
+                <div>
+                  <dt>{finale.win.isBest ? 'New best time!' : 'The last fight'}</dt>
+                  <dd>{formatFightTime(finale.win.sec)}</dd>
+                </div>
+              )}
             </dl>
+            {finale.win && (
+              <ul className="hb-finale-medals" aria-label="Medals for this boss">
+                {BOSS_MEDALS.map((m) => {
+                  const isWon = finale.win!.medals.includes(m.id);
+                  return (
+                    <li key={m.id} className={isWon ? 'is-won' : ''} title={m.task}>
+                      {m.icon} {m.name}
+                      <span>{isWon ? '✓' : m.task}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
             {!finale.again && (
               <p className="hb-finale-next">
                 <span>{card.nextLabel}</span>
