@@ -1,5 +1,5 @@
 import { FISH, FISH_MAP, FISHING_SPOTS, HUNT, MEAL_MAP, MEALS, RESIDENT_MAP } from '../data/camp';
-import { GARDEN_RECIPES, GARDEN_RECIPE_MAP, SEED_MAP } from '../data/housing';
+import { GARDEN_RECIPES, GARDEN_RECIPE_MAP, LUNCHBOX_SIZE, SEED_MAP } from '../data/housing';
 import type { HelpTopic } from '../data/help';
 import { canCook, getBitesLeft, getStallKeyId, getStallPrice, getStallSaleId, STALL_KEY_PRICE } from '../sim/campLife';
 import { canCookGardenRecipe } from '../sim/housing';
@@ -10,6 +10,7 @@ import { ItemTooltip } from './ItemTooltip';
 export interface ResidentActions {
   onCook: (mealId: MealId) => void;
   onCookGardenBuff: (buffId: GardenBuffId) => void;
+  onPackGardenBuff: (buffId: GardenBuffId) => void;
   onTakeHunt: (mobId: string) => void;
   onBuyFromStall: (pick: number | 'key') => void;
 }
@@ -37,7 +38,7 @@ export function ResidentPanel({ id, hud, onClose, ...actions }: { id: ResidentId
       <div className="hb-drawer-scroll">
         <blockquote className="hb-rowan-quote">{def.greetings[hud.runProgress.slain % def.greetings.length]}</blockquote>
         <HelpTip topic={HELP_FOR[id]} />
-        {id === 'cook' && <Kitchen hud={hud} onCook={actions.onCook} onCookGardenBuff={actions.onCookGardenBuff} />}
+        {id === 'cook' && <Kitchen hud={hud} onCook={actions.onCook} onCookGardenBuff={actions.onCookGardenBuff} onPackGardenBuff={actions.onPackGardenBuff} />}
         {id === 'fisher' && <CatchBook hud={hud} />}
         {id === 'board' && <Hunts hud={hud} onTakeHunt={actions.onTakeHunt} />}
         {id === 'peddler' && <Stall hud={hud} onBuy={actions.onBuyFromStall} />}
@@ -50,12 +51,15 @@ function Kitchen({
   hud,
   onCook,
   onCookGardenBuff,
+  onPackGardenBuff,
 }: {
   hud: HeroHudSnapshot;
   onCook: ResidentActions['onCook'];
   onCookGardenBuff: ResidentActions['onCookGardenBuff'];
+  onPackGardenBuff: ResidentActions['onPackGardenBuff'];
 }) {
   const { camp, housing } = hud;
+  const lunchbox = housing.lunchbox ?? [];
   return (
     <div className="hb-hub-list">
       <p className="hb-camp-note">
@@ -134,14 +138,19 @@ function Kitchen({
                   );
                 })}
               </span>
-              <button
-                type="button"
-                className="hb-mini-btn hb-claim-btn"
-                disabled={!canCookGardenRecipe(rec.id, housing)}
-                onClick={() => onCookGardenBuff(rec.id)}
-              >
-                {active ? 'Refresh' : 'Cook Buff'}
-              </button>
+              <div className="hb-save-actions">
+                <button type="button" className="hb-mini-btn" disabled={!canCookGardenRecipe(rec.id, housing) || lunchbox.length >= LUNCHBOX_SIZE} onClick={() => onPackGardenBuff(rec.id)} title="Put it in the lunchbox and eat it later with F">
+                  🍱 Pack
+                </button>
+                <button
+                  type="button"
+                  className="hb-mini-btn hb-claim-btn"
+                  disabled={!canCookGardenRecipe(rec.id, housing)}
+                  onClick={() => onCookGardenBuff(rec.id)}
+                >
+                  {active ? 'Refresh' : 'Cook Buff'}
+                </button>
+              </div>
             </div>
           </div>
         );

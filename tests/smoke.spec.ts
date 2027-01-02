@@ -252,7 +252,44 @@ test('Orin Dye Vat (K) and Hearthside Cottage & Garden (N) work end-to-end with 
   await expect(housingDrawer.getByRole('button', { name: /Step Back Outside to Camp/i })).toBeVisible();
 
   await housingDrawer.getByRole('button', { name: /\+ Place/i }).first().click();
-  await expect(housingDrawer.getByText(/4\/24 Placed/i)).toBeVisible();
+  await expect(housingDrawer.getByText(/4\/40 Placed/i)).toBeVisible();
+
+  // Rare finds are listed but not for sale; a placed piece takes the same dyes as gear, and can be put away
+  await housingDrawer.getByRole('button', { name: /Finds/ }).click();
+  await expect(housingDrawer.getByText('Rare finds (0/14)')).toBeVisible();
+  await housingDrawer.getByRole('tab', { name: /Arrange/i }).click();
+  await expect(housingDrawer.getByText('Who lives here')).toBeVisible();
+  const rug = housingDrawer.getByRole('button', { name: /Woven Hearth Rug/i }).first();
+  await rug.click();
+  await expect(rug).toHaveAttribute('aria-pressed', 'true');
+  const amber = housingDrawer.getByRole('button', { name: 'Hearth Amber', exact: true });
+  await amber.click();
+  await expect(amber).toHaveAttribute('aria-pressed', 'true');
+  await housingDrawer.getByRole('button', { name: 'Put away' }).click();
+  await expect(housingDrawer.getByText(/3\/40 Placed/i)).toBeVisible();
+
+  // A piece in hand can be deleted, but only after a yes. With another copy still standing it would not ask
+  await housingDrawer.getByRole('button', { name: 'Store All Here' }).click();
+  await expect(housingDrawer.getByText(/0\/40 Placed/i)).toBeVisible();
+  await housingDrawer.getByRole('tab', { name: /Decorate/i }).click();
+  await housingDrawer.getByRole('button', { name: /Floor/ }).first().click();
+  await housingDrawer.getByRole('button', { name: 'Click Floor' }).first().click();
+  await expect(housingDrawer.getByText(/R flips it/)).toBeVisible();
+  const deleteDialog = page.getByRole('alertdialog', { name: 'Delete item?' });
+  await page.keyboard.press('Delete');
+  await expect(deleteDialog).toBeVisible();
+  await page.keyboard.press('n');
+  await expect(deleteDialog).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(housingDrawer).toBeVisible();
+
+  // Everything else a house can be
+  await housingDrawer.getByRole('button', { name: /Walls/ }).click();
+  await expect(housingDrawer.getByText('Campfire Painting')).toBeVisible();
+  await housingDrawer.getByRole('button', { name: /Holidays/ }).click();
+  await expect(housingDrawer.getByText(/Halloween \(0\/4\)/)).toBeVisible();
+  await housingDrawer.getByRole('button', { name: /Sets/ }).click();
+  await expect(housingDrawer.getByText('Reading Corner')).toBeVisible();
 
   await housingDrawer.getByRole('tab', { name: /Garden/i }).click();
   await housingDrawer.getByRole('button', { name: /Plant 🌻 Sunpetal/i }).first().click();

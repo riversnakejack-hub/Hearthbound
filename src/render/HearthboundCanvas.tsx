@@ -296,30 +296,47 @@ import {
   type QueuedSpell,
 } from '../sim/combatFeel';
 import { DYE_MAP } from '../data/dyes';
-import { COTTAGE_EXIT_POS, COTTAGE_WORKBENCH_POS, FURNITURE_MAP, GARDEN_PLOT_SPOTS, SEED_MAP } from '../data/housing';
+import { COTTAGE_EXIT_POS, COTTAGE_WORKBENCH_POS, COTTAGE_VIEW_ABOVE, FURNITURE_MAP, GARDEN_PLOT_SPOTS, HOME_COMPANION_MAP, HOME_ROOMS, LOFT_COST, SEED_MAP, STAIRS_POS } from '../data/housing';
+import { HOLIDAY_MAP } from '../data/holidays';
+import { VISITOR_MAP, VISITOR_POS } from '../data/visitors';
 import { applyDyeToAll, applyDyeToChannel, createDefaultDyeState, rollNewDyeDrop, unlockDye } from '../sim/dyes';
 import {
   advanceGardenOnKill,
   applyGardenBuff,
+  buildLoft,
   buyFurniture,
   buySeeds,
+  buySoil,
   clearAllPlacedFurniture,
   cookGardenRecipe,
   COTTAGE_GATE_ACT1_POS,
   COTTAGE_GATE_ACT2_POS,
   countReadyGardenPlots,
   createDefaultHousingState,
+  deleteFurniture,
+  dyeFurniture,
+  eatPackedMeal,
+  flipFurniture,
+  getDeleteLoss,
   getPlotProgress,
   harvestAllReadyPlots,
   harvestPlot,
+  packGardenRecipe,
   placeFurniture,
   plantSeedInPlot,
   PLAYER_COTTAGE_SPEC,
   removePlacedFurniture,
+  rollFurnitureFind,
   tickGardenBuff,
+  turnFurniture,
   waterPlot,
 } from '../sim/housing';
+import { getHomeCompanions } from '../sim/cottageLife';
+import { canTurn, getCottageStep, getNextTurn, walkInCottage } from '../sim/cottageRoom';
+import { getHoliday, rollHolidayGift } from '../sim/holidays';
+import { canGrantWish, countVisitorKill, describeWish, grantWish, inviteVisitor } from '../sim/visitors';
 import { HousingSceneController } from './housingRenderer';
+import { drawLanternOwl } from './homeCompanions';
 import { loadRpgState } from '../sim/save';
 import { autosaveActCompletion, saveAsNamedSlot, saveToActiveSlot } from '../sim/saveSlots';
 import { computeHeroStats, MAX_LANTERN_GLOW_STACKS } from '../sim/stats';
@@ -341,6 +358,9 @@ import type {
   GearSlot,
   GroundLootEntity,
   HerbNode,
+  HomeCompanionId,
+  HomeRoomId,
+  PlacedFurniture,
   HeroComputedStats,
   HeroHudSnapshot,
   LookId,
@@ -548,6 +568,16 @@ export interface GameBridge {
   placeFurnitureAtHero: (id: FurnitureId) => void;
   removePlacedFurniture: (uid: string) => void;
   clearPlacedFurniture: () => void;
+  dyeFurniture: (uid: string, dyeId: DyeId | null) => void;
+  /** Points out one placed piece in the cottage. */
+  markFurniture: (uid: string | null) => void;
+  flipFurniture: (uid: string) => void;
+  turnFurniture: (uid: string) => void;
+  answerDeleteFurniture: (yes: boolean) => void;
+  buildLoft: () => void;
+  buySoil: () => void;
+  packGardenBuff: (buffId: GardenBuffId) => void;
+  eatPackedMeal: (index?: number) => void;
   buySeeds: (seedId: SeedId) => void;
   plantPlot: (plotIndex: number, seedId: SeedId) => void;
   waterPlot: (plotIndex: number) => void;
@@ -758,6 +788,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         cookTex,
         fisherTex,
         pipTex,
+        pipAsleepTex,
         wrenTex,
         marcusTex,
         elderTex,
@@ -807,6 +838,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         loadSafe(ART_MANIFEST.sprites.npcCook),
         loadSafe(ART_MANIFEST.sprites.npcFisher),
         loadSafe(ART_MANIFEST.sprites.npcPip),
+        loadSafe(ART_MANIFEST.sprites.npcPipAsleep),
         loadSafe(ART_MANIFEST.sprites.npcWren),
         loadSafe(ART_MANIFEST.sprites.bossMarcusRattlesnake),
         loadSafe(ART_MANIFEST.sprites.npcCampfireElder),
@@ -933,6 +965,29 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
       let housingScene: HousingSceneController | null = null;
       let cottageReturnAct: ActId = activeAct;
       let placingFurnitureId: FurnitureId | null = null;
+      /** Set while moving a piece. It stays in the house, and in the save, until it is put down elsewhere. */
+      let liftedPiece: PlacedFurniture | null = null;
+      let placingFlip = false;
+      let placingTurn = 0;
+      let placingSnap = false;
+      let isAskingDelete = false;
+      let cottageRoom: HomeRoomId = 'main';
+      const stopPlacing = () => {
+        placingFlip = false;
+        placingTurn = 0;
+        isAskingDelete = false;
+        liftedPiece = null;
+        placingFurnitureId = null;
+      };
+      const petAtHome = (id: HomeCompanionId) => {
+        const line = housingScene?.petCompanion(id);
+        if (!line) return;
+        cozyAudio.playHint();
+        setStatus(`${HOME_COMPANION_MAP[id].icon} ${line}`);
+      };
+      /** A find worth a banner, waiting for its turn: a beaten boss has plenty to say already. */
+      let newFinds: Array<{ id: FurnitureId; note: string }> = [];
+      const furnitureRng = createRng((Date.now() & 0xffffff) ^ 50423);
       let lastWorldMouse: Vec2 | null = null;
       const getDyes = () => (rpg.dyes ??= createDefaultDyeState());
       const getHousing = () => (rpg.housing ??= createDefaultHousingState());
@@ -1146,12 +1201,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
       // Orbiting Lantern Owl Companion
       const owlContainer = new Container();
       const owlG = new Graphics();
-      owlG.circle(0, 0, 14).fill({ color: 0xffd56b, alpha: 0.22 });
-      owlG.ellipse(0, 0, 11, 13).fill({ color: 0x8f6b47 }).stroke({ color: 0x261810, width: 2.2 });
-      owlG.ellipse(0, 3, 7, 7).fill({ color: 0xf2dfc0 });
-      owlG.circle(-4, -3, 3.2).fill({ color: 0xffe478 }).stroke({ color: 0x261810, width: 1.5 });
-      owlG.circle(4, -3, 3.2).fill({ color: 0xffe478 }).stroke({ color: 0x261810, width: 1.5 });
-      owlG.poly([0, -1, -2.5, 2.5, 2.5, 2.5]).fill({ color: 0xe89a38 });
+      drawLanternOwl(owlG);
       owlContainer.addChild(owlG);
       owlContainer.visible = false;
 
@@ -1450,7 +1500,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         interiorVisuals = null;
         kettleControls = null;
         housingScene = null;
-        if (targetArea !== 'player_cottage') placingFurnitureId = null;
+        if (targetArea !== 'player_cottage') stopPlacing();
 
         if (targetArea === 'overworld') {
           worldVisuals = buildAct1World(
@@ -1496,9 +1546,13 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
             onOpenPanel: () => toggleDrawerRef.current('housing'),
             onClickFloor: (pos) => {
               if (!placingFurnitureId) return;
-              const res = placeFurniture(getHousing(), placingFurnitureId, pos);
+              const rest = liftedPiece ? removePlacedFurniture(getHousing(), liftedPiece.uid) : getHousing();
+              const res = placeFurniture(rest, placingFurnitureId, pos, { uid: liftedPiece?.uid, dye: liftedPiece?.dye, room: cottageRoom, flip: placingFlip, turn: placingTurn });
               if (res.ok) {
                 rpg.housing = res.housing;
+                // A piece that was moved is down now. New ones can go on being placed
+                if (liftedPiece) placingFurnitureId = null;
+                liftedPiece = null;
                 cozyAudio.playChestOpen();
                 spawnRing(pos.x, pos.y, 44, 0x9cf5b8, 0.35);
                 setStatus(res.message);
@@ -1509,14 +1563,18 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
               }
             },
             onClickPlacedFurniture: (piece) => {
-              rpg.housing = removePlacedFurniture(getHousing(), piece.uid);
               placingFurnitureId = piece.furnitureId;
-              setStatus(`🪑 Picked up ${FURNITURE_MAP[piece.furnitureId].name} — click the floor to place it!`);
-              persist();
+              liftedPiece = piece;
+              placingFlip = piece.flip === true;
+              placingTurn = piece.turn ?? 0;
+              setStatus(`🪑 Picked up ${FURNITURE_MAP[piece.furnitureId].name}. Click to put it down · ${canTurn(piece.furnitureId) ? 'Scroll turns it · ' : ''}R flips it · Shift lines it up · Delete gets rid of it · Esc leaves it where it was.`);
               pushHud();
             },
             onClickGardenPlot: (plotIndex) => handleGardenPlotInteract(plotIndex),
-          });
+            onPet: petAtHome,
+            onStairs: takeStairs,
+            onTalkToVisitor: talkToVisitor,
+          }, { pip: pipTex, pipAsleep: pipAsleepTex }, { hattie: cookTex, barnaby: fisherTex, pemberton: merchantTex, rowan: elderTex, orin: orinTex, wren: wrenTex }, furnitureRng, cottageRoom);
           weather.container.visible = false;
         } else {
           interiorVisuals = buildInteriorArea(
@@ -1610,8 +1668,12 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         pushHud();
       }
 
+      let loftAskedAt = -Infinity;
+
       function enterCottage() {
         cottageReturnAct = activeAct;
+        cottageRoom = 'main';
+        rpg.housing = inviteVisitor(getHousing(), rpg, furnitureRng);
         enterArea('player_cottage', PLAYER_COTTAGE_SPEC.spawnPos.x, PLAYER_COTTAGE_SPEC.spawnPos.y, { silent: true });
         cozyAudio.playPortalEnter();
         heroState.areaBanner = {
@@ -1619,12 +1681,88 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           subtitle: 'Decorate freely · Grow crops for Hattie’s combat & XP buffs',
           timestamp: gameMs(),
         };
-        setStatus('🏡 Welcome home! Click the Workbench or Home button to decorate & tend your garden.');
+        const { visitor, gardenShown } = getHousing();
+        if (!gardenShown) {
+          rpg.housing = { ...getHousing(), gardenShown: true };
+          heroState.areaBanner = { title: '🌱 Your garden is next door', subtitle: 'Go out through the door on the right, by the 🌱 sign. Six beds are waiting for seeds', timestamp: gameMs() };
+          persist();
+        }
+        setStatus(
+          visitor
+            ? `${VISITOR_MAP[visitor.who].icon} ${VISITOR_MAP[visitor.who].name} came to visit. Say hello!`
+            : !gardenShown
+              ? '🏡 Welcome home! Decorate at the hearth (E). The garden is through the door on the right →'
+              : '🏡 Welcome home! Decorate at the hearth, or step out to the garden on the right.',
+        );
+        pushHud();
+      }
+
+      function takeStairs() {
+        if (!getHousing().loft) {
+          const res = buildLoft(getHousing(), rpg.hearthDust, rpg.act1Completed);
+          // Asks first: it is a lot of dust for one click
+          if (res.ok && gameMs() - loftAskedAt > 4000) {
+            loftAskedAt = gameMs();
+            setStatus(`🪜 Build a second floor for ${LOFT_COST} Hearth Dust? Press E again to say yes.`);
+            pushHud();
+            return;
+          }
+          if (res.ok) {
+            rpg.hearthDust -= res.dustSpent;
+            rpg.housing = res.housing;
+            cozyAudio.playGateUnseal();
+            heroState.areaBanner = { title: '🪜 The loft is finished!', subtitle: 'A whole second floor, and it is all yours', timestamp: gameMs() };
+          }
+          setStatus(res.message);
+          persist();
+          pushHud();
+          return;
+        }
+        stopPlacing();
+        cottageRoom = cottageRoom === 'main' ? 'loft' : 'main';
+        const at = STAIRS_POS[cottageRoom];
+        enterArea('player_cottage', at.x - 74, at.y + (cottageRoom === 'loft' ? -10 : 46), { silent: true });
+        cozyAudio.playHop();
+        setStatus(cottageRoom === 'loft' ? '🪜 The loft. Mind your head.' : '🪜 Back downstairs.');
+        pushHud();
+      }
+
+      function talkToVisitor() {
+        const { visitor } = getHousing();
+        if (!visitor) return;
+        const who = VISITOR_MAP[visitor.who];
+        const res = grantWish(getHousing(), furnitureRng);
+        if (!res) {
+          cozyAudio.playHint();
+          setStatus(`${who.icon} ${who.hello} ${describeWish(visitor.wish)}.`);
+          pushHud();
+          return;
+        }
+        rpg.housing = res.housing;
+        rpg.hearthDust += res.dust;
+        cozyAudio.playHearthstone();
+        spawnRing(VISITOR_POS.x, VISITOR_POS.y - 20, 80, 0xffe48a, 0.6);
+        spawnFloatingText(VISITOR_POS.x, VISITOR_POS.y - 120, `+${res.dust} Dust${res.seeds ? ` · +${res.seeds.count} ${SEED_MAP[res.seeds.id].icon} seeds` : ''}`, '#ffe48a', true);
+        if (res.guestBook) newFinds.push({ id: 'guest_book', note: 'Three visitors have signed it already.' });
+        setStatus(`${who.icon} ${res.thanks}`);
+        persist();
+        pushHud();
+      }
+
+      function eatSupper(index = 0) {
+        const res = eatPackedMeal(getHousing(), index);
+        if (res.ok) {
+          rpg.housing = res.housing;
+          cozyAudio.playHerbPick();
+          spawnFloatingText(heroState.x, heroState.y - 122, '🍱 Yum!', '#a8ffbc', true);
+          persist();
+        }
+        setStatus(res.message);
         pushHud();
       }
 
       function exitCottage() {
-        placingFurnitureId = null;
+        stopPlacing();
         const target: AreaId = cottageReturnAct === 2 ? 'act2_overworld' : 'overworld';
         const gatePos = cottageReturnAct === 2 ? COTTAGE_GATE_ACT2_POS : COTTAGE_GATE_ACT1_POS;
         enterArea(target, gatePos.x + 56, gatePos.y + 16);
@@ -1639,7 +1777,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         if (!plot.seedId) {
           const firstAvailable = (Object.entries(housing.seeds) as Array<[SeedId, number]>).find(([, n]) => n > 0)?.[0];
           if (firstAvailable) {
-            const res = plantSeedInPlot(housing, plotIndex, firstAvailable);
+            const res = plantSeedInPlot(housing, plotIndex, firstAvailable, Date.now(), furnitureRng);
             if (res.ok) {
               rpg.housing = res.housing;
               cozyAudio.playHerbPick();
@@ -1655,12 +1793,12 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         }
         const prog = getPlotProgress(plot);
         if (prog.ready) {
-          const res = harvestPlot(housing, plotIndex);
+          const res = harvestPlot(housing, plotIndex, Date.now(), furnitureRng);
           if (res.ok) {
             rpg.housing = res.housing;
             cozyAudio.playChestOpen();
             spawnRing(spot.x, spot.y, 56, 0xffe484, 0.45);
-            spawnFloatingText(spot.x, spot.y - 36, `+${res.count} ${res.cropName}`, '#a8ffbc', true);
+            spawnFloatingText(spot.x, spot.y - 36, `+${res.count} ${res.cropName}${res.golden ? ' ✨ Golden!' : ''}`, res.golden ? '#ffe484' : '#a8ffbc', true);
             setStatus(res.message);
             persist();
             pushHud();
@@ -4016,6 +4154,27 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           const key = rollKeyDrop(mob, rng);
           if (key) giveKey(key, mob);
           if (rollMapDrop(mob, rng)) giveMap(mob);
+          const haul = rollFurnitureFind(getHousing(), mob, rpg.worldTier, furnitureRng);
+          rpg.housing = haul.housing;
+          if (haul.found) {
+            const piece = FURNITURE_MAP[haul.found];
+            cozyAudio.playHearthstone();
+            spawnRing(mob.x, mob.y - 20, 110, 0xffe48a, 0.7);
+            spawnFloatingText(mob.x, mob.y - 200, `${piece.icon} ${piece.name}!`, '#ffe48a', true);
+            newFinds.push({ id: haul.found, note: 'Rare furniture found! It is waiting at your cottage.' });
+          }
+          const holiday = getHoliday(new Date());
+          const { housing: afterGift, gift } = rollHolidayGift(getHousing(), mob, holiday, furnitureRng);
+          rpg.housing = countVisitorKill(afterGift);
+          if (gift && holiday) {
+            const def = HOLIDAY_MAP[holiday.id];
+            cozyAudio.playChestOpen();
+            spawnRing(mob.x, mob.y - 20, 90, def.charm, 0.6);
+            spawnFloatingText(mob.x, mob.y - 176, `${def.giftIcon} ${gift.piece ? `A ${def.gift}!` : `+${gift.dust} Dust`}`, '#ffe48a', gift.piece !== null);
+            rpg.hearthDust += gift.dust;
+            if (gift.piece) newFinds.push({ id: gift.piece, note: `From a ${def.gift}. It is waiting at your cottage.` });
+            if (gift.charm) newFinds.push({ id: 'keepsake_string', note: `A new charm for this ${def.name}.` });
+          }
           const dropCount = chests.onDefeated(mob) || wilds.onDefeated(mob) ? 0 : mob.tier === 'actboss' ? 2 : 1;
           let bossDroppedEpic = false;
           for (let d = 0; d < dropCount; d++) {
@@ -4208,6 +4367,38 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         const hatch = quests.getPrompt() ?? treasureHunt.getPrompt() ?? campLife.getPrompt();
         if (hatch) return hatch;
         if (currentArea === 'player_cottage') {
+          // The stairs and a guest come first: Pip and the owl follow the hero around and can be petted anywhere
+          const { visitor, loft } = getHousing();
+          if (visitor && cottageRoom === 'main' && distance(heroState, VISITOR_POS) < 84) {
+            const who = VISITOR_MAP[visitor.who];
+            const ready = canGrantWish(getHousing());
+            return {
+              keyLabel: 'E',
+              title: ready ? `Grant ${who.name}’s Wish` : `Talk to ${who.name}`,
+              subtitle: describeWish(visitor.wish),
+              kind: 'visitor',
+            };
+          }
+          if (distance(heroState, STAIRS_POS[cottageRoom]) < 92) {
+            return {
+              keyLabel: 'E',
+              title: cottageRoom === 'loft' ? 'Go Downstairs' : loft ? 'Go Upstairs' : 'Build a Loft',
+              subtitle: loft ? 'Mind the third step' : rpg.act1Completed ? `A second floor for ${LOFT_COST} Hearth Dust` : 'Beat Act 1 first',
+              kind: 'cottage_stairs',
+            };
+          }
+          const friend = housingScene?.getNearestCompanion(heroState);
+          if (friend && friend.dist < distance(heroState, COTTAGE_WORKBENCH_POS)) {
+            const { name } = HOME_COMPANION_MAP[friend.id];
+            return {
+              keyLabel: 'E',
+              title: `Pet ${friend.id === 'owl' ? 'the ' : ''}${name}`,
+              subtitle: friend.asleep ? 'Gently. Somebody is asleep' : 'Somebody is happy to see you',
+              kind: 'home_companion',
+              targetId: friend.id,
+            };
+          }
+          if (cottageRoom === 'loft') return null;
           const dExit = distance(heroState, COTTAGE_EXIT_POS);
           if (dExit < 115) {
             return {
@@ -4229,7 +4420,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           const housing = getHousing();
           let bestPlot: { idx: number; d: number } | null = null;
           for (const spot of GARDEN_PLOT_SPOTS) {
-            const d = distance(heroState, spot);
+            // A giant answers from its middle, between its two beds
+            const x = housing.plots[spot.index]?.giant ? spot.x + (spot.index % 2 === 0 ? 80 : -80) : spot.x;
+            const d = Math.min(distance(heroState, spot), distance(heroState, { x, y: spot.y }));
             if (d < 92 && (!bestPlot || d < bestPlot.d)) bestPlot = { idx: spot.index, d };
           }
           if (bestPlot) {
@@ -4517,6 +4710,18 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         }
         if (prompt.kind === 'cottage_exit') {
           exitCottage();
+          return;
+        }
+        if (prompt.kind === 'home_companion') {
+          petAtHome(prompt.targetId as HomeCompanionId);
+          return;
+        }
+        if (prompt.kind === 'cottage_stairs') {
+          takeStairs();
+          return;
+        }
+        if (prompt.kind === 'visitor') {
+          talkToVisitor();
           return;
         }
         if (prompt.kind === 'cottage_workbench') {
@@ -5879,13 +6084,15 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           pushHud();
         },
         setPlacingFurniture: (id) => {
+          stopPlacing();
           placingFurnitureId = id;
-          if (id) setStatus(`🪑 Click anywhere on your cottage floor to place ${FURNITURE_MAP[id].name}!`);
+          if (id) setStatus(`🪑 Click the ${FURNITURE_MAP[id].wall ? 'wall' : 'floor'} to place ${FURNITURE_MAP[id].name} · ${canTurn(id) ? 'Scroll turns it · ' : ''}R flips it · Shift lines it up · Esc when done.`);
           pushHud();
         },
         placeFurnitureAtHero: (id) => {
-          const spot = currentArea === 'player_cottage' ? { x: heroState.x + 32, y: heroState.y } : { x: 455, y: 420 };
-          const res = placeFurniture(getHousing(), id, spot);
+          const isHome = currentArea === 'player_cottage';
+          const spot = FURNITURE_MAP[id].wall ? null : isHome ? { x: heroState.x + 32, y: heroState.y } : { x: 455, y: 420 };
+          const res = placeFurniture(getHousing(), id, spot, { room: isHome ? cottageRoom : 'main' });
           if (res.ok) {
             rpg.housing = res.housing;
             cozyAudio.playChestOpen();
@@ -5895,18 +6102,78 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           pushHud();
         },
         removePlacedFurniture: (uid) => {
+          if (liftedPiece?.uid === uid) stopPlacing();
           rpg.housing = removePlacedFurniture(getHousing(), uid);
           setStatus('🪑 Stored furniture piece back in your catalog.');
           persist();
           pushHud();
         },
         clearPlacedFurniture: () => {
-          rpg.housing = clearAllPlacedFurniture(getHousing());
+          liftedPiece = null;
           placingFurnitureId = null;
-          setStatus('🪑 Stored all placed cottage furniture.');
+          rpg.housing = clearAllPlacedFurniture(getHousing(), cottageRoom);
+          setStatus('🪑 Everything in this room is back in storage.');
           persist();
           pushHud();
         },
+        dyeFurniture: (uid, dyeId) => {
+          const before = getHousing();
+          rpg.housing = dyeFurniture(before, uid, dyeId, getDyes().unlocked);
+          if (rpg.housing === before) return;
+          cozyAudio.playHerbPick();
+          persist();
+          pushHud();
+        },
+        markFurniture: (uid) => housingScene?.setMarked(uid),
+        flipFurniture: (uid) => {
+          rpg.housing = flipFurniture(getHousing(), uid);
+          persist();
+          pushHud();
+        },
+        turnFurniture: (uid) => {
+          rpg.housing = turnFurniture(getHousing(), uid);
+          persist();
+          pushHud();
+        },
+        answerDeleteFurniture: (yes) => {
+          if (!isAskingDelete || !placingFurnitureId) return;
+          isAskingDelete = false;
+          if (yes) {
+            const { icon, name } = FURNITURE_MAP[placingFurnitureId];
+            rpg.housing = deleteFurniture(getHousing(), placingFurnitureId, liftedPiece?.uid ?? null);
+            stopPlacing();
+            cozyAudio.playHop();
+            setStatus(`${icon} ${name} is gone.`);
+            persist();
+          }
+          pushHud();
+        },
+        buildLoft: () => {
+          loftAskedAt = gameMs();
+          if (!getHousing().loft) takeStairs();
+        },
+        buySoil: () => {
+          const res = buySoil(getHousing(), rpg.hearthDust);
+          if (res.ok) {
+            rpg.hearthDust -= res.dustSpent;
+            rpg.housing = res.housing;
+            cozyAudio.playHerbPick();
+          }
+          setStatus(res.message);
+          persist();
+          pushHud();
+        },
+        packGardenBuff: (buffId) => {
+          const res = packGardenRecipe(buffId, getHousing());
+          if (res.ok) {
+            rpg.housing = res.housing;
+            cozyAudio.playChestOpen();
+          }
+          setStatus(res.message);
+          persist();
+          pushHud();
+        },
+        eatPackedMeal: eatSupper,
         buySeeds: (seedId) => {
           const res = buySeeds(getHousing(), seedId, rpg.hearthDust, 2);
           if (res.ok) {
@@ -5919,7 +6186,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           pushHud();
         },
         plantPlot: (plotIndex, seedId) => {
-          const res = plantSeedInPlot(getHousing(), plotIndex, seedId);
+          const res = plantSeedInPlot(getHousing(), plotIndex, seedId, Date.now(), furnitureRng);
           if (res.ok) {
             rpg.housing = res.housing;
             cozyAudio.playHerbPick();
@@ -5939,7 +6206,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           pushHud();
         },
         harvestPlot: (plotIndex) => {
-          const res = harvestPlot(getHousing(), plotIndex);
+          const res = harvestPlot(getHousing(), plotIndex, Date.now(), furnitureRng);
           if (res.ok) {
             rpg.housing = res.housing;
             cozyAudio.playChestOpen();
@@ -5949,7 +6216,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           pushHud();
         },
         harvestAllPlots: () => {
-          const res = harvestAllReadyPlots(getHousing());
+          const res = harvestAllReadyPlots(getHousing(), Date.now(), furnitureRng);
           if (res.harvestedCount > 0) {
             rpg.housing = res.housing;
             cozyAudio.playChestOpen();
@@ -6128,10 +6395,23 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           devConsole.toggle();
           return;
         }
+        if (isAskingDelete) {
+          // Enter and Space belong to whichever button has the focus
+          const answer = { y: true, n: false, escape: false }[e.key.toLowerCase()];
+          if (answer === undefined) return;
+          e.preventDefault();
+          if (!e.repeat) bridgeRef.current?.answerDeleteFurniture(answer);
+          return;
+        }
         if (e.key === 'Escape') {
           // Otherwise this same press would also close the pause dialog it just opened
           e.preventDefault();
-          if (!e.repeat) escapeRef.current();
+          if (e.repeat) return;
+          if (placingFurnitureId && !pausedRef.current) {
+            stopPlacing();
+            setStatus('🪑 Never mind. Everything stays where it was.');
+            pushHud();
+          } else escapeRef.current();
           return;
         }
         if (pausedRef.current) return;
@@ -6147,6 +6427,22 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         }
         if (lower === 'e') {
           if (!e.repeat) interact();
+          return;
+        }
+        if (lower === 'f') {
+          if (!e.repeat) eatSupper();
+          return;
+        }
+        if ((e.key === 'Delete' || e.key === 'Backspace') && placingFurnitureId) {
+          e.preventDefault();
+          if (e.repeat) return;
+          if (!liftedPiece && getDeleteLoss(getHousing(), placingFurnitureId, null) === 'copy') setStatus('🪑 Pick up the one in the room first, then press Delete.');
+          else isAskingDelete = true;
+          pushHud();
+          return;
+        }
+        if (lower === 'r' && placingFurnitureId) {
+          placingFlip = !placingFlip;
           return;
         }
         if (lower === 'r') {
@@ -6314,7 +6610,24 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         }
       };
 
+      // A mouse sends one big step for each notch, a touchpad many small ones
+      let wheelSum = 0;
+      const onWheel = (e: WheelEvent) => {
+        if (!placingFurnitureId || isAskingDelete || e.ctrlKey || pausedRef.current) return;
+        e.preventDefault();
+        if (!canTurn(placingFurnitureId)) {
+          setStatus(`🪑 ${FURNITURE_MAP[placingFurnitureId].name} stands on its feet, so it does not turn yet. R flips it.`);
+          return;
+        }
+        const delta = e.deltaMode === WheelEvent.DOM_DELTA_PIXEL ? e.deltaY : e.deltaY * 40;
+        wheelSum = Math.sign(delta) === Math.sign(wheelSum) ? wheelSum + delta : delta;
+        if (Math.abs(wheelSum) < 50) return;
+        placingTurn = getNextTurn(placingFurnitureId, placingTurn, wheelSum > 0 ? 1 : -1);
+        wheelSum = 0;
+      };
+
       const onPointerMove = (e: PointerEvent) => {
+        placingSnap = e.shiftKey;
         if (currentArea === 'player_cottage' && placingFurnitureId) {
           const rect = pixiApp.canvas.getBoundingClientRect();
           lastWorldMouse = {
@@ -6344,6 +6657,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
       pixiApp.canvas.addEventListener('contextmenu', onContextMenu);
       pixiApp.canvas.addEventListener('pointerdown', onPointerDown);
       pixiApp.canvas.addEventListener('pointermove', onPointerMove);
+      pixiApp.canvas.addEventListener('wheel', onWheel, { passive: false });
       cleanupListeners.push(
         () => window.removeEventListener('keydown', onKeyDown),
         () => window.removeEventListener('keyup', onKeyUp),
@@ -6353,6 +6667,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         () => pixiApp.canvas.removeEventListener('contextmenu', onContextMenu),
         () => pixiApp.canvas.removeEventListener('pointerdown', onPointerDown),
         () => pixiApp.canvas.removeEventListener('pointermove', onPointerMove),
+        () => pixiApp.canvas.removeEventListener('wheel', onWheel),
       );
 
       let hudSyncAccum = 0;
@@ -6369,10 +6684,14 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           heroState.recentLootBanner && now - heroState.recentLootBanner.timestamp < 4500
             ? heroState.recentLootBanner
             : null;
-        const areaBanner =
-          heroState.areaBanner && now - heroState.areaBanner.timestamp < getReadSec(heroState.areaBanner.subtitle, 3.2, 8) * 1000
-            ? heroState.areaBanner
-            : null;
+        const isBannerUp = () =>
+          heroState.areaBanner !== null && now - heroState.areaBanner.timestamp < getReadSec(heroState.areaBanner.subtitle, 3.2, 8) * 1000;
+        if (newFinds.length > 0 && !isBannerUp() && !isSceneLocked()) {
+          const [{ id, note }, ...later] = newFinds;
+          heroState.areaBanner = { title: `${FURNITURE_MAP[id].icon} ${FURNITURE_MAP[id].name}`, subtitle: note, timestamp: now };
+          newFinds = later;
+        }
+        const areaBanner = isBannerUp() ? heroState.areaBanner : null;
 
         const rattleTel = telegraphs.find((t) => t.data.isRattleEnrage);
         const bossWarning = rattleTel
@@ -6538,6 +6857,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           housing: getHousing(),
           gardenReadyCount: countReadyGardenPlots(getHousing()),
           placingFurnitureId,
+          deletingFurniture: isAskingDelete && placingFurnitureId ? { id: placingFurnitureId, loss: getDeleteLoss(getHousing(), placingFurnitureId, liftedPiece?.uid ?? null) } : null,
+          cottageRoom,
           deeds: rpg.deeds,
           totalKills: rpg.totalKills,
           runsCleared: rpg.runsCleared,
@@ -7401,7 +7722,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           if (ix !== 0) heroState.facing = ix > 0 ? 1 : -1;
           moving = true;
         } else if (heroState.moveTarget) {
-          const toward = deepFloors.nextStep({ x: prevX, y: prevY }, heroState.moveTarget);
+          const here = { x: prevX, y: prevY };
+          const toward =
+            currentArea === 'player_cottage' ? getCottageStep(here, heroState.moveTarget, cottageRoom) : deepFloors.nextStep(here, heroState.moveTarget);
           const dx = toward.x - prevX;
           const dy = toward.y - prevY;
           const d = Math.hypot(dx, dy);
@@ -7436,7 +7759,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           }
         } else {
           const closedSeal = getClosedSeal();
-          const resolved = resolveInteriorPosition({ x: nextX, y: nextY }, ALL_INTERIOR_SPECS[currentArea], closedSeal?.x, deepFloors.walls);
+          const inside = resolveInteriorPosition({ x: nextX, y: nextY }, ALL_INTERIOR_SPECS[currentArea], closedSeal?.x, deepFloors.walls);
+          const resolved = currentArea === 'player_cottage' ? walkInCottage({ x: prevX, y: prevY }, inside, cottageRoom) : inside;
           heroState.x = resolved.x;
           heroState.y = resolved.y;
           if (interiorVisuals?.seal) {
@@ -7512,7 +7836,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         }
 
         // Orbiting Lantern Owl Companion
-        if (stats.owlRank > 0) {
+        // At home the owl has a perch of its own
+        if (stats.owlRank > 0 && currentArea !== 'player_cottage') {
           owlContainer.visible = true;
           owlContainer.x = heroState.x + Math.cos(elapsed * 2.2) * 52;
           owlContainer.y = heroState.y - 62 + Math.sin(elapsed * 2.2) * 18 + Math.sin(elapsed * 6) * 4;
@@ -7600,8 +7925,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           rpg.housing = tickGardenBuff(rpg.housing, dt);
         }
         if (housingScene) {
-          housingScene.sync(getHousing(), dt);
-          housingScene.updateGhost(placingFurnitureId, lastWorldMouse);
+          housingScene.sync(getHousing(), getHomeCompanions(rpg), heroState, dt, liftedPiece?.uid);
+          housingScene.updateGhost(placingFurnitureId && { id: placingFurnitureId, dye: liftedPiece?.dye, flip: placingFlip, turn: placingTurn, snap: placingSnap }, lastWorldMouse);
         }
         heroRig.step(dt);
         if (moving && worn.boots) {
@@ -7635,8 +7960,21 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         const halfH = pixiApp.screen.height * 0.5;
         // Indoors the view may slide past the right wall, so nothing by it hides under the map panel
         const roomWidth = dims.width + (isOverworldArea(currentArea) ? 0 : MAP_PANEL_WIDTH);
-        const desiredCamX = roomWidth <= pixiApp.screen.width ? dims.width * 0.5 : Math.max(halfW, Math.min(roomWidth - halfW, focus.x));
-        const desiredCamY = dims.height <= pixiApp.screen.height ? dims.height * 0.5 : Math.max(halfH, Math.min(dims.height - halfH, focus.y));
+        let desiredCamX = roomWidth <= pixiApp.screen.width ? dims.width * 0.5 : Math.max(halfW, Math.min(roomWidth - halfW, focus.x));
+        // At home the view sits a little high, because the wall is worth looking at
+        const above = currentArea === 'player_cottage' ? COTTAGE_VIEW_ABOVE : 0;
+        let desiredCamY =
+          above > 0
+            ? Math.max(halfH - above, Math.min(Math.max(halfH - above, dims.height - halfH), focus.y - 90))
+            : dims.height <= pixiApp.screen.height
+              ? dims.height * 0.5
+              : Math.max(halfH, Math.min(dims.height - halfH, focus.y));
+        // The loft is small enough to sit in the middle, clear of the panels in the corners
+        if (currentArea === 'player_cottage' && cottageRoom === 'loft') {
+          const { xMin, xMax, yMax } = HOME_ROOMS.loft;
+          if (pixiApp.screen.width >= xMax - xMin + 60) desiredCamX = (xMin + xMax) / 2;
+          if (pixiApp.screen.height >= 800) desiredCamY = yMax / 2 + 10;
+        }
         const follow = finaleFocus ? 1 : Math.min(1, dt * 7.5);
         camera.x += (desiredCamX - camera.x) * follow;
         camera.y += (desiredCamY - camera.y) * follow;

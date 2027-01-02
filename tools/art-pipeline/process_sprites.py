@@ -26,6 +26,8 @@ OUT_SPRITES_DIR = ROOT / "public" / "assets" / "sprites"
 OUT_ICONS_DIR = ROOT / "public" / "assets" / "icons"
 
 TARGET_SPRITE_HEIGHT = 256
+# Long, low pieces such as garlands would otherwise come out enormous
+MAX_SPRITE_WIDTH = 512
 TARGET_ICON_SIZE = 128
 
 
@@ -133,9 +135,8 @@ def clean_standee_sprite(src: Path, dst: Path, tolerance: float = 82.0) -> None:
     # Scale proportionally to TARGET_SPRITE_HEIGHT
     cw, ch = cleaned.size
     if ch > 0:
-        scale = TARGET_SPRITE_HEIGHT / ch
-        new_w = max(1, round(cw * scale))
-        cleaned = cleaned.resize((new_w, TARGET_SPRITE_HEIGHT), Image.Resampling.LANCZOS)
+        scale = min(TARGET_SPRITE_HEIGHT / ch, MAX_SPRITE_WIDTH / cw)
+        cleaned = cleaned.resize((max(1, round(cw * scale)), max(1, round(ch * scale))), Image.Resampling.LANCZOS)
 
     # Add small transparent breathing margin (4px) so WebGL linear filtering never clips edges
     pad = 4

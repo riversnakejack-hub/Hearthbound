@@ -62,6 +62,7 @@ const BossRushModal = lazy(() => import('./ui/BossRushModal').then((m) => ({ def
 const CampfireHubPanel = lazy(() => import('./ui/CampfireHubPanel').then((m) => ({ default: m.CampfireHubPanel })));
 const CharacterPanel = lazy(() => import('./ui/CharacterPanel').then((m) => ({ default: m.CharacterPanel })));
 const HousingPanel = lazy(() => import('./ui/HousingPanel').then((m) => ({ default: m.HousingPanel })));
+const DeleteFurnitureModal = lazy(() => import('./ui/DeleteFurnitureModal').then((m) => ({ default: m.DeleteFurnitureModal })));
 const KettleModal = lazy(() => import('./ui/KettleModal').then((m) => ({ default: m.KettleModal })));
 const OrinForgePanel = lazy(() => import('./ui/OrinForgePanel').then((m) => ({ default: m.OrinForgePanel })));
 const PauseMenu = lazy(() => import('./ui/PauseMenu').then((m) => ({ default: m.PauseMenu })));
@@ -112,6 +113,8 @@ const INITIAL_HUD: HeroHudSnapshot = {
   housing: createDefaultHousingState(),
   gardenReadyCount: 0,
   placingFurnitureId: null,
+  deletingFurniture: null,
+  cottageRoom: 'main',
   residents: [],
   camp: createCampState(),
   hunt: { offers: [], wanted: null, done: false },
@@ -341,12 +344,21 @@ export function App() {
   const handlePlaceAtHero = useCallback((id: FurnitureId) => bridgeRef.current?.placeFurnitureAtHero(id), []);
   const handleRemovePlaced = useCallback((uid: string) => bridgeRef.current?.removePlacedFurniture(uid), []);
   const handleClearPlaced = useCallback(() => bridgeRef.current?.clearPlacedFurniture(), []);
+  const handleDyeFurniture = useCallback((uid: string, dyeId: DyeId | null) => bridgeRef.current?.dyeFurniture(uid, dyeId), []);
+  const handleMarkFurniture = useCallback((uid: string | null) => bridgeRef.current?.markFurniture(uid), []);
   const handleBuySeeds = useCallback((seedId: SeedId) => bridgeRef.current?.buySeeds(seedId), []);
   const handlePlantPlot = useCallback((plotIndex: number, seedId: SeedId) => bridgeRef.current?.plantPlot(plotIndex, seedId), []);
   const handleWaterPlot = useCallback((plotIndex: number) => bridgeRef.current?.waterPlot(plotIndex), []);
   const handleHarvestPlot = useCallback((plotIndex: number) => bridgeRef.current?.harvestPlot(plotIndex), []);
   const handleHarvestAll = useCallback(() => bridgeRef.current?.harvestAllPlots(), []);
   const handleCookGardenBuff = useCallback((buffId: GardenBuffId) => bridgeRef.current?.cookGardenBuff(buffId), []);
+  const handleFlipFurniture = useCallback((uid: string) => bridgeRef.current?.flipFurniture(uid), []);
+  const handleTurnFurniture = useCallback((uid: string) => bridgeRef.current?.turnFurniture(uid), []);
+  const handleAnswerDelete = useCallback((yes: boolean) => bridgeRef.current?.answerDeleteFurniture(yes), []);
+  const handleBuildLoft = useCallback(() => bridgeRef.current?.buildLoft(), []);
+  const handleBuySoil = useCallback(() => bridgeRef.current?.buySoil(), []);
+  const handlePackGardenBuff = useCallback((buffId: GardenBuffId) => bridgeRef.current?.packGardenBuff(buffId), []);
+  const handleEatPackedMeal = useCallback((index?: number) => bridgeRef.current?.eatPackedMeal(index), []);
   const handleSetHints = useCallback((on: boolean) => bridgeRef.current?.setHints(on), []);
   const handleRestartHints = useCallback(() => bridgeRef.current?.restartHints(), []);
   const handleDismissHint = useCallback(() => bridgeRef.current?.dismissHint(), []);
@@ -528,6 +540,7 @@ export function App() {
             onSetWorldTier={handleSetWorldTier}
             onResetDpsMeter={handleResetDpsMeter}
             onHearthstone={handleHearthstone}
+            onEatPackedMeal={handleEatPackedMeal}
             onTeleportWaystone={handleOpenTravel}
             onNewRun={handleNewRun}
           />
@@ -620,6 +633,14 @@ export function App() {
                 onPlaceAtHero={handlePlaceAtHero}
                 onRemovePlaced={handleRemovePlaced}
                 onClearPlaced={handleClearPlaced}
+                onDyeFurniture={handleDyeFurniture}
+                onMarkFurniture={handleMarkFurniture}
+                onFlipFurniture={handleFlipFurniture}
+                onTurnFurniture={handleTurnFurniture}
+                onBuildLoft={handleBuildLoft}
+                onBuySoil={handleBuySoil}
+                onPackGardenBuff={handlePackGardenBuff}
+                onEatPackedMeal={handleEatPackedMeal}
                 onBuySeeds={handleBuySeeds}
                 onPlantPlot={handlePlantPlot}
                 onWaterPlot={handleWaterPlot}
@@ -638,6 +659,7 @@ export function App() {
                 onClose={() => setDrawer(null)}
                 onCook={handleCook}
                 onCookGardenBuff={handleCookGardenBuff}
+                onPackGardenBuff={handlePackGardenBuff}
                 onTakeHunt={handleTakeHunt}
                 onBuyFromStall={handleBuyFromStall}
               />
@@ -663,6 +685,8 @@ export function App() {
                 onToggleNightfall={handleToggleNightfall}
               />
             )}
+
+            {hud.deletingFurniture && <DeleteFurnitureModal asking={hud.deletingFurniture} onAnswer={handleAnswerDelete} />}
 
             {kettleModalOpen && (
               <KettleModal

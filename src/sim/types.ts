@@ -94,7 +94,60 @@ export type FurnitureId =
   | 'grand_banner'
   | 'weapon_rack'
   | 'marcus_trophy'
-  | 'bellkeeper_chime';
+  | 'bellkeeper_chime'
+  | 'bear_rocker'
+  | 'bottled_slimeling'
+  | 'bristle_rug'
+  | 'cheese_table'
+  | 'honey_barrel'
+  | 'morel_lamp'
+  | 'mossy_clock'
+  | 'frog_tub'
+  | 'floating_lectern'
+  | 'pearl_shell'
+  | 'pumpkin_pouffe'
+  | 'ship_bottle'
+  | 'helmet_aquarium'
+  | 'punch_clock_box'
+  | 'patchwork_bed'
+  | 'guest_book'
+  | 'wall_painting'
+  | 'wall_antlers'
+  | 'wall_shelf'
+  | 'wall_lantern'
+  | 'wall_clock'
+  | 'wall_window'
+  | 'serpent_crest'
+  | 'bell_crest'
+  | 'keepsake_string'
+  | 'xmas_tree'
+  | 'xmas_presents'
+  | 'xmas_snowglobe'
+  | 'xmas_stocking'
+  | 'xmas_lights'
+  | 'xmas_garland'
+  | 'xmas_wreath'
+  | 'easter_basket'
+  | 'easter_bunny'
+  | 'easter_egg_1'
+  | 'easter_egg_2'
+  | 'easter_egg_3'
+  | 'easter_egg_4'
+  | 'easter_egg_5'
+  | 'easter_egg_6'
+  | 'halloween_pumpkin'
+  | 'halloween_ghost'
+  | 'halloween_cauldron'
+  | 'halloween_bats';
+
+export type HolidayId = 'christmas' | 'easter' | 'halloween';
+
+export type HomeRoomId = 'main' | 'loft';
+
+export type VisitorId = 'hattie' | 'barnaby' | 'pemberton' | 'rowan' | 'orin' | 'wren';
+
+/** Who keeps the hero company at the cottage. */
+export type HomeCompanionId = 'pip' | 'owl';
 
 export type SeedId =
   | 'sunpetal'
@@ -117,6 +170,14 @@ export interface PlacedFurniture {
   furnitureId: FurnitureId;
   x: number;
   y: number;
+  /** Each piece has its own color, so two chairs can differ. */
+  dye?: DyeId;
+  /** Left out for the ground floor. */
+  room?: 'loft';
+  /** Turned to face the other way. */
+  flip?: true;
+  /** Steps of 30 degrees, 1 to 11. Only for what lies flat or hangs: anything on feet would look like it falls over. */
+  turn?: number;
 }
 
 export interface GardenPlotState {
@@ -126,6 +187,21 @@ export interface GardenPlotState {
   /** Seconds shaved off by watering or defeating foes out in the wilds. */
   bonusSec: number;
   watered: boolean;
+  /** One huge crop across this bed and the one beside it. */
+  giant?: true;
+}
+
+export interface PackedMeal {
+  id: GardenBuffId;
+  /** Made with a golden crop: lasts longer. */
+  golden?: true;
+}
+
+export type VisitorWish = { kind: 'crop'; seedId: SeedId; count: number } | { kind: 'furniture'; id: FurnitureId };
+
+export interface VisitorState {
+  who: VisitorId;
+  wish: VisitorWish;
 }
 
 export interface ActiveGardenBuff {
@@ -141,6 +217,23 @@ export interface HousingState {
   harvests: Partial<Record<SeedId, number>>;
   plots: GardenPlotState[];
   activeBuff: ActiveGardenBuff | null;
+  /** Wins in a row over a boss that kept its furniture to itself. Each one makes the next more likely. */
+  dryWins?: Partial<Record<FurnitureId, number>>;
+  /** The holidays the hero has celebrated, such as `christmas-2026`. One charm each on the keepsake string. */
+  keepsakes?: string[];
+  /** The second floor has been built. */
+  loft?: boolean;
+  /** How many of the `harvests` are golden. */
+  golden?: Partial<Record<SeedId, number>>;
+  soilRank?: number;
+  lunchbox?: PackedMeal[];
+  visitor?: VisitorState | null;
+  /** Foes beaten since somebody last came by. */
+  visitorKills?: number;
+  /** Wishes granted. */
+  visits?: number;
+  /** Has been told where the garden is. */
+  gardenShown?: boolean;
 }
 
 export type TeaId = 'pine_classic' | 'misty_mint' | 'spiced_cider' | 'starlight_chamomile';
@@ -993,6 +1086,10 @@ export interface HeroHudSnapshot {
   housing: HousingState;
   gardenReadyCount: number;
   placingFurnitureId: FurnitureId | null;
+  /** The piece in hand that the game is asking about: really delete it? */
+  deletingFurniture: { id: FurnitureId; loss: 'copy' | 'free' | 'gone' } | null;
+  /** The floor of the cottage the hero is on. */
+  cottageRoom: HomeRoomId;
   residents: ResidentId[];
   camp: CampState;
   hunt: { offers: HuntOffer[]; wanted: HuntOffer | null; done: boolean };
@@ -1072,7 +1169,7 @@ export interface HeroHudSnapshot {
     keyLabel: string;
     title: string;
     subtitle: string;
-    kind: 'rowan' | 'portal' | 'stash' | 'gate' | 'orin' | 'floodgate' | 'skiff' | 'bell_shrine' | 'merchant' | 'waystone' | 'hatch' | 'dig' | 'fish' | 'resident' | 'kettle_hatch' | 'kettle_descend' | 'kettle_exit' | 'cottage_gate' | 'cottage_exit' | 'cottage_workbench' | 'garden_plot';
+    kind: 'rowan' | 'portal' | 'stash' | 'gate' | 'orin' | 'floodgate' | 'skiff' | 'bell_shrine' | 'merchant' | 'waystone' | 'hatch' | 'dig' | 'fish' | 'resident' | 'kettle_hatch' | 'kettle_descend' | 'kettle_exit' | 'cottage_gate' | 'cottage_exit' | 'cottage_workbench' | 'garden_plot' | 'home_companion' | 'cottage_stairs' | 'visitor';
     portalId?: string;
     targetId?: string;
   } | null;

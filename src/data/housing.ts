@@ -1,16 +1,39 @@
-import type { FurnitureId, GardenBuffId, SeedId, Vec2 } from '../sim/types';
+import type { ActId, FurnitureId, GardenBuffId, HolidayId, HomeCompanionId, HomeRoomId, MobKind, SeedId, Vec2 } from '../sim/types';
+
+/** Who carries a rare piece. Named elites share their kind with ordinary foes, so they go by id. */
+export interface FurnitureFind {
+  act: ActId;
+  who: string;
+  where: string;
+  kind?: MobKind;
+  mobId?: string;
+}
 
 export interface FurnitureDef {
   id: FurnitureId;
   name: string;
   icon: string;
-  category: 'cozy' | 'craft' | 'trophy';
+  category: 'cozy' | 'craft' | 'trophy' | 'found' | 'holiday' | 'gift';
   dustCost: number;
   /** Optional milestone requirement; free once unlocked. */
   unlockAct?: 1 | 2;
   description: string;
   /** Visual footprint radius for clamping inside the cottage floor. */
   radius: number;
+  /** Cannot be crafted: a boss has to give it up. */
+  find?: FurnitureFind;
+  /** Comes out of this holiday's gifts, and only there. */
+  holiday?: HolidayId;
+  /** How it comes into the house, for the ones that are neither made nor carried by a boss. */
+  source?: string;
+  /** Hangs on a wall. Half its width and half its height. */
+  wall?: { w: number; h: number };
+  /** The part that takes a dye. Pieces without one cannot be dyed. */
+  dyePart?: string;
+  /** Lies flat, so everything else stands on it. */
+  flat?: boolean;
+  /** Where somebody can settle on it: how far above the middle, and how much they like it there. */
+  rest?: Partial<Record<HomeCompanionId, { lift: number; love: number }>>;
 }
 
 export interface SeedDef {
@@ -38,24 +61,79 @@ export interface GardenRecipeDef {
 }
 
 export const FURNITURE_CATALOG: readonly FurnitureDef[] = [
-  { id: 'hearth_rug', name: 'Woven Hearth Rug', icon: '🧶', category: 'cozy', dustCost: 0, description: 'Warm ember-striped floor rug.', radius: 44 },
-  { id: 'oak_table', name: 'Oak Tea Table', icon: '🪑', category: 'cozy', dustCost: 0, description: 'Sturdy pinewood table for mugs and maps.', radius: 34 },
-  { id: 'lantern_stand', name: 'Warm Lantern Stand', icon: '🏮', category: 'cozy', dustCost: 0, description: 'Casts a soft golden glow across the cottage.', radius: 24 },
-  { id: 'flower_vase', name: 'Wildflower Vase', icon: '💐', category: 'cozy', dustCost: 20, description: 'Fresh pinewood blooms in glazed clay.', radius: 20 },
-  { id: 'armchair', name: 'Plush Reading Chair', icon: '🛋️', category: 'cozy', dustCost: 25, description: 'Deep cushioned chair made for rainy nights.', radius: 30 },
-  { id: 'cat_cushion', name: 'Pip’s Nap Cushion', icon: '🛏️', category: 'cozy', dustCost: 30, description: 'Velvet pillow where Pip loves to curl up.', radius: 26 },
-  { id: 'potted_pine', name: 'Potted Bonsai Pine', icon: '🪴', category: 'cozy', dustCost: 30, description: 'Miniature Misty Pinewood evergreen.', radius: 24 },
-  { id: 'tea_kettle_set', name: 'Copper Tea Set', icon: '🫖', category: 'craft', dustCost: 35, description: 'Steaming kettle and two porcelain cups.', radius: 26 },
-  { id: 'bookshelf', name: 'Pinewood Bookshelf', icon: '📚', category: 'cozy', dustCost: 40, description: 'Tall shelf packed with field notes and tales.', radius: 34 },
+  { id: 'hearth_rug', name: 'Woven Hearth Rug', icon: '🧶', category: 'cozy', dustCost: 0, description: 'Warm ember-striped floor rug.', radius: 44, dyePart: 'wool', flat: true, rest: { pip: { lift: 0, love: 2 } } },
+  { id: 'oak_table', name: 'Oak Tea Table', icon: '🪑', category: 'cozy', dustCost: 0, description: 'Sturdy pinewood table for mugs and maps.', radius: 34, dyePart: 'tablecloth' },
+  { id: 'lantern_stand', name: 'Warm Lantern Stand', icon: '🏮', category: 'cozy', dustCost: 0, description: 'Casts a soft golden glow across the cottage.', radius: 24, dyePart: 'lampshade', rest: { owl: { lift: 62, love: 2 } } },
+  { id: 'flower_vase', name: 'Wildflower Vase', icon: '💐', category: 'cozy', dustCost: 20, description: 'Fresh pinewood blooms in glazed clay.', radius: 20, dyePart: 'glaze' },
+  { id: 'armchair', name: 'Plush Reading Chair', icon: '🛋️', category: 'cozy', dustCost: 25, description: 'Deep cushioned chair made for rainy nights.', radius: 30, dyePart: 'cushions', rest: { pip: { lift: 12, love: 3 } } },
+  { id: 'cat_cushion', name: 'Pip’s Nap Cushion', icon: '🛏️', category: 'cozy', dustCost: 30, description: 'Velvet pillow where Pip loves to curl up.', radius: 26, dyePart: 'velvet', rest: { pip: { lift: 5, love: 7 } } },
+  { id: 'potted_pine', name: 'Potted Bonsai Pine', icon: '🪴', category: 'cozy', dustCost: 30, description: 'Miniature Misty Pinewood evergreen.', radius: 24, dyePart: 'pot', rest: { owl: { lift: 60, love: 3 } } },
+  { id: 'tea_kettle_set', name: 'Copper Tea Set', icon: '🫖', category: 'craft', dustCost: 35, description: 'Steaming kettle and two porcelain cups.', radius: 26, dyePart: 'enamel' },
+  { id: 'bookshelf', name: 'Pinewood Bookshelf', icon: '📚', category: 'cozy', dustCost: 40, description: 'Tall shelf packed with field notes and tales.', radius: 34, rest: { owl: { lift: 54, love: 5 } } },
   { id: 'alchemy_rack', name: 'Herb Drying Rack', icon: '🌿', category: 'craft', dustCost: 45, description: 'Bundles of sunpetal and moon-mint curing overhead.', radius: 30 },
-  { id: 'grand_banner', name: 'Lantern-Guard Banner', icon: '🚩', category: 'cozy', dustCost: 50, description: 'Woven tapestry bearing the Golden Lantern crest.', radius: 28 },
+  { id: 'grand_banner', name: 'Lantern-Guard Banner', icon: '🚩', category: 'cozy', dustCost: 50, description: 'Woven tapestry bearing the Golden Lantern crest.', radius: 28, dyePart: 'cloth' },
   { id: 'weapon_rack', name: 'Expedition Weapon Rack', icon: '⚔️', category: 'craft', dustCost: 55, description: 'Displays spare blades, staves, and bucklers.', radius: 34 },
   { id: 'marcus_trophy', name: 'Marcus’s Rattle Display', icon: '🐍', category: 'trophy', dustCost: 0, unlockAct: 1, description: 'Trophy unlocked by silencing Marcus De Rattlesnake.', radius: 32 },
   { id: 'bellkeeper_chime', name: 'Sunken Chime Bell', icon: '🔔', category: 'trophy', dustCost: 0, unlockAct: 2, description: 'Trophy unlocked by silencing the Bellkeeper Sentinel.', radius: 32 },
+  // Rare finds: one for every boss below the camp, the two at the gates, and the three who run the second floors
+  { id: 'bear_rocker', name: 'Grumblepaw’s Rocking Chair', icon: '🐻', category: 'found', dustCost: 0, description: 'Built for one bear, or one hero and most of their friends.', radius: 40, dyePart: 'blanket', rest: { pip: { lift: 16, love: 4 } }, find: { act: 1, who: 'Old Grumblepaw', where: 'The Mossy Burrow', kind: 'grumble_bear' } },
+  { id: 'bottled_slimeling', name: 'Bottled Slimeling', icon: '🫙', category: 'found', dustCost: 0, description: 'The lid is off. It just likes it in there.', radius: 24, dyePart: 'slimeling', find: { act: 1, who: 'Elder Bramble Slime', where: 'The Mossy Burrow', kind: 'elder_bramble_slime' } },
+  { id: 'bristle_rug', name: 'Matriarch’s Bristle Rug', icon: '🐗', category: 'found', dustCost: 0, description: 'Shed, not skinned. She wants that known.', radius: 46, dyePart: 'border', flat: true, rest: { pip: { lift: 0, love: 3 } }, find: { act: 1, who: 'Thornback Matriarch', where: 'Thornback Hollow', kind: 'thornback_matriarch' } },
+  { id: 'cheese_table', name: 'The Baron’s Cheese Table', icon: '🧀', category: 'found', dustCost: 0, description: 'Aged eleven years. Still a table, mostly.', radius: 34, dyePart: 'wax rind', find: { act: 1, who: 'Baron von Crumb', where: 'The Miller’s Cellar', kind: 'mouse_baron' } },
+  { id: 'honey_barrel', name: 'Badger’s Honey Barrel', icon: '🍯', category: 'found', dustCost: 0, description: 'She has counted the spoons.', radius: 28, dyePart: 'ribbon', find: { act: 1, who: 'The Honey Badger', where: 'The Serpent Gate', kind: 'honey_badger' } },
+  { id: 'morel_lamp', name: 'Mother Morel’s Night Light', icon: '🍄', category: 'found', dustCost: 0, description: 'One of the forty children. This one wanted to see the world.', radius: 28, dyePart: 'glow', rest: { owl: { lift: 54, love: 2 } }, find: { act: 1, who: 'Mother Morel', where: 'The Rootway Below', mobId: 'wild-deep-mother_morel' } },
+  { id: 'mossy_clock', name: 'Mosskeeper’s Tall Clock', icon: '🕰️', category: 'found', dustCost: 0, description: 'Right twice a day, and proud of it.', radius: 28, dyePart: 'moss', rest: { owl: { lift: 88, love: 6 } }, find: { act: 2, who: 'Clockwork Mosskeeper', where: 'The Clockwork Cistern', kind: 'clockwork_mosskeeper' } },
+  { id: 'frog_tub', name: 'Lily Tub', icon: '🐸', category: 'found', dustCost: 0, description: 'Comes with a very small frog, who was here first.', radius: 34, dyePart: 'flowers', find: { act: 2, who: 'Mire-Lantern Frog', where: 'The Mire-Lantern Grotto', kind: 'mire_lantern_frog' } },
+  { id: 'floating_lectern', name: 'Veyra’s Floating Book', icon: '📖', category: 'found', dustCost: 0, description: 'Turns its own pages. Sighs if you skip ahead.', radius: 28, dyePart: 'cover', find: { act: 2, who: 'Archivist Veyra', where: 'The Drowned Scriptorium', kind: 'archivist_veyra' } },
+  { id: 'pearl_shell', name: 'Dredge-King’s Pearl Shell', icon: '🦪', category: 'found', dustCost: 0, description: 'Lined with silk. Crabs know how to live.', radius: 36, dyePart: 'silk', rest: { pip: { lift: 8, love: 5 } }, find: { act: 2, who: 'Dredge-King Crab', where: 'The Barnacle Vault', kind: 'gilded_dredge_crab' } },
+  { id: 'pumpkin_pouffe', name: 'Prize Pumpkin Pouffe', icon: '🎃', category: 'found', dustCost: 0, description: 'First place, three years running. Now you sit on it.', radius: 32, dyePart: 'skin', rest: { pip: { lift: 26, love: 3 } }, find: { act: 2, who: 'Lord Marrowby', where: 'The Tangled Conservatory', kind: 'prize_pumpkin' } },
+  { id: 'ship_bottle', name: 'The Admiral’s Bottled Ship', icon: '⛵', category: 'found', dustCost: 0, description: 'The only ship he never sank.', radius: 32, dyePart: 'sails', find: { act: 2, who: 'Admiral Billowbeak', where: 'The Belfry Gate', kind: 'admiral_pelican' } },
+  { id: 'punch_clock_box', name: 'Night Shift Music Box', icon: '🎼', category: 'found', dustCost: 0, description: 'Plays one tune. It means the break is over.', radius: 26, dyePart: 'lacquer', find: { act: 2, who: 'Foreman Ticktock', where: 'The Engine Deeps', mobId: 'wild-deep-foreman_ticktock' } },
+  { id: 'helmet_aquarium', name: 'Sir Overdue’s Fish Tank', icon: '🤿', category: 'found', dustCost: 0, description: 'The fish has the helmet now. The book is still missing.', radius: 28, dyePart: 'fish', find: { act: 2, who: 'Sir Overdue', where: 'The Sunken Stacks', mobId: 'wild-deep-sir_overdue' } },
+  // Something for upstairs, and something from the visitors
+  { id: 'patchwork_bed', name: 'Patchwork Bed', icon: '🛌', category: 'cozy', dustCost: 60, description: 'Sewn from forty small squares and one large one.', radius: 42, dyePart: 'quilt', rest: { pip: { lift: 24, love: 8 } } },
+  { id: 'guest_book', name: 'Guest Book', icon: '📓', category: 'gift', dustCost: 0, description: 'Everybody signed it. Somebody signed it twice.', radius: 24, dyePart: 'cover', source: 'Grant three visitors a wish' },
+  // On the wall
+  { id: 'wall_painting', name: 'Campfire Painting', icon: '🖼️', category: 'cozy', dustCost: 35, description: 'If you look long enough, it crackles.', radius: 48, wall: { w: 50, h: 38 } },
+  { id: 'wall_window', name: 'Round Window', icon: '🪟', category: 'cozy', dustCost: 45, description: 'The view is better than the weather.', radius: 36, dyePart: 'curtains', wall: { w: 42, h: 37 } },
+  { id: 'wall_shelf', name: 'Little Wall Shelf', icon: '🏺', category: 'craft', dustCost: 30, description: 'Two jars, one plant, no room for more.', radius: 36, dyePart: 'jars', wall: { w: 38, h: 26 } },
+  { id: 'wall_lantern', name: 'Wall Lantern', icon: '🏮', category: 'craft', dustCost: 25, description: 'For reading, and for finding your other boot.', radius: 20, dyePart: 'glass', wall: { w: 20, h: 30 } },
+  { id: 'wall_clock', name: 'Cuckoo Clock', icon: '🕰️', category: 'craft', dustCost: 40, description: 'The cuckoo is on a break.', radius: 26, dyePart: 'roof', wall: { w: 27, h: 40 } },
+  { id: 'wall_antlers', name: 'Antler Coat Hooks', icon: '🦌', category: 'craft', dustCost: 30, description: 'Shed every spring, and left on your doorstep.', radius: 36, dyePart: 'scarf', wall: { w: 38, h: 32 } },
+  { id: 'serpent_crest', name: 'Serpent Crest', icon: '🛡️', category: 'trophy', dustCost: 0, unlockAct: 1, description: 'For ending the rattling in the pinewood.', radius: 30, dyePart: 'field', wall: { w: 30, h: 35 } },
+  { id: 'bell_crest', name: 'Drowned Bell Crest', icon: '🛡️', category: 'trophy', dustCost: 0, unlockAct: 2, description: 'For letting the ruins sleep at last.', radius: 30, dyePart: 'field', wall: { w: 30, h: 35 } },
+  { id: 'keepsake_string', name: 'Keepsake String', icon: '🎏', category: 'gift', dustCost: 0, description: 'One charm for every holiday you have spent here.', radius: 80, wall: { w: 84, h: 24 }, source: 'Open a gift on any holiday' },
+  // Christmas
+  { id: 'xmas_tree', name: 'Lantern-Top Tree', icon: '🎄', category: 'holiday', holiday: 'christmas', dustCost: 0, description: 'Pip wanted the star. The lantern won.', radius: 44 },
+  { id: 'xmas_presents', name: 'Pile of Presents', icon: '🎁', category: 'holiday', holiday: 'christmas', dustCost: 0, description: 'They are for shaking, not for opening.', radius: 38 },
+  { id: 'xmas_snowglobe', name: 'Cottage Snow Globe', icon: '🔮', category: 'holiday', holiday: 'christmas', dustCost: 0, description: 'There is a smaller snow globe in the cottage inside.', radius: 28 },
+  { id: 'xmas_stocking', name: 'Pip’s Stocking', icon: '🧦', category: 'holiday', holiday: 'christmas', dustCost: 0, description: 'He has been checking it since October.', radius: 20, wall: { w: 20, h: 35 } },
+  { id: 'xmas_lights', name: 'String of Lights', icon: '💡', category: 'holiday', holiday: 'christmas', dustCost: 0, description: 'If one goes out, they all take turns being sad.', radius: 90, wall: { w: 96, h: 22 } },
+  { id: 'xmas_garland', name: 'Pinewood Garland', icon: '🌿', category: 'holiday', holiday: 'christmas', dustCost: 0, description: 'Real pine. Real cones. One real beetle.', radius: 82, wall: { w: 86, h: 28 } },
+  { id: 'xmas_wreath', name: 'Bell Wreath', icon: '🔔', category: 'holiday', holiday: 'christmas', dustCost: 0, description: 'Rings when somebody brings snow in.', radius: 34, wall: { w: 35, h: 37 } },
+  // Easter
+  { id: 'easter_basket', name: 'Egg Basket', icon: '🧺', category: 'holiday', holiday: 'easter', dustCost: 0, description: 'Never put all your eggs in it. Well. Too late.', radius: 34 },
+  { id: 'easter_bunny', name: 'Sitting Bunny', icon: '🐰', category: 'holiday', holiday: 'easter', dustCost: 0, description: 'Made of felt. The blinking is probably a draft.', radius: 26, dyePart: 'ribbon' },
+  { id: 'easter_egg_1', name: 'Honey-Wave Egg', icon: '🥚', category: 'holiday', holiday: 'easter', dustCost: 0, description: 'Painted with a steady paw.', radius: 18 },
+  { id: 'easter_egg_2', name: 'Teapot-Dot Egg', icon: '🥚', category: 'holiday', holiday: 'easter', dustCost: 0, description: 'Forty dots. She counted.', radius: 18 },
+  { id: 'easter_egg_3', name: 'Zigzag Egg', icon: '🥚', category: 'holiday', holiday: 'easter', dustCost: 0, description: 'Painted during the hiccups.', radius: 18 },
+  { id: 'easter_egg_4', name: 'Meadow Egg', icon: '🥚', category: 'holiday', holiday: 'easter', dustCost: 0, description: 'Four flowers in a row, best behavior.', radius: 18 },
+  { id: 'easter_egg_5', name: 'Midnight Egg', icon: '🥚', category: 'holiday', holiday: 'easter', dustCost: 0, description: 'The stars are in the right places. The owl checked.', radius: 18 },
+  { id: 'easter_egg_6', name: 'Picnic Egg', icon: '🥚', category: 'holiday', holiday: 'easter', dustCost: 0, description: 'Matches the blanket.', radius: 18 },
+  // Halloween
+  { id: 'halloween_pumpkin', name: 'Grinning Pumpkin', icon: '🎃', category: 'holiday', holiday: 'halloween', dustCost: 0, description: 'It was smiling before it was carved.', radius: 32 },
+  { id: 'halloween_ghost', name: 'Shy Little Ghost', icon: '👻', category: 'holiday', holiday: 'halloween', dustCost: 0, description: 'Scared of the dark, so it brought a candle.', radius: 26, dyePart: 'candle' },
+  { id: 'halloween_cauldron', name: 'Treat Cauldron', icon: '🍬', category: 'holiday', holiday: 'halloween', dustCost: 0, description: 'Take one. We both know you took three.', radius: 32, dyePart: 'sweets' },
+  { id: 'halloween_bats', name: 'Paper Bats', icon: '🦇', category: 'holiday', holiday: 'halloween', dustCost: 0, description: 'Cut from Rowan’s old newspapers.', radius: 80, dyePart: 'paper', wall: { w: 84, h: 24 } },
 ];
 
+/** The pieces only a boss can give. */
+export const FOUND_FURNITURE: ReadonlyArray<FurnitureDef & { find: FurnitureFind }> = FURNITURE_CATALOG.filter(
+  (f): f is FurnitureDef & { find: FurnitureFind } => f.find !== undefined,
+);
+
 export const FURNITURE_MAP = Object.fromEntries(FURNITURE_CATALOG.map((f) => [f.id, f])) as Record<FurnitureId, FurnitureDef>;
-export const STARTER_FURNITURE_IDS: readonly FurnitureId[] = FURNITURE_CATALOG.filter((f) => f.dustCost === 0 && !f.unlockAct).map((f) => f.id);
+export const STARTER_FURNITURE_IDS: readonly FurnitureId[] = FURNITURE_CATALOG.filter((f) => f.dustCost === 0 && f.category === 'cozy').map((f) => f.id);
 
 export const GARDEN_SEEDS: readonly SeedDef[] = [
   {
@@ -194,29 +272,104 @@ export const GARDEN_RECIPES: readonly GardenRecipeDef[] = [
 export const GARDEN_RECIPE_MAP = Object.fromEntries(GARDEN_RECIPES.map((r) => [r.id, r])) as Record<GardenBuffId, GardenRecipeDef>;
 
 /** Cottage area geometry constants */
-export const COTTAGE_WIDTH = 1420;
-export const COTTAGE_HEIGHT = 840;
+export const COTTAGE_WIDTH = 1740;
+export const COTTAGE_HEIGHT = 900;
+/** How far the view may look over the top edge, so the back wall clears the panels in the corner. */
+export const COTTAGE_VIEW_ABOVE = 170;
 export const COTTAGE_EXIT_POS: Vec2 = { x: 130, y: 420 };
-export const COTTAGE_WORKBENCH_POS: Vec2 = { x: 450, y: 175 };
+export const COTTAGE_WORKBENCH_POS: Vec2 = { x: 620, y: 175 };
 
-/** Interior cottage floor bounds where furniture can be placed freely. */
-export const COTTAGE_FLOOR_BOUNDS = {
-  xMin: 200,
-  xMax: 720,
-  yMin: 220,
-  yMax: 650,
-} as const;
+export interface RoomBounds {
+  xMin: number;
+  xMax: number;
+  yMin: number;
+  yMax: number;
+  /** The back wall: where things hang. */
+  wall: { xMin: number; xMax: number; yMin: number; yMax: number };
+}
+
+/** Saved furniture keeps its numbers, so a room may only ever grow. */
+export const HOME_ROOMS: Record<HomeRoomId, RoomBounds> = {
+  main: { xMin: 200, xMax: 1040, yMin: 220, yMax: 700, wall: { xMin: 204, xMax: 932, yMin: 84, yMax: 214 } },
+  loft: { xMin: 280, xMax: 960, yMin: 220, yMax: 600, wall: { xMin: 284, xMax: 956, yMin: 84, yMax: 214 } },
+};
+
+/** The way out to the garden, in the right-hand wall. */
+export const GARDEN_DOOR = { x: 1052, yMin: 368, yMax: 472 } as const;
+/** Foot of the stairs, and the hatch they come out of. */
+export const STAIRS_POS: Record<HomeRoomId, Vec2> = { main: { x: 986, y: 262 }, loft: { x: 896, y: 548 } };
+export const LOFT_COST = 120;
 
 /** Six sunlit soil beds arranged in a tidy 2×3 courtyard garden on the east side. */
 export const GARDEN_PLOT_SPOTS: ReadonlyArray<{ index: number; x: number; y: number }> = [
-  { index: 0, x: 875, y: 265 },
-  { index: 1, x: 1035, y: 265 },
-  { index: 2, x: 875, y: 420 },
-  { index: 3, x: 1035, y: 420 },
-  { index: 4, x: 875, y: 575 },
-  { index: 5, x: 1035, y: 575 },
+  { index: 0, x: 1205, y: 265 },
+  { index: 1, x: 1365, y: 265 },
+  { index: 2, x: 1205, y: 420 },
+  { index: 3, x: 1365, y: 420 },
+  { index: 4, x: 1205, y: 575 },
+  { index: 5, x: 1365, y: 575 },
 ];
 
-export const MAX_PLACED_FURNITURE = 24;
+/** For each room. */
+export const MAX_PLACED_FLOOR = 40;
+export const MAX_PLACED_WALL = 16;
 export const KILL_GROWTH_BONUS_SEC = 8;
 export const WATER_GROWTH_FRACTION = 0.25;
+
+/** A golden crop makes the next dish last longer. Water and good soil make it likelier. */
+export const GOLDEN_CHANCE = { base: 0.1, watered: 0.15, perSoilRank: 0.06 } as const;
+export const GOLDEN_MEAL_BONUS = 0.5;
+/** Two beds side by side with the same crop may grow together into one giant. */
+export const GIANT_CHANCE = { base: 0.25, perSoilRank: 0.08 } as const;
+export const GIANT_EXTRA_YIELD = 3;
+export const SOIL_RANKS: ReadonlyArray<{ name: string; cost: number; text: string }> = [
+  { name: 'Turned Soil', cost: 40, text: 'Golden and giant crops turn up more often' },
+  { name: 'Mill Compost', cost: 80, text: 'Even more often. The mice helped' },
+  { name: 'Moonmoss Loam', cost: 140, text: 'Often, and every bed gives one crop more' },
+];
+export const LUNCHBOX_SIZE = 3;
+
+/** How often a boss gives up its piece: a first chance, and a bit more for every win that came up empty. */
+export const FIND_CHANCE = 0.12;
+export const FIND_CHANCE_PER_DRY_WIN = 0.08;
+export const FIND_TIER_BONUS = { cozy: 0, adventurer: 0.03, heroic: 0.06 } as const;
+
+// ===== Company at home =====
+
+export interface HomeCompanionDef {
+  id: HomeCompanionId;
+  name: string;
+  icon: string;
+  /** How to get them to move in. */
+  missing: string;
+  /** What they like, for the panel. */
+  likes: string;
+  speed: number;
+  awake: readonly string[];
+  asleep: readonly string[];
+}
+
+export const HOME_COMPANIONS: readonly HomeCompanionDef[] = [
+  {
+    id: 'pip',
+    name: 'Pip',
+    icon: '🦊',
+    missing: 'Walk Pip home in Rowan’s quest “Somebody Small”',
+    likes: 'Loves his nap cushion, and anything soft',
+    speed: 92,
+    awake: ['“You’re home! I kept the fire company.”', '“I chased my tail today. It’s fine, it got away.”', '“Is it supper? It feels like supper.”', '“I had that exact spot first. But we can share.”'],
+    asleep: ['Pip’s ear twitches. He is chasing something slow.', 'Pip mumbles “five more naps”.', 'A very small snore.'],
+  },
+  {
+    id: 'owl',
+    name: 'Lantern Owl',
+    icon: '🦉',
+    missing: 'Hang up the Lantern Owl camp upgrade (B)',
+    likes: 'Likes to sit high: clocks, shelves and little trees',
+    speed: 150,
+    awake: ['The owl bows. You bow back. It seems to matter.', '“Hoo.” A fair question.', 'The owl offers you a button it found.'],
+    asleep: ['One eye opens, judges you, and closes.', 'The owl is asleep standing up, like a professional.'],
+  },
+];
+
+export const HOME_COMPANION_MAP = Object.fromEntries(HOME_COMPANIONS.map((c) => [c.id, c])) as Record<HomeCompanionId, HomeCompanionDef>;

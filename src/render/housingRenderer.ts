@@ -1,16 +1,25 @@
-import { Container, Graphics, Text, TextStyle } from 'pixi.js';
+import { Container, Graphics, Sprite, Text, TextStyle, type Texture } from 'pixi.js';
 import {
   COTTAGE_EXIT_POS,
-  COTTAGE_FLOOR_BOUNDS,
   COTTAGE_HEIGHT,
+  COTTAGE_VIEW_ABOVE,
   COTTAGE_WIDTH,
   COTTAGE_WORKBENCH_POS,
   FURNITURE_MAP,
+  GARDEN_DOOR,
   GARDEN_PLOT_SPOTS,
+  HOME_ROOMS,
   SEED_MAP,
+  STAIRS_POS,
 } from '../data/housing';
+import { VISITOR_MAP, VISITOR_POS } from '../data/visitors';
+import { fitInRoom, getRoomOf, snapToGrid, TURN_STEPS } from '../sim/cottageRoom';
+import { getCharmColors } from '../sim/holidays';
 import { getPlotProgress } from '../sim/housing';
-import type { FurnitureId, HousingState, PlacedFurniture, Vec2 } from '../sim/types';
+import type { Rng } from '../sim/rng';
+import type { DyeId, FurnitureId, HomeCompanionId, HomeRoomId, HousingState, PlacedFurniture, Vec2, VisitorId } from '../sim/types';
+import { createFurnitureArt, type FurnitureArt } from './furnitureArt';
+import { HomeCompanions } from './homeCompanions';
 
 const INK = 0x20150e;
 
@@ -65,238 +74,277 @@ export function createCottageGateProp(
   return { container: c, label };
 }
 
-/** Draws one of the 14 cozy furniture pieces centered around (0, 0). */
-function drawFurnitureGraphic(g: Graphics, id: FurnitureId, alpha = 1): void {
-  g.clear();
-  switch (id) {
-    case 'hearth_rug':
-      g.roundRect(-48, -30, 96, 60, 8).fill({ color: 0x8f332c, alpha }).stroke({ color: 0xd9a84e, width: 2.5, alpha });
-      g.roundRect(-38, -21, 76, 42, 5).stroke({ color: 0xf4cf7b, width: 1.6, alpha });
-      g.poly([0, -14, 18, 0, 0, 14, -18, 0]).fill({ color: 0xd9a84e, alpha: 0.72 * alpha });
-      break;
-    case 'oak_table':
-      g.ellipse(0, 12, 34, 12).fill({ color: 0x0b0806, alpha: 0.35 * alpha });
-      g.roundRect(-30, -16, 60, 28, 6).fill({ color: 0x7c4e2d, alpha }).stroke({ color: INK, width: 2, alpha });
-      g.roundRect(-24, -12, 48, 20, 4).fill({ color: 0x93603a, alpha });
-      g.rect(-24, 10, 6, 10).fill({ color: 0x57341c, alpha });
-      g.rect(18, 10, 6, 10).fill({ color: 0x57341c, alpha });
-      break;
-    case 'lantern_stand':
-      g.circle(0, -18, 36).fill({ color: 0xffc65c, alpha: 0.16 * alpha });
-      g.ellipse(0, 12, 14, 6).fill({ color: 0x0b0806, alpha: 0.4 * alpha });
-      g.rect(-3, -18, 6, 30).fill({ color: 0x4f3827, alpha }).stroke({ color: INK, width: 1.5, alpha });
-      g.roundRect(-10, -30, 20, 18, 5).fill({ color: 0xffe085, alpha }).stroke({ color: 0xd9a84e, width: 2, alpha });
-      g.circle(0, -21, 5).fill({ color: 0xffffff, alpha: 0.85 * alpha });
-      break;
-    case 'flower_vase':
-      g.ellipse(0, 10, 12, 5).fill({ color: 0x0b0806, alpha: 0.35 * alpha });
-      g.roundRect(-9, -6, 18, 16, 6).fill({ color: 0x4d88a8, alpha }).stroke({ color: INK, width: 1.8, alpha });
-      g.circle(-7, -12, 5).fill({ color: 0xffd54f, alpha });
-      g.circle(6, -13, 5).fill({ color: 0xff8ab8, alpha });
-      g.circle(0, -17, 5.5).fill({ color: 0x9ef7e8, alpha });
-      break;
-    case 'armchair':
-      g.ellipse(0, 14, 24, 9).fill({ color: 0x0b0806, alpha: 0.38 * alpha });
-      g.roundRect(-22, -22, 44, 26, 8).fill({ color: 0x873b35, alpha }).stroke({ color: INK, width: 2, alpha });
-      g.roundRect(-24, -6, 48, 20, 7).fill({ color: 0xa64942, alpha }).stroke({ color: INK, width: 2, alpha });
-      g.roundRect(-14, -4, 28, 12, 5).fill({ color: 0xd9a84e, alpha: 0.55 * alpha });
-      break;
-    case 'cat_cushion':
-      g.ellipse(0, 8, 22, 11).fill({ color: 0x0b0806, alpha: 0.32 * alpha });
-      g.ellipse(0, 2, 22, 13).fill({ color: 0x4d6b53, alpha }).stroke({ color: 0xd9a84e, width: 2, alpha });
-      g.ellipse(0, 0, 13, 7).fill({ color: 0x6f9476, alpha });
-      break;
-    case 'potted_pine':
-      g.ellipse(0, 12, 15, 6).fill({ color: 0x0b0806, alpha: 0.35 * alpha });
-      g.poly([-12, -2, 12, -2, 9, 12, -9, 12]).fill({ color: 0xa65938, alpha }).stroke({ color: INK, width: 1.8, alpha });
-      g.poly([-18, -2, 0, -24, 18, -2]).fill({ color: 0x2f6b47, alpha }).stroke({ color: INK, width: 1.8, alpha });
-      g.poly([-13, -14, 0, -34, 13, -14]).fill({ color: 0x418a5c, alpha }).stroke({ color: INK, width: 1.8, alpha });
-      break;
-    case 'tea_kettle_set':
-      g.ellipse(0, 8, 18, 8).fill({ color: 0x0b0806, alpha: 0.3 * alpha });
-      g.ellipse(0, 4, 18, 10).fill({ color: 0x705136, alpha }).stroke({ color: 0xd9a84e, width: 1.6, alpha });
-      g.circle(-4, -2, 8).fill({ color: 0xd48544, alpha }).stroke({ color: INK, width: 1.6, alpha });
-      g.circle(9, 2, 4).fill({ color: 0xf5ebd6, alpha }).stroke({ color: INK, width: 1.2, alpha });
-      break;
-    case 'bookshelf':
-      g.ellipse(0, 18, 32, 9).fill({ color: 0x0b0806, alpha: 0.38 * alpha });
-      g.roundRect(-28, -32, 56, 48, 4).fill({ color: 0x5c3a22, alpha }).stroke({ color: INK, width: 2.2, alpha });
-      for (const rowY of [-20, -4]) {
-        g.rect(-23, rowY, 46, 10).fill({ color: 0x3b2414, alpha });
-        const colors = [0xd45242, 0x4c8ef5, 0x56b877, 0xf2c057, 0x9b6bff];
-        for (let b = 0; b < 5; b++) {
-          g.rect(-21 + b * 9, rowY + 1, 7, 9).fill({ color: colors[(b + (rowY === -4 ? 2 : 0)) % colors.length], alpha });
-        }
-      }
-      break;
-    case 'alchemy_rack':
-      g.ellipse(0, 14, 26, 8).fill({ color: 0x0b0806, alpha: 0.32 * alpha });
-      g.rect(-22, -26, 5, 38).fill({ color: 0x6b4528, alpha });
-      g.rect(17, -26, 5, 38).fill({ color: 0x6b4528, alpha });
-      g.rect(-24, -24, 48, 5).fill({ color: 0x8a5b35, alpha }).stroke({ color: INK, width: 1.5, alpha });
-      g.circle(-11, -12, 5).fill({ color: 0x5eead4, alpha });
-      g.circle(0, -10, 5.5).fill({ color: 0xffd54f, alpha });
-      g.circle(11, -12, 5).fill({ color: 0xff6b52, alpha });
-      break;
-    case 'grand_banner':
-      g.rect(-3, -36, 6, 48).fill({ color: 0x7c5332, alpha });
-      g.poly([-18, -32, 18, -32, 18, 2, 0, 14, -18, 2]).fill({ color: 0x2a4f4a, alpha }).stroke({ color: 0xf7c96d, width: 2.2, alpha });
-      g.circle(0, -14, 7).fill({ color: 0xffd56b, alpha });
-      break;
-    case 'weapon_rack':
-      g.ellipse(0, 14, 28, 8).fill({ color: 0x0b0806, alpha: 0.35 * alpha });
-      g.roundRect(-24, -18, 48, 30, 4).fill({ color: 0x593923, alpha }).stroke({ color: INK, width: 2, alpha });
-      g.moveTo(-16, 8).lineTo(-10, -24).stroke({ color: 0xc6d8ec, width: 4, cap: 'round', alpha });
-      g.moveTo(0, 8).lineTo(0, -26).stroke({ color: 0xffa84d, width: 4, cap: 'round', alpha });
-      g.circle(14, -4, 9).fill({ color: 0x785535, alpha }).stroke({ color: 0xd9a84e, width: 2, alpha });
-      break;
-    case 'marcus_trophy':
-      g.circle(0, -6, 26).fill({ color: 0xff9248, alpha: 0.14 * alpha });
-      g.roundRect(-22, -22, 44, 34, 8).fill({ color: 0x452d1d, alpha }).stroke({ color: 0xf7c96d, width: 2.4, alpha });
-      for (let i = 0; i < 4; i++) {
-        g.ellipse(-10 + i * 7, -5, 5, 8).fill({ color: i % 2 ? 0xf5d47a : 0xc49547, alpha }).stroke({ color: INK, width: 1.5, alpha });
-      }
-      break;
-    case 'bellkeeper_chime':
-      g.circle(0, -8, 28).fill({ color: 0x6ff5dd, alpha: 0.16 * alpha });
-      g.roundRect(-20, -26, 40, 6, 3).fill({ color: 0x7c5332, alpha }).stroke({ color: INK, width: 1.6, alpha });
-      g.poly([-12, -20, 12, -20, 17, 6, -17, 6]).fill({ color: 0xd9a84e, alpha }).stroke({ color: INK, width: 2, alpha });
-      g.circle(0, 8, 4.5).fill({ color: 0x9ef7e8, alpha });
-      break;
-  }
-}
-
 export interface HousingSceneCallbacks {
   onExit: () => void;
   onOpenPanel: (tab?: 'decorate' | 'garden' | 'cook') => void;
   onClickFloor: (pos: Vec2) => void;
   onClickPlacedFurniture: (piece: PlacedFurniture) => void;
   onClickGardenPlot: (plotIndex: number) => void;
+  onPet: (id: HomeCompanionId) => void;
+  onStairs: () => void;
+  onTalkToVisitor: () => void;
+}
+
+/** What the hero is about to put down. */
+export interface HeldFurniture {
+  id: FurnitureId;
+  dye?: DyeId;
+  flip?: boolean;
+  turn?: number;
+  /** Lines up with a grid. */
+  snap?: boolean;
+}
+
+const LABEL_STYLE = {
+  fontFamily: 'Georgia, serif',
+  fontSize: 11,
+  fontWeight: 'bold',
+  fill: '#ffe49e',
+  dropShadow: { alpha: 0.9, blur: 2, distance: 1, color: '#000' },
+} as const;
+
+function makeLabel(text: string, x: number, y: number, fill: string = LABEL_STYLE.fill): Text {
+  const label = new Text({ text, style: new TextStyle({ ...LABEL_STYLE, fill }) });
+  label.anchor.set(0.5, 1);
+  label.position.set(x, y);
+  return label;
 }
 
 export class HousingSceneController {
   private readonly floorLayer = new Container();
-  private readonly furnitureLayer = new Container();
+  /** What hangs on the back wall. */
+  private readonly wallLayer = new Container();
+  /** Rugs, under everybody's feet. */
+  private readonly rugLayer = new Container();
   private readonly gardenLayer = new Container();
-  private readonly ghost = new Graphics();
+  private readonly ghost = new Container();
+  private readonly mark = new Graphics();
+  private ghostSig = '';
+  private held: HeldFurniture | null = null;
+  private markedUid: string | null = null;
+  private readonly companions: HomeCompanions;
   private readonly plotVisuals = new Map<number, { crop: Graphics; label: Text; sparkle: Graphics }>();
-  private readonly furnitureContainers = new Map<string, Container>();
-  private lastFurnitureSig = '';
+  private readonly pieces = new Map<string, { sig: string; art: FurnitureArt }>();
+  private readonly stairs = new Graphics();
+  private stairsLabel: Text | null = null;
+  private readonly visitor: { c: Container; body: Container; label: Text };
+  private visitorWho: VisitorId | null = null;
+  private charms: readonly number[] = [];
+  private charmSig = '';
   private time = 0;
 
   constructor(
     private readonly groundLayer: Container,
     private readonly entityLayer: Container,
     private readonly callbacks: HousingSceneCallbacks,
+    companionTex: { pip: Texture | null; pipAsleep: Texture | null },
+    private readonly visitorTex: Record<VisitorId, Texture | null>,
+    rng: Rng,
+    private readonly room: HomeRoomId,
   ) {
-    this.furnitureLayer.sortableChildren = true;
-    this.buildStaticArchitecture();
-    this.buildGardenBeds();
-    this.groundLayer.addChild(this.floorLayer);
-    this.entityLayer.addChild(this.furnitureLayer, this.gardenLayer, this.ghost);
+    this.buildRoom();
+    if (room === 'main') this.buildMainFloor();
+    this.buildStairs();
+    this.visitor = this.buildVisitor();
+    this.rugLayer.sortableChildren = true;
+    this.groundLayer.addChild(this.floorLayer, this.wallLayer, this.rugLayer, this.mark);
+    this.entityLayer.addChild(this.gardenLayer, this.ghost);
+    this.companions = new HomeCompanions(entityLayer, companionTex, rng, callbacks.onPet, room);
+    this.ghost.eventMode = 'none';
     this.ghost.visible = false;
     this.ghost.zIndex = 9999;
   }
 
-  private buildStaticArchitecture(): void {
-    const bg = new Graphics();
-    // Sunlit grassy glade perimeter
-    bg.rect(0, 0, COTTAGE_WIDTH, COTTAGE_HEIGHT).fill({ color: 0x263f2d });
-    // Soft stone path from entry gate to cottage & garden
-    bg.roundRect(90, 385, 720, 70, 20).fill({ color: 0x5c5346, alpha: 0.72 });
-
-    // Timber Cottage Floor & Warm Walls (left/center)
-    const { xMin, xMax, yMin, yMax } = COTTAGE_FLOOR_BOUNDS;
+  /** Floor, back wall and side walls. All of it is a place to put things. */
+  private buildRoom(): void {
+    const isLoft = this.room === 'loft';
+    const { xMin, xMax, yMin, yMax, wall } = HOME_ROOMS[this.room];
     const w = xMax - xMin;
-    const h = yMax - yMin;
-    // Outer stone foundation + timber frame
-    bg.roundRect(xMin - 24, yMin - 56, w + 48, h + 80, 14).fill({ color: 0x453122 }).stroke({ color: INK, width: 3 });
-    // Warm wooden plank interior floor
-    bg.roundRect(xMin, yMin, w, h, 8).fill({ color: 0x6b4b32 }).stroke({ color: 0x3b2718, width: 3 });
-    for (let py = yMin + 26; py < yMax; py += 26) {
-      bg.moveTo(xMin + 4, py).lineTo(xMax - 4, py).stroke({ color: 0x523722, width: 1.5, alpha: 0.7 });
-    }
-    // North brick hearth fireplace
-    bg.roundRect(410, yMin - 46, 100, 44, 6).fill({ color: 0x6e4f43 }).stroke({ color: INK, width: 2.2 });
-    bg.roundRect(430, yMin - 30, 60, 26, 5).fill({ color: 0x1e130c });
-    bg.circle(460, yMin - 14, 15).fill({ color: 0xff9b3d, alpha: 0.9 });
-    bg.circle(460, yMin - 14, 42).fill({ color: 0xffb648, alpha: 0.16 });
+    const bg = new Graphics();
+    // The glade around the house, or the dark under the roof
+    bg.rect(-400, -COTTAGE_VIEW_ABOVE - 40, COTTAGE_WIDTH + 800, COTTAGE_HEIGHT + COTTAGE_VIEW_ABOVE + 240).fill({ color: isLoft ? 0x17110c : 0x263f2d });
+    if (isLoft) bg.poly([xMin - 46, 66, (xMin + xMax) / 2, -90, xMax + 46, 66]).fill({ color: 0x6b3527 }).stroke({ color: INK, width: 3, join: 'round' });
+    else bg.roundRect(90, 385, 1120, 70, 20).fill({ color: 0x5c5346, alpha: 0.72 });
 
-    // Garden courtyard border (east side)
-    bg.roundRect(775, 165, 360, 505, 14).fill({ color: 0x2f4d34 }).stroke({ color: 0x8f6b47, width: 4 });
-    // Picket posts around garden
-    for (let gx = 795; gx <= 1115; gx += 40) {
-      bg.circle(gx, 165, 4.5).fill({ color: 0xb89066 }).stroke({ color: INK, width: 1.4 });
-      bg.circle(gx, 670, 4.5).fill({ color: 0xb89066 }).stroke({ color: INK, width: 1.4 });
-    }
+    // Timber frame, then the back wall with its panelling
+    bg.roundRect(xMin - 24, 62, w + 48, yMax - 62 + 26, 14).fill({ color: 0x453122 }).stroke({ color: INK, width: 3 });
+    bg.rect(xMin, 78, w, yMin - 78).fill({ color: isLoft ? 0x7c6a58 : 0x7d6f57 });
+    for (let x = xMin + 28; x < xMax; x += 42) bg.rect(x, 84, 14, 98).fill({ color: 0xffffff, alpha: 0.035 });
+    bg.rect(xMin, 184, w, yMin - 184).fill({ color: 0x5b3d27 });
+    for (let x = xMin + 30; x < xMax; x += 30) bg.moveTo(x, 188).lineTo(x, yMin);
+    bg.stroke({ color: 0x452c1b, width: 1.6 });
+    bg.rect(xMin, 181, w, 5).fill({ color: 0x8a5f3c }).rect(xMin, 74, w, 9).fill({ color: 0x8a5f3c });
+    bg.rect(xMin, 74, w, 9).stroke({ color: INK, width: 1.6 });
+    // Plank floor
+    bg.rect(xMin, yMin, w, yMax - yMin).fill({ color: isLoft ? 0x75543a : 0x6b4b32 }).stroke({ color: 0x3b2718, width: 3 });
+    for (let py = yMin + 26; py < yMax; py += 26) bg.moveTo(xMin + 4, py).lineTo(xMax - 4, py);
+    bg.stroke({ color: 0x523722, width: 1.5, alpha: 0.7 });
+    bg.rect(xMin, yMin, w, 9).fill({ color: 0x000000, alpha: 0.16 });
 
-    // Clickable floor hit target for free furniture placement
     bg.eventMode = 'static';
     bg.on('pointerdown', (ev) => {
       if (ev.button !== 0) return;
-      const local = bg.toLocal(ev.global);
-      if (local.x >= xMin && local.x <= xMax && local.y >= yMin && local.y <= yMax) {
-        this.callbacks.onClickFloor({ x: local.x, y: local.y });
-      }
+      const at = bg.toLocal(ev.global);
+      if (this.isInRoom(at)) this.callbacks.onClickFloor(this.land(at));
     });
     this.floorLayer.addChild(bg);
+    if (!isLoft) return;
+    // Sloping beams to both sides, so it feels like being under a roof
+    const beams = new Graphics();
+    for (const s of [-1, 1]) {
+      const x = s < 0 ? wall.xMin - 4 : wall.xMax + 4;
+      beams.poly([x, 78, x - s * 92, 78, x, 168]).fill({ color: 0x5b3d27 }).stroke({ color: INK, width: 2.4, join: 'round' });
+    }
+    this.floorLayer.addChild(beams);
+  }
 
-    // Cottage Workbench / Hearth Table (opens Decorate & Cook UI)
+  private isInRoom({ x, y }: Vec2): boolean {
+    const { xMin, xMax, yMax, wall } = HOME_ROOMS[this.room];
+    return x >= xMin && x <= xMax && y >= wall.yMin && y <= yMax;
+  }
+
+  /** Where the piece in hand ends up when it is dropped here. */
+  private land(at: Vec2): Vec2 {
+    return this.held ? fitInRoom(this.held.snap ? snapToGrid(at) : at, this.held.id, this.room, this.held.turn) : at;
+  }
+
+  private buildMainFloor(): void {
+    const { yMin } = HOME_ROOMS.main;
+    const { x: fx } = COTTAGE_WORKBENCH_POS;
+    const g = new Graphics();
+    // Chimney breast and hearth
+    g.rect(fx - 62, 78, 124, yMin - 78).fill({ color: 0x6e4f43 }).stroke({ color: INK, width: 2.4 });
+    for (let y = 92, row = 0; y < 160; y += 14, row++) {
+      g.moveTo(fx - 60, y).lineTo(fx + 60, y);
+      for (let x = fx - 46 + (row % 2) * 16; x < fx + 60; x += 32) g.moveTo(x, y).lineTo(x, y + 14);
+    }
+    g.stroke({ color: 0x54392f, width: 1.5 });
+    g.roundRect(fx - 32, yMin - 32, 64, 30, 6).fill({ color: 0x1e130c }).stroke({ color: INK, width: 2 });
+    g.circle(fx, yMin - 12, 14).fill({ color: 0xff9b3d, alpha: 0.9 }).circle(fx, yMin - 10, 8).fill({ color: 0xffe08a });
+    g.circle(fx, yMin - 14, 46).fill({ color: 0xffb648, alpha: 0.14 });
+    // The two doors: back to camp on the left, out to the garden on the right
+    const { yMin: dTop, yMax: dBottom } = GARDEN_DOOR;
+    for (const x of [176, GARDEN_DOOR.x - 12]) {
+      g.rect(x, dTop, 24, dBottom - dTop).fill({ color: 0x6f6350 });
+      for (const y of [dTop - 9, dBottom]) g.roundRect(x - 4, y, 32, 9, 3).fill({ color: 0x8a5f3c }).stroke({ color: INK, width: 2 });
+    }
+    // Garden courtyard
+    g.roundRect(1105, 165, 360, 505, 14).fill({ color: 0x2f4d34 }).stroke({ color: 0x8f6b47, width: 4 });
+    for (let gx = 1125; gx <= 1445; gx += 40) for (const gy of [165, 670]) g.circle(gx, gy, 4.5).fill({ color: 0xb89066 }).stroke({ color: INK, width: 1.4 });
+    this.floorLayer.addChild(g);
+
+    // A signpost by the garden door, for finding it again
+    const sign = new Container();
+    sign.position.set(GARDEN_DOOR.x, dTop - 24);
+    sign.zIndex = dTop;
+    const sg = new Graphics();
+    sg.poly([-44, -15, 32, -15, 48, 0, 32, 15, -44, 15]).fill({ color: 0xa8733f }).stroke({ color: INK, width: 2.6, join: 'round' });
+    const words = makeLabel('🌱 Garden', -4, 8, '#fff1d0');
+    sign.addChild(sg, words);
+    this.entityLayer.addChild(sign);
+
     const wb = new Container();
-    wb.x = COTTAGE_WORKBENCH_POS.x;
-    wb.y = COTTAGE_WORKBENCH_POS.y;
+    wb.position.copyFrom(COTTAGE_WORKBENCH_POS);
     wb.zIndex = COTTAGE_WORKBENCH_POS.y;
     wb.eventMode = 'static';
     wb.cursor = 'pointer';
     wb.on('pointerdown', (ev) => {
       if (ev.button === 0) this.callbacks.onOpenPanel('decorate');
     });
-    const wbG = new Graphics();
-    wbG.roundRect(-28, -14, 56, 26, 6).fill({ color: 0x8f5b34 }).stroke({ color: 0xffd56b, width: 2.2 });
-    wbG.circle(-12, -2, 6).fill({ color: 0x42d9c8 });
-    wbG.circle(10, -2, 6).fill({ color: 0xff9a3d });
-    const wbLbl = new Text({
-      text: '🪑 Decorate & Cook [E]',
-      style: new TextStyle({
-        fontFamily: 'Georgia, serif',
-        fontSize: 11,
-        fontWeight: 'bold',
-        fill: '#ffe49e',
-        dropShadow: { alpha: 0.9, blur: 2, distance: 1, color: '#000' },
-      }),
-    });
-    wbLbl.anchor.set(0.5, 1);
-    wbLbl.y = -20;
-    wb.addChild(wbG, wbLbl);
+    const shelf = new Graphics();
+    shelf.roundRect(-72, -2, 144, 13, 4).fill({ color: 0x8f5b34 }).stroke({ color: 0xffd56b, width: 2.2 });
+    shelf.circle(-20, -9, 6).fill({ color: 0x42d9c8 }).stroke({ color: INK, width: 1.6 }).circle(2, -9, 6).fill({ color: 0xff9a3d }).stroke({ color: INK, width: 1.6 });
+    wb.addChild(shelf, makeLabel('🪑 Decorate & Cook [E]', 0, 28));
     this.entityLayer.addChild(wb);
 
-    // Exit Gate back to Camp
-    const exitC = new Container();
-    exitC.x = COTTAGE_EXIT_POS.x;
-    exitC.y = COTTAGE_EXIT_POS.y;
-    exitC.zIndex = COTTAGE_EXIT_POS.y;
-    exitC.eventMode = 'static';
-    exitC.cursor = 'pointer';
-    exitC.on('pointerdown', (ev) => {
+    const exit = new Container();
+    exit.position.copyFrom(COTTAGE_EXIT_POS);
+    exit.zIndex = COTTAGE_EXIT_POS.y;
+    exit.eventMode = 'static';
+    exit.cursor = 'pointer';
+    exit.on('pointerdown', (ev) => {
       if (ev.button === 0) this.callbacks.onExit();
     });
     const exG = new Graphics();
     exG.circle(0, 0, 38).fill({ color: 0x9cf5b8, alpha: 0.16 });
     exG.roundRect(-22, -20, 44, 40, 8).fill({ color: 0x5c3d26 }).stroke({ color: 0x9cf5b8, width: 2.6 });
-    const exLbl = new Text({
-      text: '🌲 Back to Camp [E]',
-      style: new TextStyle({
-        fontFamily: 'Georgia, serif',
-        fontSize: 11,
-        fontWeight: 'bold',
-        fill: '#b5ffd0',
-        dropShadow: { alpha: 0.9, blur: 2, distance: 1, color: '#000' },
-      }),
+    exit.addChild(exG, makeLabel('🌲 Back to Camp [E]', 0, -26, '#b5ffd0'));
+    this.entityLayer.addChild(exit);
+    this.buildGardenBeds();
+  }
+
+  private buildStairs(): void {
+    const at = STAIRS_POS[this.room];
+    const c = new Container();
+    c.position.copyFrom(at);
+    c.zIndex = at.y - 30;
+    c.eventMode = 'static';
+    c.cursor = 'pointer';
+    c.on('pointerdown', (ev) => {
+      if (ev.button === 0) this.callbacks.onStairs();
     });
-    exLbl.anchor.set(0.5, 1);
-    exLbl.y = -26;
-    exitC.addChild(exG, exLbl);
-    this.entityLayer.addChild(exitC);
+    this.stairsLabel = makeLabel('', 0, this.room === 'main' ? 4 : -52);
+    c.addChild(this.stairs, this.stairsLabel);
+    this.entityLayer.addChild(c);
+  }
+
+  private drawStairs(isBuilt: boolean): void {
+    const g = this.stairs.clear();
+    if (this.room === 'loft') {
+      g.roundRect(-46, -30, 92, 60, 6).fill({ color: 0x1a110b }).stroke({ color: INK, width: 3 });
+      for (let i = 0; i < 4; i++) g.rect(-38 + i * 5, -22 + i * 13, 76 - i * 10, 10).fill({ color: 0xa8733f, alpha: 1 - i * 0.22 });
+      for (const x of [-50, 42]) g.roundRect(x, -44, 8, 74, 3).fill({ color: 0x8a5a35 }).stroke({ color: INK, width: 2 });
+      g.roundRect(-54, -46, 108, 7, 3).fill({ color: 0xa8733f }).stroke({ color: INK, width: 2 });
+      return;
+    }
+    // Up into the ceiling, each step a bit further back
+    g.rect(-46, -184, 92, 150).fill({ color: isBuilt ? 0x2a1c12 : 0x4c3524 });
+    for (let i = 0; i < 9; i++) g.rect(-44 + i * 2.5, -30 - i * 18, 88 - i * 5, 17).fill({ color: i % 2 ? 0x9a683c : 0xa8733f }).stroke({ color: INK, width: 2 });
+    for (const s of [-1, 1]) g.poly([s * 50, -12, s * 42, -12, s * 22, -184, s * 30, -184]).fill({ color: 0x8a5a35 }).stroke({ color: INK, width: 2.2, join: 'round' });
+    if (isBuilt) return;
+    for (const [y, tilt] of [[-150, 9], [-108, -7], [-66, 6]] as const) g.poly([-50, y - tilt, 50, y + tilt, 50, y + tilt + 16, -50, y - tilt + 16]).fill({ color: 0xb98a55 }).stroke({ color: INK, width: 2.4, join: 'round' });
+  }
+
+  private buildVisitor() {
+    const c = new Container();
+    c.position.copyFrom(VISITOR_POS);
+    c.zIndex = VISITOR_POS.y;
+    c.visible = false;
+    c.eventMode = 'static';
+    c.cursor = 'pointer';
+    c.on('pointerdown', (ev) => {
+      if (ev.button !== 0 || this.held) return;
+      ev.stopPropagation();
+      this.callbacks.onTalkToVisitor();
+    });
+    const body = new Container();
+    const label = makeLabel('', 0, -104, '#ffe49e');
+    c.addChild(new Graphics().ellipse(0, 2, 26, 9).fill({ color: 0x0b120e, alpha: 0.42 }), body, label);
+    this.entityLayer.addChild(c);
+    return { c, body, label };
+  }
+
+  private syncVisitor(who: VisitorId | null): void {
+    const { c, body, label } = this.visitor;
+    c.visible = who !== null && this.room === 'main';
+    if (!c.visible || !who) {
+      this.visitorWho = null;
+      return;
+    }
+    if (who !== this.visitorWho) {
+      this.visitorWho = who;
+      for (const old of body.removeChildren()) old.destroy();
+      const texture = this.visitorTex[who];
+      if (texture) {
+        const s = new Sprite(texture);
+        s.anchor.set(0.5, 0.95);
+        s.scale.set(100 / texture.height);
+        body.addChild(s);
+      }
+      label.text = `${VISITOR_MAP[who].icon} ${VISITOR_MAP[who].name} [E]`;
+    }
+    body.scale.set(1, 1 + Math.sin(this.time * 2.2) * 0.012);
+    label.y = -104 + Math.sin(this.time * 2.6) * 2;
   }
 
   private buildGardenBeds(): void {
@@ -339,53 +387,117 @@ export class HousingSceneController {
     }
   }
 
-  updateGhost(placingId: FurnitureId | null, worldMouse: Vec2 | null): void {
-    if (!placingId || !worldMouse) {
-      this.ghost.visible = false;
-      return;
-    }
-    const { xMin, xMax, yMin, yMax } = COTTAGE_FLOOR_BOUNDS;
-    if (worldMouse.x < xMin || worldMouse.x > xMax || worldMouse.y < yMin || worldMouse.y > yMax) {
-      this.ghost.visible = false;
-      return;
-    }
-    this.ghost.visible = true;
-    this.ghost.x = worldMouse.x;
-    this.ghost.y = worldMouse.y;
-    drawFurnitureGraphic(this.ghost, placingId, 0.58);
-    this.ghost.circle(0, 0, FURNITURE_MAP[placingId].radius).stroke({ color: 0x9cf5b8, width: 2, alpha: 0.75 });
+  private drawGiant(g: Graphics, seed: { color: number; accent: number }, progress: number, sway: number): void {
+    const s = 0.35 + Math.min(1, progress) * 0.65;
+    const x = -80 + sway * 0.6;
+    for (const [dx, dy] of [[-44, 10], [44, 10], [-24, 20], [24, 20]]) g.ellipse(-80 + dx * s, 8 + dy * s * 0.6, 26 * s, 12 * s).fill({ color: 0x3f9e59 }).stroke({ color: INK, width: 2 });
+    g.ellipse(x, -10 * s, 46 * s, 38 * s).fill({ color: progress < 0.5 ? 0x6fbf6a : seed.color }).stroke({ color: INK, width: 3 });
+    for (const dx of [-22, 0, 22]) g.ellipse(x + dx * s, -10 * s, 11 * s, 36 * s).stroke({ color: INK, width: 1.4, alpha: 0.35 });
+    g.ellipse(x - 20 * s, -26 * s, 9 * s, 6 * s).fill({ color: seed.accent, alpha: 0.85 });
+    g.moveTo(x, -46 * s).quadraticCurveTo(x + 4, -60 * s, x + 14 * s, -62 * s).stroke({ color: 0x2f7a45, width: 6 * s, cap: 'round' });
   }
 
-  sync(housing: HousingState, dt: number, nowMs = Date.now()): void {
-    this.time += dt;
-
-    // Rebuild placed furniture sprites only when layout changes
-    const sig = housing.placed.map((p) => `${p.uid}:${p.furnitureId}:${p.x},${p.y}`).join('|');
-    if (sig !== this.lastFurnitureSig) {
-      this.lastFurnitureSig = sig;
-      this.furnitureLayer.removeChildren();
-      this.furnitureContainers.clear();
-      for (const piece of housing.placed) {
-        const c = new Container();
-        c.x = piece.x;
-        c.y = piece.y;
-        // Rugs sit flat beneath tables & chairs
-        c.zIndex = piece.furnitureId === 'hearth_rug' ? 10 : piece.y;
-        c.eventMode = 'static';
-        c.cursor = 'pointer';
-        c.on('pointerdown', (ev) => {
-          if (ev.button === 0) {
-            ev.stopPropagation();
-            this.callbacks.onClickPlacedFurniture(piece);
-          }
-        });
-        const g = new Graphics();
-        drawFurnitureGraphic(g, piece.furnitureId, 1);
-        c.addChild(g);
-        this.furnitureLayer.addChild(c);
-        this.furnitureContainers.set(piece.uid, c);
-      }
+  updateGhost(held: HeldFurniture | null, worldMouse: Vec2 | null): void {
+    this.held = held;
+    this.ghost.visible = held !== null && worldMouse !== null && this.isInRoom(worldMouse);
+    if (!held || !worldMouse || !this.ghost.visible) return;
+    const sig = `${held.id}:${held.dye ?? ''}:${held.flip ?? ''}:${held.turn ?? ''}`;
+    if (sig !== this.ghostSig) {
+      this.ghostSig = sig;
+      for (const old of this.ghost.removeChildren()) old.destroy({ children: true });
+      const { wall, radius } = FURNITURE_MAP[held.id];
+      const ring = new Graphics();
+      if (wall) ring.roundRect(-wall.w - 4, -wall.h - 4, wall.w * 2 + 8, wall.h * 2 + 8, 8);
+      else ring.ellipse(0, 4, radius * 1.25, radius * 0.6);
+      ring.stroke({ color: 0x9cf5b8, width: 2, alpha: 0.8 });
+      ring.rotation = ((held.turn ?? 0) * Math.PI * 2) / TURN_STEPS;
+      const { container } = createFurnitureArt(held.id, { ...held, charms: this.charms });
+      container.alpha = 0.62;
+      this.ghost.addChild(ring, container);
     }
+    // Shown where it will really land, which near a wall is not under the mouse
+    this.ghost.position.copyFrom(this.land(worldMouse));
+  }
+
+  /** Points out one piece, so the panel can say which of two chairs it means. */
+  setMarked(uid: string | null): void {
+    this.markedUid = uid;
+  }
+
+  private syncFurniture(placed: readonly PlacedFurniture[]): void {
+    const gone = new Set(this.pieces.keys());
+    for (const piece of placed) {
+      gone.delete(piece.uid);
+      const sig = `${piece.x},${piece.y}:${piece.dye ?? ''}:${piece.flip ?? ''}:${piece.turn ?? ''}:${piece.furnitureId === 'keepsake_string' ? this.charmSig : ''}`;
+      const old = this.pieces.get(piece.uid);
+      if (old?.sig === sig) continue;
+      old?.art.container.destroy({ children: true });
+      const art = createFurnitureArt(piece.furnitureId, { ...piece, charms: this.charms });
+      const c = art.container;
+      const { flat, wall } = FURNITURE_MAP[piece.furnitureId];
+      c.position.set(piece.x, piece.y);
+      // Sorted by its feet, so the hero can walk behind it
+      c.zIndex = piece.y + 12;
+      c.eventMode = 'static';
+      c.cursor = 'pointer';
+      c.on('pointerdown', (ev) => {
+        if (ev.button !== 0) return;
+        ev.stopPropagation();
+        // With something in hand, a rug is a place to put it, not a thing to pick up
+        if (this.held) this.callbacks.onClickFloor(this.land(this.floorLayer.toLocal(ev.global)));
+        else this.callbacks.onClickPlacedFurniture(piece);
+      });
+      (wall ? this.wallLayer : flat ? this.rugLayer : this.entityLayer).addChild(c);
+      this.pieces.set(piece.uid, { sig, art });
+    }
+    for (const uid of gone) {
+      this.pieces.get(uid)?.art.container.destroy({ children: true });
+      this.pieces.delete(uid);
+    }
+    for (const { art } of this.pieces.values()) art.animate(this.time);
+
+    this.mark.clear();
+    this.mark.rotation = 0;
+    this.mark.position.set(0, 0);
+    const marked = placed.find((p) => p.uid === this.markedUid);
+    if (!marked) return;
+    const { wall, radius } = FURNITURE_MAP[marked.furnitureId];
+    if (wall) {
+      const grow = 7 + Math.sin(this.time * 5) * 2;
+      this.mark.position.copyFrom(marked);
+      this.mark.rotation = ((marked.turn ?? 0) * Math.PI * 2) / TURN_STEPS;
+      this.mark.roundRect(-wall.w - grow, -wall.h - grow, (wall.w + grow) * 2, (wall.h + grow) * 2, 10).stroke({ color: 0xffe484, width: 3, alpha: 0.95 });
+      return;
+    }
+    const r = radius * (1.5 + Math.sin(this.time * 5) * 0.08);
+    this.mark.ellipse(marked.x, marked.y + 4, r, r * 0.55).fill({ color: 0xffe484, alpha: 0.2 }).stroke({ color: 0xffe484, width: 3, alpha: 0.95 });
+  }
+
+  getNearestCompanion(hero: Vec2) {
+    return this.companions.getNearest(hero);
+  }
+
+  petCompanion(id: HomeCompanionId): string | null {
+    return this.companions.pet(id);
+  }
+
+  sync(housing: HousingState, home: readonly HomeCompanionId[], hero: Vec2, dt: number, liftedUid?: string, nowMs = Date.now()): void {
+    this.time += dt;
+    // The piece being moved is in the hero's hands, not on the floor
+    const standing = housing.placed.filter((p) => p.uid !== liftedUid && getRoomOf(p) === this.room);
+    const charmSig = (housing.keepsakes ?? []).join();
+    if (charmSig !== this.charmSig) {
+      this.charmSig = charmSig;
+      this.charms = getCharmColors(housing.keepsakes ?? []);
+    }
+    this.syncFurniture(standing);
+    this.syncVisitor(housing.visitor?.who ?? null);
+    const words = this.room === 'loft' ? '🪜 Downstairs [E]' : housing.loft ? '🪜 Upstairs [E]' : '🪜 Build a Loft [E]';
+    if (this.stairsLabel && this.stairsLabel.text !== words) {
+      this.stairsLabel.text = words;
+      this.drawStairs(housing.loft === true);
+    }
+    this.companions.step(home, hero, standing, dt);
 
     // Animate & update the 6 garden beds
     for (const plot of housing.plots) {
@@ -393,6 +505,8 @@ export class HousingSceneController {
       if (!vis) continue;
       vis.crop.clear();
       vis.sparkle.clear();
+      vis.label.visible = true;
+      vis.label.x = 0;
       if (!plot.seedId) {
         vis.label.text = `Bed ${plot.index + 1} · Empty [Click / E]`;
         vis.label.style.fill = '#cbb996';
@@ -401,6 +515,18 @@ export class HousingSceneController {
       const seed = SEED_MAP[plot.seedId];
       const prog = getPlotProgress(plot, nowMs);
       const sway = Math.sin(this.time * 3 + plot.index) * 2;
+      // A giant is drawn once, across the gap between its two beds
+      if (plot.giant) {
+        if (plot.index % 2 === 1) this.drawGiant(vis.crop, seed, prog.progress, sway);
+        // Its glow belongs to the bed underneath, and its name to the one on top
+        const isUnder = plot.index % 2 === 0;
+        if (prog.ready && isUnder) vis.sparkle.roundRect(-52, -34, 264, 68, 10).stroke({ color: 0xffe484, width: 2.5, alpha: 0.5 + Math.sin(this.time * 5) * 0.4 });
+        vis.label.visible = !isUnder;
+        vis.label.x = -80;
+        vis.label.text = prog.ready ? `✨ GIANT ${seed.cropName}! [E]` : `GIANT ${seed.icon} · ${Math.ceil(prog.remainingSec)}s${plot.watered ? ' 💧' : ''}`;
+        vis.label.style.fill = prog.ready ? '#a8ffbc' : '#ffd98a';
+        continue;
+      }
       const positions: ReadonlyArray<readonly [number, number]> = [
         [-22, -10],
         [0, -10],

@@ -1,0 +1,117 @@
+import { FURNITURE_MAP, GARDEN_DOOR, HOME_ROOMS, MAX_PLACED_FLOOR, MAX_PLACED_WALL } from '../data/housing';
+import type { FurnitureId, HomeRoomId, PlacedFurniture, Vec2 } from './types';
+
+export const getRoomOf = (piece: Pick<PlacedFurniture, 'room'>): HomeRoomId => piece.room ?? 'main';
+export const isOnWall = (id: FurnitureId): boolean => FURNITURE_MAP[id].wall !== undefined;
+
+const clamp = (v: number, lo: number, hi: number) => Math.round(Math.max(lo, Math.min(hi, v)));
+
+// ===== Turning =====
+
+export const TURN_STEPS = 12;
+export const canTurn = (id: FurnitureId): boolean => isOnWall(id) || FURNITURE_MAP[id].flat === true;
+
+/** Half the width and height that a piece takes up, turned the way it is. */
+function getHalfSize(id: FurnitureId, turn = 0): { w: number; h: number } {
+  const { radius, flat, wall } = FURNITURE_MAP[id];
+  // Tall pieces may lean against the back wall, but a rug has to fit
+  const { w, h } = wall ?? { w: Math.min(radius * 1.4, 64), h: radius * (flat ? 0.95 : 0.6) };
+  const angle = (turn * Math.PI * 2) / TURN_STEPS;
+  const [cos, sin] = [Math.abs(Math.cos(angle)), Math.abs(Math.sin(angle))];
+  return { w: w * cos + h * sin, h: w * sin + h * cos };
+}
+
+/** Every wall in the house is the same height, so this holds for all of them. A string of lights cannot hang upright. */
+function isTurnAllowed(id: FurnitureId, turn: number): boolean {
+  const { wall, yMin } = HOME_ROOMS.main;
+  // Down to where the floor begins, a little below where straight pieces stop
+  return !isOnWall(id) || getHalfSize(id, turn).h * 2 <= yMin - wall.yMin;
+}
+
+/** One step further round, past the ones that do not fit on a wall. */
+export function getNextTurn(id: FurnitureId, turn: number, way: 1 | -1): number {
+  if (!canTurn(id)) return 0;
+  let next = turn;
+  do next = (next + way + TURN_STEPS) % TURN_STEPS;
+  while (!isTurnAllowed(id, next));
+  return next;
+}
+
+/** What a save may hold: nothing at all for a piece that stands straight. */
+export function cleanTurn(id: FurnitureId, raw: unknown): { turn?: number } {
+  return typeof raw === 'number' && Number.isInteger(raw) && raw > 0 && raw < TURN_STEPS && canTurn(id) && isTurnAllowed(id, raw) ? { turn: raw } : {};
+}
+
+/** The nearest place in the room where this piece fits. Wall pieces go to the wall wherever they are dropped. */
+export function fitInRoom(pos: Vec2, id: FurnitureId, room: HomeRoomId = 'main', turn = 0): Vec2 {
+  const { w, h } = getHalfSize(id, turn);
+  const b = isOnWall(id) ? HOME_ROOMS[room].wall : HOME_ROOMS[room];
+  return { x: clamp(pos.x, b.xMin + w, b.xMax - w), y: clamp(pos.y, b.yMin + h, b.yMax - h) };
+}
+
+export const SNAP = 20;
+export const snapToGrid = (pos: Vec2): Vec2 => ({ x: Math.round(pos.x / SNAP) * SNAP, y: Math.round(pos.y / SNAP) * SNAP });
+
+/** Floor and walls fill up separately, and so do the two floors of the house. */
+export function countPlaced(placed: readonly PlacedFurniture[], room: HomeRoomId): { floor: number; wall: number } {
+  const here = placed.filter((p) => getRoomOf(p) === room);
+  const wall = here.filter((p) => isOnWall(p.furnitureId)).length;
+  return { floor: here.length - wall, wall };
+}
+
+export function hasRoomFor(placed: readonly PlacedFurniture[], id: FurnitureId, room: HomeRoomId): boolean {
+  const n = countPlaced(placed, room);
+  return isOnWall(id) ? n.wall < MAX_PLACED_WALL : n.floor < MAX_PLACED_FLOOR;
+}
+
+/** A free stretch of wall for a piece that was put up without pointing at a place. */
+export function findWallSpot(placed: readonly PlacedFurniture[], id: FurnitureId, room: HomeRoomId): Vec2 {
+  const size = FURNITURE_MAP[id].wall ?? { w: 20, h: 20 };
+  const { wall } = HOME_ROOMS[room];
+  const y = (wall.yMin + wall.yMax) / 2;
+  const taken = placed.flatMap((p) => {
+    return isOnWall(p.furnitureId) && getRoomOf(p) === room ? [{ x: p.x, w: getHalfSize(p.furnitureId, p.turn).w }] : [];
+  });
+  for (let x = wall.xMin + size.w; x <= wall.xMax - size.w; x += 8) {
+    if (taken.every((t) => Math.abs(t.x - x) >= t.w + size.w + 4)) return fitInRoom({ x, y }, id, room);
+  }
+  return fitInRoom({ x: (wall.xMin + wall.xMax) / 2, y }, id, room);
+}
+
+// ===== Walking about =====
+
+const LEFT = 188;
+const TOP = 232;
+const BOTTOM = HOME_ROOMS.main.yMax + 2;
+/** The garden door lies straight across from the front door, so one pair of numbers does for both. */
+const inDoorway = (y: number) => y >= GARDEN_DOOR.yMin && y <= GARDEN_DOOR.yMax;
+const isInside = (p: Vec2) => p.x > LEFT && p.x < GARDEN_DOOR.x && p.y < BOTTOM + 14;
+
+/** Walls are solid now that there is a real door. */
+export function walkInCottage(from: Vec2, to: Vec2, room: HomeRoomId): Vec2 {
+  if (room === 'loft') {
+    const b = HOME_ROOMS.loft;
+    return { x: Math.max(b.xMin + 18, Math.min(b.xMax - 18, to.x)), y: Math.max(TOP, Math.min(b.yMax - 8, to.y)) };
+  }
+  let { x, y } = to;
+  y = Math.max(from.x > GARDEN_DOOR.x ? 180 : TOP, y);
+  for (const wall of [LEFT, GARDEN_DOOR.x]) {
+    if (from.x < wall !== x < wall && !inDoorway(y) && y < BOTTOM + 14) x = from.x < wall ? wall - 1 : wall + 1;
+  }
+  if (isInside({ x, y }) && isInside(from)) y = Math.min(y, BOTTOM);
+  else if (x > LEFT && x < GARDEN_DOOR.x && from.y >= BOTTOM + 14) y = Math.max(y, BOTTOM + 14);
+  return { x, y };
+}
+
+/** Where to walk first to get to a place on the other side of a wall. */
+export function getCottageStep(from: Vec2, to: Vec2, room: HomeRoomId): Vec2 {
+  if (room === 'loft') return to;
+  const mid = (GARDEN_DOOR.yMin + GARDEN_DOOR.yMax) / 2;
+  for (const wall of from.x < to.x ? [LEFT, GARDEN_DOOR.x] : [GARDEN_DOOR.x, LEFT]) {
+    if (from.x < wall === to.x < wall) continue;
+    const side = from.x < wall ? -1 : 1;
+    if (inDoorway(from.y) && Math.abs(from.x - wall) < 40) return { x: wall - side * 40, y: mid };
+    return { x: wall + side * 26, y: mid };
+  }
+  return to;
+}

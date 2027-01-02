@@ -28,6 +28,7 @@ interface UnitFramesProps {
   onSetWorldTier: (tier: WorldTier) => void;
   onResetDpsMeter: () => void;
   onHearthstone: () => void;
+  onEatPackedMeal: (index?: number) => void;
   onTeleportWaystone: () => void;
   onNewRun: () => void;
 }
@@ -49,6 +50,7 @@ export function UnitFrames({
   onSetWorldTier,
   onResetDpsMeter,
   onHearthstone,
+  onEatPackedMeal,
   onTeleportWaystone,
   onNewRun,
 }: UnitFramesProps) {
@@ -133,6 +135,16 @@ export function UnitFrames({
                   {GARDEN_RECIPE_MAP[hud.housing.activeBuff.id].icon} {GARDEN_RECIPE_MAP[hud.housing.activeBuff.id].name} ·{' '}
                   {Math.ceil(hud.housing.activeBuff.remainingSec / 60)}m
                 </span>
+              )}
+              {(hud.housing.lunchbox?.length ?? 0) > 0 && (
+                <button
+                  type="button"
+                  className="hb-pill-badge hb-lunchbox"
+                  onClick={() => onEatPackedMeal(0)}
+                  title={`Packed suppers: ${hud.housing.lunchbox!.map((m) => GARDEN_RECIPE_MAP[m.id].name).join(', ')}. Press F to eat the first one`}
+                >
+                  🍱 {hud.housing.lunchbox!.length} · {GARDEN_RECIPE_MAP[hud.housing.lunchbox![0].id].icon} F
+                </button>
               )}
               {(hud.actNumber === 2 || hud.sunkenBrass > 0) && (
                 <span className="hb-pill-badge hb-brass-badge" title="Sunken Brass Shards — used at Tinker-Smith Orin (O) for +0→+5 Hearth-Forging">

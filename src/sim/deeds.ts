@@ -1,11 +1,13 @@
 import { FISH } from '../data/camp';
 import { FOE_PAGES } from '../data/bestiary';
 import { DEEDS, type Deed, type DeedId } from '../data/deeds';
+import { COMFORT_LEVELS, HOME_SETS, type HomeSetId } from '../data/homeSets';
 import { GEAR_SETS } from '../data/relics';
 import { STORY_QUESTS } from '../data/storyQuests';
 import { getPageStage } from './bestiary';
 import { CAMP_UPGRADES } from './bounties';
 import { countCompletedClassQuests } from './classQuests';
+import { getComfort, getSetProgress } from './comfort';
 import type { DeedState, MobEntity, PersistentRpgState, WorldTier } from './types';
 
 export const createDeedState = (): DeedState => ({ done: [], title: null });
@@ -19,8 +21,13 @@ interface Count {
 
 type Countable = Pick<
   PersistentRpgState,
-  'level' | 'codex' | 'camp' | 'campUpgrades' | 'storyQuests' | 'classQuests' | 'totalKills' | 'runsCleared' | 'deepKettle' | 'nightfallKills' | 'starsCaught' | 'bossRushBests'
+  'level' | 'codex' | 'camp' | 'campUpgrades' | 'storyQuests' | 'classQuests' | 'totalKills' | 'runsCleared' | 'deepKettle' | 'nightfallKills' | 'starsCaught' | 'bossRushBests' | 'housing'
 >;
+
+/** One deed for every furniture set that stands complete in the house. */
+const SET_COUNTS = Object.fromEntries(
+  HOME_SETS.map((set) => [set.id, (s: Countable): Count => getSetProgress(s.housing ?? { placed: [] }, set)]),
+) as Record<HomeSetId, (s: Countable) => Count>;
 
 /** Deeds that can be read off the save. The others are won in the moment: see getFightDeeds. */
 const COUNTS: Partial<Record<DeedId, (s: Countable) => Count>> = {
@@ -47,6 +54,9 @@ const COUNTS: Partial<Record<DeedId, (s: Countable) => Count>> = {
   abyssal_brewer: (s) => ({ have: s.deepKettle?.bestFloor ?? 0, need: 10 }),
   class_historian: (s) => ({ have: countCompletedClassQuests(s.classQuests), need: 3 }),
   star_catcher: (s) => ({ have: s.starsCaught ?? 0, need: 3 }),
+  ...SET_COUNTS,
+  splendid_home: (s) => ({ have: getComfort(s.housing ?? { placed: [] }).points, need: COMFORT_LEVELS[COMFORT_LEVELS.length - 1].points }),
+  good_host: (s) => ({ have: s.housing?.visits ?? 0, need: 10 }),
   gauntlet_champion: (s) => ({ have: Object.keys(s.bossRushBests ?? {}).length, need: 1 }),
 };
 

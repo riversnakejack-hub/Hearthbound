@@ -1,3 +1,5 @@
+import type { HomeSetId } from './homeSets';
+
 export type DeedId =
   | 'nimble'
   | 'untouched_marcus'
@@ -25,7 +27,10 @@ export type DeedId =
   | 'abyssal_brewer'
   | 'class_historian'
   | 'star_catcher'
-  | 'gauntlet_champion';
+  | 'gauntlet_champion'
+  | HomeSetId
+  | 'splendid_home'
+  | 'good_host';
 
 export interface Deed {
   id: DeedId;
@@ -64,4 +69,12 @@ export const DEEDS: readonly Deed[] = [
   { id: 'class_historian', title: 'Keeper of Three Oaths', task: 'Finish all three Class Origin Quests' },
   { id: 'star_catcher', title: 'Faster Than Starlight', task: 'Reach 3 Falling Stars before a rival elite claims them' },
   { id: 'gauntlet_champion', title: 'Gauntlet Champion', task: 'Finish any Boss Rush Gauntlet' },
+  { id: 'reading_home', title: 'Curled Up with a Book', task: 'Put the whole Reading Corner in your house' },
+  { id: 'lair_home_1', title: 'Keeper of the Pinewood Lair', task: 'Put every Act 1 boss piece in your house at once' },
+  { id: 'lair_home_2', title: 'Keeper of the Sunken Lair', task: 'Put every Act 2 boss piece in your house at once' },
+  { id: 'winter_home', title: 'Spirit of the Season', task: 'Put the whole Christmas set in your house' },
+  { id: 'egg_home', title: 'Found Every Last One', task: 'Put the whole Easter set in your house' },
+  { id: 'spooky_home', title: 'Friend of Small Ghosts', task: 'Put the whole Halloween set in your house' },
+  { id: 'splendid_home', title: 'Splendidly Settled', task: 'Make your house Splendid with 30 different pieces' },
+  { id: 'good_host', title: 'Good Host', task: 'Grant ten visitors a wish' },
 ];

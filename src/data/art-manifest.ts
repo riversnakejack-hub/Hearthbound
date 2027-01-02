@@ -22,6 +22,7 @@ export const ART_MANIFEST = {
     npcCook: '/assets/sprites/npc_cook.svg',
     npcFisher: '/assets/sprites/npc_fisher.svg',
     npcPip: '/assets/sprites/npc_pip.svg',
+    npcPipAsleep: '/assets/sprites/npc_pip_asleep.svg',
     npcWren: '/assets/sprites/npc_wren.svg',
     mobSporePuffcap: '/assets/sprites/mob_spore_puffcap.svg',
     mobDuskOwl: '/assets/sprites/mob_dusk_owl.svg',

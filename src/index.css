@@ -4645,3 +4645,24 @@ button.hb-travel-stop:focus-visible {
   border-color: rgba(141, 245, 166, 0.6);
   color: #b5ffd0;
 }
+
+/* ===== The cottage: rare finds, arranging and dyes ===== */
+.hb-shelf-title { margin-top: 6px; color: var(--gold-bright); font-size: 0.86rem; }
+.hb-find-missing { opacity: 0.68; }
+.hb-find-missing .hb-upgrade-icon { filter: brightness(0.25); }
+button.hb-placed-chip { color: var(--cream); cursor: pointer; padding: 5px 9px; }
+button.hb-placed-chip:hover { border-color: var(--gold-bright); }
+button.hb-placed-chip.is-selected { border-color: #ffe484; background: rgba(74, 54, 22, 0.92); }
+.hb-dye-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(255, 240, 200, 0.7); }
+.hb-dye-dots { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 8px; }
+.hb-dye-pick { width: 28px; height: 28px; padding: 0; cursor: pointer; }
+.hb-dye-pick:disabled { opacity: 0.25; cursor: not-allowed; }
+.hb-dye-pick.is-selected { border-color: #8df5a6; box-shadow: 0 0 0 2px #8df5a6; }
+
+/* ===== The cottage: comfort, kinds of furniture, lunchbox ===== */
+.hb-comfort { display: flex; flex-direction: column; gap: 4px; padding: 7px 10px; border-radius: 9px; border: 1px solid rgba(217, 168, 78, 0.35); background: rgba(18, 14, 11, 0.7); font-family: system-ui, -apple-system, sans-serif; }
+.hb-filter-row { display: flex; flex-wrap: wrap; gap: 5px; }
+button.hb-lunchbox { cursor: pointer; pointer-events: auto; font: inherit; color: #ffe8b0; }
+.hb-delete-modal { max-width: 360px; text-align: center; }
+.hb-delete-modal .hb-save-actions { justify-content: center; gap: 10px; margin-top: 12px; }
+.hb-delete-yes { border-color: #e07a5f; color: #ffd9cf; }
