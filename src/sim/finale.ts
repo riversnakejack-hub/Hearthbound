@@ -1,5 +1,5 @@
 import { DRY_PIER_POS } from './act2World';
-import type { ActId, FinaleBeatId, RoadLantern, Vec2 } from './types';
+import type { ActId, AreaId, FinaleBeatId, RoadLantern, Vec2 } from './types';
 import { CAMPFIRE_POS } from './world';
 
 export interface FinaleBeat {
@@ -65,6 +65,11 @@ export interface FinaleState {
   /** A later win: the story stays told, and only the closing card shows, wherever the hero stands. */
   again?: boolean;
 }
+
+/** Where each act really ends. The same bosses fight in the Boss Rush too, where the next one is already waiting. */
+const FINALE_AREAS: Record<ActId, AreaId> = { 1: 'marcus_sanctum', 2: 'sunken_belfry' };
+
+export const isActEndedHere = (act: ActId, area: AreaId): boolean => FINALE_AREAS[act] === area;
 
 export function startFinale(act: ActId, again = false): FinaleState {
   return { act, beatIndex: 0, elapsedSec: 0, again };

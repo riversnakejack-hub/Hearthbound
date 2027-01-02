@@ -14,6 +14,7 @@ import {
   shouldRefillRushFlask,
 } from './bossRush';
 import { resolveInteriorPosition } from './dungeons';
+import { isActEndedHere } from './finale';
 import { createRng } from './rng';
 
 describe('Boss Rush Gauntlet Simulation', () => {
@@ -147,5 +148,12 @@ describe('Boss Rush Gauntlet Simulation', () => {
     expect(formatRushTime(59.96)).toBe('1:00.0');
     expect(formatRushTime(65.4)).toBe('1:05.4');
     expect(formatRushTime(612.84)).toBe('10:12.8');
+  });
+
+  it('never rolls into the ending of an act, not even after its last boss', () => {
+    expect([1, 2].map((act) => isActEndedHere(act as 1 | 2, 'boss_rush'))).toEqual([false, false]);
+    expect(isActEndedHere(1, 'marcus_sanctum')).toBe(true);
+    expect(isActEndedHere(2, 'sunken_belfry')).toBe(true);
+    expect(isActEndedHere(1, 'sunken_belfry')).toBe(false);
   });
 });

@@ -171,6 +171,7 @@ import {
   getFinaleBeat,
   getFinaleCameraFocus,
   getFinaleLitLanterns,
+  isActEndedHere,
   isFinaleLocked,
   canChooseEnding,
   skipFinaleToCard,
@@ -1890,6 +1891,8 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
         const stage = roster[stageIdx];
         if (!stage) return;
         const bossMob = buildBossRushMob(stage, rpg.level, rpg.worldTier, rng);
+        // Takes the drawing of the beaten boss along, which nothing would hide any more
+        for (const old of areas.boss_rush.mobs) removeSceneMob(old);
         areas.boss_rush.mobs = [bossMob];
         attachMobVisual(bossMob);
         spawnRing(bossMob.x, bossMob.y - 20, 140, 0xffe27a, 0.65);
@@ -3415,7 +3418,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           subtitle: fled > 0 ? 'His hatchlings scatter into the dark' : 'The sanctum falls quiet',
           timestamp: gameMs(),
         };
-        if (!finale) finale = startFinale(1, rpg.act1FinaleSeen);
+        if (!finale && isActEndedHere(1, currentArea)) finale = startFinale(1, rpg.act1FinaleSeen);
       }
 
       function onBellkeeperSilenced() {
@@ -3425,7 +3428,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelO
           subtitle: 'The last toll fades, and no other follows',
           timestamp: gameMs(),
         };
-        if (!finale) finale = startFinale(2, rpg.act2FinaleSeen);
+        if (!finale && isActEndedHere(2, currentArea)) finale = startFinale(2, rpg.act2FinaleSeen);
       }
 
       /** Brings the hero and any unclaimed boss loot home for the fireside half of the ending. */
