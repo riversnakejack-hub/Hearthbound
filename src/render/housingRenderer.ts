@@ -11,7 +11,7 @@ import {
   ROOM_MAP,
 } from '../data/housing';
 import { VISITOR_MAP, VISITOR_POS } from '../data/visitors';
-import { fitInRoom, getFacing, getRoomOf, getTilt, snapToGrid } from '../sim/cottageRoom';
+import { type BadSpot, fitInRoom, getBadSpot, getFacing, getRoomOf, getTilt, snapToGrid } from '../sim/cottageRoom';
 import { getCharmColors } from '../sim/holidays';
 import { getPlotProgress, hasRoom } from '../sim/housing';
 import type { Rng } from '../sim/rng';
@@ -77,6 +77,7 @@ export interface HousingSceneCallbacks {
   onExit: () => void;
   onOpenPanel: (tab?: 'decorate' | 'garden' | 'cook') => void;
   onClickFloor: (pos: Vec2) => void;
+  onBadSpot: (why: BadSpot) => void;
   onClickPlacedFurniture: (piece: PlacedFurniture) => void;
   onClickGardenPlot: (plotIndex: number) => void;
   onPet: (id: HomeCompanionId) => void;
@@ -120,6 +121,7 @@ export class HousingSceneController {
   private readonly mark = new Graphics();
   private ghostSig = '';
   private held: HeldFurniture | null = null;
+  private standing: readonly PlacedFurniture[] = [];
   private markedUid: string | null = null;
   private readonly companions: HomeCompanions;
   private readonly plotVisuals = new Map<number, { crop: Graphics; label: Text; sparkle: Graphics }>();
@@ -160,7 +162,7 @@ export class HousingSceneController {
     bg.on('pointerdown', (ev) => {
       if (ev.button !== 0) return;
       const at = bg.toLocal(ev.global);
-      if (this.isInRoom(at)) this.callbacks.onClickFloor(this.land(at));
+      if (this.isInRoom(at)) this.putDown(at);
     });
     this.floorLayer.addChild(bg);
   }
@@ -173,6 +175,16 @@ export class HousingSceneController {
   /** Where the piece in hand ends up when it is dropped here. */
   private land(at: Vec2): Vec2 {
     return this.held ? fitInRoom(this.held.snap ? snapToGrid(at) : at, this.held.id, this.room, this.held.turn) : at;
+  }
+
+  private getBadSpot(at: Vec2): BadSpot | null {
+    return this.held && getBadSpot(this.standing, this.held.id, this.held.snap ? snapToGrid(at) : at, this.room, this.held.turn);
+  }
+
+  private putDown(at: Vec2): void {
+    const why = this.getBadSpot(at);
+    if (why) this.callbacks.onBadSpot(why);
+    else this.callbacks.onClickFloor(this.land(at));
   }
 
   private buildMainFloor(): void {
@@ -371,7 +383,8 @@ export class HousingSceneController {
     this.held = held;
     this.ghost.visible = held !== null && worldMouse !== null && this.isInRoom(worldMouse);
     if (!held || !worldMouse || !this.ghost.visible) return;
-    const sig = `${held.id}:${held.dye ?? ''}:${held.flip ?? ''}:${held.turn ?? ''}`;
+    const bad = this.getBadSpot(worldMouse);
+    const sig = `${bad ? 'bad' : 'ok'}:${held.id}:${held.dye ?? ''}:${held.flip ?? ''}:${held.turn ?? ''}`;
     if (sig !== this.ghostSig) {
       this.ghostSig = sig;
       for (const old of this.ghost.removeChildren()) old.destroy({ children: true });
@@ -380,14 +393,14 @@ export class HousingSceneController {
       const ring = new Graphics();
       if (wall) ring.roundRect(-wall.w - 4, -wall.h - 4, wall.w * 2 + 8, wall.h * 2 + 8, 8);
       else ring.ellipse(0, 4, r * 1.25, radius * 0.6);
-      ring.stroke({ color: 0x9cf5b8, width: 2, alpha: 0.8 });
+      ring.stroke({ color: bad ? 0xff6a55 : 0x9cf5b8, width: bad ? 4 : 2, alpha: 0.9 });
       ring.rotation = getTilt(held.id, held.turn);
       const { container } = createFurnitureArt(held.id, { ...held, charms: this.charms });
-      container.alpha = 0.62;
+      container.alpha = bad ? 0.35 : 0.62;
       this.ghost.addChild(ring, container);
     }
     // Shown where it will really land, which near a wall is not under the mouse
-    this.ghost.position.copyFrom(this.land(worldMouse));
+    this.ghost.position.copyFrom(bad === 'needs_wall' || bad === 'needs_floor' ? worldMouse : this.land(worldMouse));
   }
 
   /** Points out one piece, so the panel can say which of two chairs it means. */
@@ -415,7 +428,7 @@ export class HousingSceneController {
         if (ev.button !== 0) return;
         ev.stopPropagation();
         // With something in hand, a rug is a place to put it, not a thing to pick up
-        if (this.held) this.callbacks.onClickFloor(this.land(this.floorLayer.toLocal(ev.global)));
+        if (this.held) this.putDown(this.floorLayer.toLocal(ev.global));
         else this.callbacks.onClickPlacedFurniture(piece);
       });
       (wall ? this.wallLayer : flat ? this.rugLayer : this.entityLayer).addChild(c);
@@ -456,6 +469,7 @@ export class HousingSceneController {
     this.time += dt;
     // The piece being moved is in the hero's hands, not on the floor
     const standing = housing.placed.filter((p) => p.uid !== liftedUid && getRoomOf(p) === this.room);
+    this.standing = standing;
     const charmSig = (housing.keepsakes ?? []).join();
     if (charmSig !== this.charmSig) {
       this.charmSig = charmSig;

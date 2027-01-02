@@ -6,6 +6,13 @@ export const BRAMBLE_MINIBOSS_IDS = ['elder-moss-slime', 'thornback-matriarch'] 
 /** Regular foes to defeat each run, anywhere in Act 1, before the Serpent Gate opens (besides both shards). */
 export const GATE_REQUIRED_KILLS = 30;
 
+/**
+ * Foes that were there when the run began. Shrine waves, boss helpers and surprises come and go,
+ * and none of them are there any more after a reload, so counting them would make the numbers jump.
+ */
+export const isPartOfRun = (mob: Pick<MobEntity, 'isDummy' | 'isSummon' | 'isWave' | 'eventId'>): boolean =>
+  !mob.isDummy && !mob.isSummon && !mob.isWave && !mob.eventId;
+
 export function computeAct1QuestState(params: {
   waystoneLit: boolean;
   mobs: readonly MobEntity[];
@@ -18,7 +25,7 @@ export function computeAct1QuestState(params: {
   }).length;
   const marcus = mobs.find((m) => m.id === 'marcus-de-rattlesnake');
   const marcusDefeated = marcus ? !marcus.alive : false;
-  const slain = mobs.filter((m) => m.tier === 'normal' && !m.isDummy && !m.isSummon && !m.alive).length;
+  const slain = mobs.filter((m) => m.tier === 'normal' && isPartOfRun(m) && !m.alive).length;
   const gateKills = Math.min(slain, GATE_REQUIRED_KILLS);
   const badger = mobs.find((m) => m.id === HONEY_BADGER_ID);
   // She only wakes for a hero who has earned passage, so a beaten badger means the gate was already won

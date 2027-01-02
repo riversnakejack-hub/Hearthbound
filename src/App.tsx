@@ -356,6 +356,7 @@ export function App() {
   const handleCookGardenBuff = useCallback((buffId: GardenBuffId) => bridgeRef.current?.cookGardenBuff(buffId), []);
   const handleFlipFurniture = useCallback((uid: string) => bridgeRef.current?.flipFurniture(uid), []);
   const handleTurnFurniture = useCallback((uid: string) => bridgeRef.current?.turnFurniture(uid), []);
+  const handleAskDelete = useCallback((uid: string) => bridgeRef.current?.askDeleteFurniture(uid), []);
   const handleAnswerDelete = useCallback((yes: boolean) => bridgeRef.current?.answerDeleteFurniture(yes), []);
   const handleBuildRoom = useCallback((id: BuiltRoomId) => bridgeRef.current?.buildRoom(id), []);
   const handleVisitRoom = useCallback((id: HomeRoomId) => bridgeRef.current?.visitRoom(id), []);
@@ -517,6 +518,7 @@ export function App() {
         onHudUpdate={setHud}
         bridgeRef={bridgeRef}
         paused={paused || kettleModalOpen || bossRushModalOpen}
+        isHomePanelOpen={drawer === 'housing'}
         onTitle={showTitle}
         onEscape={handleEscape}
         onToggleDrawer={handleToggleDrawer}
@@ -640,6 +642,7 @@ export function App() {
                 onMarkFurniture={handleMarkFurniture}
                 onFlipFurniture={handleFlipFurniture}
                 onTurnFurniture={handleTurnFurniture}
+                onAskDelete={handleAskDelete}
                 onBuildRoom={handleBuildRoom}
                 onVisitRoom={handleVisitRoom}
                 onBuySoil={handleBuySoil}

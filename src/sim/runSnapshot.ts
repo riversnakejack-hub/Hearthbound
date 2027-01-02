@@ -1,6 +1,7 @@
 import { ADMIRAL_ID } from './admiral';
 import { HONEY_BADGER_ID } from './badger';
 import type { DoorState } from './rooms';
+import { MAX_LANTERN_GLOW_STACKS } from './stats';
 import type {
   Act2RunProgress,
   AreaId,
@@ -60,6 +61,7 @@ export interface RunFlags {
   act2?: Act2RunProgress;
   doneEventIds?: string[];
   areaId?: AreaId;
+  lanternGlow?: number;
 }
 
 export function captureRunSnapshot(
@@ -175,6 +177,7 @@ export function sanitizeRunSnapshot(raw: unknown, worldTier: WorldTier): RunSnap
       : undefined,
     doneEventIds: stringList(raw.doneEventIds),
     openedDoorIds: stringList(raw.openedDoorIds),
+    lanternGlow: isSeed(raw.lanternGlow) ? Math.min(MAX_LANTERN_GLOW_STACKS, Math.max(0, Math.floor(raw.lanternGlow))) : 0,
     ...(AREA_IDS.includes(raw.areaId as AreaId) ? { areaId: raw.areaId as AreaId } : {}),
   };
 }

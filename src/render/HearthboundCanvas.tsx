@@ -179,7 +179,7 @@ import {
   stepFinale,
   type FinaleState,
 } from '../sim/finale';
-import { computeAct1QuestState, describeGateNeeds, GATE_REQUIRED_KILLS } from '../sim/quest';
+import { computeAct1QuestState, describeGateNeeds, GATE_REQUIRED_KILLS, isPartOfRun } from '../sim/quest';
 import {
   BAG_MAX_SLOTS,
   computeDpsMeterSnapshot,
@@ -334,7 +334,7 @@ import {
   waterPlot,
 } from '../sim/housing';
 import { getHomeCompanions } from '../sim/cottageLife';
-import { canTurn, getCottageStep, getNearestDoor, getNextTurn, walkInCottage } from '../sim/cottageRoom';
+import { canTurn, findFloorSpot, getCottageStep, getNearestDoor, getNextTurn, walkInCottage } from '../sim/cottageRoom';
 import { getHoliday, rollHolidayGift } from '../sim/holidays';
 import { canGrantWish, countVisitorKill, describeWish, grantWish, inviteVisitor } from '../sim/visitors';
 import { HousingSceneController } from './housingRenderer';
@@ -576,6 +576,7 @@ export interface GameBridge {
   markFurniture: (uid: string | null) => void;
   flipFurniture: (uid: string) => void;
   turnFurniture: (uid: string) => void;
+  askDeleteFurniture: (uid: string) => void;
   answerDeleteFurniture: (yes: boolean) => void;
   buildRoom: (id: BuiltRoomId) => void;
   visitRoom: (id: HomeRoomId) => void;
@@ -600,6 +601,8 @@ interface HearthboundCanvasProps {
   bridgeRef: React.MutableRefObject<GameBridge | null>;
   /** Freezes the whole world: nothing moves, ticks down or reacts to keys. */
   paused: boolean;
+  /** The cottage panel covers the right of the screen, so the view moves over. */
+  isHomePanelOpen: boolean;
   /** The title screen is up, with the world running behind it. */
   onTitle: boolean;
   /** Esc, outside of cutscenes. */
@@ -676,6 +679,8 @@ interface MortarArcVfx {
 }
 
 const MAP_PANEL_WIDTH = 250;
+/** As wide as `.hb-housing-drawer`, with a gap on both sides. */
+const getHomePanelWidth = (screenWidth: number) => Math.max(380, Math.min(470, screenWidth * 0.31)) + 28;
 const MORPH_SLOT: Partial<Record<string, SpellMorphSlot>> = { 2: 'slot2', 3: 'slot3', 5: 'slot5' };
 
 interface GroundHazardVfx {
@@ -704,17 +709,19 @@ interface DelayedPulse {
 const LAST_LIGHT_BELOW = 0.3;
 const LAST_LIGHT_COOLDOWN_SEC = 60;
 
-export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onEscape, onToggleDrawer, onOpenKettleModal, onOpenBossRushModal }: HearthboundCanvasProps) {
+export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, isHomePanelOpen, onTitle, onEscape, onToggleDrawer, onOpenKettleModal, onOpenBossRushModal }: HearthboundCanvasProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const hudCallbackRef = useRef(onHudUpdate);
   const toggleDrawerRef = useRef(onToggleDrawer);
   const openKettleModalRef = useRef(onOpenKettleModal);
   const openBossRushModalRef = useRef(onOpenBossRushModal);
   const pausedRef = useRef(paused);
+  const isHomePanelOpenRef = useRef(isHomePanelOpen);
   const onTitleRef = useRef(onTitle);
   const escapeRef = useRef(onEscape);
   hudCallbackRef.current = onHudUpdate;
   pausedRef.current = paused;
+  isHomePanelOpenRef.current = isHomePanelOpen;
   onTitleRef.current = onTitle;
   escapeRef.current = onEscape;
   toggleDrawerRef.current = onToggleDrawer;
@@ -974,12 +981,15 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
       let placingFlip = false;
       let placingTurn = 0;
       let placingSnap = false;
-      let isAskingDelete = false;
+      /** The piece the delete question is about. Without a uid it is a new one, still in hand. */
+      let askedDelete: { id: FurnitureId; uid: string | null } | null = null;
+      /** Picked from the list in the Arrange tab. */
+      let markedUid: string | null = null;
       let cottageRoom: HomeRoomId = 'main';
       const stopPlacing = () => {
         placingFlip = false;
         placingTurn = 0;
-        isAskingDelete = false;
+        askedDelete = null;
         liftedPiece = null;
         placingFurnitureId = null;
       };
@@ -1039,7 +1049,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         ironbarkWardTimer: 0,
         screenShake: 0,
         campfireHealAccum: 0,
-        lanternGlowStacks: 0,
+        lanternGlowStacks: savedRun?.lanternGlow ?? 0,
         owlPeckCooldown: 2.5,
         poisonDebuff: null as PoisonDebuff | null,
         blessing: null as HeroHudSnapshot['blessing'],
@@ -1159,6 +1169,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           ...actRuns[1],
           areaId: currentArea,
           worldTier: rpg.worldTier,
+          lanternGlow: heroState.lanternGlowStacks,
           waystoneLit,
           shrineCleared: shrineState === 'done',
           clearRewarded: runClearRewarded,
@@ -1260,7 +1271,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
       const isTargetable = (mob: MobEntity) => isMobActiveForTea(mob) && !mob.scattered && !isBystander(mob) && deepFloors.canSee(mob);
       /** The sleeping badger still counts toward the run, so the total does not jump when she wakes. */
       const countsForRun = (mob: MobEntity) =>
-        !mob.isDummy && !mob.eventId && mob.kind !== 'slimeling' && (mob.dormant || isMobActiveForTea(mob));
+        isPartOfRun(mob) && (mob.dormant || isMobActiveForTea(mob));
 
       const getAct2QuestState = () =>
         computeAct2QuestState({
@@ -1565,6 +1576,12 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
               } else {
                 setStatus(res.message);
               }
+            },
+            onBadSpot: (why) => {
+              if (!placingFurnitureId) return;
+              const { name } = FURNITURE_MAP[placingFurnitureId];
+              setStatus(why === 'needs_wall' ? `🖼️ ${name} hangs on the wall. Click the back wall.` : why === 'needs_floor' ? `🪑 ${name} stands on the floor. Click the floor.` : `🪑 ${name}: there is already one right here.`);
+              pushHud();
             },
             onClickPlacedFurniture: (piece) => {
               placingFurnitureId = piece.furnitureId;
@@ -6111,8 +6128,9 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         },
         placeFurnitureAtHero: (id) => {
           const isHome = currentArea === 'player_cottage';
-          const spot = FURNITURE_MAP[id].wall ? null : isHome ? { x: heroState.x + 32, y: heroState.y } : { x: 455, y: 420 };
-          const res = placeFurniture(getHousing(), id, spot, { room: isHome ? cottageRoom : 'main' });
+          const room = isHome ? cottageRoom : 'main';
+          const spot = FURNITURE_MAP[id].wall ? null : findFloorSpot(getHousing().placed, id, room, isHome ? heroState : { x: 455, y: 420 });
+          const res = placeFurniture(getHousing(), id, spot, { room });
           if (res.ok) {
             rpg.housing = res.housing;
             cozyAudio.playChestOpen();
@@ -6144,7 +6162,17 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           persist();
           pushHud();
         },
-        markFurniture: (uid) => housingScene?.setMarked(uid),
+        markFurniture: (uid) => {
+          markedUid = uid;
+          housingScene?.setMarked(uid);
+        },
+        askDeleteFurniture: (uid) => {
+          const piece = getHousing().placed.find((p) => p.uid === uid);
+          if (!piece) return;
+          stopPlacing();
+          askedDelete = { id: piece.furnitureId, uid };
+          pushHud();
+        },
         flipFurniture: (uid) => {
           rpg.housing = flipFurniture(getHousing(), uid);
           persist();
@@ -6156,11 +6184,12 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           pushHud();
         },
         answerDeleteFurniture: (yes) => {
-          if (!isAskingDelete || !placingFurnitureId) return;
-          isAskingDelete = false;
+          if (!askedDelete) return;
+          const { id, uid } = askedDelete;
+          askedDelete = null;
           if (yes) {
-            const { icon, name } = FURNITURE_MAP[placingFurnitureId];
-            rpg.housing = deleteFurniture(getHousing(), placingFurnitureId, liftedPiece?.uid ?? null);
+            const { icon, name } = FURNITURE_MAP[id];
+            rpg.housing = deleteFurniture(getHousing(), id, uid);
             stopPlacing();
             cozyAudio.playHop();
             setStatus(`${icon} ${name} is gone.`);
@@ -6413,7 +6442,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           devConsole.toggle();
           return;
         }
-        if (isAskingDelete) {
+        if (askedDelete) {
           // Enter and Space belong to whichever button has the focus
           const answer = { y: true, n: false, escape: false }[e.key.toLowerCase()];
           if (answer === undefined) return;
@@ -6455,12 +6484,22 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           e.preventDefault();
           if (e.repeat) return;
           if (!liftedPiece && getDeleteLoss(getHousing(), placingFurnitureId, null) === 'copy') setStatus('🪑 Pick up the one in the room first, then press Delete.');
-          else isAskingDelete = true;
+          else askedDelete = { id: placingFurnitureId, uid: liftedPiece?.uid ?? null };
           pushHud();
           return;
         }
         if (lower === 'r' && placingFurnitureId) {
           placingFlip = !placingFlip;
+          return;
+        }
+        // The same keys work on the piece picked in the Arrange tab
+        if (markedUid && (e.key === 'Delete' || e.key === 'Backspace')) {
+          e.preventDefault();
+          if (!e.repeat) bridgeRef.current?.askDeleteFurniture(markedUid);
+          return;
+        }
+        if (markedUid && lower === 'r') {
+          if (!e.repeat) bridgeRef.current?.flipFurniture(markedUid);
           return;
         }
         if (lower === 'r') {
@@ -6631,7 +6670,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
       // A mouse sends one big step for each notch, a touchpad many small ones
       let wheelSum = 0;
       const onWheel = (e: WheelEvent) => {
-        if (!placingFurnitureId || isAskingDelete || e.ctrlKey || pausedRef.current) return;
+        if (!placingFurnitureId || askedDelete || e.ctrlKey || pausedRef.current) return;
         e.preventDefault();
         if (!canTurn(placingFurnitureId)) {
           setStatus(`🪑 ${FURNITURE_MAP[placingFurnitureId].name} looks the same from every side. R flips it.`);
@@ -6875,7 +6914,7 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
           housing: getHousing(),
           gardenReadyCount: countReadyGardenPlots(getHousing()),
           placingFurnitureId,
-          deletingFurniture: isAskingDelete && placingFurnitureId ? { id: placingFurnitureId, loss: getDeleteLoss(getHousing(), placingFurnitureId, liftedPiece?.uid ?? null) } : null,
+          deletingFurniture: askedDelete && { id: askedDelete.id, loss: getDeleteLoss(getHousing(), askedDelete.id, askedDelete.uid) },
           cottageRoom,
           deeds: rpg.deeds,
           totalKills: rpg.totalKills,
@@ -7977,8 +8016,10 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         const halfW = pixiApp.screen.width * 0.5;
         const halfH = pixiApp.screen.height * 0.5;
         // Indoors the view may slide past the right wall, so nothing by it hides under the map panel
-        const roomWidth = dims.width + (isOverworldArea(currentArea) ? 0 : MAP_PANEL_WIDTH);
-        let desiredCamX = roomWidth <= pixiApp.screen.width ? dims.width * 0.5 : Math.max(halfW, Math.min(roomWidth - halfW, focus.x));
+        const homePanel = currentArea === 'player_cottage' && isHomePanelOpenRef.current ? getHomePanelWidth(pixiApp.screen.width) : 0;
+        const covered = homePanel || MAP_PANEL_WIDTH;
+        const roomWidth = dims.width + (isOverworldArea(currentArea) ? 0 : covered);
+        let desiredCamX = roomWidth <= pixiApp.screen.width ? dims.width * 0.5 : Math.max(halfW, Math.min(roomWidth - halfW, focus.x + homePanel / 2));
         // At home the view sits a little high, because the wall is worth looking at
         const above = currentArea === 'player_cottage' ? COTTAGE_VIEW_ABOVE : 0;
         let desiredCamY =
@@ -7991,8 +8032,11 @@ export function HearthboundCanvas({ onHudUpdate, bridgeRef, paused, onTitle, onE
         if (currentArea === 'player_cottage' && cottageRoom !== 'main') {
           const { xMin, xMax, yMax } = HOME_ROOMS[cottageRoom];
           const left = xMin - 60 + halfW;
-          const right = xMax + MAP_PANEL_WIDTH + 10 - halfW;
-          desiredCamX = xMax - xMin + MAP_PANEL_WIDTH * 2 <= pixiApp.screen.width ? (xMin + xMax) / 2 : Math.max(left, Math.min(right, focus.x));
+          const right = xMax + covered + 10 - halfW;
+          const width = xMax - xMin;
+          if (homePanel && width + 60 + homePanel <= pixiApp.screen.width) desiredCamX = (xMin + xMax + homePanel) / 2;
+          else if (!homePanel && width + MAP_PANEL_WIDTH * 2 <= pixiApp.screen.width) desiredCamX = (xMin + xMax) / 2;
+          else desiredCamX = Math.max(left, Math.min(right, focus.x + homePanel / 2));
           if (pixiApp.screen.height >= 800 && yMax <= 620) desiredCamY = yMax / 2 + 10;
         }
         const follow = finaleFocus ? 1 : Math.min(1, dt * 7.5);

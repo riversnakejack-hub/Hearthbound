@@ -718,6 +718,8 @@ body,
     flex-wrap: wrap;
     justify-content: flex-end;
   }
+  /* Two rows of buttons now, so the drawers start lower */
+  .hb-drawer.hb-drawer-right { top: 92px; }
 }
 
 .hb-nav-btn,
@@ -4502,6 +4504,8 @@ button.hb-travel-stop:focus-visible {
 }
 
 .hb-housing-drawer {
+  /* Slimmer on a small window. The view makes room for it: see HOME_PANEL_WIDTH in the canvas */
+  width: clamp(380px, 31vw, 470px);
   overflow: hidden;
   padding-bottom: 12px;
 }

@@ -736,6 +736,8 @@ export interface MobEntity {
   isDummy?: boolean;
   /** Summoned mid-run (ambush, shrine wave, hatchling); never counts toward opening the Serpent Gate. */
   isSummon?: boolean;
+  /** Called up mid-run in Act 2 (shrine waves, mirror images, pylons). Pays like any foe, but never counts toward the run. */
+  isWave?: boolean;
 }
 
 /** A telegraphed dash: hold still for the windup, then lunge to `to`. */
@@ -893,6 +895,8 @@ export interface RunSnapshot {
   doneEventIds?: string[];
   /** Doors opened on the second floors. */
   openedDoorIds?: string[];
+  /** Only a fall puts the Glow out, not a closed window. */
+  lanternGlow?: number;
   /** Where the hero was, so coming back resumes at that dungeon's entrance. */
   areaId?: AreaId;
 }

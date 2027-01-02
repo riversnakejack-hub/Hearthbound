@@ -324,16 +324,17 @@ export function createAct2BellShrineWave(wave: 1 | 2): MobEntity[] {
   const ts = Date.now();
   if (wave === 1) {
     return [
-      makeAct2Mob(`bell-shrine-w1-1-${ts}`, 'lantern_leech', 'normal', 'Chime-Drawn Leech', 14, BELL_SHRINE_POS.x - 110, BELL_SHRINE_POS.y - 60, 235, 0.42, { aggroTimer: 18 }),
-      makeAct2Mob(`bell-shrine-w1-2-${ts}`, 'ruin_sprite', 'normal', 'Cloister Sprite', 14, BELL_SHRINE_POS.x + 115, BELL_SHRINE_POS.y - 50, 270, 0.44, { aggroTimer: 18 }),
-      makeAct2Mob(`bell-shrine-w1-3-${ts}`, 'moss_golem', 'normal', 'Risen Moss Golem', 14, BELL_SHRINE_POS.x, BELL_SHRINE_POS.y + 110, 350, 0.48, { aggroTimer: 18 }),
+      makeAct2Mob(`bell-shrine-w1-1-${ts}`, 'lantern_leech', 'normal', 'Chime-Drawn Leech', 14, BELL_SHRINE_POS.x - 110, BELL_SHRINE_POS.y - 60, 235, 0.42, { isWave: true, aggroTimer: 18 }),
+      makeAct2Mob(`bell-shrine-w1-2-${ts}`, 'ruin_sprite', 'normal', 'Cloister Sprite', 14, BELL_SHRINE_POS.x + 115, BELL_SHRINE_POS.y - 50, 270, 0.44, { isWave: true, aggroTimer: 18 }),
+      makeAct2Mob(`bell-shrine-w1-3-${ts}`, 'moss_golem', 'normal', 'Risen Moss Golem', 14, BELL_SHRINE_POS.x, BELL_SHRINE_POS.y + 110, 350, 0.48, { isWave: true, aggroTimer: 18 }),
     ];
   }
   return [
-    makeAct2Mob(`bell-shrine-w2-1-${ts}`, 'tide_clock_automaton', 'normal', 'Bronze Chime-Guard', 15, BELL_SHRINE_POS.x - 115, BELL_SHRINE_POS.y + 65, 390, 0.48, { aggroTimer: 20 }),
-    makeAct2Mob(`bell-shrine-w2-2-${ts}`, 'amber_bog_toad', 'normal', 'Resonant Mire Toad', 15, BELL_SHRINE_POS.x + 115, BELL_SHRINE_POS.y + 65, 380, 0.48, { aggroTimer: 20 }),
+    makeAct2Mob(`bell-shrine-w2-1-${ts}`, 'tide_clock_automaton', 'normal', 'Bronze Chime-Guard', 15, BELL_SHRINE_POS.x - 115, BELL_SHRINE_POS.y + 65, 390, 0.48, { isWave: true, aggroTimer: 20 }),
+    makeAct2Mob(`bell-shrine-w2-2-${ts}`, 'amber_bog_toad', 'normal', 'Resonant Mire Toad', 15, BELL_SHRINE_POS.x + 115, BELL_SHRINE_POS.y + 65, 380, 0.48, { isWave: true, aggroTimer: 20 }),
     makeAct2Mob(`bell-shrine-w2-3-${ts}`, 'ruin_sprite', 'miniboss', '★ Echo-Bell Cantor', 16, BELL_SHRINE_POS.x, BELL_SHRINE_POS.y - 115, 620, 0.56, {
       affix: '3-Bell Shrine Champion',
+      isWave: true,
       aggroTimer: 22,
     }),
   ];

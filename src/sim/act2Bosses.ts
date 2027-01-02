@@ -88,6 +88,7 @@ export function createVeyraIllusions(center: Vec2, level: number, seed: number):
     illusions.push({
       id: `veyra-copy-${i}-${ts}`,
       kind: 'veyra_illusion',
+      isWave: true,
       tier: 'normal',
       // Named like the real one: only the lantern gives a copy away
       name: 'Archivist Wraith Veyra',
@@ -157,6 +158,7 @@ export function createChimePylons(center: Vec2, level: number): MobEntity[] {
   return offsets.map((off, idx) => ({
     id: `chime-pylon-${idx + 1}-${ts}`,
     kind: 'chime_pylon',
+    isWave: true,
     tier: 'normal',
     name: `Sunken Chime Pylon ${idx + 1}`,
     affix: 'Shields Bellkeeper (-50% Dmg)',
@@ -187,6 +189,7 @@ export function createBellChimeWisps(center: Vec2, level: number): MobEntity[] {
   return [-1, 1].map((sign, idx) => ({
     id: `chime-wisp-${idx + 1}-${ts}`,
     kind: 'chime_wisp',
+    isWave: true,
     tier: 'normal',
     name: 'Resonant Chime Wisp',
     level: Math.max(18, level - 1),

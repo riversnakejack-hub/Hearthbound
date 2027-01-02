@@ -53,6 +53,7 @@ export interface HousingPanelProps {
   onMarkFurniture: (uid: string | null) => void;
   onFlipFurniture: (uid: string) => void;
   onTurnFurniture: (uid: string) => void;
+  onAskDelete: (uid: string) => void;
   onBuildRoom: (id: BuiltRoomId) => void;
   onVisitRoom: (id: HomeRoomId) => void;
   onBuySoil: () => void;
@@ -87,6 +88,7 @@ export function HousingPanel({
   onMarkFurniture,
   onFlipFurniture,
   onTurnFurniture,
+  onAskDelete,
   onBuildRoom,
   onVisitRoom,
   onBuySoil,
@@ -142,6 +144,12 @@ export function HousingPanel({
         {inCottage && room === id ? 'You are here' : `Go · ${floor + wall} ${floor + wall === 1 ? 'piece' : 'pieces'}`}
       </button>
     );
+  };
+
+  /** A piece in hand goes back first, or it would follow the mouse around on a tab that says nothing about it. */
+  const changeTab = (next: HousingTab) => {
+    if (hud.placingFurnitureId) onSelectPlaceFurniture(null);
+    setTab(next);
   };
 
   const placeButtons = (id: FurnitureId) => {
@@ -263,7 +271,7 @@ export function HousingPanel({
           role="tab"
           aria-selected={tab === 'decorate'}
           className={`hb-tab-btn ${tab === 'decorate' ? 'is-active' : ''}`}
-          onClick={() => setTab('decorate')}
+          onClick={() => changeTab('decorate')}
         >
           🪑 Decorate
         </button>
@@ -272,7 +280,7 @@ export function HousingPanel({
           role="tab"
           aria-selected={tab === 'dye'}
           className={`hb-tab-btn ${tab === 'dye' ? 'is-active' : ''}`}
-          onClick={() => setTab('dye')}
+          onClick={() => changeTab('dye')}
         >
           🎨 Arrange
         </button>
@@ -281,7 +289,7 @@ export function HousingPanel({
           role="tab"
           aria-selected={tab === 'garden'}
           className={`hb-tab-btn ${tab === 'garden' ? 'is-active' : ''}`}
-          onClick={() => setTab('garden')}
+          onClick={() => changeTab('garden')}
         >
           🌱 Garden{readyCount > 0 ? ` (${readyCount})` : ''}
         </button>
@@ -290,7 +298,7 @@ export function HousingPanel({
           role="tab"
           aria-selected={tab === 'cook'}
           className={`hb-tab-btn ${tab === 'cook' ? 'is-active' : ''}`}
-          onClick={() => setTab('cook')}
+          onClick={() => changeTab('cook')}
         >
           🍲 Cook
         </button>
@@ -299,7 +307,7 @@ export function HousingPanel({
           role="tab"
           aria-selected={tab === 'rooms'}
           className={`hb-tab-btn ${tab === 'rooms' ? 'is-active' : ''}`}
-          onClick={() => setTab('rooms')}
+          onClick={() => changeTab('rooms')}
         >
           🚪 Rooms
         </button>
@@ -400,7 +408,7 @@ export function HousingPanel({
         {tab === 'dye' && (
           <section className="hb-hub-list" aria-label="Arrange and Dye">
             <div className="hb-bag-head">
-              <span className="hb-camp-note">Pick a piece to dye, turn or put away. It lights up in your cottage.</span>
+              <span className="hb-camp-note">Pick a piece to dye, turn or put away. It lights up in your cottage. R flips it, Delete gets rid of it.</span>
               {here.length > 0 && (
                 <button type="button" className="hb-mini-btn" onClick={onClearPlaced}>
                   Store All Here
@@ -440,6 +448,9 @@ export function HousingPanel({
                     )}
                     <button type="button" className="hb-mini-btn" onClick={() => onRemovePlaced(chosen.uid)}>
                       Put away
+                    </button>
+                    <button type="button" className="hb-mini-btn hb-delete-yes" onClick={() => onAskDelete(chosen.uid)}>
+                      Delete
                     </button>
                   </div>
                 </div>

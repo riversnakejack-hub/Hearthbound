@@ -93,6 +93,47 @@ export function findWallSpot(placed: readonly PlacedFurniture[], id: FurnitureId
   return fitInRoom({ x: (wall.xMin + wall.xMax) / 2, y }, id, room);
 }
 
+/** How far the mouse may be on the other side of the line between wall and floor. */
+const EDGE_SLACK = 40;
+/** Standing pieces are drawn upward from their feet, so they need this much floor behind them to stay in view. */
+const TALL_GAP = 72;
+/** Closer than this, two copies look like one. */
+const SAME_SPOT = 14;
+
+export type BadSpot = 'needs_wall' | 'needs_floor' | 'same_spot';
+
+/** Why a piece cannot go where the mouse is, or null if it can. Different pieces may overlap: a lamp belongs on a table. */
+export function getBadSpot(placed: readonly PlacedFurniture[], id: FurnitureId, mouse: Vec2, room: HomeRoomId, turn = 0): BadSpot | null {
+  const line = HOME_ROOMS[room].yMin;
+  if (isOnWall(id) && mouse.y > line + EDGE_SLACK) return 'needs_wall';
+  if (!isOnWall(id) && mouse.y < line - EDGE_SLACK) return 'needs_floor';
+  const at = fitInRoom(mouse, id, room, turn);
+  const isCopy = (p: PlacedFurniture) => p.furnitureId === id && getRoomOf(p) === room && Math.hypot(p.x - at.x, p.y - at.y) < SAME_SPOT;
+  return placed.some(isCopy) ? 'same_spot' : null;
+}
+
+/** The nearest place on the floor where a piece hides nothing and nobody. A room too full for that gets it right here. */
+export function findFloorSpot(placed: readonly PlacedFurniture[], id: FurnitureId, room: HomeRoomId, near: Vec2): Vec2 {
+  const size = getHalfSize(id);
+  const isFlat = FURNITURE_MAP[id].flat === true;
+  const others = placed
+    .filter((p) => getRoomOf(p) === room && !isOnWall(p.furnitureId) && (FURNITURE_MAP[p.furnitureId].flat === true) === isFlat)
+    .map((p) => ({ x: p.x, y: p.y, ...getHalfSize(p.furnitureId, p.turn) }));
+  // Nobody minds a rug under their feet
+  if (!isFlat) others.push({ ...near, w: 20, h: 16 });
+  const isFree = (at: Vec2) => others.every((o) => Math.abs(o.x - at.x) >= (o.w + size.w) * 0.8 || Math.abs(o.y - at.y) >= (isFlat ? o.h + size.h : Math.max(TALL_GAP, o.h + size.h)));
+  for (let r = 0; r <= 800; r += 20) {
+    const steps = Math.max(1, Math.round(r / 10));
+    for (let i = 0; i < steps; i++) {
+      const angle = (i / steps) * Math.PI * 2;
+      const at = { x: Math.round(near.x + Math.cos(angle) * r), y: Math.round(near.y + Math.sin(angle) * r) };
+      const fitted = fitInRoom(at, id, room);
+      if (Math.hypot(fitted.x - at.x, fitted.y - at.y) < 1 && isFree(at)) return at;
+    }
+  }
+  return fitInRoom(near, id, room);
+}
+
 // ===== Walking about =====
 
 const LEFT = 188;

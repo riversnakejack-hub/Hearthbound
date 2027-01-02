@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { COTTAGE_EXIT_POS, FURNITURE_CATALOG, GARDEN_PLOT_SPOTS, HOME_ROOMS, MAX_PLACED_FLOOR, MAX_PLACED_WALL, ROOM_CATALOG } from '../data/housing';
-import { countPlaced, findWallSpot, fitInRoom, getFacing, getNearestDoor, getTilt, getNextTurn, getCottageStep, walkInCottage } from './cottageRoom';
+import { countPlaced, findFloorSpot, findWallSpot, fitInRoom, getBadSpot, getFacing, getNearestDoor, getTilt, getNextTurn, getCottageStep, walkInCottage } from './cottageRoom';
 import { buildRoom, hasRoom, clearAllPlacedFurniture, createDefaultHousingState, deleteFurniture, getDeleteLoss, flipFurniture, placeFurniture, sanitizeHousingState, turnFurniture } from './housing';
 import type { HousingState, Vec2 } from './types';
 
@@ -109,6 +109,38 @@ describe('Rooms and walls', () => {
     expect(at(3)).toMatchObject({ turn: 3, x: 236 });
     for (const turn of [1, 2, 4, 6, 11]) expect(at(turn)).not.toHaveProperty('turn');
     expect(getFacing('hearth_rug', 3)).toBe('front');
+  });
+
+  it('says no to the wrong surface and to a copy on the same spot, but lets a lamp stand on a table', () => {
+    const placed = [{ uid: 't', furnitureId: 'oak_table', x: 500, y: 450 }] as const;
+    const bad = (id: Parameters<typeof getBadSpot>[1], x: number, y: number, room: Parameters<typeof getBadSpot>[3] = 'main') => getBadSpot(placed, id, { x, y }, room);
+    expect(bad('hearth_rug', 500, 130)).toBe('needs_floor');
+    expect(bad('wall_lantern', 500, 450)).toBe('needs_wall');
+    // Just over the line is close enough
+    expect(bad('hearth_rug', 500, 200)).toBeNull();
+    expect(bad('wall_lantern', 500, 240)).toBeNull();
+    expect(bad('oak_table', 505, 455)).toBe('same_spot');
+    expect(bad('oak_table', 532, 450)).toBeNull();
+    expect(bad('oak_table', 505, 455, 'loft')).toBeNull();
+    expect(bad('lantern_stand', 500, 450)).toBeNull();
+  });
+
+  it('finds a free place on the floor for every new piece', () => {
+    const hero = { x: 420, y: 420 };
+    let h = rich();
+    for (let i = 0; i < 12; i++) {
+      const spot = findFloorSpot(h.placed, 'armchair', 'main', hero);
+      expect(Math.hypot(spot.x - hero.x, spot.y - hero.y)).toBeGreaterThan(20);
+      for (const p of h.placed) expect(Math.abs(p.x - spot.x) > 60 || Math.abs(p.y - spot.y) > 30, `chair ${i}`).toBe(true);
+      const res = placeFurniture(h, 'armchair', spot, { uid: `c${i}` });
+      expect(res.placed).toMatchObject(spot);
+      h = res.housing;
+    }
+    // A rug may lie under the hero and the chairs, but not on another rug
+    expect(findFloorSpot(h.placed, 'hearth_rug', 'main', hero)).toEqual(hero);
+    // No room left at all: it still lands somewhere inside
+    const full = Array.from({ length: 400 }, (_, i) => ({ uid: `f${i}`, furnitureId: 'armchair' as const, x: 200 + (i % 25) * 35, y: 220 + Math.floor(i / 25) * 32 }));
+    expect(findFloorSpot(full, 'armchair', 'main', hero)).toEqual(hero);
   });
 
   it('keeps its turn through a save, and throws out turns that make no sense', () => {
